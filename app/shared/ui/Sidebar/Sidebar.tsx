@@ -31,28 +31,28 @@ export default function Sidebar({ isOpen = true, onToggle }: SidebarProps) {
     <aside
       className={cx({
         sidebar: true,
-        sidebar__open: isOpen,
-        sidebar__closed: !isOpen,
+        sidebar_open: isOpen,
+        sidebar_closed: !isOpen,
       })}
     >
-      <div className={cx('sidebar__head')}>
+      <div className={cx('sidebar_head')}>
         <Link to="/">
           <div
             className={cx({
-              sidebar__logo_box: true,
-              sidebar__logo_box__open: isOpen,
-              sidebar__logo_box__closed: !isOpen,
+              sidebar_logo_box: true,
+              sidebar_logo_box_open: isOpen,
+              sidebar_logo_box_closed: !isOpen,
             })}
           >
-            <img src={coreIQLogo} className={cx('logo__full')} alt="CoreIQ" />
+            <img src={coreIQLogo} className={cx('logo_full')} alt="CoreIQ" />
             <img
               src={logoSmall}
-              className={cx('logo__small')}
+              className={cx('logo_small')}
               alt="CoreIQ mini"
             />
           </div>
         </Link>
-        <div className={cx('sidebar__toggle')}>
+        <div className={cx('sidebar_toggle')}>
           <img
             src={sidebar}
             onClick={onToggle}
@@ -61,26 +61,26 @@ export default function Sidebar({ isOpen = true, onToggle }: SidebarProps) {
         </div>
       </div>
 
-      <div className={cx('sidebar__search')}>
-        <input className={cx('input__primary')} placeholder="Search" />
-        <button className={cx('btn__primary_border')}>
+      <div className={cx('sidebar_search')}>
+        <input className={cx('input_primary')} placeholder="Search" />
+        <button className={cx('btn_primary_border')}>
           <img src={sidePlus} alt="+" width={16} height={16} /> New workspaces
         </button>
       </div>
 
-      <nav className={cx('sidebar__nav')}>
+      <nav className={cx('sidebar_nav')}>
         {workspaces && <WorkspacesContent workspaces={workspaces} isCollapsed={!isOpen} />}
         <div>
           {MenuItems.map((item) => (
             <Link
               key={item.path}
               to={item.path}
-              className={cx('sidebar__item')}
+              className={cx('sidebar_item')}
               title={item.name}
             >
               <img src={item.icon} alt="" width={12} />
-              <span className={cx('sidebar__label_wrap')}>
-                <span className={cx('sidebar__label')}>{item.name}</span>
+              <span className={cx('sidebar_label_wrap')}>
+                <span className={cx('sidebar_label')}>{item.name}</span>
               </span>
             </Link>
           ))}

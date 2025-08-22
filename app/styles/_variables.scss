@@ -1,6 +1,7 @@
 $color-primary: #6b0eed;
 $color-secondary: #e60a50;
 $color-bg: #F5F4F3;
+$color-bg-secondary: #Ffffff;
 $color-fg: #222222;
 
 $gray-100: #F5EEEF;
@@ -24,6 +25,7 @@ $gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
   --color-primary: #{$color-primary};
   --color-secondary: #{$color-secondary};
   --color-background: #{$color-bg};
+  --color-background-secondary: #{$color-bg-secondary};
   --color-foreground: #{$color-fg};
   --color-black: #{$black};
   --color-muted: #f8f9fa;

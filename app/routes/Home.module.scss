@@ -6,9 +6,10 @@
   justify-content: center;
   text-align: center;
   padding: 3rem 1rem;
+  gap: 1rem;
 }
 
-.home__title {
+.home_title {
   font-weight: var(--font-weight-bold);
   font-size: clamp(2.5rem, 5vw, 3.5rem);
   background: var(--gradient-brand);
@@ -16,16 +17,14 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  margin-bottom: 1rem;
 }
 
-.home__desc {
+.home_desc {
   color: var(--color-muted-foreground);
   font-size: 1.125rem;
-  margin-bottom: 2rem;
 }
 
-.home__cta {
+.home_cta {
   background: var(--color-primary);
   color: #fff;
   padding: 1rem 2rem;
@@ -36,7 +35,7 @@
   transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s cubic-bezier(.22,.61,.36,1);
 }
 
-.home__cta:hover {
+.home_cta:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 } 

@@ -11,10 +11,12 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(true);
   return (
     <div className={cx('layout', { 'sidebar-closed': !open })}>
-      <Sidebar isOpen={open} onToggle={() => setOpen(!open)}/>
-      <main className={cx('layout__main')}>
-        <div className={cx('layout__wrap')}>{children}</div>
-      </main>
+      <Sidebar isOpen={open} onToggle={() => setOpen(!open)} />
+      <div style={{ width: '100%', padding: '1.5rem', display: 'flex' }}>
+        <main className={cx('layout_main')}>
+          <div className={cx('layout_wrap')}>{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

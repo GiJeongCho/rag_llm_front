@@ -12,27 +12,27 @@
   transition: width 0.45s cubic-bezier(.22,.61,.36,1);
   will-change: width;
 
-  &__open   { width: 16rem; }
-  &__closed { width: 4rem;  }
+  &_open   { width: 16rem; }
+  &_closed { width: 4rem;  }
 
-  &__head {
+  &_head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
     transition: all 0.3s ease;
   }
-  &__closed .sidebar__head {
+  &_closed .sidebar_head {
     justify-content: center;
     flex-direction: column;
   }
-  &__logo_box {
+  &_logo_box {
     position: relative;
     height: 2rem;
     overflow: hidden;
     transition: width 0.45s cubic-bezier(.22,.61,.36,1);
-    &__open { width: 8rem; }
-    &__closed { width: 2rem; }
+    &_open { width: 8rem; }
+    &_closed { width: 2rem; }
     img {
       position: absolute;
       inset: 0;
@@ -41,13 +41,13 @@
       object-fit: contain;
       transition: opacity 0.3s ease;
     }
-    .logo__full { opacity: 1; }
-    .logo__small { opacity: 0; }
+    .logo_full { opacity: 1; }
+    .logo_small { opacity: 0; }
   }
-  &__closed .logo__full { opacity: 0; }
-  &__closed .logo__small { opacity: 1; }
+  &_closed .logo_full { opacity: 0; }
+  &_closed .logo_small { opacity: 1; }
 
-  &__search {
+  &_search {
     overflow: hidden;
     transition: max-height 0.35s ease, opacity 0.25s ease;
     display: flex;
@@ -56,10 +56,10 @@
     padding: .5rem;
     padding-top: 2rem;
   }
-  &__open .sidebar__search { max-height: 12rem; opacity: 1; overflow: visible; }
-  &__closed .sidebar__search { max-height: 0; opacity: 0; overflow: hidden; }
+  &_open .sidebar_search { max-height: 12rem; opacity: 1; overflow: visible; }
+  &_closed .sidebar_search { max-height: 0; opacity: 0; overflow: hidden; }
   
-  &__nav {
+  &_nav {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -69,7 +69,7 @@
 
   }
 
-  &__item {
+  &_item {
     justify-content: flex-start;
     display: flex;
     align-items: center;
@@ -80,7 +80,7 @@
     text-decoration: none;
   }
 
-  &__closed .sidebar__item {
+  &_closed .sidebar_item {
     justify-content: center;
     padding-left: 0;
     padding-right: 0;
@@ -88,32 +88,32 @@
 
 
   /* 아이콘 크기/정렬 보조 (선택) */
-  &__item > img {
+  &_item > img {
     display: block;
     width: 16px;
     height: 16px;
     flex: 0 0 auto;
   }
-  &__item:hover { color: var(--color-foreground); font-weight: var(--font-weight-semibold); }
-  &__item.active { color: var(--color-foreground); font-weight: var(--font-weight-semibold); }
-  &__label_wrap { overflow: hidden; transition: max-width 0.45s cubic-bezier(.22,.61,.36,1), margin 0.45s cubic-bezier(.22,.61,.36,1); }
-  &__open .sidebar__label_wrap { max-width: 10rem; margin-left: 0.25rem; }
-  &__closed .sidebar__label_wrap { max-width: 0; margin-left: 0; }
+  &_item:hover { color: var(--color-foreground); font-weight: var(--font-weight-semibold); }
+  &_item.active { color: var(--color-foreground); font-weight: var(--font-weight-semibold); }
+  &_label_wrap { overflow: hidden; transition: max-width 0.45s cubic-bezier(.22,.61,.36,1), margin 0.45s cubic-bezier(.22,.61,.36,1); }
+  &_open .sidebar_label_wrap { max-width: 10rem; margin-left: 0.25rem; }
+  &_closed .sidebar_label_wrap { max-width: 0; margin-left: 0; }
 
-  &__label {
+  &_label {
     white-space: nowrap;
     display: inline-block;
     transition: opacity 0.3s ease, transform 0.3s ease;
   }
-  &__open .sidebar__label { opacity: 1; transform: none; }
-  &__closed .sidebar__label { opacity: 0; transform: translateX(-4px); }
+  &_open .sidebar_label { opacity: 1; transform: none; }
+  &_closed .sidebar_label { opacity: 0; transform: translateX(-4px); }
 
 
 
 }
 
 
-.input__primary {
+.input_primary {
   border: 1px solid var(--color-border);
   background-color: #fff;
   border-radius: var(--radius);
@@ -121,7 +121,7 @@
   color: var(--color-muted-foreground);
 }
 
-.btn__primary_border {
+.btn_primary_border {
   color: var(--color-primary);
   padding: 0.4rem 1.5rem;
   border: 2px solid var(--color-primary);
@@ -130,7 +130,7 @@
   background: #fff;
   transition: all .3s cubic-bezier(.22,.61,.36,1);
 }
-.btn__primary_border:hover {
+.btn_primary_border:hover {
   background-color: #F9F4FF;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(107, 36, 134, 0.3);
