@@ -1,14 +1,16 @@
 import {
-  isRouteErrorResponse,
   Links,
   Meta,
   Outlet,
   Scripts,
   ScrollRestoration,
 } from "react-router";
-import type { Route } from "./+types/root";
+
 import "./styles/index.scss";
-import AppLayout from "./shared/ui/Layout";
+import AppLayout from "./shared/ui/Layout/Layout";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -29,10 +31,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const [queryClient] = useState(() => new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 1000 * 60 * 5, // 5분
+        retry: 1,
+        refetchOnWindowFocus: false,
+      },
+    },
+  }));
+
   return (
-    <AppLayout>
-      <Outlet />
-    </AppLayout>
+    <QueryClientProvider client={queryClient}>
+      <AppLayout>
+        <Outlet />
+      </AppLayout>
+    </QueryClientProvider>
   );
 }
 

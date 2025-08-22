@@ -5,8 +5,7 @@
   --content-max: 1200px;  /* max width for main content */
   --content-pad: 1.5rem;  /* horizontal padding for content */
 
-  &--sidebar-open  { --sidebar-w: 16rem; }
-  &--sidebar-closed{ --sidebar-w: 4rem;  }
+  &.sidebar-closed{ --sidebar-w: 4rem;  }
 
   position: relative;
   min-height: 100dvh;
