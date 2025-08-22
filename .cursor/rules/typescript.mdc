@@ -36,6 +36,18 @@ alwaysApply: true
 │  │  ├─ lib/             # env.ts, zod.ts, format.ts
 │  │  ├─ hooks/           # useDebounce, useToast 등
 │  │  └─ ui/              # Button, Modal 등 공용 UI
+│  │     ├─ Layout/
+│  │     │  ├─ Layout.tsx
+│  │     │  └─ Layout.module.scss
+│  │     ├─ Sidebar/
+│  │     │  ├─ Sidebar.tsx
+│  │     │  ├─ Sidebar.module.scss
+│  │     │  └─ WorkspacesContent/
+│  │     │     ├─ WorkspacesContent.tsx
+│  │     │     └─ WorkspacesContent.module.scss
+│  │     └─ Button/
+│  │        ├─ Button.tsx
+│  │        └─ Button.module.scss
 │  ├─ styles/             # globals.css
 │  ├─ root.tsx
 │  ├─ entry.server.tsx
@@ -47,7 +59,7 @@ alwaysApply: true
 ├─ package.json
 ├─ tsconfig.json
 └─ vite.config.ts
-  ```
+```
 
 ## Overall rules
 - 라우트는 얇게: URL 매핑과 loader/action/meta만 담당.
@@ -149,37 +161,74 @@ alwaysApply: true
 - 스타일 임포트는 항상 기본 임포트로 받아 styles 식별자를 사용한다.
 - 라우트는 얇게 유지하고, 재사용 UI는 app/shared/ui/, 도메인 전용 UI는 app/features/<feature>/ui/에 둔다.
 - 전역 스타일은 app/styles/index.scss에서만 관리하며, 컴포넌트 스타일은 반드시 모듈(SCSS Modules)로 스코프한다.
+
+## 컴포넌트 분리 시 스타일 처리 규칙
+### 독립성 원칙
+- 분리된 컴포넌트는 반드시 자체 `.module.scss` 파일을 가져야 함
+- 부모 컴포넌트의 스타일 클래스에 직접 의존하지 않음
+- `classNames.bind(styles)`로 자체 스타일만 사용
+
+### 스타일 추출 및 리팩토링 방법
+- 부모에서 사용하던 관련 스타일을 모두 식별하여 복사
+- 도메인에 맞는 의미있는 클래스명으로 변경 (예: `sidebar__item` → `workspace_item`)
+- 불필요한 중첩을 줄이고 명확한 네이밍 사용
+- 분리 후 부모 컴포넌트에서 더 이상 사용하지 않는 스타일 제거
+
+### 상태 전달 패턴
+- 부모의 상태는 props로 전달 (`isCollapsed`, `isSelected`, `isActive` 등)
+- 자식에서 조건부 클래스로 스타일 제어
+```tsx
+className={cx({
+  component_name: true,
+  collapsed: isCollapsed,
+  active: isSelected
+})}
+```
+
+### 전환 애니메이션 유지
+- 기존 전환 효과는 새 컴포넌트에서도 동일하게 유지
+- `transition`, `will-change` 속성 보존
+- 접힘/펼침 애니메이션은 `max-width`, `opacity`, `transform` 조합 사용
+
 ## 네이밍/스코프
 - BEM 컨벤션을 따른다: 블록(.card), 엘리먼트(.card__title), 모디파이어(.card--selected).
 - 중첩은 최대 3단계까지만 허용한다.
 - 태그/ID 선택자, 전역 선택자 사용을 지양한다. 불가피한 전역 스타일은 전역 파일에서만 정의한다.
 - 다른 모듈의 클래스에 의존하거나 오버라이드하지 않는다.
+
 ## 사용 패턴
 - 클래스 결합은 유틸 함수(예: clsx/classnames)로 합치고, 조건부 스타일은 모디파이어 클래스로 표현한다.
 - 모든 컴포넌트는 className prop을 지원해 외부에서 스타일을 얹을 수 있게 한다.
 - 테스트에서는 클래스명에 의존하지 않는다(해시 처리됨). 테스트 식별은 data-testid 등 접근성/데이터 속성을 사용한다.
+
 ## 토큰/테마
 - 색상, 간격, 타이포, 라운드 값 등 디자인 토큰은 _variables.scss에만 정의하고, 컴포넌트에서는 토큰만 사용한다.
 - 가능한 경우 CSS 변수로 노출해 런타임 스위칭(다크모드/테마)을 대비한다.
 - 새로운 값이 필요하면 반드시 토큰에 추가한 뒤 사용한다(컴포넌트에 하드코딩 금지).
+
 ## 반응형/유틸
 - 공통 브레이크포인트(예: md, lg)는 믹스인으로 제공하고 일관되게 사용한다.
 - 레이아웃 보정·접기/펼치기 등 반복 패턴은 전역 유틸 클래스나 믹스인으로 만든다.
+
 ## 전환/애니메이션 가이드
 - 기본 전환 시간과 이징은 0.45s, cubic-bezier(.22,.61,.36,1)을 사용한다.
 - 성능 최적화를 위해 width/margin-left 등 레이아웃 변화에는 will-change를 병행한다.
-- 접힘/펼침은 “DOM을 언마운트하지 않고” 다음 조합으로 부드럽게 처리한다:
+- 접힘/펼침은 "DOM을 언마운트하지 않고" 다음 조합으로 부드럽게 처리한다:
     - 컨테이너: width 또는 max-width 전환 + overflow hidden
     - 라벨/텍스트: opacity + translateX
     - 로고 교체: 두 이미지를 겹쳐 opacity로 교차 페이드
 - 포커스/호버와 전환이 충돌하지 않도록 상태 우선순위를 정한다(호버 < 활성 < 포커스).
+
 ## 디렉토리 구조
 - 컴포넌트 단위 폴더에 모듈 SCSS를 배치한다: Component.tsx, Component.module.scss.
+- 하위 컴포넌트는 상위 컴포넌트 폴더 내에 별도 폴더로 구성한다.
 - 전역 SCSS는 app/styles/에 토큰, 리셋, 믹스인, 전역 레이아웃, 전역 유틸을 나눠 관리한다.
 - 전역 스타일 엔트리는 root에서 한 번만 임포트한다.
+
 ## 타입/빌드
 - SCSS 모듈 타입 선언을 프로젝트에 한 번 추가한다(예: *.module.scss가 객체를 기본 내보내도록).
 - 필요 시 빌드 설정에서 CSS Modules 카멜케이스 전략을 설정하고, 팀이 합의한 클래스 표기법을 유지한다.
+
 ## PR 체크리스트
 - 컴포넌트에 대응하는 *.module.scss가 존재하는가?
 - 전역 값은 토큰을 사용했는가(하드코딩 금지)?
@@ -187,3 +236,20 @@ alwaysApply: true
 - 접힘/펼침, 레이아웃 이동 등 전환이 위 가이드(시간/이징/방법)를 따르는가?
 - className 전달로 확장 가능하게 설계했는가?
 - 테스트가 클래스명에 의존하지 않는가?
+- 컴포넌트 분리 시 독립적인 스타일 모듈을 생성했는가?
+- 부모 컴포넌트의 불필요한 스타일을 제거했는가?
+- 상태 전달이 props로 명확하게 이루어지는가?
+```
+
+## 📋 주요 추가/수정 내용 요약
+
+### ✅ 추가된 내용:
+1. **컴포넌트 분리 시 스타일 처리 규칙** 전체 섹션
+2. **디렉토리 구조**에 하위 컴포넌트 폴더 구조 예시
+3. **PR 체크리스트**에 컴포넌트 분리 관련 항목들
+
+### ✅ 수정된 내용:
+1. **Directories Architecture**에 하위 컴포넌트 폴더 구조 예시 추가
+2. **PR 체크리스트**에 오늘 작업 관련 검증 항목 추가
+
+이렇게 하면 앞으로 컴포넌트를 분리할 때 일관된 패턴을 따를 수 있고, 스타일 의존성 문제도 미리 방지할 수 있습니다!
