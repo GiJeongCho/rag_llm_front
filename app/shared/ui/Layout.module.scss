@@ -1,0 +1,32 @@
+.layout {
+  /* runtime variables */
+  --sidebar-gap: 1.25rem; /* matches Sidebar margin-left */
+  --sidebar-w: 16rem;     /* default open width */
+  --content-max: 1200px;  /* max width for main content */
+  --content-pad: 1.5rem;  /* horizontal padding for content */
+
+  &--sidebar-open  { --sidebar-w: 16rem; }
+  &--sidebar-closed{ --sidebar-w: 4rem;  }
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+
+  &__main {
+    display: block;
+    min-height: 100dvh;
+    width: calc(100% - (var(--sidebar-w) + var(--sidebar-gap)));
+    margin-left: calc(var(--sidebar-w) + var(--sidebar-gap));
+    transition: margin-left .45s cubic-bezier(.22,.61,.36,1),
+                width .45s cubic-bezier(.22,.61,.36,1);
+    will-change: margin-left, width;
+  }
+
+  &__wrap {
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding-left: var(--content-pad);
+    padding-right: var(--content-pad);
+    width: 100%;
+  }
+}

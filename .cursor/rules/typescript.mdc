@@ -1,0 +1,189 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 전체 개요
+- routes는 얇게, 실제 비즈니스/UI 로직은 features에 응집.
+- 공통 요소는 shared로 모아 재사용.
+- 서버에서만 필요한 코드와 브라우저 코드를 명확히 분리.
+- 모든 요소는 스타일 전역변수 사용 해야함
+
+## Directories Architecture
+```
+.
+├─ public/
+├─ app/
+│  ├─ routes/
+│  │  ├─ (public)/
+│  │  │  ├─ _layout.tsx
+│  │  │  └─ index.tsx
+│  │  └─ (app)/
+│  │     ├─ _layout.tsx
+│  │     ├─ dashboard.tsx
+│  │     └─ workspaces.$id.tsx
+│  ├─ features/
+│  │  ├─ auth/
+│  │  │  ├─ model/        # types.ts, schema.ts (zod 등)
+│  │  │  ├─ server/       # queries.server.ts, mutations.server.ts
+│  │  │  └─ ui/           # LoginForm.tsx 등
+│  │  └─ workspace/
+│  │     ├─ model/
+│  │     ├─ server/
+│  │     └─ ui/
+│  ├─ shared/
+│  │  ├─ api/             # client.server.ts, client.browser.ts, endpoints.ts
+│  │  ├─ lib/             # env.ts, zod.ts, format.ts
+│  │  ├─ hooks/           # useDebounce, useToast 등
+│  │  └─ ui/              # Button, Modal 등 공용 UI
+│  ├─ styles/             # globals.css
+│  ├─ root.tsx
+│  ├─ entry.server.tsx
+│  └─ entry.client.tsx
+├─ tests/                 # 유닛/컴포넌트 테스트
+├─ e2e/                   # e2e(선택: Playwright/Cypress)
+├─ .github/workflows/     # CI(선택)
+├─ .env.example
+├─ package.json
+├─ tsconfig.json
+└─ vite.config.ts
+  ```
+
+## Overall rules
+- 라우트는 얇게: URL 매핑과 loader/action/meta만 담당.
+- 기능 응집: 도메인별 코드는 `app/features/<feature>`에 타입·검증·서버·UI를 함께 둠.
+- 공통 레이어 분리: 범용 UI/훅/유틸/API 래퍼는 `app/shared/*`.
+- 서버/클라이언트 분리: 서버 전용 파일은 `.server.ts`(x) 접미사 사용.
+
+## Root
+- `public/`: 정적 자산(이미지, 폰트, favicon). 빌드 시 그대로 서빙.
+- `package.json`: 스크립트, 의존성.
+- `tsconfig.json`: TS 설정. 경로 별칭 `~/*` → `app/*` 권장.
+- `vite.config.ts`: 번들/개발 서버 설정. 필요 시 백엔드 프록시, 경로 별칭.
+- `.env.example`: 필요한 환경변수 템플릿(예: BACKEND_URL=).
+- `.github/workflows/`: CI 파이프라인(yarn/pnpm install, lint, test, build).
+- `tests/`: 유닛/컴포넌트 테스트. Testing Library, Vitest/Jest 구성.
+- `e2e/`: E2E 테스트(Playwright/Cypress). 시나리오/픽스처/로그인 헬퍼 등.
+
+## `app/` 루트 파일
+- `root.tsx`
+    - 전역 레이아웃, <Links/>, <Meta/>, <Scripts/>, 에러 경계.
+    - 전역 상태/테마 프로바이더 주입 위치.
+- `entry.server.tsx`
+    - SSR 엔트리. 헤더/쿠키 전달, 스트리밍 렌더 설정.
+- `entry.client.tsx`
+    - 클라이언트 하이드레이션 엔트리.
+- `styles/`
+    - 전역 스타일(`index.scss`), 스타일 초기화
+
+## `app/routes/` (얇은 라우트 레이어)
+- 역할
+    - URL ↔ 화면 매핑.
+    - 데이터 로딩/작성은 각각 `loader`/`action`에서 호출만 하고, 실제 로직은 feature의 `server`로 위임.
+    - 레이아웃/메타 정의.
+- 그룹 폴더
+    - "`(public)/`": 인증 불필요 영역(랜딩/로그인).
+    - "`(app)/`": 인증 필요한 앱 내부 화면.
+    - 각 그룹의 공통 레이아웃은 `_layout.tsx`.
+- 리소스 라우트(옵션)
+    - 데이터/파일만 응답하는 라우트(예: `api.health.ts`). 페이지 UI 없음.
+- 간단 흐름 예시:
+    - `app/routes/(app)/workspaces.$id.tsx` → `features/workspace/server/queries.server.ts.detailLoader()` 호출 → `shared/api/*`로 백엔드 호출 → `json()`으로 응답 → `features/workspace/ui/WorkspaceView` 렌더.
+
+## `app/features/` (도메인 기능 응집 레이어)
+- 공통 규칙
+    - 외부 공개 표면은 `index.ts`에서 재노출. 라우트는 이 공개 API만 import.
+    - 다른 feature의 내부 구현에 직접 의존하지 않음(사이클 방지).
+    - 서버 전용 로직 파일명은 `.server.ts`로 지정.
+- `<feature>/model/`
+    - types.ts: 도메인 타입/열거형/상수.
+    - schema.ts: zod 등으로 입력/응답 검증 스키마. 타입을 이 스키마에서 추론해 일관 유지.
+- `<feature>/server/`
+    - `queries.server.ts`: 조회/SSR 로딩 로직. Remix loader에서 호출.
+    - `mutations.server.ts`: 생성/수정/삭제 로직. Remix action에서 호출.
+    - 공통 처리: 세션/쿠키 전파, 권한 검사, 오류 매핑(필요 시 throw new Response).
+- `<feature>/ui/`
+    - 페이지 뷰/도메인 전용 컴포넌트.
+    - 공용화 가치가 생기면 `shared/ui`로 승격.
+- 예:
+    - `auth`는 로그인/로그아웃, 세션 검증 스키마와 서버 호출, LoginForm UI를 포함.
+    - `workspace`는 워크스페이스 목록/상세/수정에 필요한 스키마, 서버 로직, 뷰 컴포넌트를 포함.
+
+## `app/shared/` (크로스-피처 공통 레이어)
+- `api/`
+    - `client.server.ts`: 서버 전용 fetch 래퍼. `request`에서 쿠키를 가져와 헤더에 주입, `process.env.BACKEND_URL` 기반 baseURL. 에러/타임아웃/리트라이 정책 일원화.
+    - `client.browser.ts`: 브라우저 전용 요청(필요 시). 대개 BFF 패턴이라 서버 래퍼 중심 권장.
+    - `endpoints.ts`: 백엔드 경로 생성기. 하드코딩 URL 분산 방지.
+- `lib/`
+    - `env.ts`: 환경변수 접근을 타입 안전하게 래핑(존재 검증, 기본값).
+    - `zod.ts`: 공통 스키마 헬퍼(에러 메시지, 날짜 파서 등).
+    - `format.ts`: 날짜/숫자/문자열 포매팅, 정렬/필터 유틸.
+- `hooks/`
+    - 범용 훅: `useDebounce`, `useLocalStorage`, `useMediaQuery`, `useToast` 등.
+- `ui/`
+    - 디자인 시스템/원자 컴포넌트: `Button`, `Input`, `Modal`, `Spinner` 등.
+    - A11y 고려된 컴포넌트. 테마 토큰 일관 적용.
+
+## 설계 수칙(강력 추천)
+- 의존 규칙
+    - `routes → features`(server/ui) → `shared`. 역참조 금지.
+    - shared는 어떤 feature에도 의존하지 않음.
+    - feature 간 직접 참조는 공개 API(`features/<feature>/index.ts`)만 허용.
+- 타입/검증
+    - 네트워크 경계(폼/응답)는 반드시 zod로 파싱 → 신뢰 가능한 타입만 내부로 전달.
+    - 오류 처리
+    - 서버 로직에서 상태코드로 매핑해 ```throw new Response(JSON.stringify(...), { status })```.
+    - UI는 캐치 경계`/useRouteError`로 사용자 친화적 메시지 표시.
+- 성능
+    - SSR에서 필요한 데이터만 로드, 클라이언트 전환 시 경량 refetch.
+    - 큰 리스트는 가상화/무한스크롤 고려.
+- 접미사
+    - 서버 전용: `.server.ts(x)`, 브라우저 전용이 필요하면 `.client.ts(x)`.
+- 경로 별칭
+    - `~/*`로 `app/*` 참조. 예: ```import { WorkspaceView } from "~/features/workspace/ui/WorkspaceView"```.
+
+
+# SASS/SCSS 규칙
+## 기본 원칙
+- 각 컴포넌트는 동일한 이름의 SCSS 모듈 파일을 1:1로 가진다. 예: Component.tsx ↔ Component.module.scss.
+- 스타일 임포트는 항상 기본 임포트로 받아 styles 식별자를 사용한다.
+- 라우트는 얇게 유지하고, 재사용 UI는 app/shared/ui/, 도메인 전용 UI는 app/features/<feature>/ui/에 둔다.
+- 전역 스타일은 app/styles/index.scss에서만 관리하며, 컴포넌트 스타일은 반드시 모듈(SCSS Modules)로 스코프한다.
+## 네이밍/스코프
+- BEM 컨벤션을 따른다: 블록(.card), 엘리먼트(.card__title), 모디파이어(.card--selected).
+- 중첩은 최대 3단계까지만 허용한다.
+- 태그/ID 선택자, 전역 선택자 사용을 지양한다. 불가피한 전역 스타일은 전역 파일에서만 정의한다.
+- 다른 모듈의 클래스에 의존하거나 오버라이드하지 않는다.
+## 사용 패턴
+- 클래스 결합은 유틸 함수(예: clsx/classnames)로 합치고, 조건부 스타일은 모디파이어 클래스로 표현한다.
+- 모든 컴포넌트는 className prop을 지원해 외부에서 스타일을 얹을 수 있게 한다.
+- 테스트에서는 클래스명에 의존하지 않는다(해시 처리됨). 테스트 식별은 data-testid 등 접근성/데이터 속성을 사용한다.
+## 토큰/테마
+- 색상, 간격, 타이포, 라운드 값 등 디자인 토큰은 _variables.scss에만 정의하고, 컴포넌트에서는 토큰만 사용한다.
+- 가능한 경우 CSS 변수로 노출해 런타임 스위칭(다크모드/테마)을 대비한다.
+- 새로운 값이 필요하면 반드시 토큰에 추가한 뒤 사용한다(컴포넌트에 하드코딩 금지).
+## 반응형/유틸
+- 공통 브레이크포인트(예: md, lg)는 믹스인으로 제공하고 일관되게 사용한다.
+- 레이아웃 보정·접기/펼치기 등 반복 패턴은 전역 유틸 클래스나 믹스인으로 만든다.
+## 전환/애니메이션 가이드
+- 기본 전환 시간과 이징은 0.45s, cubic-bezier(.22,.61,.36,1)을 사용한다.
+- 성능 최적화를 위해 width/margin-left 등 레이아웃 변화에는 will-change를 병행한다.
+- 접힘/펼침은 “DOM을 언마운트하지 않고” 다음 조합으로 부드럽게 처리한다:
+    - 컨테이너: width 또는 max-width 전환 + overflow hidden
+    - 라벨/텍스트: opacity + translateX
+    - 로고 교체: 두 이미지를 겹쳐 opacity로 교차 페이드
+- 포커스/호버와 전환이 충돌하지 않도록 상태 우선순위를 정한다(호버 < 활성 < 포커스).
+## 디렉토리 구조
+- 컴포넌트 단위 폴더에 모듈 SCSS를 배치한다: Component.tsx, Component.module.scss.
+- 전역 SCSS는 app/styles/에 토큰, 리셋, 믹스인, 전역 레이아웃, 전역 유틸을 나눠 관리한다.
+- 전역 스타일 엔트리는 root에서 한 번만 임포트한다.
+## 타입/빌드
+- SCSS 모듈 타입 선언을 프로젝트에 한 번 추가한다(예: *.module.scss가 객체를 기본 내보내도록).
+- 필요 시 빌드 설정에서 CSS Modules 카멜케이스 전략을 설정하고, 팀이 합의한 클래스 표기법을 유지한다.
+## PR 체크리스트
+- 컴포넌트에 대응하는 *.module.scss가 존재하는가?
+- 전역 값은 토큰을 사용했는가(하드코딩 금지)?
+- 전역 영향(전역 선택자/태그 선택자)이 없는가?
+- 접힘/펼침, 레이아웃 이동 등 전환이 위 가이드(시간/이징/방법)를 따르는가?
+- className 전달로 확장 가능하게 설계했는가?
+- 테스트가 클래스명에 의존하지 않는가?
