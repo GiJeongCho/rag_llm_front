@@ -1,4 +1,5 @@
 $color-primary: #6b0eed;
+$color-primary-hover: #F9F4FF;
 $color-secondary: #e60a50;
 $color-bg: #F5F4F3;
 $color-bg-secondary: #Ffffff;
@@ -10,19 +11,18 @@ $border-color: #C4C4C4;
 $black: #000000;
 $white: #FFFFFF;
 
-$gradient-main: linear-gradient(
-  130deg,
+$gradient-main: linear-gradient(130deg,
   #e60a50 0%,
   #da4ee6 25%,
   #7816e0 54%,
   #105ada 75%,
-  #03439a 100%
-);
+  #03439a 100%);
 $gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
 
 :root {
   /* 색/토큰 */
   --color-primary: #{$color-primary};
+  --color-primary-hover: #{$color-primary-hover};
   --color-secondary: #{$color-secondary};
   --color-background: #{$color-bg};
   --color-background-secondary: #{$color-bg-secondary};
@@ -54,7 +54,9 @@ $gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
 }
 
 /* ===== 글로벌 리셋 / 베이스 ===== */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -76,6 +78,7 @@ body {
   background-color: var(--color-background);
   overflow-x: hidden;
 }
+
 button {
   cursor: pointer;
   font-family: var(--font-sans);
@@ -83,7 +86,12 @@ button {
   line-height: 1.6;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-sans);
   font-weight: var(--font-weight-bold);
   line-height: 1.2;
@@ -96,23 +104,3 @@ p {
   word-break: keep-all;
   line-height: 1.7;
 }
-
-
-
-@media (min-width: 640px) {
-  .container { padding-left: 1.5rem; padding-right: 1.5rem; }
-}
-@media (min-width: 1024px) {
-  .container { padding-left: 2rem; padding-right: 2rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-}
-
-*:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-

@@ -22,12 +22,12 @@ export default function Home() {
   return (
     <>
       <section className={styles.home}>
-        <h1 className={styles.home__title}>CoreIQ</h1>
-        <p className={styles.home__desc}>스타일 가이드가 적용된 PPS-RAG 프론트엔드</p>
+        <h1 className={styles.home_title}>CoreIQ</h1>
+        <p className={styles.home_desc}>스타일 가이드가 적용된 PPS-RAG 프론트엔드</p>
 
         <button
           onClick={() => setCurrentPage("css-variables")}
-          className={styles.home__cta}
+          className={styles.home_cta}
         >
           CSS Variables 보기
         </button>
