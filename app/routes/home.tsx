@@ -6,8 +6,8 @@ import api from "~/shared/api";
 import { useLoaderData } from "react-router";
 export function meta({ }: Route.MetaArgs) {
   return [
-    { title: "CoreIQ - PPS-RAG Frontend" },
-    { name: "description", content: "CoreIQ 스타일 가이드 적용" },
+    { title: "CoreIQ Business" },
+    // { name: "description", content: "CoreIQ 스타일 가이드 적용" },
   ];
 }
 
