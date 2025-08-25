@@ -12,7 +12,7 @@ export function meta({ }: Route.MetaArgs) {
 }
 
 
-export default function Home() {
+const Home = () => {
   const [currentPage, setCurrentPage] = useState("home");
 
   if (currentPage === "css-variables") {
@@ -34,4 +34,6 @@ export default function Home() {
       </section>
     </>
   );
-}
+};
+
+export default Home;

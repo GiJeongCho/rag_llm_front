@@ -1,0 +1,46 @@
+@use "../../../../styles/mixins"as *;
+
+
+.workspace_item {
+  @include list-item(bottom);
+
+  > img {
+    @include icon-size(xs);
+  }
+}
+
+// 사이드바 접힘/펼침을 위한 collapsible-label 믹스인 적용
+.workspace_item {
+  @include collapsible-label;
+  font-size: 0.9rem;
+}
+
+.threads {
+  @include flex-column;
+  @include spacing(padding, lg);
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 0;
+  @include spacing(gap, xs);
+  
+  &_item {
+    @include list-item(all);
+    @include spacing(padding, sm);
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.8rem;
+  }
+}
+
+// 사이드바가 닫혔을 때의 스타일 (부모에서 전달받는 prop으로 제어)
+.collapsed {
+  .workspace_item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .threads_item {
+    display: none;
+  }
+}

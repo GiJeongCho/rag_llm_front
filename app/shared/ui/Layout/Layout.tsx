@@ -7,16 +7,18 @@ import classNames from "classnames/bind";
 
 const cx = classNames.bind(styles);
 
-export default function Layout({ children }: { children: ReactNode }) {
+const Layout = ({ children }: { children: ReactNode }) => {
   const [open, setOpen] = useState(true);
   return (
     <div className={cx('layout', { 'sidebar-closed': !open })}>
       <Sidebar isOpen={open} onToggle={() => setOpen(!open)} />
-      <div style={{ width: '100%', padding: '1.5rem', display: 'flex' }}>
+      <div className={cx('layout_main_wrap')}>
         <main className={cx('layout_main')}>
           <div className={cx('layout_wrap')}>{children}</div>
         </main>
       </div>
     </div>
   );
-}
+};
+
+export default Layout;

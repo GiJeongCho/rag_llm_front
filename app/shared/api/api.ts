@@ -868,7 +868,28 @@ export class Api<
         format: "json",
         ...params,
       }),
+
+    /**
+     * No description
+     *
+     * @tags Workspace Thread
+     * @name GetWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet
+     * @summary 워크스페이스에서 쓰레드채팅 히스토리 조회
+     * @request GET:/v1/workspace/{slug}/thread/{thread_slug}/chats
+     */
+    getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet: (
+      slug: string,
+      threadSlug: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/thread/${threadSlug}/chats`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
   };
+  
   mockCompany = {
     /**
      * @description 가짜 회사 로그인 페이지

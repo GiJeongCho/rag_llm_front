@@ -25,11 +25,11 @@ alwaysApply: true
 │  ├─ features/
 │  │  ├─ auth/
 │  │  │  ├─ model/        # types.ts, schema.ts (zod 등)
-│  │  │  ├─ server/       # queries.server.ts, mutations.server.ts
+│  │  │  ├─ hooks/        # React Query 훅 (클라이언트)
 │  │  │  └─ ui/           # LoginForm.tsx 등
 │  │  └─ workspace/
 │  │     ├─ model/
-│  │     ├─ server/
+│  │     ├─ hooks/
 │  │     └─ ui/
 │  ├─ shared/
 │  │  ├─ api/             # client.server.ts, client.browser.ts, endpoints.ts
@@ -88,6 +88,9 @@ alwaysApply: true
 - `styles/`
     - 전역 스타일(`index.scss`), 스타일 초기화
 
+
+
+
 ## `app/routes/` (얇은 라우트 레이어)
 - 역할
     - URL ↔ 화면 매핑.
@@ -101,6 +104,37 @@ alwaysApply: true
     - 데이터/파일만 응답하는 라우트(예: `api.health.ts`). 페이지 UI 없음.
 - 간단 흐름 예시:
     - `app/routes/(app)/workspaces.$id.tsx` → `features/workspace/server/queries.server.ts.detailLoader()` 호출 → `shared/api/*`로 백엔드 호출 → `json()`으로 응답 → `features/workspace/ui/WorkspaceView` 렌더.
+
+### React Router v7 파일 기반 라우팅 네이밍 규칙
+- **파일명은 PascalCase 사용**: 모든 라우트 파일은 대문자로 시작 (예: `Dashboard.tsx`, `Workspace.tsx`)
+- **URL 파라미터는 `$` 사용**: 동적 경로는 `$파라미터명` 형식 (예: `$slug`, `$id`)
+- **중첩 라우팅은 `.`으로 연결**: 깊은 경로는 점으로 구분 (예: `Workspace.$slug.Thread.$threadSlug.tsx`)
+
+#### 파일명 ↔ URL 매핑 예시:
+파일명 → URL 패턴
+Index.tsx → /
+Dashboard.tsx → /dashboard
+Workspace.$slug.tsx → /workspace/[slug]
+Workspace.$slug.Thread.$threadSlug.tsx → /workspace/[slug]/thread/[threadSlug]
+Users.$id.Settings.tsx → /users/[id]/settings
+
+#### 실제 사용 예시:
+```tsx
+// 파일: app/routes/(app)/Workspace.$slug.Thread.$threadSlug.tsx
+// URL: /workspace/my-workspace/thread/chat-123
+// 파라미터 접근: params.slug, params.threadSlug
+
+export default function ThreadChatPage() {
+  const { slug, threadSlug } = useParams();
+  // slug = "my-workspace"
+  // threadSlug = "chat-123"
+}
+```
+- 리소스 라우트(옵션)
+    - 데이터/파일만 응답하는 라우트(예: `Api.Health.ts`). 페이지 UI 없음.
+- 간단 흐름 예시:
+    - `app/routes/(app)/Workspace.$slug.tsx` → `features/workspace/server/queries.server.ts.detailLoader()` 호출 → `shared/api/*`로 백엔드 호출 → `json()`으로 응답 → `features/workspace/ui/WorkspaceView` 렌더.
+
 
 ## `app/features/` (도메인 기능 응집 레이어)
 - 공통 규칙
@@ -241,15 +275,3 @@ className={cx({
 - 상태 전달이 props로 명확하게 이루어지는가?
 ```
 
-## 📋 주요 추가/수정 내용 요약
-
-### ✅ 추가된 내용:
-1. **컴포넌트 분리 시 스타일 처리 규칙** 전체 섹션
-2. **디렉토리 구조**에 하위 컴포넌트 폴더 구조 예시
-3. **PR 체크리스트**에 컴포넌트 분리 관련 항목들
-
-### ✅ 수정된 내용:
-1. **Directories Architecture**에 하위 컴포넌트 폴더 구조 예시 추가
-2. **PR 체크리스트**에 오늘 작업 관련 검증 항목 추가
-
-이렇게 하면 앞으로 컴포넌트를 분리할 때 일관된 패턴을 따를 수 있고, 스타일 의존성 문제도 미리 방지할 수 있습니다!

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
-import type { Route } from "../+types/home";
+import type { Route } from "../+types/Home";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -11,7 +11,7 @@ export function meta({}: Route.MetaArgs) {
 
 type CSSVariablesProps = { onBack?: () => void };
 
-export default function CSSVariables({ onBack }: CSSVariablesProps) {
+const CSSVariables = ({ onBack }: CSSVariablesProps) => {
   const [showCssVars, setShowCssVars] = useState(false);
   const [cssVars, setCssVars] = useState<Array<{ name: string; value: string }>>([]);
   const [debugInfo, setDebugInfo] = useState<string>("");
@@ -145,4 +145,6 @@ export default function CSSVariables({ onBack }: CSSVariablesProps) {
       )}
     </div>
   );
-}
+};
+
+export default CSSVariables;

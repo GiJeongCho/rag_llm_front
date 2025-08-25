@@ -1,11 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "../api";
 
-const useWorkspacesQuery = () => {
+const useWorkspacesQAQuery = () => {
   return useQuery({
-    queryKey: ['workspaces'],
-    queryFn: () => api.v1.listAllWorkspacesV1WorkspacesGet().then(res => res.data.workspaces),
+    queryKey: ['workspaces-qa'],
+    queryFn: () => api.v1.listAllWorkspacesV1WorkspacesGet().then(res => 
+      res.data.workspaces.filter(workspace => workspace.category === 'qa')),
+  })
+}
+const useWorkspacesDocGenQuery = () => {
+  return useQuery({
+    queryKey: ['workspaces-docgen'],
+    queryFn: () => api.v1.listAllWorkspacesV1WorkspacesGet().then(res => 
+      res.data.workspaces.filter(workspace => workspace.category === 'docgen')),
   })
 }
 
-export default useWorkspacesQuery;
+const useWorkspacesSummaryQuery = () => {
+  return useQuery({
+    queryKey: ['workspaces-docgen'],
+    queryFn: () => api.v1.listAllWorkspacesV1WorkspacesGet().then(res => 
+      res.data.workspaces.filter(workspace => workspace.category === 'summary')),
+  })
+}
+
+export { useWorkspacesQAQuery, useWorkspacesDocGenQuery, useWorkspacesSummaryQuery };

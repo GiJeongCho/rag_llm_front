@@ -3,20 +3,19 @@
 
 .home {
   @include flex-center;
-  width: 100%;
   flex-direction: column;
-  text-align: center;
-  padding: 3rem 1rem;
-  gap: 1rem;
+  width: 100%;
+  
+  @include spacing(padding, xxl);
+  padding-left: 1rem;
+  padding-right: 1rem;
+  @include spacing(gap, lg);
 }
 
 .home_title {
   font-weight: var(--font-weight-bold);
   font-size: clamp(2.5rem, 5vw, 3.5rem);
-  background: var(--gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  @include gradient-text;
 }
 
 .home_desc {
@@ -25,13 +24,8 @@
 }
 
 .home_cta {
-  @include transition;
-  background: var(--color-primary);
-  color: var(--color-background-secondary);
-  padding: 1rem 2rem;
-  border: none;
-  border-radius: var(--radius);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  @include hover-elevate(-1px);
+  @include button-primary;
+  @include spacing(padding, lg);
+  padding-left: 2rem;
+  padding-right: 2rem;
 }

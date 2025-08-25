@@ -9,8 +9,8 @@ import sidebar from "~/../public/sidebar.svg";
 import sidePlus from "~/../public/side-plus.png";
 import styles from "./Sidebar.module.scss";
 import classNames from "classnames/bind";
-import useWorkspacesQuery from "~/shared/hooks/useWorkspacesQuery";
-import WorkspacesContent from "./WorkspacesContent/WorkspacesContent";
+import { useWorkspacesQAQuery } from "~/shared/hooks/useWorkspacesQuery";
+import WorkspacesContent from "./SidebarContents/WorkspacesContent";
 const cx = classNames.bind(styles);
 
 const MenuItems = [
@@ -24,8 +24,8 @@ type SidebarProps = {
   onToggle?: () => void;
 }
 
-export default function Sidebar({ isOpen = true, onToggle }: SidebarProps) {
-  const { data: workspaces } = useWorkspacesQuery()
+const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
+  const { data: workspacesQA } = useWorkspacesQAQuery()
 
   return (
     <aside
@@ -67,9 +67,12 @@ export default function Sidebar({ isOpen = true, onToggle }: SidebarProps) {
           <img src={sidePlus} alt="+" width={16} height={16} /> New workspaces
         </button>
       </div>
+      <nav className={cx('sidebar_workspaces')}>
+      {workspacesQA && <WorkspacesContent workspaces={workspacesQA} isCollapsed={!isOpen} />}
+
+      </nav>
 
       <nav className={cx('sidebar_nav')}>
-        {workspaces && <WorkspacesContent workspaces={workspaces} isCollapsed={!isOpen} />}
         <div>
           {MenuItems.map((item) => (
             <Link
@@ -88,4 +91,6 @@ export default function Sidebar({ isOpen = true, onToggle }: SidebarProps) {
       </nav>
     </aside>
   );
-}
+};
+
+export default Sidebar;
