@@ -1,0 +1,57 @@
+@use "../../../../styles/mixins" as *;
+
+.thread_chats {
+  @include flex-column;
+  height: 100%;
+}
+.header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-primary);
+  background: var(--surface-secondary);
+}
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.list {
+  @include flex-column;
+  flex: 1;
+  overflow-y: auto;
+  @include spacing(padding, md);
+  gap: 12px;
+}
+
+.item {
+  max-width: 72%;
+  @include flex-column;
+  gap: 6px;
+}
+.user {
+  @include flex-end;
+}
+.ai {
+  @include flex-start;
+}
+
+.bubble {
+  @include spacing(padding, sm);
+  border-radius: var(--radius);
+}
+.user .bubble {
+  background: var(--color-gray-300);
+  color: var(--color-background-secondary);
+}
+.ai .bubble {
+  color: var(--text-primary);
+}
+
+.time {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.empty {
+  color: var(--text-secondary);
+}

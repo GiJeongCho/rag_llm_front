@@ -5,7 +5,7 @@ import navRectangle from "~/../public/nav-rectangle.svg";
 import { Link } from "react-router";
 import settingsIcon from "~/../public/workspace-setting.svg";
 import { useState } from "react";
-
+import plusIcon from "~/../public/thread-plus.svg"
 const cx = classNames.bind(styles);
 
 type WorkspacesContentProps = {
@@ -53,12 +53,16 @@ const WorkspacesContent = ({
               {workspace.threads?.map((thread) => (
                 <Link
                 key={thread.id}
-                  to={`/workspace/${workspace.slug}/thread/${thread.thread_slug}`}
+                  to={`/workspace/${workspace.slug}/thread/${thread.thread_slug}/chats`}
                   className={cx("threads_item")}
                 >
                   {thread.name}
                 </Link>
               ))}
+              <div className={cx("threads_new")}>
+                <img src={plusIcon} alt="" />
+                <span className={cx("threads_new_label")}>New Thread</span>
+              </div>
             </div>
           )}
         </div>

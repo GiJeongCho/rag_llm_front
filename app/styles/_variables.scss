@@ -6,6 +6,7 @@ $color-bg-secondary: #Ffffff;
 $color-fg: #222222;
 
 $gray-100: #F5EEEF;
+$gray-300: #ebe9e6;
 $gray-700: #868E9B;
 $border-color: #C4C4C4;
 $black: #000000;
@@ -33,6 +34,10 @@ $gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
   --color-muted-foreground: #6c757d;
   --color-input: #e9ecef;
   --color-border: #{$border-color};
+  --color-gray-100: #{$gray-100};
+  --color-gray-300: #{$gray-300};
+  --color-gray-700: #{$gray-700};
+  --color-white: #{$white};
 
   /* 타이포그래피 */
   --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;

@@ -35,10 +35,10 @@
   }
 
   &_logo_box {
+    @include collapse-width;
     position: relative;
     height: 2rem;
     overflow: hidden;
-    @include collapse-width;
 
     &_open {
       width: 8rem;
@@ -111,7 +111,7 @@
   }
 
   &_item {
-    @include interactive-item;
+    @include sidebar-item;
     font-size: 0.9rem;
     padding-right: 0;
     padding-left: 0;

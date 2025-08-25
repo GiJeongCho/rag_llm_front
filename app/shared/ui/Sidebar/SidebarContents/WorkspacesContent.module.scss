@@ -1,34 +1,51 @@
 @use "../../../../styles/mixins"as *;
 
 
-.workspace_item {
-  @include list-item(bottom);
-
-  > img {
-    @include icon-size(xs);
-  }
-}
-
 // 사이드바 접힘/펼침을 위한 collapsible-label 믹스인 적용
 .workspace_item {
   @include collapsible-label;
+  @include list-item(bottom);
   font-size: 0.9rem;
+  > img{
+    @include icon-size(xs);
+  }
+  
 }
 
 .threads {
   @include flex-column;
-  @include spacing(padding, lg);
+  @include spacing(padding, sm);
   padding-top: 0;
-  padding-bottom: 0;
   padding-right: 0;
   @include spacing(gap, xs);
+  gap: 0.5rem;
   
   &_item {
     @include list-item(all);
     @include spacing(padding, sm);
+    @include sidebar-item;
     padding-top: 0.3rem;
     padding-bottom: 0.3rem;
     font-size: 0.8rem;
+  }
+}
+
+.threads_new {
+  @include flex-start;
+  @include sidebar-item;
+  font-size: 0.8rem;
+  > img {
+    @include icon-size(lg);
+  }
+  &_label {
+    max-width: 100%;
+    font-weight: 500;
+    font-size: 0.8rem;
+  }
+
+
+  &:hover {
+    background-color: var(--color-primary-light);
   }
 }
 

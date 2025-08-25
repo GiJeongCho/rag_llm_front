@@ -14,3 +14,4 @@ const useWorkspaceChatQuery = (slug: string, threadSlug: string) => {
     enabled: !!slug && !!threadSlug,
   });
 };
+export default useWorkspaceChatQuery;

@@ -28,6 +28,11 @@
     justify-content: start;
     align-items: center;
 }
+@mixin flex-end {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+}
 
 @mixin flex-row {
     display: flex;
@@ -213,7 +218,7 @@
 }
 
 // 13. 인터랙티브 아이템 (클릭 가능한 요소들)
-@mixin interactive-item($padding-style: balanced) {
+@mixin sidebar-item($padding-style: balanced) {
     @include flex-start;
     @include form-padding($padding-style);
     color: var(--color-muted-foreground);
@@ -226,11 +231,12 @@
         color: var(--color-foreground);
         font-weight: var(--font-weight-semibold);
     }
-    
-    &.active {
+  
+    &.active, &.selected {
         color: var(--color-foreground);
         font-weight: var(--font-weight-semibold);
-    }
+        border-bottom: 1.5px solid var(--color-foreground);
+      }
 }
 
 // 14. 사이드바 라벨 접힘/펼침 스타일
@@ -333,7 +339,7 @@
 
 // 17. 리스트 아이템 (워크스페이스, 스레드 등)
 @mixin list-item($border-style: bottom, $padding-style: balanced) {
-    @include interactive-item($padding-style);
+    @include sidebar-item($padding-style);
     
     @if $border-style == bottom {
         border-bottom: 1px solid var(--color-border);

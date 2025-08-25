@@ -1,13 +1,25 @@
 import { useMutation } from "@tanstack/react-query";
 import api from "~/shared/api";
+import type { StreamChatRequestType } from "~/shared/api/api";
 
-const useStreamChatMutation = () => {
+type Params = {
+    slug: string;
+    threadSlug: string;
+    category?: "qa";
+  };
+
+  export function useStreamChatMutation({ slug, threadSlug, category = "qa" }: Params) {
     return useMutation({
-        mutationKey: ["stream-chat"],
-        mutationFn: () => 
-            api.v1.streamChatQaEndpointV1WorkspaceSlugThreadThreadSlugStreamChatPost().then(res => 
-                res.data.workspace.filter(workspace => workspace.category ==="qa")
-            )
-    
-  });
-}
+      mutationKey: ["stream-chat", slug, threadSlug, category],
+      mutationFn: async (data: StreamChatRequestType) => {
+        const res =
+          await api.v1.streamChatQaEndpointV1WorkspaceSlugThreadThreadSlugStreamChatPost(
+            slug,
+            threadSlug,
+            { category },
+            data
+          );
+        return res.data;
+      },
+    });
+  }
