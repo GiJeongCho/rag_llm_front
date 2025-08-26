@@ -9,7 +9,6 @@ const cx = classNames.bind(styles);
 const MenuItems = [
   { name: "텍스트 요약", path: "/text-summary", icon: "/nav-summary.svg" },
   { name: "문서 생성", path: "/document-search", icon: "/nav-docgen.svg" },
-  { name: "관리자", path: "/settings", icon: "/nav-admin.svg" },
 ];
 
 type SidebarProps = {
@@ -61,8 +60,7 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
         </button>
       </div>
       <nav className={cx('sidebar_workspaces')}>
-      {workspacesQA && <WorkspacesContent workspaces={workspacesQA} isCollapsed={!isOpen} />}
-
+        {workspacesQA && <WorkspacesContent workspaces={workspacesQA} isCollapsed={!isOpen} />}
       </nav>
 
       <nav className={cx('sidebar_nav')}>
@@ -74,13 +72,24 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
               className={cx('sidebar_item')}
               title={item.name}
             >
-              <img src={item.icon} alt="" width={12} />
+              <img src={item.icon} alt="" />
               <span className={cx('sidebar_label_wrap')}>
                 <span className={cx('sidebar_label')}>{item.name}</span>
               </span>
             </Link>
           ))}
         </div>
+
+        <Link
+          key="admin"
+          to="/settings"
+          className={cx('sidebar_item')}
+        >
+          <img src="/nav-admin.svg" alt="" />
+          <span className={cx('sidebar_label_wrap')}>
+            <span className={cx('sidebar_label')}>관리자</span>
+          </span>
+        </Link>
       </nav>
     </aside>
   );

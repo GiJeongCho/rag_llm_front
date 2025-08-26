@@ -12,10 +12,8 @@
   overflow: hidden;
   background: transparent;
   @include collapse-width;
+  width: 16rem;
 
-  &_open {
-    width: 16rem;
-  }
 
   &_closed {
     width: 4rem;
@@ -23,9 +21,16 @@
 
   &_head {
     @include flex-between-start;
-    flex-shrink: 0; /* 헤더 영역은 고정 크기 유지 */
+
+    flex-shrink: 0;
+    /* 헤더 영역은 고정 크기 유지 */
     @include spacing(gap, sm);
     @include transition(all 0.3s ease);
+  }
+
+  &_toggle {
+    align-items: center;
+    justify-content: center;
   }
 
   &_closed .sidebar_head {
@@ -39,10 +44,7 @@
     position: relative;
     height: 2rem;
     overflow: hidden;
-
-    &_open {
-      width: 8rem;
-    }
+    width: 8rem;
 
     &_closed {
       width: 2rem;
@@ -54,7 +56,8 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      @include transition(opacity 0.3s ease);
+      padding: 0;
+      @include transition(opacity 0.2s ease);
     }
 
     .logo_full {
@@ -63,6 +66,7 @@
 
     .logo_small {
       opacity: 0;
+      padding: 0;
     }
   }
 
@@ -76,16 +80,14 @@
 
   &_search {
     @include flex-column;
-    flex-shrink: 0; /* 검색 영역은 고정 크기 유지 */
+    flex-shrink: 0;
+    /* 검색 영역은 고정 크기 유지 */
     overflow: hidden;
     @include collapse-max-height;
     @include spacing(gap, sm);
     @include spacing(padding, xl);
     padding-right: 0;
     padding-left: 0;
-  }
-
-  &_open .sidebar_search {
     opacity: 1;
     overflow: visible;
   }
@@ -97,17 +99,20 @@
   }
 
   &_workspaces {
-    flex: 1; /* 남은 공간을 모두 차지 */
-    overflow-y: auto; /* 내용이 많을 때 스크롤 */
+    flex: 1;
+    /* 남은 공간을 모두 차지 */
+    overflow-y: auto;
+    /* 내용이 많을 때 스크롤 */
     @include flex-column;
     @include spacing(gap, md);
     padding-bottom: 0;
   }
 
   &_nav {
-    flex-shrink: 0; /* 하단 네비게이션은 고정 크기 유지 */
+    flex-shrink: 0;
+    /* 하단 네비게이션은 고정 크기 유지 */
     @include flex-column;
-    @include spacing(gap, md);
+    @include spacing(gap, xxl);
   }
 
   &_item {
@@ -116,7 +121,7 @@
     padding-right: 0;
     padding-left: 0;
 
-    > img {
+    >img {
       @include icon-size(md);
     }
   }
@@ -132,11 +137,6 @@
     @include transition(max-width 0.45s, margin 0.45s);
   }
 
-  &_open .sidebar_label_wrap {
-    max-width: 10rem;
-    margin-left: 0.25rem;
-  }
-
   &_closed .sidebar_label_wrap {
     max-width: 0;
     margin-left: 0;
@@ -148,15 +148,12 @@
     @include transition(opacity 0.3s ease, transform 0.3s ease);
   }
 
-  &_open .sidebar_label {
-    opacity: 1;
-    transform: none;
-  }
 
   &_closed .sidebar_label {
     opacity: 0;
     transform: translateX(-4px);
   }
+
 }
 
 // 컴포넌트 레벨 유틸리티 클래스들
