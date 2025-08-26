@@ -7,7 +7,7 @@ type WorkspaceChatMessage = {
     content?: string;
     role?: "user" | "assistant" | string;
     isUser?: boolean;
-    createdAt?: string;
+    sentAt?: string;
 }
 
 type Props = {
@@ -30,8 +30,8 @@ const QAThreadChat = ({ chats, threadTitle }: Props) => {
                             <li key={key} className={cx("item", fromUser ? "user" : "ai")}>
                                 <div className={cx("bubble")}>{msg.content ?? ""}</div>
                                 <div className={cx("time")}>
-                                    {msg.createdAt
-                                        ? new Date(msg.createdAt).toLocaleTimeString()
+                                    {msg.sentAt
+                                        ? new Date(msg.sentAt).toLocaleTimeString()
                                         : ""}
                                 </div>
                             </li>
