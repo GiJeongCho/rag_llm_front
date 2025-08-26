@@ -1,12 +1,5 @@
 // app/shared/ui/Sidebar.tsx
 import { Link } from "react-router";
-import coreIQLogo from "~/../public/coreiq-logo-light.svg";
-import logoSmall from "~/../public/logo.png";
-import navAdmin from "~/../public/nav-admin.svg";
-import navSummary from "~/../public/nav-summary.svg";
-import navDocGen from "~/../public/nav-docgen.svg";
-import sidebar from "~/../public/sidebar.svg";
-import sidePlus from "~/../public/side-plus.png";
 import styles from "./Sidebar.module.scss";
 import classNames from "classnames/bind";
 import { useWorkspacesQAQuery } from "~/shared/hooks/useWorkspacesQuery";
@@ -14,9 +7,9 @@ import WorkspacesContent from "./SidebarContents/WorkspacesContent";
 const cx = classNames.bind(styles);
 
 const MenuItems = [
-  { name: "텍스트 요약", path: "/text-summary", icon: navSummary },
-  { name: "문서 생성", path: "/document-search", icon: navDocGen },
-  { name: "관리자", path: "/settings", icon: navAdmin },
+  { name: "텍스트 요약", path: "/text-summary", icon: "/nav-summary.svg" },
+  { name: "문서 생성", path: "/document-search", icon: "/nav-docgen.svg" },
+  { name: "관리자", path: "/settings", icon: "/nav-admin.svg" },
 ];
 
 type SidebarProps = {
@@ -44,9 +37,9 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
               sidebar_logo_box_closed: !isOpen,
             })}
           >
-            <img src={coreIQLogo} className={cx('logo_full')} alt="CoreIQ" />
+            <img src="/coreiq-logo-light.svg" className={cx('logo_full')} alt="CoreIQ" />
             <img
-              src={logoSmall}
+              src="/logo.png"
               className={cx('logo_small')}
               alt="CoreIQ mini"
             />
@@ -54,7 +47,7 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
         </Link>
         <div className={cx('sidebar_toggle')}>
           <img
-            src={sidebar}
+            src="/sidebar.svg"
             onClick={onToggle}
             aria-label={isOpen ? "사이드바 접기" : "사이드바 펼치기"}
           />
@@ -64,7 +57,7 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
       <div className={cx('sidebar_search')}>
         <input className={cx('input_primary')} placeholder="Search" />
         <button className={cx('btn_primary_border')}>
-          <img src={sidePlus} alt="+" width={16} height={16} /> New workspaces
+          <img src="/side-plus.png" alt="+" width={16} height={16} /> New workspaces
         </button>
       </div>
       <nav className={cx('sidebar_workspaces')}>

@@ -889,7 +889,6 @@ export class Api<
         ...params,
       }),
   };
-  
   mockCompany = {
     /**
      * @description 가짜 회사 로그인 페이지

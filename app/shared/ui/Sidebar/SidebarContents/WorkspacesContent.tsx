@@ -1,11 +1,8 @@
-import type { WorkspaceListItemType } from "~/shared/api/api";
+import type { WorkspaceListItemType } from "~/api/api";
 import classNames from "classnames/bind";
 import styles from "./WorkspacesContent.module.scss";
-import navRectangle from "~/../public/nav-rectangle.svg";
 import { Link } from "react-router";
-import settingsIcon from "~/../public/workspace-setting.svg";
 import { useState } from "react";
-import plusIcon from "~/../public/thread-plus.svg"
 const cx = classNames.bind(styles);
 
 type WorkspacesContentProps = {
@@ -42,8 +39,9 @@ const WorkspacesContent = ({
             onClick={() => handleWorkspaceClick(workspace.slug)}
             title={workspace.name}
           >
-            <img src={navRectangle} alt="" width={12} />
+            <img src="/nav-rectangle.svg" alt="" width={12} />
             <span className={cx("label_wrap")}>
+              
               <span className={cx("label")}>{workspace.name}</span>
             </span>
           </div>
@@ -60,7 +58,7 @@ const WorkspacesContent = ({
                 </Link>
               ))}
               <div className={cx("threads_new")}>
-                <img src={plusIcon} alt="" />
+                <img src="/thread-plus.svg" alt="" />
                 <span className={cx("threads_new_label")}>New Thread</span>
               </div>
             </div>

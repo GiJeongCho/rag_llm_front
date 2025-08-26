@@ -1,9 +1,15 @@
-import { type RouteConfig, index, route } from "@react-router/dev/routes";
+import {type RouteConfig, index, route, layout} from "@react-router/dev/routes";
 
+
+//TODO 레이아웃을 다음과 같이 전역으로 감쌀 수 있습니다.
 export default [
-  index("routes/Home.tsx"),
-  route(
-    "/workspace/:slug/thread/:threadSlug/chats",
-    "routes/(app)/Workspace/$slug.Thread.$threadSlug.Chats.tsx"
-  ),
+    layout('shared/ui/Layout/Layout.tsx', [
+        index("routes/HomePage/HomePage.tsx"),
+        route('workspace/:slug/thread/:threadSlug/chats', "routes/ChatPage/ChatPage.tsx"),
+        //TODO 라우팅구조가 복잡해지면 더 세세하게 나눠야함. 각 라우팅마다 다른 레이아웃도 중첩으로 사용 가능
+    ]),
+
+    route('*', 'routes/ErrorPage/ErrorPage.tsx'),
+    //TODO 없는 경로에 접근 시 에러페이지는 이런식으로 보여줄수있음. 맨 아래에 작성하고 에러페이지에도 원한다면 레이아웃 적용 가능
+
 ] satisfies RouteConfig;

@@ -1,14 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import api from "~/shared/api";
+import api from "~/api";
 
 const useWorkspaceChatQuery = (slug: string, threadSlug: string) => {
+  console.log("\nslug :", slug, "\nthreadSlug :", threadSlug);
+
   return useQuery({
-    queryKey: ["workspace-chat", slug, threadSlug],
+    queryKey: ["Chat-chat", slug, threadSlug], //TODO 이렇게 queryKey 관리하는거 잘했어요
     queryFn: async () => {
-      if (!slug || !threadSlug) throw new Error("Slug and ThreadSlug are Required");
       const res = await api.v1.getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet(
         slug, threadSlug
       );
+      console.log("res.data", res.data);
       return res.data;
     },
     enabled: !!slug && !!threadSlug,

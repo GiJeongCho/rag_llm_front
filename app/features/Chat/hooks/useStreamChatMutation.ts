@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import api from "~/shared/api";
-import type { StreamChatRequestType } from "~/shared/api/api";
+import api from "~/api";
+import type { StreamChatRequestType } from "~/api/api";
 
 type Params = {
     slug: string;
