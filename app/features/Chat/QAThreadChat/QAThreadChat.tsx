@@ -6,40 +6,122 @@ type WorkspaceChatMessage = {
     id?: string | number;
     content?: string;
     role?: "user" | "assistant" | string;
-    isUser?: boolean;
     sentAt?: string;
 }
 
 type Props = {
-  chats: WorkspaceChatMessage[];
-  threadTitle: string;
+    chats: WorkspaceChatMessage[];
 };
 
-const QAThreadChat = ({ chats, threadTitle }: Props) => {
+const dummyChats = [
+    {
+        content: "안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요",
+        role: "user",
+        sentAt: "2025-08-26 10:00:00",
+    },
+    {
+        content: "반갑습니다. 무엇을 도와드릴까요?반갑습니다. ## 무엇을 도와드릴까요?반갑습니다. \n무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?",
+        role: "assistant",
+        sentAt: "2025-08-26 10:00:01",
+    },
+    {
+        content: "안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요",
+        role: "user",
+        sentAt: "2025-08-26 10:00:00",
+    },
+    {
+        content: "반갑습니다. 무엇을 도와드릴까요?반갑습니다. ## 무엇을 도와드릴까요?반갑습니다. \n무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?",
+        role: "assistant",
+        sentAt: "2025-08-26 10:00:01",
+    },
+    {
+        content: "안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요",
+        role: "user",
+        sentAt: "2025-08-26 10:00:00",
+    },
+    {
+        content: "반갑습니다. 무엇을 도와드릴까요?반갑습니다. ## 무엇을 도와드릴까요?반갑습니다. \n무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?",
+        role: "assistant",
+        sentAt: "2025-08-26 10:00:01",
+    },
+    {
+        content: "안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요",
+        role: "user",
+        sentAt: "2025-08-26 10:00:00",
+    },
+    {
+        content: "반갑습니다. 무엇을 도와드릴까요?반갑습니다. ## 무엇을 도와드릴까요?반갑습니다. \n무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?",
+        role: "assistant",
+        sentAt: "2025-08-26 10:00:01",
+    },
+    {
+        content: "안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요",
+        role: "user",
+        sentAt: "2025-08-26 10:00:00",
+    },
+    {
+        content: "반갑습니다. 무엇을 도와드릴까요?반갑습니다. ## 무엇을 도와드릴까요?반갑습니다. \n무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?",
+        role: "assistant",
+        sentAt: "2025-08-26 10:00:01",
+    },
+    {
+        content: "안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요",
+        role: "user",
+        sentAt: "2025-08-26 10:00:00",
+    },
+    {
+        content: "반갑습니다. 무엇을 도와드릴까요?반갑습니다. ## 무엇을 도와드릴까요?반갑습니다. \n무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?",
+        role: "assistant",
+        sentAt: "2025-08-26 10:00:01",
+    },
+    {
+        content: "안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요",
+        role: "user",
+        sentAt: "2025-08-26 10:00:00",
+    },
+    {
+        content: "반갑습니다. 무엇을 도와드릴까요?반갑습니다. ## 무엇을 도와드릴까요?반갑습니다. \n무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?",
+        role: "assistant",
+        sentAt: "2025-08-26 10:00:01",
+    },
+    {
+        content: "안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요",
+        role: "user",
+        sentAt: "2025-08-26 10:00:00",
+    }
+
+    ,
+    {
+        content: "반갑습니다. 무엇을 도와드릴까요?반갑습니다. ## 무엇을 도와드릴까요?반갑습니다. \n무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?",
+        role: "assistant",
+        sentAt: "2025-08-26 10:00:01",
+    }
+
+    ,
+];
+
+const QAThreadChat = ({ chats }: Props) => {
+    const displayChats = chats.length > 0 ? chats : dummyChats;
+
     return (
         <div className={cx("thread_chats")}>
-            <div className={cx("header")}>
-                <h2 className={cx("title")}>{threadTitle || "Thread Chats"}</h2>
-            </div>
             <ul className={cx("list")}>
-                {chats.length > 0 ? (
-                    chats.map((msg, idx) => {
-                        const key = idx;
-                        const fromUser = msg.isUser ?? msg.role === "user";
-                        return (
-                            <li key={key} className={cx("item", fromUser ? "user" : "ai")}>
-                                <div className={cx("bubble")}>{msg.content ?? ""}</div>
-                                <div className={cx("time")}>
-                                    {msg.sentAt
-                                        ? new Date(msg.sentAt).toLocaleTimeString()
-                                        : ""}
+                {displayChats.map((msg, idx) => {
+                    const isUser = msg.role === "user";
+                    const timeDisplay = msg.sentAt && new Date(msg.sentAt).toLocaleTimeString();
+                    return (
+                        //TODO 1) 이런 리스트 아이템들에 대해 컴포넌트를 분리하면 좋다.
+                        <li key={idx} className={cx("item", isUser && "user", !isUser && "assistant")}>
+                            {!isUser && <img src="/logo.png" style={{ width: '19px' }} />}
+                            <div className={cx("bubble")}>
+                                <div className={cx("content")}>
+                                    {msg.content ?? ""}
                                 </div>
-                            </li>
-                        );
-                    })
-                ) : (
-                    <div className={cx("empty")}>대화가 없습니다.</div>
-                )}
+                                <div className={cx("time")}>{timeDisplay}</div>
+                            </div>
+                        </li>
+                    );
+                })}
             </ul>
         </div>
     );
@@ -47,43 +129,3 @@ const QAThreadChat = ({ chats, threadTitle }: Props) => {
 
 export default QAThreadChat;
 
-//
-// const QAThreadChat = ({ chats, threadTitle }: Props) => {
-//   return (
-//     <div className={cx("thread_chats")}>
-//       <div className={cx("header")}>
-//         <h2 className={cx("title")}>{threadTitle || "Thread Chats"}</h2>
-//       </div>
-//
-//       {/*  TODO 2) div말고 ul 혹은 ol엘리먼트를 쓰면 더 직관적이다*/}
-//       <div className={cx("list")}>
-//         {/*   TODO 이미 Props라는 이름의 타입으로 chats: ChatItem[] 라고 지정을 해둔상황.
-//                 Array.isArray(chats)는 쓸 필요가 없다. 지워주세요.
-//         */}
-//         {Array.isArray(chats) && chats.length > 0 ? (
-//           chats.map((msg, idx) => {
-//             const key = msg.id ?? idx;
-//             const fromUser = msg.isUser ?? msg.role === "user";
-//
-//             //TODO 1) 이런 리스트 아이템들에 대해 컴포넌트를 분리하면 좋다.
-//             return (
-//                 //TODO 3) 리스트 아이템들에 대해서는 div말고 li태그를 쓰면 좋다.
-//               <div key={key} className={cx("item", fromUser ? "user" : "ai")}>
-//                 <div className={cx("bubble")}>{msg.content ?? ""}</div>
-//                 <div className={cx("time")}>
-//                  //TODO 이런것도 유틸 함수로 분리하면 좋습니다
-//                   {msg.createdAt
-//                     ? new Date(msg.createdAt).toLocaleTimeString()
-//                     : ""}
-//                 </div>
-//               </div>
-//             );
-//           })
-//          //TODO 나는 삼항연산자를 싫어한다. 전부 함수로 분리하면 좋다
-//         ) : (
-//           <div className={cx("empty")}>대화가 없습니다.</div>
-//         )}
-//       </div>
-//     </div>
-//   );
-// };

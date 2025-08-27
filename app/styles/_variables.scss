@@ -1,43 +1,26 @@
-$color-primary: #6b0eed;
-$color-primary-hover: #F9F4FF;
-$color-secondary: #e60a50;
-$color-bg: #F5F4F3;
-$color-bg-secondary: #Ffffff;
-$color-fg: #222222;
-
-$gray-100: #F5EEEF;
-$gray-300: #ebe9e6;
-$gray-700: #868E9B;
-$border-color: #C4C4C4;
-$black: #000000;
-$white: #FFFFFF;
-
-
-$gradient-main: linear-gradient(130deg,
-  #e60a50 0%,
-  #da4ee6 25%,
-  #7816e0 54%,
-  #105ada 75%,
-  #03439a 100%);
-$gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
-
 :root {
   /* 색/토큰 */
-  --color-primary: #{$color-primary};
-  --color-primary-hover: #{$color-primary-hover};
-  --color-secondary: #{$color-secondary};
-  --color-background: #{$color-bg};
-  --color-background-secondary: #{$color-bg-secondary};
-  --color-foreground: #{$color-fg};
-  --color-black: #{$black};
+  --color-primary: #6B0EED;
+  --color-primary-hover: #F9F4FF;
+  --color-secondary: #e60a50;
+  --color-background: #F5F4F3;
+  --color-foreground: #222222;
   --color-muted: #f8f9fa;
   --color-muted-foreground: #6c757d;
   --color-input: #e9ecef;
-  --color-border: #{$border-color};
-  --color-gray-100: #{$gray-100};
-  --color-gray-300: #{$gray-300};
-  --color-gray-700: #{$gray-700};
-  --color-white: #{$white};
+  --color-border: #C4C4C4;
+  --color-white: #FFFFFF;
+  --color-gray-100: #F5EEEF;
+  --color-gray-300: #ebe9e6;
+  --color-gray-700: #868E9B;
+  --color-black: #000000;
+  --gradient-main: linear-gradient(130deg,
+      #e60a50 0%,
+      #da4ee6 25%,
+      #7816e0 54%,
+      #105ada 75%,
+      #03439a 100%);
+  --gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
 
   /* 타이포그래피 */
   --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -49,13 +32,20 @@ $gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
   --font-weight-bold: 700;
 
   /* 간격 토큰 */
-  --spacing-xs: 0.25rem;   /* 4px */
-  --spacing-sm: 0.5rem;    /* 8px */
-  --spacing-md: 0.75rem;   /* 12px */
-  --spacing-lg: 1rem;      /* 16px */
-  --spacing-xl: 1.25rem;   /* 20px */
-  --spacing-xxl: 2rem;     /* 32px */
-  --spacing-xxxl: 3rem;    /* 48px */
+  --spacing-xs: 0.25rem;
+  /* 4px */
+  --spacing-sm: 0.5rem;
+  /* 8px */
+  --spacing-md: 0.75rem;
+  /* 12px */
+  --spacing-lg: 1rem;
+  /* 16px */
+  --spacing-xl: 1.25rem;
+  /* 20px */
+  --spacing-xxl: 2rem;
+  /* 32px */
+  --spacing-xxxl: 3rem;
+  /* 48px */
 
   /* 아이콘 크기 */
   --icon-xs: 10px;
@@ -70,8 +60,4 @@ $gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
 
-  /* 그라데이션 */
-  --gradient-main: #{$gradient-main};
-  --gradient-brand: #{$gradient-brand};
 }
-

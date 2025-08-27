@@ -6,10 +6,11 @@
   @include collapsible-label;
   @include list-item(bottom);
   font-size: 0.9rem;
-  > img{
+
+  >img {
     @include icon-size(xs);
   }
-  
+
 }
 
 .threads {
@@ -19,7 +20,7 @@
   padding-right: 0;
   @include spacing(gap, xs);
   gap: 0.5rem;
-  
+
   &_item {
     @include list-item(all);
     @include spacing(padding, sm);
@@ -34,9 +35,11 @@
   @include flex-start;
   @include sidebar-item;
   font-size: 0.8rem;
-  > img {
+
+  >img {
     @include icon-size(lg);
   }
+
   &_label {
     max-width: 100%;
     font-weight: 500;
