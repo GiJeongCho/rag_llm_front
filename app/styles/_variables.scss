@@ -22,14 +22,16 @@
       #03439a 100%);
   --gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
 
+
+  
+  --color-base: #758091;
+  --color-base-50: #758091;
   /* 타이포그래피 */
-  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-weight-extralight: 200;
-  --font-weight-light: 300;
+  --font-sans: "Pretendard", sans-serif;
+  --font-sans-point: "Raleway", sans-serif;
   --font-weight-normal: 400;
-  --font-weight-medium: 500;
   --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  --font-weight-bold: 800;
 
   /* 간격 토큰 */
   --spacing-xs: 0.25rem;

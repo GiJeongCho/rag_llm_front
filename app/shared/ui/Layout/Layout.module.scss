@@ -15,7 +15,7 @@
 
   &_main_wrap {
     margin-left: calc(var(--sidebar-w) + var(--sidebar-gap));
-    @include transition(margin-left 0.45s);
+    @include transition(margin-left, 0.45s);
     @include will-change(margin-left);
     @include spacing(padding, xl);
 

@@ -3,6 +3,8 @@ import classNames from "classnames/bind";
 import styles from "./WorkspacesContent.module.scss";
 import { Link } from "react-router";
 import { useState } from "react";
+import { useParams } from "react-router";
+import { useLocation } from "react-router";
 const cx = classNames.bind(styles);
 
 type WorkspacesContentProps = {
@@ -14,14 +16,19 @@ const WorkspacesContent = ({
   workspaces,
   isCollapsed = false,
 }: WorkspacesContentProps) => {
+  const location = useLocation();
   const [selectedWorkspaceSlug, setSelectedWorkspaceSlug] = useState<
     string | null
   >(null);
 
   const handleWorkspaceClick = (slug: string) => {
-    setSelectedWorkspaceSlug(selectedWorkspaceSlug === slug ? null : slug);
+    if (selectedWorkspaceSlug === slug) {
+      setSelectedWorkspaceSlug(null);
+    } else {
+      setSelectedWorkspaceSlug(slug);
+    }
   };
-  console.log(workspaces.map((workspace) => workspace.threads));
+
   return (
     <div
       className={cx({
@@ -41,22 +48,29 @@ const WorkspacesContent = ({
           >
             <img src="/nav-rectangle.svg" alt="" width={12} />
             <span className={cx("label_wrap")}>
-              
               <span className={cx("label")}>{workspace.name}</span>
             </span>
           </div>
           {/* 선택된 workspace의 thread만 표시 */}
           {selectedWorkspaceSlug === workspace.slug && (
             <div className={cx("threads")}>
-              {workspace.threads?.map((thread) => (
-                <Link
-                key={thread.id}
-                  to={`/workspace/${workspace.slug}/thread/${thread.thread_slug}/chats`}
-                  className={cx("threads_item")}
-                >
-                  {thread.name}
-                </Link>
-              ))}
+              {workspace.threads?.map((thread) => {
+                const isThreadActive = location.pathname.includes(
+                  `/thread/${thread.thread_slug}/`
+                );
+                return (
+                  <Link
+                    key={thread.id}
+                    to={`/workspace/${workspace.slug}/thread/${thread.thread_slug}/chats`}
+                    className={cx({
+                      threads_item: true,
+                      selected: isThreadActive,
+                    })}
+                  >
+                    {thread.name}
+                  </Link>
+                );
+              })}
               <div className={cx("threads_new")}>
                 <img src="/thread-plus.svg" alt="" />
                 <span className={cx("threads_new_label")}>New Thread</span>

@@ -21,43 +21,27 @@
 
   &_head {
     @include flex-between-start;
-
-    flex-shrink: 0;
     /* 헤더 영역은 고정 크기 유지 */
     @include spacing(gap, sm);
-    @include transition(all 0.3s ease);
   }
 
   &_toggle {
-    align-items: center;
-    justify-content: center;
+    @include flex-center;
   }
 
   &_closed .sidebar_head {
-    justify-content: center;
-    flex-direction: column;
-    align-items: center;
+    @include flex-column;
+    @include spacing(gap, md);
   }
 
   &_logo_box {
-    @include collapse-width;
-    position: relative;
+    // @include collapse-width;
+    @include flex-center;
     height: 2rem;
-    overflow: hidden;
     width: 8rem;
 
-    &_closed {
-      width: 2rem;
-    }
-
     img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 0;
-      @include transition(opacity 0.2s ease);
+      height: 2rem;
     }
 
     .logo_full {
@@ -66,16 +50,21 @@
 
     .logo_small {
       opacity: 0;
-      padding: 0;
     }
   }
 
-  &_closed .logo_full {
-    opacity: 0;
-  }
-
-  &_closed .logo_small {
-    opacity: 1;
+  &_closed {
+    .sidebar_logo_box {
+      .logo_full {
+        opacity: 0;
+        width: 0; // 숨길 때는 너비 0
+      }
+  
+      .logo_small {
+        opacity: 1;
+        width: 2rem; // 작은 로고 너비
+      }
+    }
   }
 
   &_search {
@@ -134,7 +123,6 @@
 
   &_label_wrap {
     overflow: hidden;
-    @include transition(max-width 0.45s, margin 0.45s);
   }
 
   &_closed .sidebar_label_wrap {
@@ -145,7 +133,6 @@
   &_label {
     white-space: nowrap;
     display: inline-block;
-    @include transition(opacity 0.3s ease, transform 0.3s ease);
   }
 
 
@@ -158,9 +145,19 @@
 
 // 컴포넌트 레벨 유틸리티 클래스들
 .input_primary {
-  @include input-field(primary);
+  @include input-field(primary, spacious);
 }
 
 .btn_primary_border {
-  @include button-primary-border;
+  @include button-base(spacious);
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  background: var(--color-white);
+  font-size: 1rem;
+  
+
+  &:hover {
+      @include hover-elevate(-1px);
+      background-color: var(--color-primary-hover);
+  }
 }

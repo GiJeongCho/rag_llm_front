@@ -3,11 +3,24 @@ description:
 globs: 
 alwaysApply: true
 ---
-# 전체 개요
-- routes는 얇게, 실제 비즈니스/UI 로직은 features에 응집.
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Overall Rules
+- **도메인 중심 설계(DDD)** 패턴 적용
+  - app/routes/: 페이지 레이어 (얇은 레이어)
+  - app/features/: 도메인별 비즈니스 로직 응집
+  - app/shared/: 공통 컴포넌트 및 유틸리티
+- `routes/`폴더 내에 모든 로직이 한눈에 보이도록 얇은 레이어 설계, 실제 비즈니스/UI 로직은 features에 응집.
 - 공통 요소는 shared로 모아 재사용.
 - 서버에서만 필요한 코드와 브라우저 코드를 명확히 분리.
-- 모든 요소는 스타일 전역변수 사용 해야함
+- 모든 요소는 스타일 전역변수, mixin 함수 사용 해야함
+- Axios useQuery, useMutation 사용
+- 삼항연산자 사용 불가.
+- 가독성있는 코드 (복잡해질경우 모듈화 추천)
+- 에러는 `features/Error/` 폴더에 만들기.
 
 ## Directories Architecture
 ```
@@ -233,5 +246,6 @@ className={cx({
 - 필요 시 빌드 설정에서 CSS Modules 카멜케이스 전략을 설정하고, 팀이 합의한 클래스 표기법을 유지한다.
 
 ```
+
 
 
