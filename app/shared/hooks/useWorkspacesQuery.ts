@@ -18,7 +18,7 @@ const useWorkspacesDocGenQuery = () => {
 
 const useWorkspacesSummaryQuery = () => {
   return useQuery({
-    queryKey: ['workspaces-docgen'],
+    queryKey: ['workspaces-summary'],
     queryFn: () => api.v1.listAllWorkspacesV1WorkspacesGet().then(res => 
       res.data.workspaces.filter(workspace => workspace.category === 'summary')),
   })

@@ -1,0 +1,31 @@
+@use "../../../../../styles/mixins" as mixin;
+@use "../../Sidebar.module.scss" as sidebar;
+
+.admin_nav {
+  @include sidebar.sidebar_nav;
+}
+
+.admin_item {
+  @include sidebar.sidebar_item;
+}
+
+.admin_label_wrap {
+  @include sidebar.sidebar_label_wrap;
+}
+
+.admin_label {
+  white-space: nowrap;
+  display: inline-block;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  transition: all 0.45s cubic-bezier(.22,.61,.36,1);
+
+  .collapsed & {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+.input_primary {
+  @include mixin.input-field(primary, spacious);
+}

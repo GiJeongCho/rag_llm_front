@@ -1,0 +1,75 @@
+@use "../../../styles/mixins" as *;
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown_trigger {
+  cursor: pointer;
+  user-select: none;
+}
+
+.dropdown_menu {
+  position: absolute;
+  z-index: 100;
+  min-width: 10rem;
+  animation: dropdownFadeIn 0.18s ease-out;
+
+  &.bottom-left { top: 100%; left: 0; margin-top: 6px; }
+  &.bottom-right { top: 100%; right: 0; margin-top: 6px; }
+  &.top-left { bottom: 100%; left: 0; margin-bottom: 6px; }
+  &.top-right { bottom: 100%; right: 0; margin-bottom: 6px; }
+  &.right { top: 0; left: 100%; margin-left: 8px; }
+  &.portal { top: 0; left: 0; }
+}
+
+.dropdown_content {
+  background: var(--color-white);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  padding: 0.3rem 0;
+}
+
+:global(.dropdown_item) {
+  @include spacing-xy(padding, sm, xl);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--color-foreground);
+  text-align: left;
+  transition: background-color 0.15s ease;
+
+  &:hover { background-color: var(--color-muted); }
+  &:focus { outline: none; background-color: var(--color-muted); }
+
+  &.danger { color: var(--color-destructive); }
+}
+
+:global(.dropdown_item_icon) {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted-foreground);
+}
+
+:global(.dropdown_item.divider) {
+  height: 1px;
+  width: 100%;
+  padding: 0;
+  background-color: var(--color-border);
+  cursor: default;
+}
+
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,50 @@
+@use "../../../../../styles/mixins" as *;
+
+.sidebar_head {
+  @include flex-between-start;
+  @include spacing(gap, sm);
+  &.collapsed {
+    @include flex-column;
+    @include spacing(gap, md);
+  }
+}
+
+.sidebar_toggle {
+  @include flex-center;
+  cursor: pointer;
+}
+
+.sidebar_logo_box {
+  @include flex-center;
+  height: 2rem;
+  transition: all 0.45s cubic-bezier(.22,.61,.36,1);
+
+  img {
+    height: 2rem;
+    transition: all 0.45s cubic-bezier(.22,.61,.36,1);
+  }
+
+  .logo_full {
+    opacity: 1;
+    width: auto;
+  }
+
+  .logo_small {
+    opacity: 0;
+    width: 0;
+    position: absolute;
+  }
+
+  &.collapsed {
+    .logo_full {
+      opacity: 0;
+      width: 0;
+    }
+
+    .logo_small {
+      opacity: 1;
+      width: 2rem;
+      position: static;
+    }
+  }
+}

@@ -1,0 +1,128 @@
+@use "../../../../../../styles/mixins"as *;
+
+
+
+@mixin sidebar-item {
+  @include flex-row;
+  @include spacing(gap, xs);
+  justify-content: space-between;
+  padding: 0;
+  align-items: center;
+}
+
+@mixin hover-selected {
+  cursor: pointer;
+  color: var(--color-muted-foreground);
+  &:hover {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+  }
+  
+  &.selected {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.workspace_list {
+  @include flex-column;
+  @include spacing(gap, sm);
+}
+
+// 사이드바 접힘/펼침을 위한 collapsible-label 믹스인 적용
+
+.workspace {
+  @include sidebar-item;
+  border-bottom: 1px solid var(--color-border);
+  position: relative; // 드롭다운 위치 조정을 위해 추가
+  
+  &_item {
+    @include hover-selected;
+    @include spacing(gap, md);
+    @include spacing(padding, sm);
+    padding-right: 2rem;
+    @include flex-row;
+    align-items: center;
+    flex: 1; // 남은 공간을 모두 차지
+  }                                                     
+}
+.threads{
+  padding-top: 0.5rem;
+}
+
+.threads_wrap {
+  @include flex-row;
+  @include spacing(gap, xs);
+  justify-content: space-between;
+  padding: 0;
+  align-items: center;
+  position: relative; // 드롭다운 위치 조정을 위해 추가
+  
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  &:active,
+  &.selected {
+    border: 1.5px solid var(--color-foreground);
+  };
+}
+
+.img_wrap {
+  @include spacing(padding, xs);
+  padding-right: 0.5rem;
+  align-items: center;
+  flex-shrink: 0; // 크기 고정
+  
+  > img {
+    @include icon-size(sm);
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}
+.threads_item {  // threads_wrap 밖으로 빼기
+  @include spacing(padding, sm);
+  @include spacing(padding-left, md);
+  @include spacing(padding-right, lg);
+  flex:1;
+  font-size: 0.8rem;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  color: var(--color-foreground);
+  @include hover-selected;
+}
+
+.threads_new {
+  @include flex-start;
+  @include list-item(none);
+  cursor: pointer;
+  font-size: 0.8rem;
+
+  >img {
+    @include icon-size(lg);
+  }
+
+  &_label {
+    max-width: 100%;
+    font-weight: 500;
+    font-size: 0.8rem;
+  }
+}
+
+// 사이드바가 닫혔을 때의 스타일 (부모에서 전달받는 prop으로 제어)
+.collapsed {
+  .workspace_item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+    display: none;
+  }
+  
+  .threads_item, .threads_wrap, .threads_new, .workspace{
+    display: none;
+  }
+}

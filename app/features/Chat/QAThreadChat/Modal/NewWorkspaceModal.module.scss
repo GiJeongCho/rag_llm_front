@@ -1,0 +1,91 @@
+@use "../../../../styles/mixins" as *;
+
+.workspace_form {
+  @include flex-column;
+  @include spacing(gap, lg);
+  max-width: 100%;
+}
+
+.form_group {
+  @include flex-column;
+  @include spacing(gap, sm);
+}
+
+.form_label {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  margin: 0;
+}
+
+.form_input {
+  @include spacing(padding, md);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-foreground);
+  background: var(--color-white);
+  transition: border-color 0.2s ease;
+  
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(107, 14, 237, 0.1);
+  }
+  
+  &:disabled {
+    background-color: var(--color-muted);
+    color: var(--color-muted-foreground);
+    cursor: not-allowed;
+  }
+  
+  &::placeholder {
+    color: var(--color-muted-foreground);
+  }
+}
+
+.form_actions {
+  @include flex-row;
+  justify-content: flex-end;
+  @include spacing(gap, md);
+  margin-top: var(--spacing-md);
+}
+
+.btn_cancel {
+  @include spacing(padding, md);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-foreground);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover:not(:disabled) {
+    background-color: var(--color-muted);
+    border-color: var(--color-gray-700);
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn_submit {
+  @include spacing(padding, md);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover:not(:disabled) {
+    background: var(--color-secondary);
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

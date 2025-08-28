@@ -1,0 +1,83 @@
+@use "../../../styles/mixins" as *;
+
+.modal_overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  @include flex-center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+}
+
+.modal_content {
+  background: var(--color-white);
+  border-radius: var(--radius-md);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  animation: modalFadeIn 0.2s ease-out;
+  max-height: 90vh;
+  overflow-y: auto;
+  
+  &.sm {
+    width: 320px;
+    max-width: 90vw;
+  }
+  
+  &.md {
+    width: 480px;
+    max-width: 90vw;
+  }
+  
+  &.lg {
+    width: 720px;
+    max-width: 95vw;
+  }
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal_header {
+  @include flex-row;
+  justify-content: space-between;
+  align-items: center;
+  @include spacing(padding, xl);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal_title {
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  margin: 0;
+}
+
+.modal_close {
+  @include spacing(padding, sm);
+  border: none;
+  background: none;
+  font-size: 1.2rem;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+  }
+}
+
+.modal_body {
+  @include spacing(padding, xl);
+}

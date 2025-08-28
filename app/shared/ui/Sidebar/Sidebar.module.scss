@@ -13,151 +13,54 @@
   background: transparent;
   @include collapse-width;
   width: 16rem;
+  gap: 1.3rem;
+}
 
 
-  &_closed {
-    width: 4rem;
+@mixin sidebar_nav {
+  flex-shrink: 0;
+  @include flex-column;
+  @include spacing(gap, xxl);
+}
+
+@mixin sidebar_item {
+  @include list-item(none);
+  padding: 0.7rem 0.5rem;
+  cursor: pointer;
+
+  > img {
+    @include icon-size(md);
   }
-
-  &_head {
-    @include flex-between-start;
-    /* 헤더 영역은 고정 크기 유지 */
-    @include spacing(gap, sm);
-  }
-
-  &_toggle {
-    @include flex-center;
-  }
-
-  &_closed .sidebar_head {
-    @include flex-column;
-    @include spacing(gap, md);
-  }
-
-  &_logo_box {
-    // @include collapse-width;
-    @include flex-center;
-    height: 2rem;
-    width: 8rem;
-
-    img {
-      height: 2rem;
-    }
-
-    .logo_full {
-      opacity: 1;
-    }
-
-    .logo_small {
-      opacity: 0;
-    }
-  }
-
-  &_closed {
-    .sidebar_logo_box {
-      .logo_full {
-        opacity: 0;
-        width: 0; // 숨길 때는 너비 0
-      }
   
-      .logo_small {
-        opacity: 1;
-        width: 2rem; // 작은 로고 너비
-      }
-    }
+  &:hover {
+    background-color: color-mix(in srgb, var(--color-base) 7%, transparent);
+    border-radius: var(--radius-md);
   }
 
-  &_search {
-    @include flex-column;
-    flex-shrink: 0;
-    /* 검색 영역은 고정 크기 유지 */
-    overflow: hidden;
-    @include collapse-max-height;
-    @include spacing(gap, sm);
-    @include spacing(padding, xl);
-    padding-right: 0;
-    padding-left: 0;
-    opacity: 1;
-    overflow: visible;
+  &.collapsed {
+    gap: 0;
+    justify-content: center; // 중앙 정렬 추가
   }
+}
 
-  &_closed .sidebar_search {
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
-  }
+@mixin sidebar_label_wrap {
+  overflow: hidden;
+  transition: all 0.45s cubic-bezier(.22,.61,.36,1);
 
-  &_workspaces {
-    flex: 1;
-    /* 남은 공간을 모두 차지 */
-    overflow-y: auto;
-    /* 내용이 많을 때 스크롤 */
-    @include flex-column;
-    @include spacing(gap, md);
-    padding-bottom: 0;
-  }
-
-  &_nav {
-    flex-shrink: 0;
-    /* 하단 네비게이션은 고정 크기 유지 */
-    @include flex-column;
-    @include spacing(gap, xxl);
-  }
-
-  &_item {
-    @include sidebar-item;
-    font-size: 0.9rem;
-    padding-right: 0;
-    padding-left: 0;
-
-    >img {
-      @include icon-size(md);
-    }
-  }
-
-  &_closed .sidebar_item {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-  }
-
-  &_label_wrap {
-    overflow: hidden;
-  }
-
-  &_closed .sidebar_label_wrap {
+  &.collapsed {
+    display: none;
     max-width: 0;
     margin-left: 0;
   }
+}
 
-  &_label {
-    white-space: nowrap;
-    display: inline-block;
-  }
+.user_label {
+  white-space: nowrap;
+  display: inline-block;
+  transition: all 0.45s cubic-bezier(.22,.61,.36,1);
 
-
-  &_closed .sidebar_label {
+  .collapsed & {
     opacity: 0;
     transform: translateX(-4px);
-  }
-
-}
-
-// 컴포넌트 레벨 유틸리티 클래스들
-.input_primary {
-  @include input-field(primary, spacious);
-}
-
-.btn_primary_border {
-  @include button-base(spacious);
-  color: var(--color-primary);
-  border: 2px solid var(--color-primary);
-  background: var(--color-white);
-  font-size: 1rem;
-  
-
-  &:hover {
-      @include hover-elevate(-1px);
-      background-color: var(--color-primary-hover);
   }
 }
