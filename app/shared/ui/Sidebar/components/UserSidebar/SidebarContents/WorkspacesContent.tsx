@@ -3,7 +3,6 @@ import classNames from "classnames/bind";
 import styles from "./WorkspacesContent.module.scss";
 import { Link } from "react-router";
 import { useState } from "react";
-import { useParams } from "react-router";
 import { useLocation } from "react-router";
 import WSDropdown from "./WSDropdown";
 const cx = classNames.bind(styles);
@@ -37,66 +36,75 @@ const WorkspacesContent = ({
         collapsed: isCollapsed,
       })}
     >
-      {workspaces?.map((workspace) => (
-        <div key={workspace.slug}>
-          <div
-            className={cx("workspace")}
-            onClick={() => handleWorkspaceClick(workspace.slug)}
-            title={workspace.name}
-          >
-            
-            <div className={cx({workspace_item:true, selected: selectedWorkspaceSlug === workspace.slug})}>
-              <img src="/nav-rectangle.svg" alt="" />
-              <span className={cx("workspace_item_name")}>{workspace.name}</span>
+      {workspaces?.map((workspace) => {
+        const isWorkspaceRouteActive = location.pathname.includes(
+          `/workspace/${workspace.slug}/`
+        );
+        const isWorkspaceOpen = isWorkspaceRouteActive || selectedWorkspaceSlug === workspace.slug;
+
+        return (
+          <div key={workspace.slug}>
+            <div
+              className={cx("workspace")}
+              onClick={() => handleWorkspaceClick(workspace.slug)}
+              title={workspace.name}
+            >
+              <div className={cx({ workspace_item: true, selected: isWorkspaceRouteActive || selectedWorkspaceSlug === workspace.slug })}>
+                <span
+                  className={cx("icon_mask_xs")}
+                  style={{ WebkitMaskImage: `url(/nav-rectangle.svg)`, maskImage: `url(/nav-rectangle.svg)` }}
+                />
+                <span className={cx("workspace_item_name")}>{workspace.name}</span>
+              </div>
+              <WSDropdown
+                variant="workspace"
+                workspaceSlug={workspace.slug}
+                trigger={
+                  <div className={cx("img_wrap")}>
+                    <img src="/workspace-setting.svg" alt="setting" />
+                  </div>
+                }
+              />
             </div>
-            <WSDropdown
-              variant="workspace"
-              workspaceSlug={workspace.slug}
-              trigger={
-                <div className={cx("img_wrap")}>
-                  <img src="/workspace-setting.svg" alt="setting" />
-                </div>
-              }
-            />
-          </div>
-          {/* 선택된 workspace의 thread만 표시 */}
-          {selectedWorkspaceSlug === workspace.slug && (
-            <div className={cx("threads")}>
-              <div className={cx("threads_wrap")}>
+            {/* 선택된 workspace의 thread만 표시 */}
+            {isWorkspaceOpen && (
+              <div className={cx("threads")}>
                 {workspace.threads?.map((thread) => {
                   const isThreadActive = location.pathname.includes(
                     `/thread/${thread.thread_slug}/`
                   );
                   return (
-                    <Link
-                      key={thread.id}
-                      to={`/workspace/${workspace.slug}/thread/${thread.thread_slug}/chats`}
-                      className={cx({
-                        threads_item: true,
-                        selected: isThreadActive,
-                      })}
-                    >
-                      {thread.name}
-                    </Link>
+                    <div key={thread.id} className={cx("threads_wrap")}> 
+                      <Link
+                        to={`/workspace/${workspace.slug}/thread/${thread.thread_slug}/chats`}
+                        className={cx({
+                          threads_item: true,
+                          selected: isThreadActive,
+                        })}
+                      >
+                        {thread.name}
+                      </Link>
+                      <WSDropdown
+                        variant="thread"
+                        threadId={thread.id}
+                        trigger={
+                          <div className={cx("img_wrap")}>
+                            <img src="/workspace-setting.svg" alt="setting" />
+                          </div>
+                        }
+                      />
+                    </div>
                   );
                 })}
-                <WSDropdown
-                  variant="thread"
-                  trigger={
-                    <div className={cx("img_wrap")}>
-                      <img src="/workspace-setting.svg" alt="setting" />
-                    </div>
-                  }
-                />
+                <div className={cx("threads_new")}>
+                  <img src="/thread-plus.svg" alt="" />
+                  <span className={cx("threads_new_label")}>New Thread</span>
+                </div>
               </div>
-              <div className={cx("threads_new")}>
-                <img src="/thread-plus.svg" alt="" />
-                <span className={cx("threads_new_label")}>New Thread</span>
-              </div>
-            </div>
-          )}
-        </div>
-      ))}
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };

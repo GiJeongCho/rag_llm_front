@@ -14,6 +14,9 @@
   @include collapse-width;
   width: 16rem;
   gap: 1.3rem;
+  &_closed {
+    width: 4rem;
+  }
 }
 
 
@@ -23,20 +26,20 @@
   @include spacing(gap, xxl);
 }
 
-@mixin sidebar_item {
-  @include list-item(none);
-  padding: 0.7rem 0.5rem;
+@mixin shared_sidebar_item {
+  @include sidebar-item(balanced);
+  padding: 0.9rem 0.5rem;
   cursor: pointer;
-
+  color: var(--color-muted-foreground);
+  
   > img {
     @include icon-size(md);
   }
   
-  &:hover {
-    background-color: color-mix(in srgb, var(--color-base) 7%, transparent);
-    border-radius: var(--radius-md);
+  &:hover, &:active, &.selected {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
   }
-
   &.collapsed {
     gap: 0;
     justify-content: center; // 중앙 정렬 추가
@@ -54,13 +57,78 @@
   }
 }
 
-.user_label {
-  white-space: nowrap;
-  display: inline-block;
-  transition: all 0.45s cubic-bezier(.22,.61,.36,1);
-
-  .collapsed & {
-    opacity: 0;
-    transform: translateX(-4px);
+// Reusable sub-list styles for both User and Admin sidebars
+@mixin sidebar_list_wrap {
+  @include flex-row;
+  @include spacing(gap, xs);
+  justify-content: space-between;
+  padding: 0;
+  align-items: center;
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  &:active,
+  &.selected {
+    border: 1.5px solid var(--color-foreground);
   }
 }
+
+@mixin sidebar_list_item {
+  @include spacing(padding, sm);
+  @include spacing(padding-left, md);
+  @include spacing(padding-right, lg);
+  flex: 1;
+  font-size: 0.8rem;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  color: var(--color-muted-foreground);
+  &:hover, &:active, &.selected {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+@mixin sidebar_icon_button {
+  @include spacing(padding, xs);
+  padding-right: 0.5rem;
+  align-items: center;
+  flex-shrink: 0;
+  
+  > img {
+    @include icon-size(sm);
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}
+
+// Use SVG as a colorable mask with currentColor
+@mixin sidebar_mask_icon($size: md) {
+  @include icon-size($size);
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.icon_mask_md {
+  @include sidebar_mask_icon(md);
+}
+
+.icon_mask_sm {
+  @include sidebar_mask_icon(sm);
+}
+.icon_mask_xs {
+  @include sidebar_mask_icon(xs);
+}
+

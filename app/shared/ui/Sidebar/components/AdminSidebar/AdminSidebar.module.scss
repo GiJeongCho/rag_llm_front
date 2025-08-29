@@ -1,31 +1,52 @@
-@use "../../../../../styles/mixins" as mixin;
 @use "../../Sidebar.module.scss" as sidebar;
+@use "../../../../../styles/mixins" as mixin;
+
 
 .admin_nav {
+  padding-top: 1.8rem;
   @include sidebar.sidebar_nav;
 }
 
 .admin_item {
-  @include sidebar.sidebar_item;
+  @include sidebar.shared_sidebar_item;
+  border-radius: var(--radius-md);
+  &:hover, &:active, &.selected {
+    background-color: var(--color-btn-hover);
+  }
 }
 
 .admin_label_wrap {
   @include sidebar.sidebar_label_wrap;
+  .collapsed & {
+    opacity: 0;
+  }
 }
 
 .admin_label {
   white-space: nowrap;
   display: inline-block;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-foreground);
   transition: all 0.45s cubic-bezier(.22,.61,.36,1);
-
-  .collapsed & {
-    opacity: 0;
-    transform: translateX(-4px);
-  }
 }
 
-.input_primary {
-  @include mixin.input-field(primary, spacious);
+.sub_items {
+  @include mixin.flex-column;
+  @include mixin.spacing(gap, xs);
+  padding-left: 1.3rem;
+  padding-bottom: 0.5rem;
+  padding-top: 0.5rem;
 }
+.sub_item_wrap {
+  justify-content: flex-start;
+  @include sidebar.sidebar_list_wrap;
+}
+
+.sub_contents {
+  @include sidebar.sidebar_list_item;
+  @include mixin.flex-row;
+  @include mixin.spacing(gap, sm);
+  align-items: center;
+  justify-content: flex-start;
+}
+
+
+

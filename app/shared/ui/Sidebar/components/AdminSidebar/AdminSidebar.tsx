@@ -1,14 +1,92 @@
 import styles from "./AdminSidebar.module.scss";
 import classNames from "classnames/bind";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { useState } from "react";
 
 const cx = classNames.bind(styles);
 
-const AdminMenuItems = [
-  { name: "대시보드", path: "/admin/dashboard", icon: "/main-admin.svg" },
-  { name: "사용자 관리", path: "/admin/users", icon: "/nav-admin.svg" },
-  { name: "문서 관리", path: "/admin/documents", icon: "/nav-docgen.svg" },
-  { name: "시스템 설정", path: "/admin/settings", icon: "/workspace-setting.svg" },
+type AdminSubItem = {
+  name: string;
+  path: string;
+  icon: string;
+};
+
+type AdminMenuItem = {
+  name: string;
+  icon: string;
+  path?: string;
+  subItem?: AdminSubItem[];
+};
+
+const AdminMenuItems: AdminMenuItem[] = [
+  {
+    name: "사용자 관리",
+    icon: "/admin-sidebar-user.svg",
+    path: "/admin/users",
+  },
+  {
+    name: "보안",
+    icon: "/admin-sidebar-security.svg",
+    path: "/admin/documents",
+  },
+  {
+    name: "백터 DB 관리",
+    icon: "/admin-sidebar-vectordb.svg",
+    subItem: [
+      {
+        name: "백터 DB 설정",
+        path: "/admin/vector-db",
+        icon: "/admin-sidebar-user.svg",
+      },
+      {
+        name: "검사-찾아보기",
+        path: "/admin/search-vector-db",
+        icon: "/admin-sidebar-user.svg",
+      },
+    ],
+  },
+  {
+    name: "테스크 관리",
+    icon: "/admin-sidebar-tasks.svg",
+    subItem: [
+      {
+        name: "프롬프트 관리",
+        path: "/admin/users",
+        icon: "/admin-sidebar-user.svg",
+      },
+    ],
+  },
+  {
+    name: "LLM 모델",
+    icon: "/admin-sidebar-llm.svg",
+    subItem: [
+      {
+        name: "LLM 설정",
+        path: "/admin/llm-settings",
+        icon: "/admin-sidebar-user.svg",
+      },
+      {
+        name: "모델 성능 테스트",
+        path: "/admin/test-model",
+        icon: "/admin-sidebar-user.svg",
+      },
+      {
+        name: "모델 관리",
+        path: "/admin/model-management",
+        icon: "/admin-sidebar-user.svg",
+      },
+      {
+        name: "문서 세부설정",
+        path: "/admin/document-settings",
+        icon: "/admin-sidebar-user.svg",
+      },
+    ],
+  },
+  {
+    name: "파인튜닝",
+    path: "/admin/fine-tuning",
+    icon: "/admin-sidebar-tuning.svg",
+  },
 ];
 
 type AdminSidebarProps = {
@@ -16,24 +94,80 @@ type AdminSidebarProps = {
 };
 
 const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
+  const location = useLocation();
+  const [openGroupName, setOpenGroupName] = useState<string | null>(null);
+
+  const handleGroupClick = (name: string) => {
+    if (openGroupName === name) {
+      setOpenGroupName(null);
+    } else {
+      setOpenGroupName(name);
+    }
+  };
+
+  const renderItem = (item: AdminMenuItem) => {
+    if (item.path && !item.subItem) {
+      const isActive = location.pathname.includes(item.path);
+      return (
+        <Link
+          key={item.name}
+          to={item.path}
+          className={cx("admin_item", { collapsed: !isOpen, selected: isActive })}
+          title={item.name}
+        >
+          <span className={cx("icon_mask_md")} style={{ WebkitMaskImage: `url(${item.icon})`, maskImage: `url(${item.icon})` }} />
+          <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
+            <span className={cx("admin_label")}>{item.name}</span>
+          </span>
+        </Link>
+      );
+    }
+
+    const anySubActive = item.subItem?.some((s) => location.pathname.includes(s.path));
+    const isGroupOpen = !!anySubActive || openGroupName === item.name;
+
+    return (
+      <>
+      <div
+        key={item.name}
+        className={cx("admin_item", { collapsed: !isOpen, selected: isGroupOpen })}
+        title={item.name}
+        onClick={() => handleGroupClick(item.name)}
+      >
+        <span className={cx("icon_mask_md")} style={{ WebkitMaskImage: `url(${item.icon})`, maskImage: `url(${item.icon})` }} />
+        <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
+          <span className={cx("admin_label")}>{item.name}</span>
+        </span>
+      </div>
+      {isGroupOpen && (
+        <div className={cx("sub_items")}> 
+        {item.subItem?.map((sub) => {
+          const isSubActive = location.pathname.includes(sub.path);
+          return (
+            <div key={sub.name} className={cx("sub_item_wrap")}> 
+              <Link
+                to={sub.path}
+                className={cx({
+                  sub_contents: true,
+                  selected: isSubActive,
+                })}
+              >
+                <span className={cx("icon_mask_sm")} style={{ WebkitMaskImage: `url(${sub.icon})`, maskImage: `url(${sub.icon})` }} />
+                <span>{sub.name}</span>
+              </Link>
+            </div>
+          );
+        })}
+        </div>
+      )}
+      </>
+    );
+  };
+
   return (
     <>
-      <nav className={cx('admin_nav')}>
-        <div>
-          {AdminMenuItems.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={cx('admin_item')}
-              title={item.name}
-            >
-              <img src={item.icon} alt="" />
-              <span className={cx('admin_label_wrap', { collapsed: !isOpen })}>
-                <span className={cx('admin_label')}>{item.name}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
+      <nav className={cx("admin_nav")}>
+        <div>{AdminMenuItems.map((item) => renderItem(item))}</div>
       </nav>
     </>
   );

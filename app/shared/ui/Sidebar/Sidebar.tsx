@@ -16,8 +16,7 @@ type SidebarProps = {
 const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
   // TODO: 나중에 실제 권한 확인 로직 추가
   // const { data: authData, isLoading } = useAuthQuery();
-  const [isAdmin] = useState(true); // 임시로 false 설정 (나중에 실제 권한으로 변경)
-
+  const [isAdmin, setIsAdmin] = useState(false); // 임시로 false 설정 (나중에 실제 권한으로 변경)
   return (
     <aside className={cx({ sidebar: true, sidebar_closed: !isOpen })}>
       <SidebarHeader isOpen={isOpen} onToggle={onToggle || (() => {})} />
@@ -26,6 +25,20 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
       ) : (
         <UserSidebar isOpen={isOpen} />
       )} 
+      {/* 임시 토글 버튼 */}
+      <button 
+        className={cx('temp_toggle_btn', { collapsed: !isOpen },)}
+        onClick={() => setIsAdmin(!isAdmin)}
+        style={{
+          position: 'absolute',
+          bottom: '0.5rem',
+          left: '12rem',
+          width: '4rem',
+          borderRadius: '0.5rem',
+        }}
+      >
+        {isOpen && <span>{isAdmin ? 'USER' : 'ADMIN'}</span>}
+      </button>
     </aside>
   );
 };

@@ -20,7 +20,7 @@
 .form_input {
   @include spacing(padding, md);
   border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   color: var(--color-foreground);
   background: var(--color-white);
   transition: border-color 0.2s ease;
@@ -52,7 +52,7 @@
 .btn_cancel {
   @include spacing(padding, md);
   border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-white);
   color: var(--color-foreground);
   font-weight: var(--font-weight-semibold);
@@ -73,7 +73,7 @@
 .btn_submit {
   @include spacing(padding, md);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-primary);
   color: var(--color-white);
   font-weight: var(--font-weight-semibold);

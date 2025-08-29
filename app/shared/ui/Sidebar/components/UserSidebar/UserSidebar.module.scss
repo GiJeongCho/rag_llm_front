@@ -31,9 +31,12 @@
 .user_nav {
   @include sidebar.sidebar_nav;
 }
-
 .user_item {
-  @include sidebar.sidebar_item;
+  @include sidebar.shared_sidebar_item;
+  &:hover, &:active, &.selected {
+    background-color: var(--color-btn-hover);
+    border-radius: var(--radius-md);
+  }
 }
 .user_label_wrap {
   @include sidebar.sidebar_label_wrap;

@@ -1,6 +1,6 @@
 import styles from "./UserSidebar.module.scss";
 import classNames from "classnames/bind";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useState } from "react";
 import { useWorkspacesQAQuery } from "~/shared/hooks/useWorkspacesQuery";
 import useNewWorkspaceMutation from "~/shared/hooks/useNewWorkspaceMutation";
@@ -19,6 +19,8 @@ type UserSidebarProps = {
 };
 
 const UserSidebar = ({ isOpen }: UserSidebarProps) => {
+  const location = useLocation();
+
   const { data: workspacesQA } = useWorkspacesQAQuery();
   const createWorkspaceMutation = useNewWorkspaceMutation("qa");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -54,19 +56,21 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
 
       <nav className={cx('user_nav')}>
         <div>
-          {UserMenuItems.map((item) => (
+          {UserMenuItems.map((item) => {
+            const isActive = location.pathname.includes(item.path);
+            return (
             <Link
               key={item.path}
               to={item.path}
-              className={cx('user_item', { collapsed: !isOpen })}
+              className={cx('user_item', { collapsed: !isOpen, selected: isActive })}
               title={item.name}
             >
-              <img src={item.icon} alt="" />
+              <span className={cx("icon_mask_md")} style={{ WebkitMaskImage: `url(${item.icon})`, maskImage: `url(${item.icon})` }} />
               <span className={cx('user_label_wrap', { collapsed: !isOpen })}>
                 <span className={cx('user_label')}>{item.name}</span>
               </span>
             </Link>
-          ))}
+          )})}
         </div>
       </nav>
 
