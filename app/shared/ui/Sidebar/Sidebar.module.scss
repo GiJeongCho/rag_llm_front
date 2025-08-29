@@ -28,7 +28,7 @@
 
 @mixin shared_sidebar_item {
   @include sidebar-item(balanced);
-  padding: 0.9rem 0.5rem;
+  padding: 0.8rem 0.5rem;
   cursor: pointer;
   color: var(--color-muted-foreground);
   
