@@ -1,4 +1,4 @@
-import styles from "./VectorDB.module.scss";
+import styles from "./VectorDBSettings.module.scss";
 import classNames from "classnames/bind";
 
 const cx = classNames.bind(styles);

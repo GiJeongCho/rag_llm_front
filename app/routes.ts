@@ -5,7 +5,15 @@ import {type RouteConfig, index, route, layout} from "@react-router/dev/routes";
 export default [
     layout('shared/ui/Layout/Layout.tsx', [
         index("routes/HomePage/HomePage.tsx"),
+        
+        //User
         route('workspace/:slug/thread/:threadSlug/chats', "routes/ChatPage/ChatPage.tsx"),
+
+        //Admin
+        route("admin/vector-db-settings", "routes/AdminPage/VectorDBSettingsPage.tsx"),
+        route("admin/vector-db-search", "routes/AdminPage/VectorDBSearchPage.tsx"),
+        route("admin/user-management", "routes/AdminPage/UserManagementPage.tsx"),
+        route("admin/security", "routes/AdminPage/SecurityPage.tsx"),
         //TODO 라우팅구조가 복잡해지면 더 세세하게 나눠야함. 각 라우팅마다 다른 레이아웃도 중첩으로 사용 가능
     ]),
 

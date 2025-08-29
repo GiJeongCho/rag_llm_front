@@ -22,12 +22,12 @@ const AdminMenuItems: AdminMenuItem[] = [
   {
     name: "사용자 관리",
     icon: "/admin-sidebar-user.svg",
-    path: "/admin/users",
+    path: "/admin/user-management",
   },
   {
     name: "보안",
     icon: "/admin-sidebar-security.svg",
-    path: "/admin/documents",
+    path: "/admin/security",
   },
   {
     name: "백터 DB 관리",
@@ -35,58 +35,58 @@ const AdminMenuItems: AdminMenuItem[] = [
     subItem: [
       {
         name: "백터 DB 설정",
-        path: "/admin/vector-db",
+        path: "/admin/vector-db-settings",
         icon: "/admin-sidebar-user.svg",
       },
       {
         name: "검사-찾아보기",
-        path: "/admin/search-vector-db",
+        path: "/admin/vector-db-search",
         icon: "/admin-sidebar-user.svg",
       },
     ],
   },
-  {
-    name: "테스크 관리",
-    icon: "/admin-sidebar-tasks.svg",
-    subItem: [
-      {
-        name: "프롬프트 관리",
-        path: "/admin/users",
-        icon: "/admin-sidebar-user.svg",
-      },
-    ],
-  },
-  {
-    name: "LLM 모델",
-    icon: "/admin-sidebar-llm.svg",
-    subItem: [
-      {
-        name: "LLM 설정",
-        path: "/admin/llm-settings",
-        icon: "/admin-sidebar-user.svg",
-      },
-      {
-        name: "모델 성능 테스트",
-        path: "/admin/test-model",
-        icon: "/admin-sidebar-user.svg",
-      },
-      {
-        name: "모델 관리",
-        path: "/admin/model-management",
-        icon: "/admin-sidebar-user.svg",
-      },
-      {
-        name: "문서 세부설정",
-        path: "/admin/document-settings",
-        icon: "/admin-sidebar-user.svg",
-      },
-    ],
-  },
-  {
-    name: "파인튜닝",
-    path: "/admin/fine-tuning",
-    icon: "/admin-sidebar-tuning.svg",
-  },
+  // {
+  //   name: "테스크 관리",
+  //   icon: "/admin-sidebar-tasks.svg",
+  //   subItem: [
+  //     {
+  //       name: "프롬프트 관리",
+  //       path: "/admin/users",
+  //       icon: "",
+  //     },
+  //   ],
+  // },
+  // {
+  //   name: "LLM 모델",
+  //   icon: "/admin-sidebar-llm.svg",
+  //   subItem: [
+  //     {
+  //       name: "LLM 설정",
+  //       path: "/admin/llm-settings",
+  //       icon: "",
+  //     },
+  //     {
+  //       name: "모델 성능 테스트",
+  //       path: "/admin/test-model",
+  //       icon: "",
+  //     },
+  //     {
+  //       name: "모델 관리",
+  //       path: "/admin/model-management",
+  //       icon: "",
+  //     },
+  //     {
+  //       name: "문서 세부설정",
+  //       path: "/admin/document-settings",
+  //       icon: "",
+  //     },
+  //   ],
+  // },
+  // {
+  //   name: "파인튜닝",
+  //   path: "",
+  //   icon: "/admin-sidebar-tuning.svg",
+  // },
 ];
 
 type AdminSidebarProps = {
