@@ -10,8 +10,10 @@
 .admin_item {
   @include sidebar.shared_sidebar_item;
   border-radius: var(--radius-md);
+  transition: all 0.45s cubic-bezier(.22,.61,.36,1);
   &:hover, &:active, &.selected {
     background-color: var(--color-btn-hover);
+    transition: all 0.45s cubic-bezier(.22,.61,.36,1);
   }
 }
 
@@ -25,7 +27,6 @@
 .admin_label {
   white-space: nowrap;
   display: inline-block;
-  transition: all 0.45s cubic-bezier(.22,.61,.36,1);
 }
 
 .sub_items {

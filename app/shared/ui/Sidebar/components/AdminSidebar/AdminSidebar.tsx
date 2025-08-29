@@ -1,7 +1,7 @@
 import styles from "./AdminSidebar.module.scss";
 import classNames from "classnames/bind";
 import { Link, useLocation } from "react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const cx = classNames.bind(styles);
 
@@ -105,6 +105,15 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
     }
   };
 
+  // 현재 경로에 맞춰 그룹 오픈 상태 자동 동기화
+    // 라우트 변경 시에만 그룹 오픈 상태를 경로에 맞춰 동기화
+    useEffect(() => {
+      const group = AdminMenuItems.find((item) =>
+        item.subItem?.some((s) => location.pathname.startsWith(s.path))
+      );
+      setOpenGroupName(group ? group.name : null);
+    }, [location.pathname]);
+
   const renderItem = (item: AdminMenuItem) => {
     if (item.path && !item.subItem) {
       const isActive = location.pathname.includes(item.path);
@@ -122,10 +131,8 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
         </Link>
       );
     }
-
     const anySubActive = item.subItem?.some((s) => location.pathname.includes(s.path));
     const isGroupOpen = !!anySubActive || openGroupName === item.name;
-
     return (
       <>
       <div

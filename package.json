@@ -10,6 +10,7 @@
     "api": "swagger-typescript-api generate -p http://localhost:3005/openapi.json -o ./app/shared/api/ -n api.ts --axios --type-suffix=Type"
   },
   "dependencies": {
+    "@headlessui/react": "^2.2.7",
     "@react-router/node": "^7.7.1",
     "@react-router/serve": "^7.7.1",
     "@tanstack/react-query": "^5.85.5",
