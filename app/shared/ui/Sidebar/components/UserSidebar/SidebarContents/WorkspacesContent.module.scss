@@ -11,20 +11,6 @@
   align-items: center;
 }
 
-@mixin hover-selected {
-  cursor: pointer;
-  color: var(--color-muted-foreground);
-  &:hover {
-    color: var(--color-foreground);
-    font-weight: var(--font-weight-semibold);
-  }
-  
-  &.selected {
-    color: var(--color-foreground);
-    font-weight: var(--font-weight-semibold);
-  }
-}
-
 .workspace_list {
   @include flex-column;
   @include spacing(gap, sm);
@@ -38,7 +24,8 @@
   position: relative; // 드롭다운 위치 조정을 위해 추가
   
   &_item {
-    @include hover-selected;
+    transition: all 0.2s cubic-bezier(.22,.61,.36,1);
+    @include sidebar.hover-effect;
     @include spacing(gap, md);
     @include spacing(padding, sm);
     padding-right: 2rem;
@@ -60,7 +47,7 @@
   @include sidebar.sidebar_icon_button;
 }
 .threads_item {  // threads_wrap 밖으로 빼기
-  @include sidebar.sidebar_list_item;
+  @include sidebar.sub_list_item;
 }
 
 .threads_new {

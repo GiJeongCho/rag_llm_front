@@ -25,20 +25,24 @@
   @include flex-column;
   @include spacing(gap, xxl);
 }
-
-@mixin shared_sidebar_item {
-  @include sidebar-item(balanced);
-  padding: 0.8rem 0.5rem;
+@mixin hover-effect {
   cursor: pointer;
-  color: var(--color-muted-foreground);
-  
-  > img {
-    @include icon-size(md);
-  }
-  
   &:hover, &:active, &.selected {
     color: var(--color-foreground);
     font-weight: var(--font-weight-semibold);
+    transition: all 0.2s cubic-bezier(.22,.61,.36,1);
+  }
+}
+
+@mixin shared_sidebar_item {
+  @include sidebar-item(balanced);
+  @include hover-effect;
+  padding: 0.8rem 0.5rem;
+  color: var(--color-muted-foreground);
+  transition: all 0.2s cubic-bezier(.22,.61,.36,1);
+  
+  > img {
+    @include icon-size(md);
   }
   &.collapsed {
     gap: 0;
@@ -48,7 +52,7 @@
 
 @mixin sidebar_label_wrap {
   overflow: hidden;
-  transition: all 0.45s cubic-bezier(.22,.61,.36,1);
+  transition: all 0.2s cubic-bezier(.22,.61,.36,1);
 
   &.collapsed {
     display: none;
@@ -70,11 +74,12 @@
   background-color: var(--color-white);
   &:active,
   &.selected {
-    border: 1.5px solid var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+
   }
 }
 
-@mixin sidebar_list_item {
+@mixin sub_list_item {
   @include spacing(padding, sm);
   @include spacing(padding-left, md);
   @include spacing(padding-right, lg);

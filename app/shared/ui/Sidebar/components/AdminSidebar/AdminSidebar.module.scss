@@ -10,10 +10,8 @@
 .admin_item {
   @include sidebar.shared_sidebar_item;
   border-radius: var(--radius-md);
-  transition: all 0.45s cubic-bezier(.22,.61,.36,1);
   &:hover, &:active, &.selected {
     background-color: var(--color-btn-hover);
-    transition: all 0.45s cubic-bezier(.22,.61,.36,1);
   }
 }
 
@@ -42,11 +40,10 @@
 }
 
 .sub_contents {
-  @include sidebar.sidebar_list_item;
+  @include sidebar.sub_list_item;
   @include mixin.flex-row;
   @include mixin.spacing(gap, sm);
   align-items: center;
-  justify-content: flex-start;
 }
 
 
