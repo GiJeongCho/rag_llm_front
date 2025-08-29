@@ -1,11 +1,11 @@
 import styles from "./UserSidebar.module.scss";
 import classNames from "classnames/bind";
-import { Link, useLocation } from "react-router";
+import { Link , useLocation } from "react-router";
 import { useState } from "react";
 import { useWorkspacesQAQuery } from "~/shared/hooks/useWorkspacesQuery";
 import useNewWorkspaceMutation from "~/shared/hooks/useNewWorkspaceMutation";
 import WorkspacesContent from "./SidebarContents/WorkspacesContent";
-import NewWorkspaceModal from "~/features/Chat/QAThreadChat/Modal/NewWorkspaceModal";
+import NewWorkspaceModal from "~/features/User/Chat/QAThreadChat/Modal/NewWorkspaceModal";
 
 const cx = classNames.bind(styles);
 
