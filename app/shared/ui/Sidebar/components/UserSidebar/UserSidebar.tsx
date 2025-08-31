@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useWorkspacesQAQuery } from "~/shared/hooks/useWorkspacesQuery";
 import useNewWorkspaceMutation from "~/shared/hooks/useNewWorkspaceMutation";
 import WorkspacesContent from "./SidebarContents/WorkspacesContent";
-import NewWorkspaceModal from "~/features/User/Chat/QAThreadChat/Modal/NewWorkspaceModal";
+import NewWorkspaceModal from "~/features/User/Chat/QAThreadChat/NewWorkspaceModal/NewWorkspaceModal";
 
 const cx = classNames.bind(styles);
 

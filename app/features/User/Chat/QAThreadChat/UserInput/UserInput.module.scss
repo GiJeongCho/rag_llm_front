@@ -1,0 +1,93 @@
+@use "../../../../../styles/mixins" as *;
+
+.user_input {
+  width: 100%;
+  max-width: 1000px;
+  @include spacing(padding, md);
+  padding-top: 0;
+}
+
+.header {
+  background: var(--color-gray-300);
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
+  @include spacing-xy(padding, xs, sm);
+  color: var(--color-muted-foreground);
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+}
+
+.model_button {
+  background: none;
+  border: none;
+  color: var(--color-foreground);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.caret {
+  color: var(--color-muted-foreground);
+  font-size: 0.8em;
+}
+
+.input_box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  border-bottom-left-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+  @include spacing-xy(padding, sm, md);
+}
+
+.icon_button {
+  background: none;
+  border: none;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  @include transition(color 0.2s ease);
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    display: block;
+  }
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+
+  &.send:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.textarea {
+  flex: 1;
+  border: none;
+  outline: none;
+  resize: none;
+  font-size: 0.95rem;
+  color: var(--color-foreground);
+  min-height: 1.75rem; // 1라인 기준
+  padding: 0; // 외곽 컨테이너에서 패딩 제공
+  background: transparent;
+
+  &::placeholder {
+    color: var(--color-muted-foreground);
+  }
+
+  &[data-hover] {
+    background: transparent;
+  }
+
+  &[data-focus] {
+    background: var(--color-primary-hover);
+  }
+}

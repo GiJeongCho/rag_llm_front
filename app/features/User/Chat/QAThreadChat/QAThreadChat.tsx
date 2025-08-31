@@ -1,5 +1,6 @@
 import classNames from "classnames/bind";
 import styles from "./QAThreadChat.module.scss";
+import UserInput from "./UserInput/UserInput";
 const cx = classNames.bind(styles);
 
 type WorkspaceChatMessage = {
@@ -49,6 +50,7 @@ const QAThreadChat = ({ chats }: Props) => {
                     );
                 })}
             </ul>
+            <UserInput />
         </div>
     );
 };
