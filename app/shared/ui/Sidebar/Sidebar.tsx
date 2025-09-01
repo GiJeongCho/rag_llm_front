@@ -1,6 +1,7 @@
 import styles from "./Sidebar.module.scss";
 import classNames from "classnames/bind";
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import SidebarHeader from "./components/SidebarHeader/SidebarHeader";
 import UserSidebar from "./components/UserSidebar/UserSidebar";
 import AdminSidebar from "./components/AdminSidebar/AdminSidebar";
@@ -14,13 +15,30 @@ type SidebarProps = {
 }
 
 const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
+  const location = useLocation();
+  const navigate = useNavigate();
   // TODO: 나중에 실제 권한 확인 로직 추가
   // const { data: authData, isLoading } = useAuthQuery();
   const [isAdmin, setIsAdmin] = useState(false); // 임시로 false 설정 (나중에 실제 권한으로 변경)
+
+  // admin 경로 이거나 수동으로 admin 모드일 때 AdminSidebar 표시
+  const showAdminSidebar = location.pathname.startsWith('/admin') || isAdmin;
+
+  const handleToggleSidebar = () => {
+    if (showAdminSidebar) {
+      setIsAdmin(false);// Admin에서 User로: 홈으로 이동하고 Admin 모드 해제
+      if (location.pathname.startsWith('/admin')) {
+        navigate('/');
+      }
+    } else {
+      setIsAdmin(true);// User에서 Admin으로: Admin 모드 활성화하고 관리 페이지로 이동
+      navigate('/admin/user-management');
+    }
+  };
   return (
     <aside className={cx({ sidebar: true, sidebar_closed: !isOpen })}>
       <SidebarHeader isOpen={isOpen} onToggle={onToggle || (() => {})} />
-      {isAdmin ? (
+      {showAdminSidebar ? (
         <AdminSidebar isOpen={isOpen} />
       ) : (
         <UserSidebar isOpen={isOpen} />
@@ -28,7 +46,7 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
       {/* 임시 토글 버튼 */}
       <button 
         className={cx('temp_toggle_btn', { collapsed: !isOpen },)}
-        onClick={() => setIsAdmin(!isAdmin)}
+        onClick={handleToggleSidebar}
         style={{
           position: 'absolute',
           bottom: '0.5rem',
@@ -37,7 +55,7 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
           borderRadius: '0.5rem',
         }}
       >
-        {isOpen && <span>{isAdmin ? 'USER' : 'ADMIN'}</span>}
+        {isOpen && <span>{showAdminSidebar ? 'USER' : 'ADMIN'}</span>}
       </button>
     </aside>
   );
