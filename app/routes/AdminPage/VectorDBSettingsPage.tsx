@@ -53,14 +53,38 @@ const VectorDBSettingsPage = () => {
     extractPDF({ dir_path: dirPath });
   };
 
+  // 벡터 DB 업로드 훅 (모든 파일)
+  const {
+    mutate: uploadAll,
+    isPending: isUploadingAll,
+    error: uploadAllError,
+  } = useMutation({
+    mutationFn: () => api.v1.ragIngestEndpointV1AdminVectorIngestPost(),
+    onSuccess: () => {
+      alert("모든 파일이 벡터 DB에 업로드되었습니다.");
+    },
+    onError: (error) => {
+      console.error("벡터 DB 업로드 실패:", error);
+      alert("벡터 DB 업로드에 실패했습니다.");
+    },
+  });
+
+  // 벡터 DB 업로드 핸들러
+  const handleUploadAll = () => {
+    uploadAll();
+  };
+
   return (
     <VectorDBSettings
       onUpdateSettings={handleUpdateSettings}
       onPDFExtract={handlePDFExtract}
+      onUploadAll={handleUploadAll}
       isSettingsLoading={isSettingsLoading}
       isPDFExtracting={isPDFExtracting}
+      isUploadingAll={isUploadingAll}
       settingsError={settingsError}
       pdfExtractError={pdfExtractError}
+      uploadAllError={uploadAllError}
       defaultSettings={defaultSettings}
     />
   );

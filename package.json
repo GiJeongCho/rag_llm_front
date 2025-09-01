@@ -7,7 +7,7 @@
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
-    "api": "swagger-typescript-api generate -p http://localhost:3005/openapi.json -o ./app/shared/api/ -n api.ts --axios --type-suffix=Type"
+    "api": "swagger-typescript-api generate -p http://localhost:3007/openapi.json -o ./app/shared/api/ -n api.ts --axios --type-suffix=Type"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.7",

@@ -3,13 +3,27 @@
 npm install -g pnpm
 
 pnpm create vite@latest .
-
+```
+```
 pnpm install
+
 
 pnpm add -D sass
 
+
+
+
 pnpm dev
 ```
+
+```
+ssh -L 3007:localhost:3007 KT-Cloud
+Funk-Enduring-Brutus-Thud-Absolument-Jeg
+cd /home/work/CoreIQ/frontend
+frontend@ dev /home/work/CoreIQ/frontend
+react-router dev
+```
+
 
 
 

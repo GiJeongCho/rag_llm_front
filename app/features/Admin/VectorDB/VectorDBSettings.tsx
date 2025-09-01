@@ -4,20 +4,26 @@ import type { VectorSettingsBodyType } from '~/api/api';
 type VectorDBSettingsProps = {
   onUpdateSettings: (data: VectorSettingsBodyType) => void;
   onPDFExtract: (dirPath: string) => void;
+  onUploadAll: () => void;
   isSettingsLoading: boolean;
   isPDFExtracting: boolean;
+  isUploadingAll: boolean;
   settingsError: Error | null;
   pdfExtractError: Error | null;
+  uploadAllError: Error | null;
   defaultSettings: VectorSettingsBodyType;
 };
 
 const VectorDBSettings = ({ 
   onUpdateSettings, 
   onPDFExtract,
+  onUploadAll,
   isSettingsLoading, 
   isPDFExtracting,
+  isUploadingAll,
   settingsError, 
   pdfExtractError,
+  uploadAllError,
   defaultSettings
 }: VectorDBSettingsProps) => {
   
@@ -71,6 +77,30 @@ const VectorDBSettings = ({
         
         {pdfExtractError && (
           <p style={{color: 'red'}}>PDF 추출 에러: {pdfExtractError.message}</p>
+        )}
+      </section>
+
+      {/* 벡터 DB 업로드 */}
+      <section>
+        <h2>벡터 DB 업로드</h2>
+        <p>추출된 모든 텍스트를 임베딩하여 벡터 DB에 저장합니다.</p>
+        <button 
+          onClick={onUploadAll}
+          disabled={isUploadingAll}
+          style={{ 
+            padding: '10px 20px', 
+            backgroundColor: isUploadingAll ? '#ccc' : '#007bff',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: isUploadingAll ? 'not-allowed' : 'pointer'
+          }}
+        >
+          {isUploadingAll ? '업로드 중...' : '모든 파일 벡터 DB에 업로드'}
+        </button>
+        
+        {uploadAllError && (
+          <p style={{color: 'red'}}>업로드 에러: {uploadAllError.message}</p>
         )}
       </section>
     </div>
