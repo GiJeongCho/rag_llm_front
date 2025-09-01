@@ -65,6 +65,11 @@
   align-items: center;
 }
 
+@mixin base-divider($margin: 0.5rem) {
+  width: 100%;
+  margin: $margin 0;
+}
+
 // 3. 말줄임 처리
 @mixin text-ellipsis($lines: 1) {
   @if $lines==1 {
@@ -151,6 +156,22 @@
     background: transparent;
   }
 }
+
+
+// SVG 아이콘 색상 제어가능 함수수 
+@mixin icon_mask($size: md) {
+  @include icon-size($size);
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+
 
 // 7. 접근성/유틸
 @mixin sr-only {

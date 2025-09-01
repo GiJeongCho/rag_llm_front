@@ -54,7 +54,6 @@
   @include sidebar.shared_sidebar_item;
   padding-left: 0.5rem;
   cursor: pointer;
-  font-size: 0.8rem;
 
   >img {
     @include icon-size(lg);
@@ -63,7 +62,6 @@
   &_label {
     max-width: 100%;
     font-weight: 500;
-    font-size: 0.8rem;
   }
 }
 
@@ -82,13 +80,13 @@
 }
 
 .icon_mask_md {
-  @include sidebar.sidebar_mask_icon(md);
+  @include icon_mask(md);
 }
 
 .icon_mask_sm {
-  @include sidebar.sidebar_mask_icon(sm);
+  @include icon_mask(sm);
 }
 
 .icon_mask_xs {
-  @include sidebar.sidebar_mask_icon(xs);
+  @include icon_mask(xs);
 }

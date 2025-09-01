@@ -8,7 +8,7 @@ type Params = {
     category?: "qa";
   };
 
-  export function useStreamChatMutation({ slug, threadSlug, category = "qa" }: Params) {
+  const  useStreamChatMutation = ({ slug, threadSlug, category = "qa" }: Params) => {
     return useMutation({
       mutationKey: ["stream-chat", slug, threadSlug, category],
       mutationFn: async (data: StreamChatRequestType) => {
@@ -19,7 +19,10 @@ type Params = {
             { category },
             data
           );
+        console.log("res.data", res.data);
         return res.data;
       },
     });
   }
+
+export default useStreamChatMutation;

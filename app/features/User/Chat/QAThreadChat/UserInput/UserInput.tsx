@@ -58,6 +58,7 @@ const UserInput = () => {
   );
 
   return (
+    <>
     <div className={cx("user_input")}>
       <div className={cx("header")}>
         <Dropdown
@@ -88,18 +89,9 @@ const UserInput = () => {
           <button
             type="button"
             aria-label="파일 첨부"
-            className={cx("icon_button", "attach")}
+            className={cx("icon_button")}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M16.5 6.5v9a4.5 4.5 0 1 1-9 0V6a3 3 0 1 1 6 0v9a1.5 1.5 0 1 1-3 0V7"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <span className={cx("icon", "file_upload")} />
           </button>
         </div>
 
@@ -110,12 +102,12 @@ const UserInput = () => {
           onClick={handleSend}
           disabled={!message.trim()}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 12l16-8-5 8 5 8-16-8z" fill="currentColor" />
-          </svg>
+          <span className={cx("icon", "send_icon")} />
         </button>
       </div>
     </div>
+    <div className={cx("divider")}></div>
+    </>
   );
 };
 

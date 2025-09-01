@@ -25,8 +25,9 @@
     @include spacing(padding, sm);
     border-radius: var(--radius);
     border-bottom-right-radius: 0;
-    background: var(--color-gray-300);
+    background: var(--color-background);
     color: var(--text-primary);
+    font-size: 0.95rem;
     
   }
 }
@@ -39,6 +40,8 @@
 
   .content {
     color: var(--text-primary);
+    font-size: 0.95rem;
+
   }
 }
 

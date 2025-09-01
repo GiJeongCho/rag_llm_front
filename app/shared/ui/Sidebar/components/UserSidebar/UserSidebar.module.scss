@@ -56,6 +56,6 @@
 
   &:hover {
       @include mixin.hover-elevate(-1px);
-      background-color: var(--color-primary-hover);
+      background-color: var(--color-primary-10);
   }
 }
