@@ -4,7 +4,7 @@ import { Api } from './api';
 
 // 환경변수에서 백엔드 URL 가져오기
 // 개발 환경에서는 Vite 프록시 사용, 프로덕션에서는 실제 URL 사용
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? '' : 'http://localhost:3005');
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? '' : 'http://localhost:3007');
 
 // Axios 인스턴스 생성
 const api =new Api({
