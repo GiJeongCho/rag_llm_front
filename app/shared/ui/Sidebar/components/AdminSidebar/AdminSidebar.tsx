@@ -134,9 +134,8 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
     const anySubActive = item.subItem?.some((s) => location.pathname.includes(s.path));
     const isGroupOpen = !!anySubActive || openGroupName === item.name;
     return (
-      <>
+      <div key={item.name} className={cx("menu_item_wrapper")}>
       <div
-        key={item.name}
         className={cx("admin_item", { collapsed: !isOpen, selected: isGroupOpen })}
         title={item.name}
         onClick={() => handleGroupClick(item.name)}
@@ -167,7 +166,7 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
         })}
         </div>
       )}
-      </>
+      </div>
     );
   };
 

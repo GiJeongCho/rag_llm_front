@@ -1,14 +1,14 @@
+import { useState } from 'react';
 import type { VectorSettingsBodyType } from '~/api/api';
 
 type VectorDBSettingsProps = {
   onUpdateSettings: (data: VectorSettingsBodyType) => void;
-  onPDFExtract: (dirPath?: string) => void;
+  onPDFExtract: (dirPath: string) => void;
   isSettingsLoading: boolean;
   isPDFExtracting: boolean;
   settingsError: Error | null;
   pdfExtractError: Error | null;
   defaultSettings: VectorSettingsBodyType;
-  defaultDirPath: string;
 };
 
 const VectorDBSettings = ({ 
@@ -18,10 +18,19 @@ const VectorDBSettings = ({
   isPDFExtracting,
   settingsError, 
   pdfExtractError,
-  defaultSettings,
-  defaultDirPath
+  defaultSettings
 }: VectorDBSettingsProps) => {
   
+  const [dirPath, setDirPath] = useState('');
+
+  const handlePDFExtractClick = () => {
+    if (!dirPath.trim()) {
+      alert('경로를 입력해주세요');
+      return;
+    }
+    onPDFExtract(dirPath);
+  };
+
   return (
     <div>
       <h1>벡터 DB 설정</h1>
@@ -44,13 +53,21 @@ const VectorDBSettings = ({
       {/* PDF 추출 */}
       <section>
         <h2>PDF 추출</h2>
-        <p>기본 경로: {defaultDirPath}</p>
-        <button 
-          onClick={() => onPDFExtract()}
-          disabled={isPDFExtracting}
-        >
-          {isPDFExtracting ? 'PDF 추출 중...' : 'PDF 추출 시작'}
-        </button>
+        <div>
+          <input 
+            type="text" 
+            value={dirPath}
+            onChange={(e) => setDirPath(e.target.value)}
+            placeholder="추출할 디렉토리 경로를 입력하세요"
+            style={{ width: '400px', marginRight: '10px' }}
+          />
+          <button 
+            onClick={handlePDFExtractClick}
+            disabled={isPDFExtracting}
+          >
+            {isPDFExtracting ? 'PDF 추출 중...' : 'PDF 추출 시작'}
+          </button>
+        </div>
         
         {pdfExtractError && (
           <p style={{color: 'red'}}>PDF 추출 에러: {pdfExtractError.message}</p>

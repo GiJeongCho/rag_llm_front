@@ -18,4 +18,5 @@ const useVectorSettingMutation = () => {
   });
 }
 
+export { useVectorSettingMutation };
 export default useVectorSettingMutation;
