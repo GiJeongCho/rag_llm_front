@@ -5,15 +5,17 @@ const useWorkspaceChatQuery = (slug: string, threadSlug: string) => {
   console.log("\nslug :", slug, "\nthreadSlug :", threadSlug);
 
   return useQuery({
-    queryKey: ["Chat-chat", slug, threadSlug], //TODO 이렇게 queryKey 관리하는거 잘했어요
-    queryFn: async () => {
-      const res = await api.v1.getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet(
+    queryKey: ["chat-history", slug, threadSlug], // ! 이렇게 queryKey 관리하는거 잘했어요
+    queryFn: async () => 
+      api.v1.getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet(
         slug, threadSlug
-      );
-      console.log("res.data", res.data);
-      return res.data;
-    },
+      ).then(r=>r.data),
     enabled: !!slug && !!threadSlug,
+    staleTime: Infinity,              // 캐시 유지 시간
+    gcTime: 1000 * 60 * 60 * 24 * 30, // 30일
+    refetchOnWindowFocus: false,      // 포커스 시 재요청 방지
+    refetchOnReconnect: false,        // 재연결 시 재요청 방지
+    refetchOnMount: false,            // 마운트 시 재요청 방지
   });
 };
 export default useWorkspaceChatQuery;

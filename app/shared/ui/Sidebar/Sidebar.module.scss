@@ -37,7 +37,7 @@
 @mixin shared_sidebar_item {
   @include sidebar-item(balanced);
   @include hover-effect;
-  padding: 0.8rem 0.5rem;
+  padding: 0.5rem 0.5rem;
   color: var(--color-muted-foreground);
   transition: all 0.2s cubic-bezier(.22,.61,.36,1);
   
@@ -82,7 +82,8 @@
 @mixin sub_list_item {
   @include spacing(padding, sm);
   @include spacing(padding-left, md);
-  @include spacing(padding-right, lg);
+  @include spacing(padding-right, md);
+  font-size: 0.8rem;
   flex: 1;
   text-decoration: none;
   border-radius: 4px;

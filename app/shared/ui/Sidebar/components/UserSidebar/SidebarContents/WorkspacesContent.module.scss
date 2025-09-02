@@ -48,6 +48,8 @@
 }
 .threads_item {  // threads_wrap 밖으로 빼기
   @include sidebar.sub_list_item;
+  @include truncate;
+  padding-right: 0;
 }
 
 .threads_new {

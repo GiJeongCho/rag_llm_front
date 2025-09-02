@@ -1,59 +1,65 @@
 import classNames from "classnames/bind";
 import styles from "./QAThreadChat.module.scss";
-import UserInput from "./UserInput/UserInput";
+import UserInput from "./components/UserInput";
+import { useState, useRef, useEffect } from "react";
+import ChatList from "./components/ChatList";
+
 const cx = classNames.bind(styles);
 
 type WorkspaceChatMessage = {
-    id?: string | number;
-    content?: string;
-    role?: "user" | "assistant" | string;
-    sentAt?: string;
-}
+  id?: string | number;
+  content?: string;
+  role?: "user" | "assistant" | string;
+  sentAt?: string;
+};
 
 type Props = {
-    chats: WorkspaceChatMessage[];
+  chats: WorkspaceChatMessage[];
+  slug: string;
+  threadSlug: string;
 };
 
-const dummyChats = [
-    {
-        content: "안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요안녕하세요",
-        role: "user",
-        sentAt: "2025-08-26 10:00:00",
-    },
-    {
-        content: "반갑습니다. 무엇을 도와드릴까요?반갑습니다. ## 무엇을 도와드릴까요?반갑습니다. \n무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?반갑습니다. 무엇을 도와드릴까요?",
-        role: "assistant",
-        sentAt: "2025-08-26 10:00:01",
-    }
-];
+const QAThreadChat = ({ chats, slug, threadSlug }: Props) => {
+  const [streaming, setStreaming] = useState<string>("");
+  const [pendingUser, setPendingUser] = useState<string>("");
+  const listRef = useRef<HTMLUListElement | null>(null);
+  const [isStreaming, setIsStreaming] = useState(false);
 
-const QAThreadChat = ({ chats }: Props) => {
-    const displayChats = chats.length > 0 ? chats : dummyChats;
+  useEffect(() => {
+    const el = listRef.current; // 리스트 엘리먼트
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [chats?.length, pendingUser, streaming]);
 
-    return (
-        <div className={cx("thread_chats")}>
-            <ul className={cx("list")}>
-                {displayChats.map((msg, idx) => {
-                    const isUser = msg.role === "user";
-                    const timeDisplay = msg.sentAt && new Date(msg.sentAt).toLocaleTimeString();
-                    return (
-                        //TODO 1) 이런 리스트 아이템들에 대해 컴포넌트를 분리하면 좋다.
-                        <li key={idx} className={cx("item", isUser && "user", !isUser && "assistant")}>
-                            {!isUser && <img src="/logo.png" style={{ width: '19px' }} />}
-                            <div className={cx("bubble")}>
-                                <div className={cx("content")}>
-                                    {msg.content ?? ""}
-                                </div>
-                                <div className={cx("time")}>{timeDisplay}</div>
-                            </div>
-                        </li>
-                    );
-                })}
-            </ul>
-            <UserInput />
-        </div>
-    );
+  return (
+    <div className={cx("thread_chats")}>
+      <ChatList chats={chats} pendingUser={pendingUser} streaming={streaming} isStreaming={isStreaming} />
+      <UserInput
+        slug={slug}
+        threadSlug={threadSlug}
+        onStart={() => setIsStreaming(true)}
+        // onChunk={(t) => setStreaming((p) => p + t)} // LLM 스트리밍 누적
+        onChunk={(t) => {
+          const stitch =(prev: string, next: string) => {
+            if (!prev) return next;
+            const a = prev.slice(-1), b= next[0] ?? "";
+            if(/\S/.test(a) && /\S/.test(b)) return prev + " " + next;
+            return prev + next;
+          }
+          setStreaming((p) => stitch(p, t));
+        }}
+        onSend={(msg) => setPendingUser(msg)} // 전송 즉시 유저 버블
+        onDone={() => {
+          setStreaming("");
+          setPendingUser("");
+          setIsStreaming(false);
+        }} // 완료 시 임시 버블 정리
+        onError={() => {
+          setStreaming("");
+          setPendingUser("");
+          setIsStreaming(false);
+        }} // 에러 시 정리
+      />
+    </div>
+  );
 };
-
 export default QAThreadChat;
-

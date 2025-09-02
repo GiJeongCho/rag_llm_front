@@ -1,3 +1,5 @@
+/* app/styles/index.scss 맨 위 */
 @use "./variables"as *;
 @use "./mixins"as *;
 @use "./reset"as *;
+@use "./empty.css"as *;

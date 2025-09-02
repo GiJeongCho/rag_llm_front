@@ -25,7 +25,7 @@ const ChatPage = () => {
     const chats = data?.history || []; //TODO 이건 api만든사람이 응답 타입을 정의해줘야한다. 지금 any다. any쓰지마세요
 
     console.log("chats", chats);
-    return <ThreadChats chats={chats} />;
+    return <ThreadChats chats={chats} slug={slug} threadSlug={threadSlug} />;
 };
 
 export default ChatPage

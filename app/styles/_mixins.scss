@@ -171,6 +171,11 @@
   mask-size: contain;
 }
 
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 
 // 7. 접근성/유틸
