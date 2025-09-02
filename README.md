@@ -17,6 +17,11 @@ pnpm dev
 ```
 
 ```
+# 파일 실행
+cd ./frontend
+pnpm api
+
+
 ssh -L 3007:localhost:3007 KT-Cloud
 Funk-Enduring-Brutus-Thud-Absolument-Jeg
 cd /home/work/CoreIQ/frontend
