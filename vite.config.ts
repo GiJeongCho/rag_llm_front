@@ -13,4 +13,13 @@ export default defineConfig({
   ssr: {
     noExternal: ["streamdown", "rehype-katex", "katex", "shiki"],
   },
+  server: {
+    proxy: {
+      '/v1': {
+        target: 'http://localhost:3007',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
 });
