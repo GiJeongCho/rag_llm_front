@@ -28,6 +28,23 @@ export interface BodyCompanyLoginMockCompanyLoginPostType {
   password: string;
 }
 
+/** Body_upload_endpoint_v1_document_upload_post */
+export interface BodyUploadEndpointV1DocumentUploadPostType {
+  /**
+   * File
+   * @format binary
+   */
+  file: File;
+  /** Addtoworkspaces */
+  addToWorkspaces?: string | null;
+}
+
+/** Body_upload_raw_file_v1_admin_vector_upload_file_post */
+export interface BodyUploadRawFileV1AdminVectorUploadFilePostType {
+  /** Files */
+  files: File[];
+}
+
 /** CompanyUserInfo */
 export interface CompanyUserInfoType {
   /** Username */
@@ -36,19 +53,184 @@ export interface CompanyUserInfoType {
   password: string;
 }
 
-/** DeleteFilesBody */
+/** CreatePromptBody */
+export interface CreatePromptBodyType {
+  /** Title */
+  title: string;
+  /** Prompt */
+  prompt: string;
+  /**
+   * Variables
+   * @default []
+   */
+  variables?: PromptVariableType[];
+}
+
+/**
+ * DeleteFilesBody
+ * @example {"filesToDelete":["81._부정청탁및금품등수수의신고사무처리에관한내규_20191128.pdf"],"taskType":"qna"}
+ */
 export interface DeleteFilesBodyType {
   /**
    * Filestodelete
-   * 삭제할 파일 이름 배열
+   * 삭제할 파일 이름 배열 (예: ['사규.pdf','보도자료_20240101.pdf'])
    */
   filesToDelete: string[];
+  /**
+   * Tasktype
+   * 지정 시 해당 작업유형 데이터만 삭제. 미지정 시 전체 작업유형에서 삭제
+   */
+  taskType?: "doc_gen" | "summary" | "qna" | null;
+}
+
+/** DownloadModelBody */
+export interface DownloadModelBodyType {
+  /**
+   * Repo
+   * HuggingFace repo id, e.g. Qwen/Qwen2.5-7B-Instruct-1M
+   */
+  repo: string;
+  /**
+   * Name
+   * Local folder name to store under STORAGE_ROOT
+   */
+  name: string;
+}
+
+/** ExecuteBody */
+export interface ExecuteBodyType {
+  /** Question */
+  question: string;
+  /**
+   * Topk
+   * @exclusiveMin 0
+   * @default 5
+   */
+  topK?: number;
+  /**
+   * Securitylevel
+   * @min 1
+   * @default 1
+   */
+  securityLevel?: number;
+  /** Sourcefilter */
+  sourceFilter?: string[] | null;
+  /**
+   * Tasktype
+   * 검색할 작업유형
+   */
+  taskType: "doc_gen" | "summary" | "qna";
+  /**
+   * Searchmode
+   * 검색 모드 (기본: hybrid)
+   */
+  searchMode?: "hybrid" | "semantic" | "bm25" | null;
+}
+
+/** FineTuneRequest */
+export interface FineTuneRequestType {
+  /** Basemodelname */
+  baseModelName: string;
+  /** Savemodelname */
+  saveModelName: string;
+  /** Systemprompt */
+  systemPrompt: string;
+  /**
+   * Batchsize
+   * @default 4
+   */
+  batchSize?: number;
+  /**
+   * Epochs
+   * @default 3
+   */
+  epochs?: number;
+  /**
+   * Learningrate
+   * @default 0.0002
+   */
+  learningRate?: number;
+  /**
+   * Overfittingprevention
+   * @default true
+   */
+  overfittingPrevention?: boolean;
+  /** Trainsetfile */
+  trainSetFile: string;
+  /**
+   * Gradientaccumulationsteps
+   * @default 8
+   */
+  gradientAccumulationSteps?: number;
+  /**
+   * Tuningtype
+   * 파인튜닝 방식: LORA | QLORA | FULL
+   * @default "QLORA"
+   */
+  tuningType?: string | null;
 }
 
 /** HTTPValidationError */
 export interface HTTPValidationErrorType {
   /** Detail */
   detail?: ValidationErrorType[];
+}
+
+/** InferBody */
+export interface InferBodyType {
+  /**
+   * Modelname
+   * Model folder name under STORAGE_ROOT or repo id
+   */
+  modelName: string;
+  /** Context */
+  context: string;
+  /** Question */
+  question: string;
+  /**
+   * Max Tokens
+   * @default 512
+   */
+  max_tokens?: number;
+  /**
+   * Temperature
+   * @default 0.7
+   */
+  temperature?: number;
+}
+
+/** InsertBaseModelBody */
+export interface InsertBaseModelBodyType {
+  /**
+   * Name
+   * 베이스 모델 표시 이름 (llm_models에 category='all'로 단일 저장)
+   */
+  name: string;
+  /**
+   * Model Path
+   * (옵션) 모델 로컬 경로. 미지정 시 STORAGE_ROOT/name 가정
+   */
+  model_path?: string | null;
+  /**
+   * Provider
+   * 모델 제공자: huggingface | openai 등
+   * @default "huggingface"
+   */
+  provider?: string;
+  /**
+   * Tags
+   * 등록 카테고리: all | qa | doc_gen | summary
+   */
+  tags?: string[] | null;
+}
+
+/** ModelLoadBody */
+export interface ModelLoadBodyType {
+  /**
+   * Modelname
+   * 로드/언로드할 모델 이름
+   */
+  modelName: string;
 }
 
 /** NewWorkspaceBody */
@@ -96,42 +278,34 @@ export interface NewWorkspaceResponseType {
   message: string;
 }
 
-/** PDFExtractRequest */
-export interface PDFExtractRequestType {
-  /** Dir Path */
-  dir_path: string;
+/** PromptVariable */
+export interface PromptVariableType {
+  /** Key */
+  key: string;
+  /** Value */
+  value?: string | null;
+  /**
+   * Type
+   * string | date-time | integer | float | bool
+   */
+  type: string;
 }
 
-/** RAGSearchRequest */
-export interface RAGSearchRequestType {
-  /** Query */
-  query: string;
-  /**
-   * Top K
-   * @default 5
-   */
-  top_k?: number;
-  /**
-   * User Level
-   * @default 1
-   */
-  user_level?: number;
-  /**
-   * Model
-   * @default "bge"
-   */
-  model?: string | null;
+/** SecurityLevelsBody */
+export interface SecurityLevelsBodyType {
+  doc_gen: TaskSecurityConfigType;
+  summary: TaskSecurityConfigType;
+  qna: TaskSecurityConfigType;
 }
 
-/** SinglePDFIngestRequest */
-export interface SinglePDFIngestRequestType {
-  /** Pdf Path */
-  pdf_path: string;
-  /**
-   * Model
-   * @default "bge"
-   */
-  model?: string | null;
+/** SingleIngestBody */
+export interface SingleIngestBodyType {
+  /** Pdfpath */
+  pdfPath: string;
+  /** Tasktypes */
+  taskTypes?: ("doc_gen" | "summary" | "qna")[] | null;
+  /** Workspaceid */
+  workspaceId?: number | null;
 }
 
 /** StreamChatRequest */
@@ -151,6 +325,52 @@ export interface StreamChatRequestType {
   reset?: boolean | null;
 }
 
+/** TaskSecurityConfig */
+export interface TaskSecurityConfigType {
+  /**
+   * Maxlevel
+   * 최대 보안 레벨 (>=1)
+   * @min 1
+   */
+  maxLevel: number;
+  /**
+   * Levels
+   * 레벨별 키워드 설정. 예: {'1': '@일반@공개', '2': '@연구@연봉', '3': '@부정@개인정보'}
+   */
+  levels?: Record<string, string>;
+}
+
+/** TempCleanupBody */
+export interface TempCleanupBodyType {
+  /** Doc Ids */
+  doc_ids?: string[] | null;
+  /**
+   * Dry Run
+   * @default false
+   */
+  dry_run?: boolean;
+}
+
+/** TopKSettingsBody */
+export interface TopKSettingsBodyType {
+  /**
+   * Topk
+   * RAG 반환 문서 수
+   * @exclusiveMin 0
+   */
+  topK: number;
+}
+
+/** UpdatePromptBody */
+export interface UpdatePromptBodyType {
+  /** Title */
+  title?: string | null;
+  /** Prompt */
+  prompt?: string | null;
+  /** Variables */
+  variables?: PromptVariableType[] | null;
+}
+
 /** ValidationError */
 export interface ValidationErrorType {
   /** Location */
@@ -165,14 +385,24 @@ export interface ValidationErrorType {
 export interface VectorSettingsBodyType {
   /**
    * Embeddingmodel
-   * 임베딩 모델 키
+   * 임베딩 모델 키 (예: bge, embedding_bge_m3, qwen3_4b 등)
    */
   embeddingModel?: string | null;
   /**
    * Searchtype
-   * 검색 타입
+   * 검색 방식 (hybrid | semantic | bm25)
    */
-  searchType?: string | null;
+  searchType?: "hybrid" | "semantic" | "bm25" | null;
+  /**
+   * Chunksize
+   * 청크 토큰 크기 (기본 512)
+   */
+  chunkSize?: number | null;
+  /**
+   * Overlap
+   * 청크 간 오버랩 토큰 수 (기본 64)
+   */
+  overlap?: number | null;
 }
 
 /** Workspace */
@@ -498,6 +728,48 @@ export class Api<
     /**
      * No description
      *
+     * @tags document
+     * @name UploadEndpointV1DocumentUploadPost
+     * @summary 새 파일 업로드 및 (옵션) 워크스페이스 임베딩 준비
+     * @request POST:/v1/document/upload
+     */
+    uploadEndpointV1DocumentUploadPost: (
+      data: BodyUploadEndpointV1DocumentUploadPostType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/document/upload`,
+        method: "POST",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags document
+     * @name TempCleanupEndpointV1DocumentTempCleanupPost
+     * @summary 임시 저장 문서 정리(임시 문서 삭제)
+     * @request POST:/v1/document/temp/cleanup
+     */
+    tempCleanupEndpointV1DocumentTempCleanupPost: (
+      data: TempCleanupBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/document/temp/cleanup`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags workspace
      * @name CreateNewWorkspaceV1WorkspaceNewPost
      * @summary 새로운 워크스페이스 생성
@@ -648,17 +920,53 @@ export class Api<
     /**
      * No description
      *
-     * @tags Admin Document
-     * @name RagExtractEndpointV1AdminVectorExtractPost
-     * @summary PDF 경로를 받아 텍스트와 메타를 추출
-     * @request POST:/v1/admin/vector/extract
+     * @tags Workspace Thread
+     * @name GetWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet
+     * @summary 워크스페이스에서 쓰레드채팅 히스토리 조회
+     * @request GET:/v1/workspace/{slug}/thread/{thread_slug}/chats
      */
-    ragExtractEndpointV1AdminVectorExtractPost: (
-      data: PDFExtractRequestType,
+    getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet: (
+      slug: string,
+      threadSlug: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/thread/${threadSlug}/chats`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name ReadVectorSettingsV1AdminVectorSettingsGet
+     * @summary 현재 벡터 설정(임베딩 모델/검색 방식) 조회
+     * @request GET:/v1/admin/vector/settings
+     */
+    readVectorSettingsV1AdminVectorSettingsGet: (params: RequestParams = {}) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/settings`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name UpdateVectorSettingsV1AdminVectorSettingsPost
+     * @summary 0. 벡터 설정(모델/검색/청크) 업데이트
+     * @request POST:/v1/admin/vector/settings
+     */
+    updateVectorSettingsV1AdminVectorSettingsPost: (
+      data: VectorSettingsBodyType,
       params: RequestParams = {},
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
-        path: `/v1/admin/vector/extract`,
+        path: `/v1/admin/vector/settings`,
         method: "POST",
         body: data,
         type: ContentType.Json,
@@ -670,17 +978,35 @@ export class Api<
      * No description
      *
      * @tags Admin Document
-     * @name UpdateVectorSettingsV1AdminVectorSettingsPut
-     * @summary 벡터 설정(임베딩 모델/검색 타입) 변경
-     * @request PUT:/v1/admin/vector/settings
+     * @name GetSecurityLevelsV1AdminVectorSecurityLevelsGet
+     * @summary 작업유형별 보안레벨 규칙 조회
+     * @request GET:/v1/admin/vector/security-levels
      */
-    updateVectorSettingsV1AdminVectorSettingsPut: (
-      data: VectorSettingsBodyType,
+    getSecurityLevelsV1AdminVectorSecurityLevelsGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/security-levels`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name SetSecurityLevelsV1AdminVectorSecurityLevelsPost
+     * @summary 1. 작업유형별 보안레벨 규칙 설정(doc_gen/summary/qna 각각)
+     * @request POST:/v1/admin/vector/security-levels
+     */
+    setSecurityLevelsV1AdminVectorSecurityLevelsPost: (
+      data: SecurityLevelsBodyType,
       params: RequestParams = {},
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
-        path: `/v1/admin/vector/settings`,
-        method: "PUT",
+        path: `/v1/admin/vector/security-levels`,
+        method: "POST",
         body: data,
         type: ContentType.Json,
         format: "json",
@@ -691,13 +1017,172 @@ export class Api<
      * No description
      *
      * @tags Admin Document
-     * @name ListVectorFilesV1AdminVectorFilesGet
-     * @summary 벡터 DB에 저장된 파일 목록 반환
+     * @name UploadRawFileV1AdminVectorUploadFilePost
+     * @summary 2. 파일 업로드(row_data)
+     * @request POST:/v1/admin/vector/upload-file
+     */
+    uploadRawFileV1AdminVectorUploadFilePost: (
+      data: BodyUploadRawFileV1AdminVectorUploadFilePostType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void | HTTPValidationErrorType>({
+        path: `/v1/admin/vector/upload-file`,
+        method: "POST",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name RagExtractEndpointV1AdminVectorExtractPost
+     * @summary 3. row_data의 PDF를 텍스트로 추출 + 작업유형별 보안레벨 산정(meta 반영)
+     * @request POST:/v1/admin/vector/extract
+     */
+    ragExtractEndpointV1AdminVectorExtractPost: (params: RequestParams = {}) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/extract`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name RagIngestEndpointV1AdminVectorUploadAllPost
+     * @summary 4. (설정된 청크/오버랩으로) 모든 작업유형 인제스트
+     * @request POST:/v1/admin/vector/upload-all
+     */
+    ragIngestEndpointV1AdminVectorUploadAllPost: (params: RequestParams = {}) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/upload-all`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name RagIngestOneEndpointV1AdminVectorUploadOnePost
+     * @summary 단일 PDF 인제스트(선택 작업유형 지정 가능)
+     * @request POST:/v1/admin/vector/upload-one
+     */
+    ragIngestOneEndpointV1AdminVectorUploadOnePost: (
+      data: SingleIngestBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void | HTTPValidationErrorType>({
+        path: `/v1/admin/vector/upload-one`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name RagSearchEndpointV1AdminVectorExecutePost
+     * @summary 관리자 검색
+     * @request POST:/v1/admin/vector/execute
+     */
+    ragSearchEndpointV1AdminVectorExecutePost: (
+      data: ExecuteBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void | HTTPValidationErrorType>({
+        path: `/v1/admin/vector/execute`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name UserRagSearchEndpointV1UserVectorExecutePost
+     * @summary 사용자 검색
+     * @request POST:/v1/user/vector/execute
+     */
+    userRagSearchEndpointV1UserVectorExecutePost: (
+      data: ExecuteBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void | HTTPValidationErrorType>({
+        path: `/v1/user/vector/execute`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name ListVectorFilesEndpointV1AdminVectorFilesGet
+     * @summary 인덱싱된 파일 목록(작업유형별 집계) 조회
      * @request GET:/v1/admin/vector/files
      */
-    listVectorFilesV1AdminVectorFilesGet: (params: RequestParams = {}) =>
-      this.request<any, void>({
+    listVectorFilesEndpointV1AdminVectorFilesGet: (
+      query?: {
+        /**
+         * Limit
+         * @min 1
+         * @max 16384
+         * @default 1000
+         */
+        limit?: number;
+        /**
+         * Offset
+         * @min 0
+         * @default 0
+         */
+        offset?: number;
+        /**
+         * Q
+         * 파일명 부분검색
+         */
+        q?: string | null;
+        /** Tasktype */
+        taskType?: "doc_gen" | "summary" | "qna" | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/admin/vector/files`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name ListVectorFilesOverviewV1AdminVectorFilesOverviewGet
+     * @summary 작업유형·보안레벨별 집계 + 파일 리스트
+     * @request GET:/v1/admin/vector/files/overview
+     */
+    listVectorFilesOverviewV1AdminVectorFilesOverviewGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/files/overview`,
         method: "GET",
         format: "json",
         ...params,
@@ -708,7 +1193,7 @@ export class Api<
      *
      * @tags Admin Document
      * @name DeleteVectorFilesV1AdminVectorDeleteDelete
-     * @summary 파일 이름 목록을 받아 인덱스에서 삭제
+     * @summary 파일 이름 목록(doc_id 스템) 기반으로 해당 문서 청크 삭제(작업유형 전체)
      * @request DELETE:/v1/admin/vector/delete
      */
     deleteVectorFilesV1AdminVectorDeleteDelete: (
@@ -728,16 +1213,162 @@ export class Api<
      * No description
      *
      * @tags Admin Document
-     * @name RagIngestFileEndpointV1AdminVectorIngestFilePost
-     * @summary 단일 PDF만 벡터 DB에 반영
-     * @request POST:/v1/admin/vector/ingest-file
+     * @name RagDeleteDbEndpointV1AdminVectorDeleteAllPost
+     * @summary Milvus 서버 컬렉션 전체 삭제(초기화)
+     * @request POST:/v1/admin/vector/delete-all
      */
-    ragIngestFileEndpointV1AdminVectorIngestFilePost: (
-      data: SinglePDFIngestRequestType,
+    ragDeleteDbEndpointV1AdminVectorDeleteAllPost: (
       params: RequestParams = {},
     ) =>
-      this.request<any, void | HTTPValidationErrorType>({
-        path: `/v1/admin/vector/ingest-file`,
+      this.request<any, void>({
+        path: `/v1/admin/vector/delete-all`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM - FineTuning
+     * @name LaunchFineTuningV1AdminLlmFineTuningPost
+     * @summary 파인튜닝 설정 및 실행 (카테고리 필수)
+     * @request POST:/v1/admin/llm/fine-tuning
+     */
+    launchFineTuningV1AdminLlmFineTuningPost: (
+      query: {
+        /**
+         * Category
+         * qa | doc_gen | summary
+         */
+        category: string;
+      },
+      data: FineTuneRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/fine-tuning`,
+        method: "POST",
+        query: query,
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM - FineTuning
+     * @name ReadFineTuningStatusV1AdminLlmFineTuningGet
+     * @summary 지정된 작업 ID의 파인튜닝 진행 상태와 결과를 조회
+     * @request GET:/v1/admin/llm/fine-tuning
+     */
+    readFineTuningStatusV1AdminLlmFineTuningGet: (
+      query: {
+        /**
+         * Category
+         * qa | doc_gen | summary
+         */
+        category: string;
+        /** Jobid */
+        jobId: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/fine-tuning`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM - FineTuning
+     * @name GetTrainDirsV1AdminLlmFineTuningTrainDirsGet
+     * @summary 학습 데이터(root: storage/train_data) 하위 폴더 목록 조회
+     * @request GET:/v1/admin/llm/fine-tuning/train-dirs
+     */
+    getTrainDirsV1AdminLlmFineTuningTrainDirsGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, any>({
+        path: `/v1/admin/llm/fine-tuning/train-dirs`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM - FineTuning
+     * @name ReadFineTuningLogsV1AdminLlmFineTuningLogsGet
+     * @summary 파인튜닝 로그 tail 조회
+     * @request GET:/v1/admin/llm/fine-tuning/logs
+     */
+    readFineTuningLogsV1AdminLlmFineTuningLogsGet: (
+      query: {
+        /** Jobid */
+        jobId: string;
+        /**
+         * Tail
+         * @min 1
+         * @max 2000
+         * @default 200
+         */
+        tail?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/fine-tuning/logs`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM - FineTuning
+     * @name StreamFineTuningV1AdminLlmFineTuningStreamGet
+     * @summary 파인튜닝 진행 상황을 SSE로 실시간 구독
+     * @request GET:/v1/admin/llm/fine-tuning/stream
+     */
+    streamFineTuningV1AdminLlmFineTuningStreamGet: (
+      query: {
+        /** Jobid */
+        jobId: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/fine-tuning/stream`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name DownloadModelRouteV1AdminLlmModelDownloadPost
+     * @summary HuggingFace 저장소에서 모델 다운로드 (오프라인 환경에서는 미사용)
+     * @request POST:/v1/admin/llm/model/download
+     */
+    downloadModelRouteV1AdminLlmModelDownloadPost: (
+      data: DownloadModelBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/model/download`,
         method: "POST",
         body: data,
         type: ContentType.Json,
@@ -748,33 +1379,17 @@ export class Api<
     /**
      * No description
      *
-     * @tags Admin Document
-     * @name RagIngestEndpointV1AdminVectorIngestPost
-     * @summary 추출된 모든 텍스트를 임베딩하여 벡터 DB에 저장
-     * @request POST:/v1/admin/vector/ingest
+     * @tags Admin LLM
+     * @name InsertBaseModelRouteV1AdminLlmModelInsertBasePost
+     * @summary 오프라인 환경용 베이스 모델 메타 등록(qa/doc_gen/summary) | 모든 카테고리 들어가게 해야함 | insert_base_model에서 model_path가 비어 있으면 storage/model/<name>로 자동 설정합니다.
+     * @request POST:/v1/admin/llm/model/insert-base
      */
-    ragIngestEndpointV1AdminVectorIngestPost: (params: RequestParams = {}) =>
-      this.request<any, void>({
-        path: `/v1/admin/vector/ingest`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin Document
-     * @name RagSearchEndpointV1AdminVectorSearchPost
-     * @summary 사용자 질의를 받아 벡터 검색 및 스니펫 반환
-     * @request POST:/v1/admin/vector/search
-     */
-    ragSearchEndpointV1AdminVectorSearchPost: (
-      data: RAGSearchRequestType,
+    insertBaseModelRouteV1AdminLlmModelInsertBasePost: (
+      data: InsertBaseModelBodyType,
       params: RequestParams = {},
     ) =>
-      this.request<any, void | HTTPValidationErrorType>({
-        path: `/v1/admin/vector/search`,
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/model/insert-base`,
         method: "POST",
         body: data,
         type: ContentType.Json,
@@ -785,17 +1400,263 @@ export class Api<
     /**
      * No description
      *
-     * @tags Admin Document
-     * @name RagDeleteDbEndpointV1AdminVectorDeleteDbPost
-     * @summary Milvus Lite의 모든 컬렉션 삭제
-     * @request POST:/v1/admin/vector/delete-db
+     * @tags Admin LLM
+     * @name InferRouteV1AdminLlmInferPost
+     * @summary 로컬 모델로 단발 추론 실행(테스트용) | 이거 일단 보류
+     * @request POST:/v1/admin/llm/infer
      */
-    ragDeleteDbEndpointV1AdminVectorDeleteDbPost: (
+    inferRouteV1AdminLlmInferPost: (
+      data: InferBodyType,
       params: RequestParams = {},
     ) =>
-      this.request<any, void>({
-        path: `/v1/admin/vector/delete-db`,
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/infer`,
         method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name SetSettingsV1AdminLlmSettingsPost
+     * @summary RAG에서 반환할 문서 수(topK) 설정 | 일단 보류
+     * @request POST:/v1/admin/llm/settings
+     */
+    setSettingsV1AdminLlmSettingsPost: (
+      data: TopKSettingsBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/settings`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name ModelListV1AdminLlmSettingsModelListGet
+     * @summary 모델 목록과 로드/활성 상태 조회 (카테고리별 또는 base 전용)
+     * @request GET:/v1/admin/llm/settings/model-list
+     */
+    modelListV1AdminLlmSettingsModelListGet: (
+      query: {
+        /**
+         * Category
+         * base | qa | doc_gen | summary
+         */
+        category: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/settings/model-list`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name ModelLoadV1AdminLlmSettingsModelLoadPost
+     * @summary 모델명을 기준으로 로드 (베이스 모델은 모든 카테고리에 로드로 간주)
+     * @request POST:/v1/admin/llm/settings/model-load
+     */
+    modelLoadV1AdminLlmSettingsModelLoadPost: (
+      data: ModelLoadBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/settings/model-load`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name ModelUnloadV1AdminLlmSettingsModelUnloadPost
+     * @summary 모델명을 기준으로 명시적 언로드 (모든 카테고리에서 내려간 것으로 간주)
+     * @request POST:/v1/admin/llm/settings/model-unload
+     */
+    modelUnloadV1AdminLlmSettingsModelUnloadPost: (
+      data: ModelLoadBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/settings/model-unload`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name CompareModelsListV1AdminLlmCompareModelsGet
+     * @summary 최근 평가 결과 기준 모델 비교 목록 => 카테고리별 평가 기준 목록.
+     * @request GET:/v1/admin/llm/compare-models
+     */
+    compareModelsListV1AdminLlmCompareModelsGet: (
+      query: {
+        /** Category */
+        category: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/compare-models`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name GetPromptsV1AdminLlmPromptsGet
+     * @summary 카테고리별 프롬프트 목록 조회
+     * @request GET:/v1/admin/llm/prompts
+     */
+    getPromptsV1AdminLlmPromptsGet: (
+      query: {
+        /** Category */
+        category: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompts`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name CreatePromptRouteV1AdminLlmPromptsPost
+     * @summary 프롬프트 생성
+     * @request POST:/v1/admin/llm/prompts
+     */
+    createPromptRouteV1AdminLlmPromptsPost: (
+      query: {
+        /** Category */
+        category: string;
+      },
+      data: CreatePromptBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompts`,
+        method: "POST",
+        query: query,
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name GetPromptRouteV1AdminLlmPromptPromptIdGet
+     * @summary 프롬프트 상세 조회
+     * @request GET:/v1/admin/llm/prompt/{prompt_id}
+     */
+    getPromptRouteV1AdminLlmPromptPromptIdGet: (
+      promptId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompt/${promptId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name UpdatePromptRouteV1AdminLlmPromptPromptIdPut
+     * @summary 프롬프트 수정
+     * @request PUT:/v1/admin/llm/prompt/{prompt_id}
+     */
+    updatePromptRouteV1AdminLlmPromptPromptIdPut: (
+      promptId: number,
+      data: UpdatePromptBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompt/${promptId}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name DeletePromptRouteV1AdminLlmPromptPromptIdDelete
+     * @summary 프롬프트 삭제
+     * @request DELETE:/v1/admin/llm/prompt/{prompt_id}
+     */
+    deletePromptRouteV1AdminLlmPromptPromptIdDelete: (
+      promptId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompt/${promptId}`,
+        method: "DELETE",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name TestPromptRouteV1AdminLlmPromptPromptIdPost
+     * @summary 프롬프트 테스트 실행(치환/추론/평가 로그 적재)
+     * @request POST:/v1/admin/llm/prompt/{prompt_id}
+     */
+    testPromptRouteV1AdminLlmPromptPromptIdPost: (
+      promptId: number,
+      data: Record<string, any> | null,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompt/${promptId}`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),
@@ -864,26 +1725,6 @@ export class Api<
     listActiveSessionsV1SsoActiveSessionsGet: (params: RequestParams = {}) =>
       this.request<any, any>({
         path: `/v1/sso/active-sessions`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Workspace Thread
-     * @name GetWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet
-     * @summary 워크스페이스에서 쓰레드채팅 히스토리 조회
-     * @request GET:/v1/workspace/{slug}/thread/{thread_slug}/chats
-     */
-    getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet: (
-      slug: string,
-      threadSlug: string,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/workspace/${slug}/thread/${threadSlug}/chats`,
         method: "GET",
         format: "json",
         ...params,
