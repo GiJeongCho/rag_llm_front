@@ -2,27 +2,30 @@
 
 .user_input {
   @include spacing(padding, xs);
-  
   width: 100%;
   max-width: 1000px;
   padding-top: 0;
   background: var(--color-background);
   border-radius: var(--radius-xl);
 
-  margin-top : auto;
+  margin-top: auto;
   position: sticky;
-  bottom:0;
-  z-index: 1;
+  bottom: 0;
+  z-index: 10;
 
   .header {
+    @include flex-between-start;
     @include spacing-xy(padding, xs, lg);
     color: var(--color-muted-foreground);
     display: flex;
     align-items: center;
+    padding-right: 0;
   }
-  
+
   .model_button {
     @include flex-between-start;
+    @include transition(background 0.4s ease);
+    @include spacing-xy(padding, md, lg);
     background: none;
     border: none;
     color: var(--color-foreground);
@@ -32,74 +35,67 @@
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    @include transition(background 0.4s ease);
-    @include spacing-xy(padding, md, lg);
     border-radius: var(--radius-lg);
     &:hover {
-      background: var(--color-btn-hover);
       @include transition(background 0.4s ease);
+      background: var(--color-btn-hover);
     }
   }
-  
+
   .caret {
     @include icon_mask(sm);
-    -webkit-mask-image: url('/model-choice.svg');
-    mask-image: url('/model-choice.svg');
+    -webkit-mask-image: url("/model-choice.svg");
+    mask-image: url("/model-choice.svg");
   }
-  
+
   .input_box {
     @include flex-end;
     gap: 0.5rem;
     background: var(--color-white);
     border-radius: var(--radius-lg);
-    @include spacing-xy(padding, md, xxl);
-    padding-right: var(--spacing-sm);
 
-    
     .input_wrap {
       @include flex-column;
       flex: 1;
       display: flex;
       width: 100%;
-      max-height: 100rem;
-      min-height: 4.5rem;
-      height: auto;
-      overflow-y: auto;
+      position: relative;
     }
   }
-  
+
   .icon_button {
+    @include transition(color 0.2s ease);
     border: none;
     outline: none;
     margin: 0;
     cursor: pointer;
     color: var(--color-muted-foreground);
     display: flex;
-    @include transition(color 0.2s ease);
-    
+
     // 기본 스타일 (파일 첨부 버튼)
-    background: none ;
-    
+    background: none;
+
     &:hover {
       color: var(--color-foreground);
     }
-    
+
     &:focus {
       outline: none;
     }
 
     // 전송 버튼 특별 스타일
     &.send {
-      background: var(--color-primary) ;
-      border-radius: var(--radius-md);
+      @include spacing(margin, md);
       @include spacing(padding, sm);
-      color: var(--color-white); // 아이콘 색상을 흰색으로
       @include transition(background 0.4s ease, color 0.2s ease);
-      
+      background: var(--color-primary);
+      border-radius: var(--radius-md);
+      color: var(--color-white); // 아이콘 색상을 흰색으로
+
       &:hover {
+        @include transition(background 0.4s ease, color 0.2s ease);
         background: var(--color-primary-30);
         color: var(--color-muted-foreground);
-        @include transition(background 0.4s ease, color 0.2s ease);
       }
       &:disabled {
         opacity: 0.4;
@@ -111,42 +107,44 @@
       }
     }
   }
-  
+
   // 아이콘 스타일 (깔끔하게 분리)
   .icon {
     &.file_upload {
       @include icon_mask(md);
-      -webkit-mask-image: url('/file-upload.svg');
-      mask-image: url('/file-upload.svg');
+      -webkit-mask-image: url("/file-upload.svg");
+      mask-image: url("/file-upload.svg");
     }
-    
+
     &.send_icon {
       @include icon_mask(lg);
-      -webkit-mask-image: url('/up-arrow.svg');
-      mask-image: url('/up-arrow.svg');
+      -webkit-mask-image: url("/up-arrow.svg");
+      mask-image: url("/up-arrow.svg");
     }
     &.send_stop {
       @include icon_mask(md);
-      -webkit-mask-image: url('/stop.svg');
-      mask-image: url('/stop.svg');
+      -webkit-mask-image: url("/stop.svg");
+      mask-image: url("/stop.svg");
     }
   }
-  
-  
+
   .textarea {
-    flex: 1;
     border: none;
     outline: none;
     resize: none;
     color: var(--color-foreground);
-    padding: 0; // 외곽 컨테이너에서 패딩 제공
+    @include spacing-xy(padding, md, xxl);
+    padding-right: var(--spacing-sm);
+    padding-bottom: 0;
     background: transparent;
+    max-height: 50rem;
+    min-height: 5rem;
     font-family: var(--font-family-sans);
-  
+
     &::placeholder {
       color: var(--color-muted-foreground);
     }
-  
+
     &[data-hover] {
       background: transparent;
     }
@@ -163,7 +161,6 @@
       color: var(--color-muted-foreground);
       opacity: 0.7;
     }
-
   }
 }
 .divider {

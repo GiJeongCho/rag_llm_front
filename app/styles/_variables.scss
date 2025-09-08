@@ -1,8 +1,10 @@
 :root {
   /* 색/토큰 */
   --color-primary: #6B0EED;
-  --color-primary-10: #6B0EED1A; /* 10% 투명도 */
-  --color-primary-30: #6B0EED4D; /* 30% 투명도 */
+  --color-primary-10: #6B0EED1A;
+  /* 10% 투명도 */
+  --color-primary-30: #6B0EED4D;
+  /* 30% 투명도 */
   --color-secondary: #e60a50;
   --color-background: #F5F4F3;
   --color-foreground: #222222;
@@ -26,8 +28,6 @@
       #03439a 100%);
   --gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
 
-
-  
   /* 타이포그래피 */
   --font-sans: "Pretendard", sans-serif;
   --font-sans-point: "Raleway", sans-serif;

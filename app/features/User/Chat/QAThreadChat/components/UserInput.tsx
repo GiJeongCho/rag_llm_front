@@ -1,11 +1,11 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import styles from "./UserInput.module.scss";
 import { Textarea } from "@headlessui/react";
 import classNames from "classnames/bind";
 import Dropdown from "../../../../../shared/ui/Dropdown/Dropdown";
 import useStreamChatStream from "../../hooks/useStreamChatStream";
 import useFileUploadMutation from "../../hooks/useFileUploadMutation";
-import FileUploadButton from "./FileUploadButton";
+import FileUploadPreview from "./FileUploadPreview";
 
 const cx = classNames.bind(styles);
 
@@ -13,14 +13,22 @@ const cx = classNames.bind(styles);
 const MODEL_OPTIONS = ["Qwen 2.5 VL", "GPT-4o", "Claude 3.7"];
 const MAX_TEXTAREA_HEIGHT = 112; // 최대 높이 설정
 
-const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}: {
-  slug: string, 
-  threadSlug: string, 
-  onStart?: () => void,
-  onSend?:(msg:string) => void,
-  onChunk?: (t: string) => void, 
-  onDone?: () => void, 
-  onError?: (e: unknown) => void
+const UserInput = ({
+  slug,
+  threadSlug,
+  onStart,
+  onSend,
+  onChunk,
+  onDone,
+  onError,
+}: {
+  slug: string;
+  threadSlug: string;
+  onStart?: () => void;
+  onSend?: (msg: string) => void;
+  onChunk?: (t: string) => void;
+  onDone?: () => void;
+  onError?: (e: unknown) => void;
 }) => {
   const [model, setModel] = useState<string>(MODEL_OPTIONS[0]);
   const [message, setMessage] = useState<string>("");
@@ -35,10 +43,21 @@ const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}
     slug,
     threadSlug,
     category: "qa",
-    onController: (c) => { ctrlRef.current = c; },
-    onChunk:      (t) => { setPartial((p) => p + t); onChunk && onChunk(t); },
-    onDone:       ()  => { setPartial(""); onDone && onDone(); },
-    onError:      (e) => { setPartial(""); onError && onError(e); },
+    onController: (c) => {
+      ctrlRef.current = c;
+    },
+    onChunk: (t) => {
+      setPartial((p) => p + t);
+      onChunk && onChunk(t);
+    },
+    onDone: () => {
+      setPartial("");
+      onDone && onDone();
+    },
+    onError: (e) => {
+      setPartial("");
+      onError && onError(e);
+    },
   });
 
   // 파일 업로드 훅
@@ -67,7 +86,8 @@ const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}
     el.style.height = "auto";
     const newHeight = Math.min(el.scrollHeight, MAX_TEXTAREA_HEIGHT);
     el.style.height = `${newHeight}px`;
-    el.style.overflowY = el.scrollHeight > MAX_TEXTAREA_HEIGHT ? "auto" : "hidden";
+    el.style.overflowY =
+      el.scrollHeight > MAX_TEXTAREA_HEIGHT ? "auto" : "hidden";
   };
 
   // 텍스트 입력 시 자동 크기 조절
@@ -83,7 +103,6 @@ const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}
       if (message.trim() && !stream.isPending) handleSend(message);
     }
   };
-
 
   // 모델 선택 드롭다운 메뉴
   const modelMenu = (
@@ -104,63 +123,69 @@ const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}
 
   return (
     <>
-    <div className={cx("user_input")} aria-busy={stream.isPending || upload.isPending}>
-      <div className={cx("header")}>
-        <Dropdown
-          trigger={
-            <button type="button" className={cx("model_button")} disabled={stream.isPending}>
-              {model}
-              <span className={cx("caret")}>▾</span>
-            </button>
-          }
-          position="bottom-left"
-        >
-          {modelMenu}
-        </Dropdown>
-      </div>
-
-      <div className={cx("input_box")}>
-        <div className={cx("input_wrap")}>
-          <Textarea
-            ref={textareaRef}
-            name="message"
-            value={message}
-            onChange={handleChange}
-            onKeyDown={handleKeyDown}
-            placeholder="Send a message"
-            rows={1}
-            className={cx("textarea")}
-            disabled={stream.isPending}
-          />
-          <FileUploadButton 
-          stream={stream} 
-          fileInputRef={fileInputRef}
-          upload={upload} />
+      <div
+        className={cx("user_input")}
+        aria-busy={stream.isPending || upload.isPending}
+      >
+        <div className={cx("header")}>
+          <Dropdown
+            trigger={
+              <button
+                type="button"
+                className={cx("model_button")}
+                disabled={stream.isPending}
+              >
+                {model}
+                <span className={cx("caret")}>▾</span>
+              </button>
+            }
+            position="bottom-left"
+          >
+            {modelMenu}
+          </Dropdown>
         </div>
-
-        {!stream.isPending ? (
-          <button
-            type="button"
-            aria-label="전송"
-            className={cx("icon_button", "send")}
-            onClick={() => handleSend(message)}
-            disabled={!message.trim()}
-          >
-            <span className={cx("icon", "send_icon")} />
-          </button>
-        ) : (
-          <button
-            type="button"
-            aria-label="중지"
-            className={cx("icon_button", "send")}
-            onClick={handleStop}
-          >
-            <span className={cx("icon", "send_stop")} />
-          </button>
-        )}
+        <div className={cx("input_box")}>
+          <div className={cx("input_wrap")}>
+            <Textarea
+              ref={textareaRef}
+              name="message"
+              value={message}
+              onChange={handleChange}
+              onKeyDown={handleKeyDown}
+              placeholder="Send a message"
+              rows={1}
+              className={cx("textarea")}
+              disabled={stream.isPending}
+            />
+            <FileUploadPreview
+              stream={stream}
+              fileInputRef={fileInputRef}
+              upload={upload}
+            />
+          </div>
+          {!stream.isPending ? (
+            <button
+              type="button"
+              aria-label="전송"
+              className={cx("icon_button", "send")}
+              onClick={() => handleSend(message)}
+              disabled={!message.trim()}
+            >
+              <span className={cx("icon", "send_icon")} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label="중지"
+              className={cx("icon_button", "send")}
+              onClick={handleStop}
+            >
+              <span className={cx("icon", "send_stop")} />
+            </button>
+          )}
+        </div>
       </div>
-    </div>
-    <div className={cx("divider")}></div>
+      <div className={cx("divider")}></div>
     </>
   );
 };

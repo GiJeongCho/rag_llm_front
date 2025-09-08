@@ -28,8 +28,10 @@ const useFileUploadMutation = (options?: UseFileUploadMutationOptions) => {
           ? addToWorkspacesSource.join(",")
           : null,
       };
+      console.log("body", body);
 
       const response = await api.v1.uploadEndpointV1DocumentUploadPost(body);
+      console.log("response", response.data);
       return response.data as unknown;
     },
   });
