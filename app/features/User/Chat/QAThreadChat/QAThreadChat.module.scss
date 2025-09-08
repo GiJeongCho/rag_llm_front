@@ -2,11 +2,10 @@
 
 .thread_chats {
   @include flex-column-start-center;
+  @include custom-scrollbar();
   height: 100%;
   width: 100%;
   flex: 1;
-  min-height: 0;
-  @include custom-scrollbar();
 }
 
 .list {

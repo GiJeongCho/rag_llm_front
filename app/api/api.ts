@@ -28,6 +28,23 @@ export interface BodyCompanyLoginMockCompanyLoginPostType {
   password: string;
 }
 
+/** Body_upload_endpoint_v1_document_upload_post */
+export interface BodyUploadEndpointV1DocumentUploadPostType {
+  /**
+   * File
+   * @format binary
+   */
+  file: File;
+  /** Addtoworkspaces */
+  addToWorkspaces?: string | null;
+}
+
+/** Body_upload_raw_file_v1_admin_vector_upload_file_post */
+export interface BodyUploadRawFileV1AdminVectorUploadFilePostType {
+  /** Files */
+  files: File[];
+}
+
 /** CompanyUserInfo */
 export interface CompanyUserInfoType {
   /** Username */
@@ -49,13 +66,21 @@ export interface CreatePromptBodyType {
   variables?: PromptVariableType[];
 }
 
-/** DeleteFilesBody */
+/**
+ * DeleteFilesBody
+ * @example {"filesToDelete":["81._부정청탁및금품등수수의신고사무처리에관한내규_20191128.pdf"],"taskType":"qna"}
+ */
 export interface DeleteFilesBodyType {
   /**
    * Filestodelete
-   * 삭제할 파일 이름 배열
+   * 삭제할 파일 이름 배열 (예: ['사규.pdf','보도자료_20240101.pdf'])
    */
   filesToDelete: string[];
+  /**
+   * Tasktype
+   * 지정 시 해당 작업유형 데이터만 삭제. 미지정 시 전체 작업유형에서 삭제
+   */
+  taskType?: "doc_gen" | "summary" | "qna" | null;
 }
 
 /** DownloadModelBody */
@@ -90,6 +115,16 @@ export interface ExecuteBodyType {
   securityLevel?: number;
   /** Sourcefilter */
   sourceFilter?: string[] | null;
+  /**
+   * Tasktype
+   * 검색할 작업유형
+   */
+  taskType: "doc_gen" | "summary" | "qna";
+  /**
+   * Searchmode
+   * 검색 모드 (기본: hybrid)
+   */
+  searchMode?: "hybrid" | "semantic" | "bm25" | null;
 }
 
 /** FineTuneRequest */
@@ -258,19 +293,19 @@ export interface PromptVariableType {
 
 /** SecurityLevelsBody */
 export interface SecurityLevelsBodyType {
-  /**
-   * Maxlevel
-   * 최대 보안 레벨
-   * @min 1
-   * @example 3
-   */
-  maxLevel: number;
-  /**
-   * Levels
-   * 각 레벨의 키워드 설정. 키는 '2','3' 또는 'level_2','level_3' 형식. level 1 은 설정 불가
-   * @example {"2":"@연구@윤리@연봉","3":"@부정청탁@퇴직금"}
-   */
-  levels: Record<string, string>;
+  doc_gen: TaskSecurityConfigType;
+  summary: TaskSecurityConfigType;
+  qna: TaskSecurityConfigType;
+}
+
+/** SingleIngestBody */
+export interface SingleIngestBodyType {
+  /** Pdfpath */
+  pdfPath: string;
+  /** Tasktypes */
+  taskTypes?: ("doc_gen" | "summary" | "qna")[] | null;
+  /** Workspaceid */
+  workspaceId?: number | null;
 }
 
 /** StreamChatRequest */
@@ -288,6 +323,21 @@ export interface StreamChatRequestType {
    * @default false
    */
   reset?: boolean | null;
+}
+
+/** TaskSecurityConfig */
+export interface TaskSecurityConfigType {
+  /**
+   * Maxlevel
+   * 최대 보안 레벨 (>=1)
+   * @min 1
+   */
+  maxLevel: number;
+  /**
+   * Levels
+   * 레벨별 키워드 설정. 예: {'1': '@일반@공개', '2': '@연구@연봉', '3': '@부정@개인정보'}
+   */
+  levels?: Record<string, string>;
 }
 
 /** TopKSettingsBody */
@@ -310,22 +360,6 @@ export interface UpdatePromptBodyType {
   variables?: PromptVariableType[] | null;
 }
 
-/** UploadAllBody */
-export interface UploadAllBodyType {
-  /**
-   * Chunksize
-   * 청크 토큰 크기 (기본 512)
-   * @example 400
-   */
-  chunkSize?: number | null;
-  /**
-   * Overlap
-   * 청크 간 오버랩 토큰 수 (기본 64)
-   * @example 50
-   */
-  overlap?: number | null;
-}
-
 /** ValidationError */
 export interface ValidationErrorType {
   /** Location */
@@ -340,14 +374,24 @@ export interface ValidationErrorType {
 export interface VectorSettingsBodyType {
   /**
    * Embeddingmodel
-   * 임베딩 모델 키
+   * 임베딩 모델 키 (예: bge, embedding_bge_m3, qwen3_4b 등)
    */
   embeddingModel?: string | null;
   /**
    * Searchtype
-   * 검색 타입
+   * 검색 방식 (hybrid | semantic | bm25)
    */
-  searchType?: string | null;
+  searchType?: "hybrid" | "semantic" | "bm25" | null;
+  /**
+   * Chunksize
+   * 청크 토큰 크기 (기본 512)
+   */
+  chunkSize?: number | null;
+  /**
+   * Overlap
+   * 청크 간 오버랩 토큰 수 (기본 64)
+   */
+  overlap?: number | null;
 }
 
 /** Workspace */
@@ -673,6 +717,27 @@ export class Api<
     /**
      * No description
      *
+     * @tags document
+     * @name UploadEndpointV1DocumentUploadPost
+     * @summary 새 파일 업로드 및 (옵션) 워크스페이스 임베딩 준비
+     * @request POST:/v1/document/upload
+     */
+    uploadEndpointV1DocumentUploadPost: (
+      data: BodyUploadEndpointV1DocumentUploadPostType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/document/upload`,
+        method: "POST",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags workspace
      * @name CreateNewWorkspaceV1WorkspaceNewPost
      * @summary 새로운 워크스페이스 생성
@@ -823,9 +888,29 @@ export class Api<
     /**
      * No description
      *
+     * @tags Workspace Thread
+     * @name GetWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet
+     * @summary 워크스페이스에서 쓰레드채팅 히스토리 조회
+     * @request GET:/v1/workspace/{slug}/thread/{thread_slug}/chats
+     */
+    getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet: (
+      slug: string,
+      threadSlug: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/thread/${threadSlug}/chats`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags Admin Document
      * @name ReadVectorSettingsV1AdminVectorSettingsGet
-     * @summary 현재 벡터 설정(임베딩 모델/검색 타입) 조회
+     * @summary 현재 벡터 설정(임베딩 모델/검색 방식) 조회
      * @request GET:/v1/admin/vector/settings
      */
     readVectorSettingsV1AdminVectorSettingsGet: (params: RequestParams = {}) =>
@@ -840,17 +925,17 @@ export class Api<
      * No description
      *
      * @tags Admin Document
-     * @name UpdateVectorSettingsV1AdminVectorSettingsPut
-     * @summary 벡터 설정(임베딩 모델/검색 타입) 변경. 임베딩 모델, 검색 방식 등 벡터 DB와 관련된 주요 설정을 업데이트합니다. 설정 변경 시 DB 리셋이 필요할 수 있습니다.
-     * @request PUT:/v1/admin/vector/settings
+     * @name UpdateVectorSettingsV1AdminVectorSettingsPost
+     * @summary 0. 벡터 설정(모델/검색/청크) 업데이트
+     * @request POST:/v1/admin/vector/settings
      */
-    updateVectorSettingsV1AdminVectorSettingsPut: (
+    updateVectorSettingsV1AdminVectorSettingsPost: (
       data: VectorSettingsBodyType,
       params: RequestParams = {},
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/admin/vector/settings`,
-        method: "PUT",
+        method: "POST",
         body: data,
         type: ContentType.Json,
         format: "json",
@@ -861,24 +946,8 @@ export class Api<
      * No description
      *
      * @tags Admin Document
-     * @name RagExtractEndpointV1AdminVectorExtractPost
-     * @summary row_data의 PDF를 텍스트로 추출하고 보안 레벨 규칙을 적용하여 local_data/securityLevelN 구조로 복사합니다.
-     * @request POST:/v1/admin/vector/extract
-     */
-    ragExtractEndpointV1AdminVectorExtractPost: (params: RequestParams = {}) =>
-      this.request<any, void>({
-        path: `/v1/admin/vector/extract`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin Document
      * @name GetSecurityLevelsV1AdminVectorSecurityLevelsGet
-     * @summary 보안 레벨 규칙 조회 (maxLevel 및 각 레벨의 키워드 목록)
+     * @summary 작업유형별 보안레벨 규칙 조회
      * @request GET:/v1/admin/vector/security-levels
      */
     getSecurityLevelsV1AdminVectorSecurityLevelsGet: (
@@ -896,7 +965,7 @@ export class Api<
      *
      * @tags Admin Document
      * @name SetSecurityLevelsV1AdminVectorSecurityLevelsPost
-     * @summary 보안 레벨 규칙 설정 (maxLevel 및 각 레벨의 '@' 구분 키워드 설정)
+     * @summary 1. 작업유형별 보안레벨 규칙 설정(doc_gen/summary/qna 각각)
      * @request POST:/v1/admin/vector/security-levels
      */
     setSecurityLevelsV1AdminVectorSecurityLevelsPost: (
@@ -916,16 +985,69 @@ export class Api<
      * No description
      *
      * @tags Admin Document
-     * @name RagIngestEndpointV1AdminVectorUploadAllPost
-     * @summary 추출된 모든 텍스트를 임베딩하여 벡터 DB에 저장 [나중에 extract와 합칠 것]
-     * @request POST:/v1/admin/vector/upload-all
+     * @name UploadRawFileV1AdminVectorUploadFilePost
+     * @summary 2. 파일 업로드(row_data)
+     * @request POST:/v1/admin/vector/upload-file
      */
-    ragIngestEndpointV1AdminVectorUploadAllPost: (
-      data: UploadAllBodyType,
+    uploadRawFileV1AdminVectorUploadFilePost: (
+      data: BodyUploadRawFileV1AdminVectorUploadFilePostType,
       params: RequestParams = {},
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
+        path: `/v1/admin/vector/upload-file`,
+        method: "POST",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name RagExtractEndpointV1AdminVectorExtractPost
+     * @summary 3. row_data의 PDF를 텍스트로 추출 + 작업유형별 보안레벨 산정(meta 반영)
+     * @request POST:/v1/admin/vector/extract
+     */
+    ragExtractEndpointV1AdminVectorExtractPost: (params: RequestParams = {}) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/extract`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name RagIngestEndpointV1AdminVectorUploadAllPost
+     * @summary 4. (설정된 청크/오버랩으로) 모든 작업유형 인제스트
+     * @request POST:/v1/admin/vector/upload-all
+     */
+    ragIngestEndpointV1AdminVectorUploadAllPost: (params: RequestParams = {}) =>
+      this.request<any, void>({
         path: `/v1/admin/vector/upload-all`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
+     * @name RagIngestOneEndpointV1AdminVectorUploadOnePost
+     * @summary 단일 PDF 인제스트(선택 작업유형 지정 가능)
+     * @request POST:/v1/admin/vector/upload-one
+     */
+    ragIngestOneEndpointV1AdminVectorUploadOnePost: (
+      data: SingleIngestBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void | HTTPValidationErrorType>({
+        path: `/v1/admin/vector/upload-one`,
         method: "POST",
         body: data,
         type: ContentType.Json,
@@ -938,7 +1060,7 @@ export class Api<
      *
      * @tags Admin Document
      * @name RagSearchEndpointV1AdminVectorExecutePost
-     * @summary 사용자 질의를 받아 벡터 검색 및 스니펫 반환(관리자 용)
+     * @summary 관리자 검색
      * @request POST:/v1/admin/vector/execute
      */
     ragSearchEndpointV1AdminVectorExecutePost: (
@@ -959,7 +1081,7 @@ export class Api<
      *
      * @tags Admin Document
      * @name UserRagSearchEndpointV1UserVectorExecutePost
-     * @summary 사용자 질의를 받아 벡터 검색 및 스니펫 반환
+     * @summary 사용자 검색
      * @request POST:/v1/user/vector/execute
      */
     userRagSearchEndpointV1UserVectorExecutePost: (
@@ -979,24 +1101,32 @@ export class Api<
      * No description
      *
      * @tags Admin Document
-     * @name ListVectorFilesV1AdminVectorFilesGet
-     * @summary 벡터 DB에 저장된 파일 목록을 조회. q로 파일명(부분 일치) 검색. 파라미터가 없으면 전체 반환.
+     * @name ListVectorFilesEndpointV1AdminVectorFilesGet
+     * @summary 인덱싱된 파일 목록(작업유형별 집계) 조회
      * @request GET:/v1/admin/vector/files
      */
-    listVectorFilesV1AdminVectorFilesGet: (
+    listVectorFilesEndpointV1AdminVectorFilesGet: (
       query?: {
         /**
          * Limit
+         * @min 1
+         * @max 16384
          * @default 1000
          */
         limit?: number;
         /**
          * Offset
+         * @min 0
          * @default 0
          */
         offset?: number;
-        /** Q */
+        /**
+         * Q
+         * 파일명 부분검색
+         */
         q?: string | null;
+        /** Tasktype */
+        taskType?: "doc_gen" | "summary" | "qna" | null;
       },
       params: RequestParams = {},
     ) =>
@@ -1012,8 +1142,26 @@ export class Api<
      * No description
      *
      * @tags Admin Document
+     * @name ListVectorFilesOverviewV1AdminVectorFilesOverviewGet
+     * @summary 작업유형·보안레벨별 집계 + 파일 리스트
+     * @request GET:/v1/admin/vector/files/overview
+     */
+    listVectorFilesOverviewV1AdminVectorFilesOverviewGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/files/overview`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
      * @name DeleteVectorFilesV1AdminVectorDeleteDelete
-     * @summary 파일 이름 목록을 받아 해당하는 파일들을 벡터 DB에서 삭제합니다.
+     * @summary 파일 이름 목록(doc_id 스템) 기반으로 해당 문서 청크 삭제(작업유형 전체)
      * @request DELETE:/v1/admin/vector/delete
      */
     deleteVectorFilesV1AdminVectorDeleteDelete: (
@@ -1034,7 +1182,7 @@ export class Api<
      *
      * @tags Admin Document
      * @name RagDeleteDbEndpointV1AdminVectorDeleteAllPost
-     * @summary Milvus Lite의 모든 컬렉션 삭제 [임베딩 모델 변경 시 필요]
+     * @summary Milvus 서버 컬렉션 전체 삭제(초기화)
      * @request POST:/v1/admin/vector/delete-all
      */
     ragDeleteDbEndpointV1AdminVectorDeleteAllPost: (

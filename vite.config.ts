@@ -16,7 +16,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/v1': {
-        target: 'http://localhost:3007',
+        target: 'http://localhost:3005',
         changeOrigin: true,
         secure: false,
       },

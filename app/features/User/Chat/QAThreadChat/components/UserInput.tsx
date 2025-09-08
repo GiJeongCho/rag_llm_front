@@ -4,10 +4,14 @@ import { Textarea } from "@headlessui/react";
 import classNames from "classnames/bind";
 import Dropdown from "../../../../../shared/ui/Dropdown/Dropdown";
 import useStreamChatStream from "../../hooks/useStreamChatStream";
+import useFileUploadMutation from "../../hooks/useFileUploadMutation";
+import FileUploadButton from "./FileUploadButton";
 
 const cx = classNames.bind(styles);
 
+// TODO : getModel API 연동
 const MODEL_OPTIONS = ["Qwen 2.5 VL", "GPT-4o", "Claude 3.7"];
+const MAX_TEXTAREA_HEIGHT = 112; // 최대 높이 설정
 
 const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}: {
   slug: string, 
@@ -23,6 +27,8 @@ const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [partial, setPartial] = useState<string>("");
   const ctrlRef = useRef<AbortController | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const upload = useFileUploadMutation({ defaultWorkspaces: [slug] });
 
   // 스트리밍 채팅 훅 사용
   const stream = useStreamChatStream({
@@ -34,6 +40,8 @@ const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}
     onDone:       ()  => { setPartial(""); onDone && onDone(); },
     onError:      (e) => { setPartial(""); onError && onError(e); },
   });
+
+  // 파일 업로드 훅
 
   // 전송 버튼 클릭 시 스트리밍 시작
   const handleSend = async (msg: string) => {
@@ -57,7 +65,9 @@ const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}
   // 텍스트 자동 크기 조절
   const handleAutoResize = (el: HTMLTextAreaElement) => {
     el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
+    const newHeight = Math.min(el.scrollHeight, MAX_TEXTAREA_HEIGHT);
+    el.style.height = `${newHeight}px`;
+    el.style.overflowY = el.scrollHeight > MAX_TEXTAREA_HEIGHT ? "auto" : "hidden";
   };
 
   // 텍스트 입력 시 자동 크기 조절
@@ -73,6 +83,7 @@ const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}
       if (message.trim() && !stream.isPending) handleSend(message);
     }
   };
+
 
   // 모델 선택 드롭다운 메뉴
   const modelMenu = (
@@ -93,7 +104,7 @@ const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}
 
   return (
     <>
-    <div className={cx("user_input")} aria-busy={stream.isPending}>
+    <div className={cx("user_input")} aria-busy={stream.isPending || upload.isPending}>
       <div className={cx("header")}>
         <Dropdown
           trigger={
@@ -121,14 +132,10 @@ const UserInput = ({slug, threadSlug, onStart, onSend, onChunk, onDone, onError}
             className={cx("textarea")}
             disabled={stream.isPending}
           />
-          <button
-            type="button"
-            aria-label="파일 첨부"
-            className={cx("icon_button", "attach")}
-            disabled={stream.isPending}
-          >
-            <span className={cx("icon", "file_upload")} />
-          </button>
+          <FileUploadButton 
+          stream={stream} 
+          fileInputRef={fileInputRef}
+          upload={upload} />
         </div>
 
         {!stream.isPending ? (
