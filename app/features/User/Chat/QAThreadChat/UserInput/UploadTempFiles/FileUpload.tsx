@@ -1,8 +1,9 @@
-import styles from "./FileUploadPreview.module.scss";
+import styles from "./FileUpload.module.scss";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import FileUploadButton from "./FileUploadButton";
 import Loading from "~/shared/ui/Loading/Loading";
 import classNames from "classnames/bind";
+import useTempCleanupMutation from "~/features/User/Chat/hooks/useTempCleanupMutation";
 
 const cx = classNames.bind(styles);
 
@@ -16,10 +17,11 @@ const FileUploadPreview = ({
   upload: any;
 }) => {
   const [previewFiles, setPreviewFiles] = useState<
-    Array<{ title: string; url?: string }>
+    Array<{ title: string; url?: string; name: string }>
   >([]);
   const nameRefs = useRef<Array<HTMLDivElement | null>>([]);
   const textRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const { mutate, isPending } = useTempCleanupMutation();
 
   const setRef =
     <T extends HTMLElement>(r: React.RefObject<(T | null)[]>, i: number) =>
@@ -38,10 +40,37 @@ const FileUploadPreview = ({
         docs.map((doc: any) => ({
           title: doc?.title || doc?.chunkSource || doc?.name || "문서",
           url: typeof doc?.url === "string" ? doc.url : undefined,
+          name: doc?.name,
         }))
       )
     );
   }, [upload.isSuccess, upload.data]);
+
+  const extractDocId = (name: string, title?: string): string | null => {
+    const SUFFIX = ".json";
+    if (typeof name !== "string" || !name.endsWith(SUFFIX)) return null;
+
+    if (typeof title === "string") {
+      const prefix = `${title}-`;
+      if (name.startsWith(prefix)) {
+        const id = name.slice(prefix.length, name.length - SUFFIX.length);
+        console.log("--- id", id);
+        return id;
+      }
+    }
+    return null;
+  };
+
+  const removePreview = (idx: number) => {
+    const target = previewFiles[idx];
+    if (!target) return;
+
+    const docId = extractDocId(target.name, target.title);
+    if (!docId) return;
+
+    mutate({ docIds: [docId] });
+    setPreviewFiles((prev) => prev.filter((_, i) => i !== idx));
+  };
 
   // 미리보기 렌더 후 → 이동 거리 측정/적용
   useLayoutEffect(() => {
@@ -57,9 +86,6 @@ const FileUploadPreview = ({
     };
     requestAnimationFrame(apply);
   }, [previewFiles]);
-  const removePreview = (idx: number) => {
-    setPreviewFiles((prev) => prev.filter((_, i) => i !== idx));
-  };
 
   return (
     <div className={cx("upload_container")}>

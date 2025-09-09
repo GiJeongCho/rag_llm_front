@@ -1,8 +1,8 @@
 import classNames from "classnames/bind";
 import styles from "./QAThreadChat.module.scss";
-import UserInput from "./components/UserInput";
+import UserInput from "./UserInput/UserInput";
 import { useState, useRef, useEffect } from "react";
-import ChatList from "./components/ChatList";
+import ChatList from "./ChatList/ChatList";
 
 const cx = classNames.bind(styles);
 
@@ -32,19 +32,25 @@ const QAThreadChat = ({ chats, slug, threadSlug }: Props) => {
 
   return (
     <div className={cx("thread_chats")}>
-      <ChatList chats={chats} pendingUser={pendingUser} streaming={streaming} isStreaming={isStreaming} />
+      <ChatList
+        chats={chats}
+        pendingUser={pendingUser}
+        streaming={streaming}
+        isStreaming={isStreaming}
+      />
       <UserInput
         slug={slug}
         threadSlug={threadSlug}
         onStart={() => setIsStreaming(true)}
         // onChunk={(t) => setStreaming((p) => p + t)} // LLM 스트리밍 누적
         onChunk={(t) => {
-          const stitch =(prev: string, next: string) => {
+          const stitch = (prev: string, next: string) => {
             if (!prev) return next;
-            const a = prev.slice(-1), b= next[0] ?? "";
-            if(/\S/.test(a) && /\S/.test(b)) return prev + " " + next;
+            const a = prev.slice(-1),
+              b = next[0] ?? "";
+            if (/\S/.test(a) && /\S/.test(b)) return prev + " " + next;
             return prev + next;
-          }
+          };
           setStreaming((p) => stitch(p, t));
         }}
         onSend={(msg) => setPendingUser(msg)} // 전송 즉시 유저 버블

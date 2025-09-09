@@ -1,4 +1,4 @@
-@use "../../../../../styles/mixins" as *;
+@use "../../../../../../styles/mixins" as *;
 
 .upload_container {
   @include flex-row;
@@ -26,7 +26,7 @@
 .preview_card {
   @include flex-between-start;
   @include card(sm);
-  @include spacing(padding, sm);
+  @include spacing-xy(padding, xs, sm);
   @include spacing(gap, xs);
   align-items: center;
   background: var(--color-gray-300);
@@ -63,6 +63,7 @@
   display: inline-block;
   width: max-content; // 실제 텍스트 너비로
   will-change: transform;
+  font-size: 0.75rem;
 }
 
 .preview_card:hover .preview_name_text {

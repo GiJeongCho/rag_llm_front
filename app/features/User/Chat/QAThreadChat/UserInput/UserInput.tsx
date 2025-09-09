@@ -5,7 +5,7 @@ import classNames from "classnames/bind";
 import Dropdown from "../../../../../shared/ui/Dropdown/Dropdown";
 import useStreamChatStream from "../../hooks/useStreamChatStream";
 import useFileUploadMutation from "../../hooks/useFileUploadMutation";
-import FileUploadPreview from "./FileUploadPreview";
+import FileUpload from "./UploadTempFiles/FileUpload";
 
 const cx = classNames.bind(styles);
 
@@ -36,7 +36,7 @@ const UserInput = ({
   const [partial, setPartial] = useState<string>("");
   const ctrlRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const upload = useFileUploadMutation({ defaultWorkspaces: [slug] });
+  const upload = useFileUploadMutation();
 
   // 스트리밍 채팅 훅 사용
   const stream = useStreamChatStream({
@@ -157,7 +157,7 @@ const UserInput = ({
               className={cx("textarea")}
               disabled={stream.isPending}
             />
-            <FileUploadPreview
+            <FileUpload
               stream={stream}
               fileInputRef={fileInputRef}
               upload={upload}
