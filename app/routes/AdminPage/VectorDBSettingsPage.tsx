@@ -1,9 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useRef } from "react";
 import VectorDBSettings from "~/features/Admin/VectorDB/VectorDBSettings";
 import api from "~/api";
 import type { ExecuteBodyType, TaskSecurityConfigType, VectorSettingsBodyType } from "~/api/api";
 
 const VectorDBSettingsPage = () => {
+  const lastSecurityBodyRef = useRef<any>(null);
   // Read current security levels
   const { data: securityLevelsData } = useQuery({
     queryKey: ["security-levels"],
@@ -84,16 +86,41 @@ const VectorDBSettingsPage = () => {
     isPending: isSavingSecurity,
     error: securityError,
   } = useMutation({
-    mutationFn: (payload: { service: "doc_gen" | "summary" | "qna"; data: TaskSecurityConfigType }) =>
-      api.v1.setSecurityLevelsV1AdminVectorSecurityLevelsPost({
-        doc_gen: payload.service === "doc_gen" ? payload.data : securityLevelsData?.doc_gen,
-        summary: payload.service === "summary" ? payload.data : securityLevelsData?.summary,
-        qna: payload.service === "qna" ? payload.data : securityLevelsData?.qna,
-      }),
+    mutationFn: (payload: { service: "doc_gen" | "summary" | "qna"; data: TaskSecurityConfigType }) => {
+      // Always send a complete payload. If server data isn't loaded yet, fallback to defaults
+      // so we never send undefined keys (prevents 422 on rapid saves after switching service).
+      const normalize = (cfg?: TaskSecurityConfigType): TaskSecurityConfigType => {
+        const levels = cfg?.levels ?? {};
+        return {
+          maxLevel: 3,
+          levels: {
+            "1": levels["1"] ?? "",
+            "2": levels["2"] ?? "",
+            "3": levels["3"] ?? "",
+          },
+        };
+      };
+      const base = {
+        doc_gen: normalize(securityLevelsData?.doc_gen),
+        summary: normalize(securityLevelsData?.summary),
+        qna: normalize(securityLevelsData?.qna),
+      } as Record<"doc_gen" | "summary" | "qna", TaskSecurityConfigType>;
+      const body = {
+        doc_gen: payload.service === "doc_gen" ? normalize(payload.data) : base.doc_gen,
+        summary: payload.service === "summary" ? normalize(payload.data) : base.summary,
+        qna: payload.service === "qna" ? normalize(payload.data) : base.qna,
+      };
+      lastSecurityBodyRef.current = body;
+      // Debug: inspect payload to diagnose 422 shape errors
+      console.debug("[saveSecurity] request body", body);
+      return api.v1.setSecurityLevelsV1AdminVectorSecurityLevelsPost(body);
+    },
     onSuccess: () => alert("보안 설정이 저장되었습니다."),
     onError: (e) => {
-      console.error("보안 설정 저장 실패:", e);
-      alert("보안 설정 저장에 실패했습니다.");
+      const data = (e as any)?.response?.data;
+      const detail = data?.detail || data?.message || JSON.stringify(data);
+      console.error("보안 설정 저장 실패:", e, data, lastSecurityBodyRef.current);
+      alert(`보안 설정 저장에 실패했습니다.\n${detail ?? ""}\n\n요청 본문:\n${JSON.stringify(lastSecurityBodyRef.current, null, 2)}`);
     },
   });
 
@@ -135,6 +162,7 @@ const VectorDBSettingsPage = () => {
       isIngestingAll={isIngestingAll}
       isVectorSearching={isVectorSearching}
       isSavingSecurity={isSavingSecurity}
+      isSecurityReady={!!securityLevelsData}
       settingsError={settingsError as Error | null}
       uploadError={uploadError as Error | null}
       extractError={extractError as Error | null}

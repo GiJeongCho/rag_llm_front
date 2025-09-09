@@ -21,6 +21,7 @@ type VectorDBSettingsProps = {
   isIngestingAll: boolean;
   isVectorSearching: boolean;
   isSavingSecurity: boolean;
+  isSecurityReady?: boolean;
 
   // errors (optional)
   settingsError?: Error | null;
@@ -55,6 +56,7 @@ const VectorDBSettings = ({
   isIngestingAll,
   isVectorSearching,
   isSavingSecurity,
+  isSecurityReady,
   settingsError,
   uploadError,
   extractError,
@@ -82,21 +84,21 @@ const VectorDBSettings = ({
 
   // ---- Security form ----
   const [service, setService] = useState<"doc_gen" | "summary" | "qna">("doc_gen");
-  const [maxLevel, setMaxLevel] = useState<number>(initialSecurity?.doc_gen?.maxLevel ?? 3);
+  const [maxLevel, setMaxLevel] = useState<number>(3);
   const [levelInputs, setLevelInputs] = useState<Record<string, string>>(
     initialSecurity?.doc_gen?.levels ?? { "1": "", "2": "", "3": "" },
   );
 
   useEffect(() => {
+    // Always enforce 3 levels regardless of server value
+    setMaxLevel(3);
     const cfg = initialSecurity?.[service];
-    setMaxLevel(cfg?.maxLevel ?? 3);
-    const base: Record<string, string> = {};
     const target = cfg?.levels ?? {};
-    const count = Math.max(1, cfg?.maxLevel ?? 3);
-    for (let i = 1; i <= count; i += 1) {
-      const key = String(i);
-      base[key] = target?.[key] ?? "";
-    }
+    const base: Record<string, string> = {
+      "1": target?.["1"] ?? "",
+      "2": target?.["2"] ?? "",
+      "3": target?.["3"] ?? "",
+    };
     setLevelInputs(base);
   }, [service, initialSecurity]);
 
@@ -151,13 +153,12 @@ const VectorDBSettings = ({
   };
 
   const handleSaveSecurity = () => {
-    const count = Math.max(1, maxLevel);
-    const payloadLevels: Record<string, string> = {};
-    for (let i = 1; i <= count; i += 1) {
-      const k = String(i);
-      payloadLevels[k] = levelInputs[k] ?? "";
-    }
-    onSaveSecurity(service, { maxLevel: count, levels: payloadLevels });
+    const payloadLevels: Record<string, string> = {
+      "1": levelInputs["1"] ?? "",
+      "2": levelInputs["2"] ?? "",
+      "3": levelInputs["3"] ?? "",
+    };
+    onSaveSecurity(service, { maxLevel: 3, levels: payloadLevels });
   };
 
   const handleSearch = () => {
@@ -215,22 +216,10 @@ const VectorDBSettings = ({
               </select>
             </div>
 
-            <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 10 }}>
-              <label>최대 레벨</label>
-              <input
-                type="number"
-                min={1}
-                value={maxLevel}
-                onChange={(e) => setMaxLevel(Number(e.target.value))}
-                style={{ width: 80, padding: 6 }}
-              />
-              <span style={{ color: "#666", fontSize: 12 }}>1부터 {maxLevel}까지 레벨 규칙 편집</span>
-            </div>
-
             {renderSecurityLevelRows()}
 
             <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-              <button onClick={handleSaveSecurity} disabled={isSavingSecurity} style={{ padding: "8px 16px" }}>
+              <button onClick={handleSaveSecurity} disabled={isSavingSecurity || !isSecurityReady} style={{ padding: "8px 16px" }}>
                 {getSecuritySaveLabel()}
               </button>
             </div>
