@@ -3,7 +3,7 @@ import type { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'a
 import { Api } from './api';
 
 // 환경변수에서 백엔드 URL 가져오기
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3005';  //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3008';  //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
 
 // Axios 인스턴스 생성
 const api =new Api({
@@ -15,7 +15,12 @@ const api =new Api({
 api.instance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     // 요청 전 처리 로직 (나중에 토큰 추가 등)
-    // console.log('Request sent:', config);
+    console.log('Request sent:', {
+      method: config.method?.toUpperCase(),
+      url: config.url,
+      baseURL: config.baseURL,
+      fullURL: `${config.baseURL}${config.url}`
+    });
     return config;
   },
   (error) => {
@@ -29,12 +34,24 @@ api.instance.interceptors.request.use(
 api.instance.interceptors.response.use(
   (response: AxiosResponse) => {
     // 응답 성공 처리
-    // console.log('Response received:', response);
+    console.log('Response received:', {
+      status: response.status,
+      statusText: response.statusText,
+      url: response.config.url,
+      data: response.data
+    });
     return response;
   },
   (error) => {
     // 응답 에러 처리 (나중에 토큰 갱신, 에러 핸들링 등)
-    console.error('Response error:', error);
+    console.error('Response error:', {
+      message: error.message,
+      code: error.code,
+      status: error.response?.status,
+      statusText: error.response?.statusText,
+      url: error.config?.url,
+      baseURL: error.config?.baseURL
+    });
     return Promise.reject(error);
   }
 );
