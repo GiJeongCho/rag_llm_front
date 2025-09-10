@@ -1,25 +1,25 @@
 import { useState } from "react";
 import classNames from "classnames/bind";
 import Modal from "~/shared/ui/Modal/Modal";
-import styles from "./NewWorkspaceModal.module.scss";
+import styles from "./NewQAModal.module.scss";
 
 const cx = classNames.bind(styles);
 
-type NewWorkspaceModalProps = {
+type NewQAModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (name: string) => void;
   isLoading?: boolean;
-  size?: "sm" | "md" | "lg";
+  size?: "lg";
 };
 
-const NewWorkspaceModal = ({ 
-  isOpen, 
-  onClose, 
-  onSubmit, 
+const NewQAModal = ({
+  isOpen,
+  onClose,
+  onSubmit,
   isLoading = false,
-  size = "md"
-}: NewWorkspaceModalProps) => {
+  size = "lg",
+}: NewQAModalProps) => {
   const [workspaceName, setWorkspaceName] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -36,9 +36,9 @@ const NewWorkspaceModal = ({
   };
 
   return (
-    <Modal 
-      isOpen={isOpen} 
-      onClose={handleClose} 
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
       title="새 워크스페이스"
       size={size}
     >
@@ -58,7 +58,7 @@ const NewWorkspaceModal = ({
             disabled={isLoading}
           />
         </div>
-        
+
         <div className={cx("form_actions")}>
           <button
             type="button"
@@ -81,4 +81,4 @@ const NewWorkspaceModal = ({
   );
 };
 
-export default NewWorkspaceModal;
+export default NewQAModal;

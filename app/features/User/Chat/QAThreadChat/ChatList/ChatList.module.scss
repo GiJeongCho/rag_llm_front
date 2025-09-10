@@ -6,16 +6,16 @@
   width: 100%;
   min-height: 0;
   list-style: none;
-  padding : 3rem 1rem;
+  padding: 3rem 1rem;
 
   --fade-size: var(--spacing-xl, 24px);
 
   mask-image: linear-gradient(
     to bottom,
-    rgba(0,0,0,0) 0,
-    rgba(0,0,0,1) var(--fade-size),
-    rgba(0,0,0,1) calc(100% - var(--fade-size)),
-    rgba(0,0,0,0) 100%
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 1) var(--fade-size),
+    rgba(0, 0, 0, 1) calc(100% - var(--fade-size)),
+    rgba(0, 0, 0, 0) 100%
   );
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
@@ -54,4 +54,21 @@
 .time {
   font-size: 11px;
   opacity: 0.7;
+}
+
+// 채팅 히스토리가 없는 경우
+
+.chat_null {
+  @include flex-center;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+}
+
+.chat_null_description {
+  @include spacing(margin-top, md);
+  font-size: 2rem;
+  color: var(--color-muted-foreground);
 }

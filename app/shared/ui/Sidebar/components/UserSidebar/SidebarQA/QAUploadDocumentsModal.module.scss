@@ -1,0 +1,79 @@
+@use "../../../../../../styles/mixins" as *;
+
+.upload_modal {
+  @include flex_column;
+  @include spacing(padding, xl);
+  @include spacing(gap, md);
+}
+
+.file_input {
+  display: none;
+}
+
+.file_list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.file_row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  @include spacing(padding, md);
+  @include spacing(margin-bottom, sm);
+}
+
+.file_name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.file_status {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+
+  &.dot_idle {
+    background: var(--color-muted);
+  }
+  &.dot_uploading {
+    background: var(--color-warning);
+  }
+  &.dot_success {
+    background: var(--color-success);
+  }
+  &.dot_error {
+    background: var(--color-danger);
+  }
+}
+
+.file_remove {
+  border: none;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  font-size: 14px;
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.btn_primary {
+  @include button-primary(spacious);
+}
+
+.btn_ghost {
+  @include button-ghost(spacious);
+}

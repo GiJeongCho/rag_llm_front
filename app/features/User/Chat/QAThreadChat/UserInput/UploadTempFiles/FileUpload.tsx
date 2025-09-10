@@ -7,14 +7,16 @@ import useTempCleanupMutation from "~/features/User/Chat/hooks/useTempCleanupMut
 
 const cx = classNames.bind(styles);
 
-const FileUploadPreview = ({
+const FileUpload = ({
   stream,
   fileInputRef,
   upload,
+  onNamesChange,
 }: {
   stream: any;
   fileInputRef: any;
   upload: any;
+  onNamesChange: (names: string[]) => void;
 }) => {
   const [previewFiles, setPreviewFiles] = useState<
     Array<{ title: string; url?: string; name: string }>
@@ -34,6 +36,7 @@ const FileUploadPreview = ({
     if (!upload.isSuccess || !upload.data) return;
     const d = upload.data as any;
     const docs = Array.isArray(d?.documents) ? d.documents : [];
+
     if (docs.length === 0) return;
     setPreviewFiles((prev) =>
       prev.concat(
@@ -46,6 +49,11 @@ const FileUploadPreview = ({
     );
   }, [upload.isSuccess, upload.data]);
 
+  useEffect(() => {
+    if (!onNamesChange) return;
+    onNamesChange(previewFiles.map((f) => f.name));
+  }, [previewFiles, onNamesChange]);
+
   const extractDocId = (name: string, title?: string): string | null => {
     const SUFFIX = ".json";
     if (typeof name !== "string" || !name.endsWith(SUFFIX)) return null;
@@ -54,7 +62,7 @@ const FileUploadPreview = ({
       const prefix = `${title}-`;
       if (name.startsWith(prefix)) {
         const id = name.slice(prefix.length, name.length - SUFFIX.length);
-        console.log("--- id", id);
+        console.log("--- delete docId", id);
         return id;
       }
     }
@@ -68,8 +76,13 @@ const FileUploadPreview = ({
     const docId = extractDocId(target.name, target.title);
     if (!docId) return;
 
-    mutate({ docIds: [docId] });
-    setPreviewFiles((prev) => prev.filter((_, i) => i !== idx));
+    mutate(
+      { docIds: [docId] },
+      {
+        onSuccess: () =>
+          setPreviewFiles((prev) => prev.filter((_, i) => i !== idx)),
+      }
+    );
   };
 
   // 미리보기 렌더 후 → 이동 거리 측정/적용
@@ -139,4 +152,4 @@ const FileUploadPreview = ({
   );
 };
 
-export default FileUploadPreview;
+export default FileUpload;

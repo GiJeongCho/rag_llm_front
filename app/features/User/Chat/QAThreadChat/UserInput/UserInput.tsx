@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import styles from "./UserInput.module.scss";
 import { Textarea } from "@headlessui/react";
 import classNames from "classnames/bind";
@@ -6,6 +6,7 @@ import Dropdown from "../../../../../shared/ui/Dropdown/Dropdown";
 import useStreamChatStream from "../../hooks/useStreamChatStream";
 import useFileUploadMutation from "../../hooks/useFileUploadMutation";
 import FileUpload from "./UploadTempFiles/FileUpload";
+import type { StreamChatRequestType } from "~/api/api";
 
 const cx = classNames.bind(styles);
 
@@ -37,6 +38,9 @@ const UserInput = ({
   const ctrlRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const upload = useFileUploadMutation();
+  const [uploadedNames, setUploadedNames] = useState<string[]>([]);
+  const [fileUploadKey, setFileUploadKey] = useState<number>(0);
+  const removeUploadedNames = () => setUploadedNames([]);
 
   // 스트리밍 채팅 훅 사용
   const stream = useStreamChatStream({
@@ -67,11 +71,24 @@ const UserInput = ({
     if (!msg) return;
     onStart?.();
     onSend?.(msg);
+    console.log("--- msg", msg);
+
     try {
-      await stream.mutateAsync({ message: msg });
+      const payload: StreamChatRequestType = { message: msg };
+      if (uploadedNames.length > 0) {
+        payload.attachments = uploadedNames.map((n) => ({
+          name: n,
+          mime: "application/pdf",
+          contentString: n,
+        }));
+      }
+      console.log("--- payload", payload);
+      await stream.mutateAsync(payload);
     } catch (e) {
       // 에러 처리
     } finally {
+      removeUploadedNames();
+      setFileUploadKey((k) => k + 1);
       setMessage("");
     }
   };
@@ -104,7 +121,7 @@ const UserInput = ({
     }
   };
 
-  // 모델 선택 드롭다운 메뉴
+  // TODO : 드롭다운 메뉴  / 모델 선택 API 연동
   const modelMenu = (
     <div>
       {MODEL_OPTIONS.map((opt) => (
@@ -158,9 +175,11 @@ const UserInput = ({
               disabled={stream.isPending}
             />
             <FileUpload
+              key={fileUploadKey}
               stream={stream}
               fileInputRef={fileInputRef}
               upload={upload}
+              onNamesChange={setUploadedNames}
             />
           </div>
           {!stream.isPending ? (

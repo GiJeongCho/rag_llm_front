@@ -1,0 +1,62 @@
+@use "../../../styles/mixins" as *;
+
+.dropzone {
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    0deg,
+    rgba(226, 205, 255, 0.15) 0%,
+    rgba(223, 200, 255, 0) 100%
+  );
+
+  cursor: pointer;
+  @include spacing(padding, xxl);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--color-primary);
+    background-color: rgba(130, 87, 230, 0.08);
+  }
+
+  &.drag_active {
+    border-color: var(--color-primary);
+    background-color: rgba(130, 87, 230, 0.08);
+  }
+}
+
+.dropzone_root {
+  position: relative;
+}
+
+.file_input {
+  display: none;
+}
+
+.default_inner {
+  text-align: center;
+  color: var(--color-muted-foreground);
+}
+
+.icon_container {
+  @include spacing(padding-bottom, md);
+  .icon {
+    &.upload_cloud {
+      @include icon_mask(xxxl);
+      color: var(--color-primary);
+      -webkit-mask-image: url("/public/upload-cloud.svg");
+      mask-image: url("/public/upload-cloud.svg");
+    }
+  }
+}
+
+.default_title {
+  color: var(--color-foreground);
+  font-weight: var(--font-weight-semibold);
+  font-size: 1.1rem;
+  @include spacing(padding-bottom, xs);
+}
+
+.default_sub {
+  color: var(--color-foreground);
+  font-size: 12px;
+}
