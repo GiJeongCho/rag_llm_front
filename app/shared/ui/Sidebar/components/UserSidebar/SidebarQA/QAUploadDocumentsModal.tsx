@@ -104,7 +104,13 @@ const UploadDocumentsModal = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="문서 업로드" size="lg">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="문서 업로드"
+      subtitle="원하는 파일을 선택하고 업로드하세요."
+      size="md"
+    >
       <div className={cx("upload_modal")}>
         <Dropzone
           onFiles={processFiles}

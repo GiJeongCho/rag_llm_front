@@ -247,19 +247,15 @@
 // 11-2. 폼 요소 전용 패딩 (버튼, 인풋 등에 최적화)
 // 사용 예시:
 // @include form-padding(balanced)  - 세로 작게, 가로 넓게 (기본, 균형잡힌 UI)
-// @include form-padding(uniform)   - 모든 방향 동일 (통일된 패딩)
 // @include form-padding(compact)   - 컴팩트한 느낌
 // @include form-padding(spacious)  - 여유있는 느낌
 @mixin form-padding($style: balanced) {
   @if $style==balanced {
     // 세로는 작게, 가로는 넓게 (일반적인 UI 패턴)
     padding: var(--spacing-sm) var(--spacing-lg); // 8px 16px
-  } @else if $style==uniform {
-    // 모든 방향 동일 (사용자 요청 옵션)
-    padding: var(--spacing-md); // 12px 12px 12px 12px
   } @else if $style==compact {
     // 좀 더 컴팩트한 느낌
-    padding: var(--spacing-xs) var(--spacing-md); // 4px 12px
+    padding: var(--spacing-md) var(--spacing-lg); // 4px 12px
   } @else if $style==spacious {
     // 좀 더 여유있는 느낌
     padding: var(--spacing-md) var(--spacing-xxxl); // 10px 20px

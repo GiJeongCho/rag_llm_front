@@ -2,7 +2,6 @@
 
 .upload_modal {
   @include flex_column;
-  @include spacing(padding, xl);
   @include spacing(gap, md);
 }
 

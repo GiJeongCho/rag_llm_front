@@ -10,7 +10,7 @@ type NewQAModalProps = {
   onClose: () => void;
   onSubmit: (name: string) => void;
   isLoading?: boolean;
-  size?: "lg";
+  size?: "md";
 };
 
 const NewQAModal = ({
@@ -18,7 +18,7 @@ const NewQAModal = ({
   onClose,
   onSubmit,
   isLoading = false,
-  size = "lg",
+  size = "md",
 }: NewQAModalProps) => {
   const [workspaceName, setWorkspaceName] = useState("");
 

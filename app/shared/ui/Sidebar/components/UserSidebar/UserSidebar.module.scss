@@ -7,7 +7,7 @@
   overflow: hidden;
   @include mixin.collapse-max-height;
   @include mixin.spacing(gap, sm);
-  
+
   opacity: 1;
   overflow: visible;
 
@@ -33,7 +33,9 @@
 }
 .user_item {
   @include sidebar.shared_sidebar_item;
-  &:hover, &:active, &.selected {
+  &:hover,
+  &:active,
+  &.selected {
     background-color: var(--color-btn-hover);
     border-radius: var(--radius-md);
   }
@@ -44,18 +46,19 @@
 
 // 컴포넌트별 유틸리티 클래스
 .input_primary {
-  @include mixin.input-field(primary, spacious);
+  @include mixin.input-field(primary, compact);
 }
 
 .btn_primary_border {
-  @include mixin.button-base(spacious);
+  @include mixin.button-base(compact);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-primary);
   border: 2px solid var(--color-primary);
   background: var(--color-white);
   font-size: 1rem;
 
   &:hover {
-      @include mixin.hover-elevate(-1px);
-      background-color: var(--color-primary-10);
+    @include mixin.hover-elevate(-1px);
+    background-color: var(--color-primary-10);
   }
 }

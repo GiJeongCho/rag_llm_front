@@ -857,6 +857,25 @@ export class Api<
       }),
 
     /**
+     * @description 각 워크스페이스에 등록된 documents를 반환한다. TODO : 유저 정보도 넣어야하나?
+     *
+     * @tags workspace
+     * @name ListWorkspaceDocumentsV1WorkspaceSlugDocumentsGet
+     * @summary 워크스페이스 별 인스턴스에 로컬로 저장된 모든 문서 목록
+     * @request GET:/v1/workspace/{slug}/documents
+     */
+    listWorkspaceDocumentsV1WorkspaceSlugDocumentsGet: (
+      slug: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/documents`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * No description
      *
      * @tags workspace_chat
