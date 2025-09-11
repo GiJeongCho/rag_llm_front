@@ -37,7 +37,7 @@ const UserInput = ({
   const [partial, setPartial] = useState<string>("");
   const ctrlRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const upload = useFileUploadMutation();
+  const upload = useFileUploadMutation({ defaultWorkspaces: null });
   const [uploadedNames, setUploadedNames] = useState<string[]>([]);
   const [fileUploadKey, setFileUploadKey] = useState<number>(0);
   const removeUploadedNames = () => setUploadedNames([]);

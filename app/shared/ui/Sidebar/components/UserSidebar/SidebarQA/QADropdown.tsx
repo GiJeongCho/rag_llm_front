@@ -3,7 +3,7 @@ import classNames from "classnames/bind";
 import styles from "./QADropdown.module.scss";
 import Dropdown from "../../../../Dropdown/Dropdown";
 import useDeleteWorkspaceMutation from "~/shared/hooks/useDeleteWorkspaceMutation";
-import QAUploadDocumentsModal from "./QAUploadDocumentsModal";
+import QAUploadDocumentsModal from "./QAUploadDocumentsModal/QAUploadDocumentsModal";
 
 const cx = classNames.bind(styles);
 
@@ -36,17 +36,13 @@ const QADropdown = ({
 }: QADropdownProps) => {
   const deleteWorkspaceMutation = useDeleteWorkspaceMutation();
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  const [uploadWorkspaceSlug, setUploadWorkspaceSlug] = useState<string | null>(
-    null
-  );
 
-  console.log("variant", variant);
-  console.log("workspaceSlug", workspaceSlug);
-  console.log("threadId", threadId);
+  // console.log("variant", variant);
+  // console.log("workspaceSlug", workspaceSlug);
+  // console.log("threadId", threadId);
 
   const handleDelete = () => {
     if (variant === "workspace" && workspaceSlug) {
-      console.log("[QADropdown] delete click", { workspaceSlug });
       deleteWorkspaceMutation.mutate(workspaceSlug, {
         onSuccess: () => {
           console.log("[QADropdown] delete success", { workspaceSlug });
@@ -68,55 +64,63 @@ const QADropdown = ({
   return (
     <div className={cx("ws_dropdown", className)}>
       <Dropdown trigger={trigger} position={position}>
-        {variant === "workspace" && (
-          <button
-            className="dropdown_item"
-            onClick={(e) => {
-              e.stopPropagation();
-              onUpload();
-            }}
-          >
-            <span className="dropdown_item_icon">⤴</span>
-            문서 업로드
-          </button>
+        {({ close }) => (
+          <>
+            {variant === "workspace" && (
+              <button
+                className="dropdown_item"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  close();
+                  onUpload();
+                }}
+              >
+                <span className="dropdown_item_icon">⤴</span>
+                문서 업로드
+              </button>
+            )}
+            <QAUploadDocumentsModal
+              isOpen={isUploadModalOpen}
+              onClose={() => setIsUploadModalOpen(false)}
+              workspaceSlug={workspaceSlug}
+            />
+            <button
+              className="dropdown_item"
+              onClick={(e) => {
+                e.stopPropagation();
+                close();
+                onRename();
+              }}
+            >
+              <span className="dropdown_item_icon">✎</span>
+              이름바꾸기
+            </button>
+            {variant === "workspace" && (
+              <button
+                className="dropdown_item"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  close();
+                  onSettings();
+                }}
+              >
+                <span className="dropdown_item_icon">⚙</span>
+                세팅
+              </button>
+            )}
+            <button
+              className="dropdown_item danger"
+              onClick={(e) => {
+                e.stopPropagation();
+                close();
+                handleDelete();
+              }}
+            >
+              <span className="dropdown_item_icon">🗑</span>
+              삭제
+            </button>
+          </>
         )}
-        <QAUploadDocumentsModal
-          isOpen={isUploadModalOpen}
-          onClose={() => setIsUploadModalOpen(false)}
-          workspaceSlug={workspaceSlug}
-        />
-        <button
-          className="dropdown_item"
-          onClick={(e) => {
-            e.stopPropagation();
-            onRename();
-          }}
-        >
-          <span className="dropdown_item_icon">✎</span>
-          이름바꾸기
-        </button>
-        {variant === "workspace" && (
-          <button
-            className="dropdown_item"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSettings();
-            }}
-          >
-            <span className="dropdown_item_icon">⚙</span>
-            세팅
-          </button>
-        )}
-        <button
-          className="dropdown_item danger"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleDelete();
-          }}
-        >
-          <span className="dropdown_item_icon">🗑</span>
-          삭제
-        </button>
       </Dropdown>
     </div>
   );

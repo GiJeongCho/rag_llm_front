@@ -30,11 +30,8 @@ export interface BodyCompanyLoginMockCompanyLoginPostType {
 
 /** Body_upload_endpoint_v1_document_upload_post */
 export interface BodyUploadEndpointV1DocumentUploadPostType {
-  /**
-   * File
-   * @format binary
-   */
-  file: File;
+  /** Files */
+  files: File[];
   /** Addtoworkspaces */
   addToWorkspaces?: string | null;
 }
@@ -342,8 +339,10 @@ export interface TaskSecurityConfigType {
 
 /** TempCleanupBody */
 export interface TempCleanupBodyType {
+  /** Workspaceslug */
+  workspaceSlug?: string;
   /** Docids */
-  docIds?: string[] | null;
+  docIds: string[] | null;
   /**
    * Dryrun
    * @default false
@@ -750,16 +749,16 @@ export class Api<
      * No description
      *
      * @tags document
-     * @name TempCleanupEndpointV1DocumentDeleteTemporaryDelete
-     * @summary 임시 저장 문서 정리(임시 문서 삭제)/ document_vectors DB 삭제
-     * @request DELETE:/v1/document/delete-temporary
+     * @name TempCleanupEndpointV1DocumentDeleteDocumentsDelete
+     * @summary 서버문서 삭제 / 워크스페이스 문서+임베딩 삭제 || 임시 문서 삭제
+     * @request DELETE:/v1/document/delete-documents
      */
-    tempCleanupEndpointV1DocumentDeleteTemporaryDelete: (
+    tempCleanupEndpointV1DocumentDeleteDocumentsDelete: (
       data: TempCleanupBodyType,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
-        path: `/v1/document/delete-temporary`,
+        path: `/v1/document/delete-documents`,
         method: "DELETE",
         body: data,
         type: ContentType.Json,

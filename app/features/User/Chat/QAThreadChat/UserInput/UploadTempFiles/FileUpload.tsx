@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import FileUploadButton from "./FileUploadButton";
 import Loading from "~/shared/ui/Loading/Loading";
 import classNames from "classnames/bind";
-import useTempCleanupMutation from "~/features/User/Chat/hooks/useTempCleanupMutation";
+import useDeleteUserDocumentsMutation from "~/features/User/Chat/hooks/useDeleteUserDocumentsMutation";
 
 const cx = classNames.bind(styles);
 
@@ -23,7 +23,7 @@ const FileUpload = ({
   >([]);
   const nameRefs = useRef<Array<HTMLDivElement | null>>([]);
   const textRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const { mutate, isPending } = useTempCleanupMutation();
+  const { mutate, isPending } = useDeleteUserDocumentsMutation();
 
   const setRef =
     <T extends HTMLElement>(r: React.RefObject<(T | null)[]>, i: number) =>

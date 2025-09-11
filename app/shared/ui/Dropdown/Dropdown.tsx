@@ -5,17 +5,28 @@ import styles from "./Dropdown.module.scss";
 
 const cx = classNames.bind(styles);
 
+type DropdownRenderProps = {
+  close: () => void;
+};
+
+type DropdownChildren = ReactNode | ((props: DropdownRenderProps) => ReactNode);
+
 type DropdownProps = {
   trigger: ReactNode; // 클릭할 요소 (버튼, 아이콘 등)
-  children: ReactNode; // 드롭다운 메뉴 내용
-  position?: "bottom-left" | "bottom-right" | "top-left" | "top-right" | "right";
+  children: DropdownChildren; // 드롭다운 메뉴 내용
+  position?:
+    | "bottom-left"
+    | "bottom-right"
+    | "top-left"
+    | "top-right"
+    | "right";
   className?: string;
   usePortal?: boolean; // overflow 컨텍스트 밖으로 렌더링
 };
 
-const Dropdown = ({ 
-  trigger, 
-  children, 
+const Dropdown = ({
+  trigger,
+  children,
   position = "bottom-right",
   className,
   usePortal = true,
@@ -24,14 +35,20 @@ const Dropdown = ({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
   const menuContainerRef = useRef<HTMLDivElement>(null);
-  const [portalStyle, setPortalStyle] = useState<React.CSSProperties | null>(null);
+  const [portalStyle, setPortalStyle] = useState<React.CSSProperties | null>(
+    null
+  );
 
   // 외부 클릭 시 드롭다운 닫기 (포털 내부 클릭은 제외)
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
-      const clickedInsideWrapper = !!(wrapperRef.current && wrapperRef.current.contains(target));
-      const clickedInsidePortal = !!(menuContainerRef.current && menuContainerRef.current.contains(target));
+      const clickedInsideWrapper = !!(
+        wrapperRef.current && wrapperRef.current.contains(target)
+      );
+      const clickedInsidePortal = !!(
+        menuContainerRef.current && menuContainerRef.current.contains(target)
+      );
       if (clickedInsideWrapper || clickedInsidePortal) {
         return; // 메뉴 내부 클릭은 무시
       }
@@ -123,29 +140,71 @@ const Dropdown = ({
 
   const positionClass = usePortal ? "portal" : position;
 
+  let contentNode: ReactNode = children as ReactNode;
+  if (typeof children === "function") {
+    const render = children as (props: DropdownRenderProps) => ReactNode;
+    contentNode = render({ close: () => setIsOpen(false) });
+  }
+
   const menu = (
     <div className={cx("dropdown_menu", positionClass)}>
-      <div className={cx("dropdown_content")}>
-        {children}
-      </div>
+      <div className={cx("dropdown_content")}>{contentNode}</div>
     </div>
   );
 
   return (
     <div className={cx("dropdown", className)} ref={wrapperRef}>
-      <div className={cx("dropdown_trigger")} onClick={handleTriggerClick} ref={triggerRef}>
+      <div
+        className={cx("dropdown_trigger")}
+        onClick={handleTriggerClick}
+        ref={triggerRef}
+      >
         {trigger}
       </div>
-      {isOpen && (
-        usePortal && portalStyle
+      {isOpen &&
+        (usePortal && portalStyle
           ? createPortal(
-              <div style={portalStyle} ref={menuContainerRef}>{menu}</div>,
+              <div style={portalStyle} ref={menuContainerRef}>
+                {menu}
+              </div>,
               document.body
             )
-          : menu
-      )}
+          : menu)}
     </div>
   );
 };
 
 export default Dropdown;
+
+/* 사용법 예시
+
+# 1) 기본 사용: 단순 메뉴 리스트 렌더
+<Dropdown trigger={<button>메뉴</button>}>
+  <button className="dropdown_item">항목 1</button>
+  <button className="dropdown_item">항목 2</button>
+</Dropdown>
+
+
+# 2) Render Props 사용: 내부에서 드롭다운 닫기 제어(close)
+<Dropdown trigger={<button>메뉴</button>}>
+  {({ close }) => (
+    <>
+      <button className="dropdown_item" onClick={() => { close(); openModal(); }}>모달 열기</button>
+      <button className="dropdown_item" onClick={() => { close(); doAction(); }}>액션</button>
+    </>
+  )}
+</Dropdown>
+
+
+# 3) 위치 지정: 오른쪽에 붙여 띄우기
+<Dropdown trigger={<IconButton />} position="right">
+  {({ close }) => <button onClick={close}>닫기</button>}
+</Dropdown>
+
+
+# 4) 포털 비활성화: 부모 컨텍스트 안에 렌더(스크롤/오버플로우 제약 필요할 때)
+<Dropdown trigger={<button>메뉴</button>} usePortal={false}>
+  <div>내용</div>
+</Dropdown>
+
+*/

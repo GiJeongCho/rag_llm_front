@@ -2,6 +2,7 @@ import { useState } from "react";
 import classNames from "classnames/bind";
 import Modal from "~/shared/ui/Modal/Modal";
 import styles from "./NewQAModal.module.scss";
+import ActionButtons from "~/shared/ui/Button/ActionButtons";
 
 const cx = classNames.bind(styles);
 
@@ -59,23 +60,13 @@ const NewQAModal = ({
           />
         </div>
 
-        <div className={cx("form_actions")}>
-          <button
-            type="button"
-            onClick={handleClose}
-            className={cx("btn_cancel")}
-            disabled={isLoading}
-          >
-            취소
-          </button>
-          <button
-            type="submit"
-            className={cx("btn_submit")}
-            disabled={!workspaceName.trim() || isLoading}
-          >
-            {isLoading ? "생성 중..." : "생성"}
-          </button>
-        </div>
+        <ActionButtons
+          primaryLabel="생성"
+          onCancel={handleClose}
+          primaryDisabled={!workspaceName.trim() || isLoading}
+          primaryLoading={isLoading}
+          primaryType="submit"
+        />
       </form>
     </Modal>
   );

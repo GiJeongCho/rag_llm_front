@@ -1,0 +1,14 @@
+/* app/shared/ui/Button/ActionButtons.module.scss */
+@use "../../../styles/mixins" as *;
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.btn_primary {
+  @include button-primary(spacious);
+}
+.btn_ghost {
+  @include button-ghost(spacious);
+}

@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { useState } from "react";
 import { useLocation } from "react-router";
 import QADropdown from "./QADropdown";
-import UploadDocumentsModal from "./QAUploadDocumentsModal";
+import QAUploadDocumentsModal from "./QAUploadDocumentsModal/QAUploadDocumentsModal";
 const cx = classNames.bind(styles);
 
 type QAListProps = {
@@ -84,13 +84,8 @@ const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
                   setUploadWorkspaceSlug(workspace.slug);
                 }}
               />
-              {/* 파일 업로드 모달 */}
-              <UploadDocumentsModal
-                isOpen={isUploadOpen}
-                onClose={() => setIsUploadOpen(false)}
-                workspaceSlug={uploadWorkspaceSlug ?? undefined}
-              />
             </div>
+
             {/* 선택된 workspace의 thread만 표시 */}
             {isWorkspaceOpen && (
               <div className={cx("threads")}>
@@ -131,6 +126,12 @@ const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
           </div>
         );
       })}
+      {/* 파일 업로드 모달 */}
+      <QAUploadDocumentsModal
+        isOpen={isUploadOpen}
+        onClose={() => setIsUploadOpen(false)}
+        workspaceSlug={uploadWorkspaceSlug ?? undefined}
+      />
     </div>
   );
 };

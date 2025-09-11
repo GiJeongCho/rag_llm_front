@@ -52,7 +52,7 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           onSubmit={handleCreateWorkspace}
-          size="lg"
+          size="md"
           isLoading={createWorkspaceMutation.isPending}
         />
       </div>

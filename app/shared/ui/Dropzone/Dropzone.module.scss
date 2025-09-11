@@ -10,7 +10,7 @@
   );
 
   cursor: pointer;
-  @include spacing(padding, xxl);
+  @include spacing(padding, xl);
   transition: border-color 0.2s ease, background-color 0.2s ease;
 
   &:hover {
@@ -26,6 +26,15 @@
 
 .dropzone_root {
   position: relative;
+  &.disabled {
+    pointer-events: none; // 상호작용 차단
+    .dropzone {
+      opacity: 0.55; // 시각적으로 흐리게
+      cursor: not-allowed; // 커서 표시
+      filter: grayscale(0.15);
+      transition: opacity 0.2s ease;
+    }
+  }
 }
 
 .file_input {

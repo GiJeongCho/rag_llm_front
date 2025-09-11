@@ -1,9 +1,13 @@
-import { useMutation } from "@tanstack/react-query";
+import {
+  mutationOptions,
+  useMutation,
+  type UseMutationOptions,
+} from "@tanstack/react-query";
 import api from "~/api";
 import type { BodyUploadEndpointV1DocumentUploadPostType } from "~/api/api";
 
 export type FileUploadVariables = {
-  file: File;
+  files: File[];
   workspaces?: string[] | null;
 };
 
@@ -11,9 +15,20 @@ export type UseFileUploadMutationOptions = {
   defaultWorkspaces?: string[] | null;
 };
 
-const useFileUploadMutation = (options?: UseFileUploadMutationOptions) => {
+export type FileUploadResponse = unknown;
+
+const useFileUploadMutation = (
+  options?: UseFileUploadMutationOptions,
+  mutationOptions?: UseMutationOptions<
+    FileUploadResponse,
+    Error,
+    FileUploadVariables
+  >
+) => {
   const defaultWorkspaces = options?.defaultWorkspaces || null;
-  const keyWorkspaces = Array.isArray(defaultWorkspaces) ? defaultWorkspaces.join(",") : null;
+  const keyWorkspaces = Array.isArray(defaultWorkspaces)
+    ? defaultWorkspaces.join(",")
+    : null;
 
   return useMutation({
     mutationKey: ["document-upload", keyWorkspaces],
@@ -22,19 +37,25 @@ const useFileUploadMutation = (options?: UseFileUploadMutationOptions) => {
         ? variables.workspaces
         : defaultWorkspaces;
 
+      const filesToSend = Array.isArray(variables.files) ? variables.files : [];
+      if (filesToSend.length === 0) {
+        throw new Error("No files provided");
+      }
+
       const body: BodyUploadEndpointV1DocumentUploadPostType = {
-        file: variables.file,
-        addToWorkspaces: Array.isArray(addToWorkspacesSource) && addToWorkspacesSource.length > 0
-          ? addToWorkspacesSource.join(",")
-          : null,
+        files: filesToSend,
+        addToWorkspaces:
+          Array.isArray(addToWorkspacesSource) &&
+          addToWorkspacesSource.length > 0
+            ? addToWorkspacesSource.join(",")
+            : null,
       };
-      console.log("body", body);
 
       const response = await api.v1.uploadEndpointV1DocumentUploadPost(body);
-      console.log("response", response.data);
       return response.data as unknown;
     },
+    ...mutationOptions,
   });
 };
 
-export default useFileUploadMutation;[]
+export default useFileUploadMutation;

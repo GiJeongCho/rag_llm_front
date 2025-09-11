@@ -53,6 +53,9 @@ const Dropzone = ({
   if (dz.isDragActive && activeClassName) {
     rootClassName = `${rootClassName} ${activeClassName}`;
   }
+  if (disabled) {
+    rootClassName = `${rootClassName} ${cx("disabled")}`;
+  }
 
   let content: ReactNode = (
     <div className={cx("dropzone")}>
@@ -80,13 +83,14 @@ const Dropzone = ({
       className: rootClassName,
       onClick: (e) => {
         e.preventDefault();
+        if (disabled) return;
         dz.open();
       },
     });
-  }, [dz, rootClassName]);
+  }, [dz, rootClassName, disabled]);
 
   return (
-    <div {...rootProps}>
+    <div {...rootProps} aria-disabled={disabled}>
       <input {...dz.getInputProps({ className: cx("file_input") })} />
       {content}
     </div>
@@ -94,3 +98,48 @@ const Dropzone = ({
 };
 
 export default Dropzone;
+
+/*
+ 사용법 예시
+// 1) 기본 사용: 클릭/드래그로 여러 파일 업로드
+<Dropzone
+  onFiles={(files) => console.log(files)}
+  multiple={true}
+  activeClassName={cx("drag_active")}
+/>
+
+2) 확장자 제한: 이미지와 PDF만 허용
+<Dropzone
+  onFiles={handleFiles}
+  accept={{ "image/*": [], "application/pdf": [] }}
+/>
+
+3) 단일 파일만 허용
+<Dropzone
+  onFiles={handleFile}
+  multiple={false}
+/>
+
+4) 커스텀 UI(Render Props): 상태/열기 제어 사용
+<Dropzone onFiles={handleFiles}>
+  {({ isDragActive, open }) => (
+    <div className={isDragActive ? cx("dropzone", "drag_active") : cx("dropzone")}>
+      <button type="button" onClick={open}>파일 선택</button>
+      <p>{isDragActive ? "여기로 드롭하세요..." : "클릭 또는 드래그 앤 드롭"}</p>
+    </div>
+  )}
+</Dropzone>
+
+5) 비활성화 상태
+<Dropzone
+  onFiles={handleFiles}
+  disabled={true}
+/>
+
+6) 스타일 커스터마이즈: 활성 시 클래스 부여
+<Dropzone
+  onFiles={handleFiles}
+  className={cx("my_dropzone")}
+  activeClassName={cx("drag_active")}
+/>
+*/
