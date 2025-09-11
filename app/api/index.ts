@@ -3,7 +3,7 @@ import type { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'a
 import { Api } from './api';
 
 // 환경변수에서 백엔드 URL 가져오기
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3008';  //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3006';  //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
 
 // Axios 인스턴스 생성
 const api =new Api({

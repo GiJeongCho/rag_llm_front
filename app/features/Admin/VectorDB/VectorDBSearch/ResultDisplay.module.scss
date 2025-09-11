@@ -1,6 +1,17 @@
 @import "../../../../styles/variables.scss";
 @import "../../../../styles/mixins.scss";
 
+@keyframes blink {
+    0%,
+    50% {
+        opacity: 1;
+    }
+    51%,
+    100% {
+        opacity: 0;
+    }
+}
+
 h1 {
     font-size: 15px;
     color: var(--color-muted-foreground);
@@ -13,8 +24,8 @@ h1 {
     height: 100%;
     &.rag {
         .documents {
-            max-height: 300px; 
-            margin-bottom: 20px; 
+            max-height: 300px;
+            margin-bottom: 20px;
         }
 
         .result_box {
@@ -24,7 +35,13 @@ h1 {
             overflow: hidden;
             padding-bottom: var(--spacing-xxl);
 
-            p {
+
+            .subtitle {
+                padding-bottom: 10px;
+            }
+
+            p,
+            div {
                 flex: 1;
                 overflow-y: auto;
                 @include custom-scrollbar();
@@ -35,14 +52,14 @@ h1 {
     &.file {
         padding-bottom: var(--spacing-xxl);
         .documents {
-            flex: 1; 
-            max-height: none; 
+            flex: 1;
+            max-height: none;
             overflow-y: auto;
             @include custom-scrollbar();
         }
 
         .result_box {
-            display: none; 
+            display: none;
         }
     }
 }
@@ -93,7 +110,8 @@ h1 {
     flex-direction: column;
     overflow: hidden;
     padding-bottom: var(--spacing-xxl);
-    p {
+    p,
+    div {
         flex: 1;
         overflow-y: auto;
         @include custom-scrollbar();

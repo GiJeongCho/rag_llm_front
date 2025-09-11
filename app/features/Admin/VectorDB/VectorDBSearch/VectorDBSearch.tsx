@@ -6,143 +6,246 @@ import TopKSelector from "./TopKSelector";
 import UserSecurityLevelSelector from "./UserSecurityLevelSelector";
 import SearchInput from "./SearchInput";
 import ResultDisplay from "./ResultDisplay";
+import { useTypingEffect } from "./hooks/useTypingEffect";
 
 import api from "../../../../api";
-
+import Modal from "../../../../shared/ui/Modal/Modal";
 
 const cx = classNames.bind(styles);
 
+interface VectorFileType {
+    fileName: string;
+    taskType: "doc_gen" | "summary" | "qna";
+}
+
 const VectorDBSearch = () => {
     const [searchType, setSearchType] = useState<"rag" | "file">("rag");
-    const [vectorFiles, setVectorFiles] = useState<any[]>([]);
-    const [allVectorFiles, setAllVectorFiles] = useState<any[]>([]);
+    const [vectorFiles, setVectorFiles] = useState<VectorFileType[]>([]);
+    const [allVectorFiles, setAllVectorFiles] = useState<VectorFileType[]>([]);
     const [vectorOverview, setVectorOverview] = useState<any>(null);
-    const [selectedTaskType, setSelectedTaskType] = useState<string>("doc_gen");
+    const [selectedTaskType, setSelectedTaskType] = useState<"doc_gen" | "summary" | "qna">("doc_gen");
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-
     const [resultText, setResultText] = useState<string>("");
-    const [topK, setTopK] = useState<number>(0);
-    const [securityLevel, setSecurityLevel] = useState<number>(0);
-    const [searchMode, setSearchMode] = useState<string>("similarity");
+    const [topK, setTopK] = useState<number>(5);
+    const [securityLevel, setSecurityLevel] = useState<number>(1);
+    const [searchMode, setSearchMode] = useState<string>("hybrid");
+    const [isRagLoading, setIsRagLoading] = useState<boolean>(false);
+    const [ragError, setRagError] = useState<string | null>(null);
+    const [enableTypingEffect, setEnableTypingEffect] = useState<boolean>(true);
+    const [ragSearchResults, setRagSearchResults] = useState<VectorFileType[]>([]);
+    const [lastQuestion, setLastQuestion] = useState<string>("");
 
 
-    // API 호출을 useEffect로 이동
+
+    // 파일 삭제
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    // 삭제 대상에 파일명과 taskType 함께 저장
+    const [fileToDelete, setFileToDelete] = useState<VectorFileType | null>(null);
+
+    const handleDeleteClick = (file: VectorFileType) => {
+        setFileToDelete(file);
+        setShowDeleteModal(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!fileToDelete) return;
+
+        try {
+            await api.v1.deleteVectorFilesV1AdminVectorDeleteDelete({
+                filesToDelete: [fileToDelete.fileName],
+                taskType: fileToDelete.taskType,
+            });
+
+            // 삭제 성공 시 정확한 fileName & taskType 조합만 제거
+            setAllVectorFiles((prev) =>
+                prev.filter(
+                    (item) => !(item.fileName === fileToDelete.fileName && item.taskType === fileToDelete.taskType)
+                )
+            );
+            setVectorFiles((prev) =>
+                prev.filter(
+                    (item) => !(item.fileName === fileToDelete.fileName && item.taskType === fileToDelete.taskType)
+                )
+            );
+
+            setShowDeleteModal(false);
+            setFileToDelete(null);
+        } catch (error) {
+            console.error("파일 삭제 실패:", error);
+            alert("삭제 중 오류가 발생했습니다.");
+        }
+    };
+
+    const handleCancelDelete = () => {
+        setShowDeleteModal(false);
+        setFileToDelete(null);
+    }
+
+    const handleTaskTypeChange = (taskType: string) => {
+        // taskType 문자열을 정확한 타입으로 변환 후 상태 업데이트
+        if (taskType === "doc_gen" || taskType === "summary" || taskType === "qna") {
+            setSelectedTaskType(taskType);
+        }
+    };
+    ;
+
+    const { displayedText, isTyping } = useTypingEffect({
+        text: resultText,
+        speed: 6,
+        enabled: enableTypingEffect,
+    });
+
+    const { displayedText: displayedQuestion, isTyping: isQuestionTyping } = useTypingEffect({
+        text: lastQuestion,
+        speed: 6,
+        enabled: enableTypingEffect,
+    });
+
     useEffect(() => {
         const fetchVectorFiles = async () => {
             try {
                 setIsLoading(true);
                 setError(null);
                 const response = await api.v1.listVectorFilesOverviewV1AdminVectorFilesOverviewGet();
-                console.log('Vector files response:', response);
-
-                // API 응답 데이터 처리
                 const data = response.data;
-                console.log('API data:', data);
+
                 setVectorOverview(data);
 
-                // 전체 데이터 저장 및 파일 제목만 추출
-                let filesArray: string[] = [];
+                let filesArray: VectorFileType[] = [];
 
                 if (data && data.items) {
-                    // 전체 원본 데이터 저장
-                    setAllVectorFiles(data.items);
-
-                    // 파일 제목만 추출
-                    filesArray = data.items.map((item: any) => {
-                        if (typeof item === 'string') return item;
-                        return item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || 'Unknown';
-                    });
+                    const items = data.items;
+                    // 상태에 fileName + taskType 포함해서 저장
+                    filesArray = items.map((item: any) => ({
+                        fileName: item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || "Unknown",
+                        taskType: item.taskType || "doc_gen", // 기본값 필요 시 설정
+                    }));
+                    setAllVectorFiles(filesArray);
+                    setVectorFiles(filesArray);
                 } else if (data && data.files) {
-                    setAllVectorFiles(data.files);
-                    filesArray = data.files.map((file: any) => {
-                        if (typeof file === 'string') return file;
-                        return file.name || file.filename || 'Unknown';
-                    });
+                    const items = data.files;
+                    filesArray = items.map((file: any) => ({
+                        fileName: file.name || file.filename || "Unknown",
+                        taskType: file.taskType || "doc_gen",
+                    }));
+                    setAllVectorFiles(items);
+                    setVectorFiles(filesArray);
                 } else if (Array.isArray(data)) {
+                    filesArray = data.map((item: any) => ({
+                        fileName: item.name || item.filename || "Unknown",
+                        taskType: item.taskType || "doc_gen",
+                    }));
                     setAllVectorFiles(data);
-                    filesArray = data.map((item: any) => {
-                        if (typeof item === 'string') return item;
-                        return item.name || item.filename || 'Unknown';
-                    });
+                    setVectorFiles(filesArray);
                 } else {
-                    console.log('data structure:', Object.keys(data || {}));
+                    console.log("data structure:", Object.keys(data || {}));
                 }
-
-                setVectorFiles(filesArray);
             } catch (err: any) {
-                console.error('Error fetching vector files:', err);
-
-                // 더 자세한 에러 정보 표시
-                let errorMessage = '벡터 파일을 불러오는데 실패했습니다.';
-
-                if (err.code === 'NETWORK_ERROR' || err.message === 'Network Error') {
+                let errorMessage = "벡터 파일을 불러오는데 실패했습니다.";
+                if (err.code === "NETWORK_ERROR" || err.message === "Network Error") {
                     errorMessage = `네트워크 에러: 서버에 연결할 수 없습니다. (${api.instance.defaults.baseURL})`;
                 } else if (err.response) {
-                    // 서버에서 응답을 받았지만 에러 상태
                     errorMessage = `서버 에러: ${err.response.status} - ${err.response.statusText}`;
                 } else if (err.request) {
-                    // 요청은 보냈지만 응답을 받지 못함
                     errorMessage = `요청 실패: 서버가 응답하지 않습니다. (${api.instance.defaults.baseURL})`;
                 } else {
                     errorMessage = `에러: ${err.message}`;
                 }
-
                 setError(errorMessage);
             } finally {
                 setIsLoading(false);
             }
         };
-
         fetchVectorFiles();
     }, []);
 
-    // 작업 유형에 따른 필터링 함수
+    // 작업 유형에 따른 필터링
     const filterFilesByTaskType = (taskType: string) => {
-        const filteredItems = allVectorFiles.filter((item: any) => item.taskType === taskType);
-        const filteredFileNames = filteredItems.map((item: any) =>
-            item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || 'Unknown'
-        );
-        setVectorFiles(filteredFileNames);
+        const filteredItems = allVectorFiles.filter((item: VectorFileType) => item.taskType === taskType);
+        setVectorFiles(filteredItems);
     };
 
-    // 실행 버튼 클릭 핸들러
-    const handleExecute = () => {
-        if (searchType === "rag") {
-            filterFilesByTaskType(selectedTaskType);
+    // ... 이하 RAG 검색, 검색어 필터링 등은 기존 코드 유지하고,
+    // 파일 검색 시 vectorFiles가 객체 배열임을 반영해 필터링 로직만 약간 수정하면 됩니다
+
+    // 파일 검색 핸들러 예시 수정 (fileName 기준 필터링)
+    const handleFileSearch = (searchTerm: string) => {
+        if (!searchTerm.trim()) {
+            setVectorFiles(allVectorFiles);
         } else {
-            // 파일 모드일 때는 전체 파일 표시
-            const allFileNames = allVectorFiles.map((item: any) =>
-                item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || 'Unknown'
+            const filtered = allVectorFiles.filter((item) =>
+                item.fileName.toLowerCase().includes(searchTerm.toLowerCase())
             );
-            setVectorFiles(allFileNames);
+            setVectorFiles(filtered);
         }
     };
 
-    // 작업 유형 변경 핸들러
-    const handleTaskTypeChange = (taskType: string) => {
-        setSelectedTaskType(taskType);
-    };
+    // RAG 검색 실행 핸들러
+    const handleRagSearch = async (question: string) => {
+        if (!question.trim()) {
+            alert("질문을 입력해주세요.");
+            return;
+        }
 
-    // 파일 검색 핸들러
-    const handleFileSearch = (searchTerm: string) => {
-        if (!searchTerm.trim()) {
-            // 검색어가 비어있으면 전체 파일 표시
-            const allFileNames = allVectorFiles.map((item: any) =>
-                item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || 'Unknown'
-            );
-            setVectorFiles(allFileNames);
-        } else {
-            // 검색어가 포함된 파일만 필터링
-            const filteredItems = allVectorFiles.filter((item: any) => {
-                const fileName = item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || '';
-                return fileName.toLowerCase().includes(searchTerm.toLowerCase());
+        setLastQuestion(question);
+
+        try {
+            setIsRagLoading(true);
+            setRagError(null);
+            setResultText("");
+
+            console.log("[RAG Search] request", {
+                question,
+                topK,
+                securityLevel,
+                taskType: selectedTaskType,
+                searchMode,
+                baseURL: api.instance.defaults.baseURL,
             });
-            const filteredFileNames = filteredItems.map((item: any) =>
-                item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || 'Unknown'
-            );
-            setVectorFiles(filteredFileNames);
+
+            const response = await api.v1.ragSearchEndpointV1AdminVectorExecutePost({
+                question,
+                topK,
+                securityLevel,
+                taskType: selectedTaskType,
+                searchMode: searchMode as "hybrid" | "semantic" | "bm25",
+            });
+
+            console.log("[RAG Search] response", response.status, response.data);
+
+            if (response.data && response.data.result) {
+                setResultText(response.data.result);
+            } else if (response.data && response.data.answer) {
+                setResultText(response.data.answer);
+            } else {
+                setResultText("검색 결과가 없습니다.");
+            }
+
+            // 검색 결과에서 관련 문서들 추출 (check_file 배열 사용)
+            if (response.data && response.data.check_file && Array.isArray(response.data.check_file)) {
+                const searchDocs = response.data.check_file.map((fileName: string) => ({
+                    fileName: fileName,
+                    taskType: selectedTaskType,
+                }));
+                setRagSearchResults(searchDocs);
+            } else {
+                setRagSearchResults([]);
+            }
+        } catch (error: any) {
+            console.error("RAG 검색 실패:", error);
+            let errorMessage = "RAG 검색 중 오류가 발생했습니다.";
+            if (error.response) {
+                errorMessage = `서버 에러: ${error.response.status} - ${error.response.statusText}`;
+            } else if (error.request) {
+                errorMessage = "서버가 응답하지 않습니다.";
+            } else {
+                errorMessage = `에러: ${error.message}`;
+            }
+            setRagError(errorMessage);
+        } finally {
+            setIsRagLoading(false);
         }
     };
 
@@ -150,7 +253,16 @@ const VectorDBSearch = () => {
         return (
             <div className={cx("vector_db_search")}>
                 <div className={cx("main_panel")}>
-                    <div style={{ textAlign: 'center', fontSize: '22px', display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+                    <div
+                        style={{
+                            textAlign: "center",
+                            fontSize: 22,
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            height: "100%",
+                        }}
+                    >
                         <div className={cx("result")}>💖✨💞💫 파일을 불러오는 중💖✨💞💫</div>
                     </div>
                 </div>
@@ -162,12 +274,12 @@ const VectorDBSearch = () => {
         return (
             <div className={cx("vector_db_search")}>
                 <div className={cx("main_panel")}>
-                    <div style={{ padding: '20px', textAlign: 'center', color: 'red' }}>
+                    <div style={{ padding: 20, textAlign: "center", color: "red" }}>
                         <h3>에러 발생</h3>
                         <p>{error}</p>
-                        <div style={{ marginTop: '10px', fontSize: '14px', color: '#666' }}>
+                        <div style={{ marginTop: 10, fontSize: 14, color: "#666" }}>
                             <p>가능한 해결 방법:</p>
-                            <ul style={{ textAlign: 'left', display: 'inline-block' }}>
+                            <ul style={{ textAlign: "left", display: "inline-block" }}>
                                 <li>백엔드 서버가 실행 중인지 확인하세요</li>
                                 <li>서버 URL이 올바른지 확인하세요: {api.instance.defaults.baseURL}</li>
                                 <li>방화벽이나 네트워크 설정을 확인하세요</li>
@@ -179,36 +291,57 @@ const VectorDBSearch = () => {
         );
     }
 
-    return <div className={cx("vector_db_search")}>
-        <div className={cx("main_panel")}>
-            <div className={cx("flex")}>
-                <div className={cx("right")}>
-                    <h1 className={cx("title")}>백터 DB 조회</h1>
-                    <div className={cx("selector")}>
-                        <SearchMethodSelector />
-                        <TopKSelector />
-                        <UserSecurityLevelSelector />
-                        <SearchInput
-                            searchType={searchType}
-                            onSearchTypeChange={setSearchType}
-                            onTaskTypeChange={handleTaskTypeChange}
-                            onExecute={handleExecute}
-                            onFileSearch={handleFileSearch}
-                        />
+    return (
+        <div className={cx("vector_db_search")}>
+            <div className={cx("main_panel")}>
+                <div className={cx("flex")}>
+                    <div className={cx("right")}>
+                        <h1 className={cx("title")}>백터 DB 조회</h1>
+                        <div className={cx("selector")}>
+                            <SearchMethodSelector value={searchMode} onChange={setSearchMode} />
+                            <TopKSelector value={topK} onChange={setTopK} />
+                            <UserSecurityLevelSelector value={securityLevel} onChange={setSecurityLevel} />
+                            <SearchInput
+                                searchType={searchType}
+                                onSearchTypeChange={setSearchType}
+                                onTaskTypeChange={handleTaskTypeChange}
+                                onExecute={handleRagSearch}
+                                onFileSearch={handleFileSearch}
+                            />
+                        </div>
                     </div>
-                </div>
-                <div className={cx("result")}>
-                    <ResultDisplay
-                        mode={searchType}
-                        documents={vectorFiles}
-                        resultText={
-                            searchType === "rag" ? "답변 내용입니다~~❄️💞🐤🎉✨🌸💖💫🩵" : undefined
-                        }
-                    />
+                    <div className={cx("result")}>
+                        <ResultDisplay
+                            mode={searchType}
+                            documents={searchType === "rag" && ragSearchResults.length > 0 ? ragSearchResults : vectorFiles}
+                            resultText={displayedText}
+                            isRagLoading={isRagLoading}
+                            ragError={ragError}
+                            isTyping={isTyping}
+                            enableTypingEffect={enableTypingEffect}
+                            onToggleTypingEffect={() => setEnableTypingEffect(!enableTypingEffect)}
+                            onDeleteFile={handleDeleteClick}
+                            question={displayedQuestion}
+                            isQuestionTyping={isQuestionTyping}
+                        />
+                        <Modal isOpen={showDeleteModal} onClose={handleCancelDelete} title="파일 삭제 확인">
+                            <div>
+                                <p>
+                                    <strong>{fileToDelete?.fileName}</strong> [{fileToDelete?.taskType}] 파일을 정말 <span style={{color:"#e60a50", fontWeight:"bold"}}>삭제</span>하시겠습니까?
+                                </p>
+                                <button className={cx("fileDeleteCancleBtn","modalBtn")} onClick={handleCancelDelete}>
+                                    취소
+                                </button>
+                                <button className={cx("fileDeleteBtn","modalBtn")} onClick={handleConfirmDelete}>
+                                    삭제
+                                </button>
+                            </div>
+                        </Modal>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>;
+    );
 };
 
 export default VectorDBSearch;

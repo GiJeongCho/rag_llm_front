@@ -45,8 +45,8 @@
         color: var(--color-foreground);
         outline: none;
         transition: 0.3s;
-        height: 200px;
-        resize: vertical;
+        height: 230px;
+        resize: none;
         &:focus {
             border-color: var(--color-primary);
         }

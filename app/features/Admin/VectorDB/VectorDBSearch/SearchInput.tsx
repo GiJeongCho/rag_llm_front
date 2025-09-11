@@ -7,13 +7,21 @@ interface SearchInputProps {
     searchType: "rag" | "file";
     onSearchTypeChange: (type: "rag" | "file") => void;
     onTaskTypeChange?: (taskType: string) => void;
-    onExecute?: () => void;
+    onExecute?: (question: string) => void;
     onFileSearch?: (searchTerm: string) => void;
 }
 
 const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecute, onFileSearch }: SearchInputProps) => {
     const [selectedTaskType, setSelectedTaskType] = useState("doc_gen");
     const [fileSearchTerm, setFileSearchTerm] = useState("");
+    const [question, setQuestion] = useState("");
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>, action: () => void) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault(); // 줄바꿈 방지 (textarea에서 shift+Enter는 줄바꿈 가능)
+            action();
+        }
+    };
     return (
         <div className={cx("section")}>
             <label htmlFor="search" className={cx("label")}>
@@ -70,6 +78,7 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
                         className={cx("fileSearchInput")}
                         value={fileSearchTerm}
                         onChange={(e) => setFileSearchTerm(e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(e, () => onFileSearch?.(fileSearchTerm))}
                     />
                     <button
                         type="button"
@@ -85,13 +94,16 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
                 id="search"
                 placeholder="부정청탁에 대해서 알려줘."
                 className={cx("searchInput")}
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={(e) => handleKeyDown(e, () => onExecute?.(question))}
             />
 
             <div className={cx("buttonBox")}>
                 <button
                     type="button"
                     className={cx("execBtn")}
-                    onClick={onExecute}
+                    onClick={() => onExecute?.(question)}
                 >
                     실행
                 </button>
