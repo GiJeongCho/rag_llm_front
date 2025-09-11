@@ -342,13 +342,13 @@ export interface TaskSecurityConfigType {
 
 /** TempCleanupBody */
 export interface TempCleanupBodyType {
-  /** Doc Ids */
-  doc_ids?: string[] | null;
+  /** Docids */
+  docIds?: string[] | null;
   /**
-   * Dry Run
+   * Dryrun
    * @default false
    */
-  dry_run?: boolean;
+  dryRun?: boolean;
 }
 
 /** TopKSettingsBody */
@@ -750,17 +750,17 @@ export class Api<
      * No description
      *
      * @tags document
-     * @name TempCleanupEndpointV1DocumentTempCleanupPost
-     * @summary 임시 저장 문서 정리(임시 문서 삭제)
-     * @request POST:/v1/document/temp/cleanup
+     * @name TempCleanupEndpointV1DocumentDeleteTemporaryDelete
+     * @summary 임시 저장 문서 정리(임시 문서 삭제)/ document_vectors DB 삭제
+     * @request DELETE:/v1/document/delete-temporary
      */
-    tempCleanupEndpointV1DocumentTempCleanupPost: (
+    tempCleanupEndpointV1DocumentDeleteTemporaryDelete: (
       data: TempCleanupBodyType,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
-        path: `/v1/document/temp/cleanup`,
-        method: "POST",
+        path: `/v1/document/delete-temporary`,
+        method: "DELETE",
         body: data,
         type: ContentType.Json,
         format: "json",
