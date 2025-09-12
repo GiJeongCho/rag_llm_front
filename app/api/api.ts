@@ -370,6 +370,16 @@ export interface TempCleanupBodyType {
   docIds: string[] | null;
 }
 
+/** ThreadUpdateRequest */
+export interface ThreadUpdateRequestType {
+  /**
+   * Name
+   * 새 스레드 이름
+   * @minLength 1
+   */
+  name: string;
+}
+
 /** TopKSettingsBody */
 export interface TopKSettingsBodyType {
   /**
@@ -971,6 +981,29 @@ export class Api<
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/workspace/${slug}/thread/${threadSlug}/chats`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Workspace Thread
+     * @name UpdateWorkspaceThreadNameV1WorkspaceSlugThreadThreadSlugUpdatePost
+     * @summary 워크스페이스의 스레드 이름 업데이트
+     * @request POST:/v1/workspace/{slug}/thread/{thread_slug}/update
+     */
+    updateWorkspaceThreadNameV1WorkspaceSlugThreadThreadSlugUpdatePost: (
+      slug: string,
+      threadSlug: string,
+      data: ThreadUpdateRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/thread/${threadSlug}/update`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

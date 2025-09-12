@@ -6,6 +6,9 @@ import { useState } from "react";
 import { useLocation } from "react-router";
 import QADropdown from "./QADropdown";
 import QAUploadDocumentsModal from "./QAUploadDocumentsModal/QAUploadDocumentsModal";
+import Modal from "~/shared/ui/Modal/Modal";
+import ActionButtons from "~/shared/ui/Button/ActionButtons";
+import useInlineRename from "~/shared/hooks/useInlineRename";
 const cx = classNames.bind(styles);
 
 type QAListProps = {
@@ -22,7 +25,13 @@ const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
   const [uploadWorkspaceSlug, setUploadWorkspaceSlug] = useState<string | null>(
     null
   );
+
+  const rename = useInlineRename();
+
   const handleWorkspaceClick = (slug: string) => {
+    if (rename.isEditingWorkspace(slug)) {
+      return;
+    }
     if (selectedWorkspaceSlug === slug) {
       setSelectedWorkspaceSlug(null);
     } else {
@@ -43,6 +52,9 @@ const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
         );
         const isWorkspaceOpen =
           isWorkspaceRouteActive || selectedWorkspaceSlug === workspace.slug;
+        const isEditingThisWorkspace = rename.isEditingWorkspace(
+          workspace.slug
+        );
 
         return (
           <div key={workspace.slug}>
@@ -66,11 +78,23 @@ const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
                     maskImage: `url(/nav-rectangle.svg)`,
                   }}
                 />
-                <span className={cx("workspace_item_name")}>
-                  {workspace.name}
-                </span>
+                {!isEditingThisWorkspace && (
+                  <span className={cx("workspace_item_name")}>
+                    {workspace.name}
+                  </span>
+                )}
+                {isEditingThisWorkspace && (
+                  <input
+                    ref={rename.inputRef}
+                    className={cx("inline_input")}
+                    defaultValue={workspace.name}
+                    onChange={rename.onChange}
+                    onKeyDown={rename.onKeyDown}
+                    onBlur={rename.onBlur}
+                    aria-label="워크스페이스 이름 변경"
+                  />
+                )}
               </div>
-              {/* 워크스페이스 드롭다운 */}
               <QADropdown
                 variant="workspace"
                 workspaceSlug={workspace.slug}
@@ -83,28 +107,59 @@ const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
                   setIsUploadOpen(true);
                   setUploadWorkspaceSlug(workspace.slug);
                 }}
+                onRename={() =>
+                  rename.startWorkspaceRename(workspace.slug, workspace.name)
+                }
               />
             </div>
 
-            {/* 선택된 workspace의 thread만 표시 */}
             {isWorkspaceOpen && (
               <div className={cx("threads")}>
                 {workspace.threads?.map((thread) => {
                   const isThreadActive = location.pathname.includes(
                     `/thread/${thread.thread_slug}/`
                   );
+                  const isEditingThisThread = rename.isEditingThread(
+                    workspace.slug,
+                    thread.thread_slug
+                  );
+
                   return (
                     <div key={thread.id} className={cx("threads_wrap")}>
-                      <Link
-                        to={`/workspace/${workspace.slug}/thread/${thread.thread_slug}/chats`}
-                        className={cx({
-                          threads_item: true,
-                          selected: isThreadActive,
-                        })}
-                      >
-                        {thread.name}
-                      </Link>
-                      {/* 쓰레드 드롭다운 */}
+                      {!isEditingThisThread && (
+                        <Link
+                          to={`/workspace/${workspace.slug}/thread/${thread.thread_slug}/chats`}
+                          className={cx({
+                            threads_item: true,
+                            selected: isThreadActive,
+                          })}
+                          onClick={(e) => {
+                            if (rename.isEditing) {
+                              e.preventDefault();
+                            }
+                          }}
+                        >
+                          {thread.name}
+                        </Link>
+                      )}
+                      {isEditingThisThread && (
+                        <div
+                          className={cx({
+                            threads_item: true,
+                            selected: isThreadActive,
+                          })}
+                        >
+                          <input
+                            ref={rename.inputRef}
+                            className={cx("inline_input")}
+                            defaultValue={thread.name}
+                            onChange={rename.onChange}
+                            onKeyDown={rename.onKeyDown}
+                            onBlur={rename.onBlur}
+                            aria-label="쓰레드 이름 변경"
+                          />
+                        </div>
+                      )}
                       <QADropdown
                         variant="thread"
                         threadId={thread.id}
@@ -112,6 +167,13 @@ const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
                           <div className={cx("img_wrap")}>
                             <img src="/workspace-setting.svg" alt="setting" />
                           </div>
+                        }
+                        onRename={() =>
+                          rename.startThreadRename(
+                            workspace.slug,
+                            thread.thread_slug,
+                            thread.name
+                          )
                         }
                       />
                     </div>
@@ -126,12 +188,27 @@ const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
           </div>
         );
       })}
-      {/* 파일 업로드 모달 */}
       <QAUploadDocumentsModal
         isOpen={isUploadOpen}
         onClose={() => setIsUploadOpen(false)}
         workspaceSlug={uploadWorkspaceSlug ?? undefined}
       />
+
+      <Modal
+        isOpen={rename.isConfirmOpen}
+        onClose={rename.cancel}
+        title="이름 변경"
+        subtitle="수정하시겠습니까?"
+        size="sm"
+      >
+        <ActionButtons
+          primaryLabel="확인"
+          onPrimary={rename.confirm}
+          onCancel={rename.cancel}
+          primaryDisabled={rename.isSubmitting}
+          primaryLoading={rename.isSubmitting}
+        />
+      </Modal>
     </div>
   );
 };
