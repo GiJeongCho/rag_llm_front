@@ -30,11 +30,8 @@ export interface BodyCompanyLoginMockCompanyLoginPostType {
 
 /** Body_upload_endpoint_v1_document_upload_post */
 export interface BodyUploadEndpointV1DocumentUploadPostType {
-  /**
-   * File
-   * @format binary
-   */
-  file: File;
+  /** Files */
+  files: File[];
   /** Addtoworkspaces */
   addToWorkspaces?: string | null;
 }
@@ -342,13 +339,10 @@ export interface TaskSecurityConfigType {
 
 /** TempCleanupBody */
 export interface TempCleanupBodyType {
-  /** Doc Ids */
-  doc_ids?: string[] | null;
-  /**
-   * Dry Run
-   * @default false
-   */
-  dry_run?: boolean;
+  /** Workspaceslug */
+  workspaceSlug?: string;
+  /** Docids */
+  docIds: string[] | null;
 }
 
 /** TopKSettingsBody */
@@ -750,16 +744,16 @@ export class Api<
      * No description
      *
      * @tags document
-     * @name TempCleanupEndpointV1DocumentDeleteTemporaryDelete
-     * @summary 임시 저장 문서 정리(임시 문서 삭제)/ document_vectors DB 삭제
-     * @request DELETE:/v1/document/delete-temporary
+     * @name TempCleanupEndpointV1DocumentDeleteDocumentsDelete
+     * @summary 서버문서 삭제 / 워크스페이스 문서+임베딩 삭제 || 임시 문서 삭제
+     * @request DELETE:/v1/document/delete-documents
      */
-    tempCleanupEndpointV1DocumentDeleteTemporaryDelete: (
+    tempCleanupEndpointV1DocumentDeleteDocumentsDelete: (
       data: TempCleanupBodyType,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
-        path: `/v1/document/delete-temporary`,
+        path: `/v1/document/delete-documents`,
         method: "DELETE",
         body: data,
         type: ContentType.Json,
@@ -852,6 +846,25 @@ export class Api<
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 각 워크스페이스에 등록된 documents를 반환한다. TODO : 유저 정보도 넣어야하나?
+     *
+     * @tags workspace
+     * @name ListWorkspaceDocumentsV1WorkspaceSlugDocumentsGet
+     * @summary 워크스페이스 별 인스턴스에 로컬로 저장된 모든 문서 목록
+     * @request GET:/v1/workspace/{slug}/documents
+     */
+    listWorkspaceDocumentsV1WorkspaceSlugDocumentsGet: (
+      slug: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/documents`,
+        method: "GET",
         format: "json",
         ...params,
       }),

@@ -41,7 +41,6 @@
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 0.8rem;
   color: var(--color-foreground);
   text-align: left;
   transition: background-color 0.15s ease;
@@ -61,13 +60,6 @@
   color: var(--color-muted-foreground);
 }
 
-:global(.dropdown_item.divider) {
-  height: 1px;
-  width: 100%;
-  padding: 0;
-  background-color: var(--color-border);
-  cursor: default;
-}
 
 @keyframes dropdownFadeIn {
   from { opacity: 0; transform: translateY(-4px); }

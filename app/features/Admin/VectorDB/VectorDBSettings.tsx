@@ -1,24 +1,22 @@
-import React, { useMemo, useState, useEffect } from "react";
-import type { ExecuteBodyType, VectorSettingsBodyType, TaskSecurityConfigType } from "~/api/api";
+import { useState } from "react";
+import type { VectorSettingsBodyType } from "~/api/api";
 
-// ==== Presentational component only ====
-// - Receives handlers/flags via props
-// - Holds local form state and emits typed payloads upward
+// 벡터 검색 요청 타입 정의 (새로운 API 스펙에 맞춤)
+type VectorExecuteRequestType = {
+  question: string;
+  topK: number;
+  securityLevel: number;
+  model: "bge" | "qwen0.4b" | "qwen4b";
+};
 
 type VectorDBSettingsProps = {
-  // actions
   onUpdateSettings: (data: VectorSettingsBodyType) => void;
-  onUploadFiles: (files: File[]) => void;
-  onExtract: () => void;
-  onIngestAll: () => void;
-  onVectorSearch: (payload: ExecuteBodyType) => void;
-  onSaveSecurity: (service: "doc_gen" | "summary" | "qna", data: TaskSecurityConfigType) => void;
-
-  // flags
+  onPDFExtract: (dirPath: string) => void;
+  onUploadAll: () => void;
+  onVectorSearch: (searchData: VectorExecuteRequestType) => void;
   isSettingsLoading: boolean;
-  isUploadingFiles: boolean;
-  isExtracting: boolean;
-  isIngestingAll: boolean;
+  isPDFExtracting: boolean;
+  isUploadingAll: boolean;
   isVectorSearching: boolean;
   isSavingSecurity: boolean;
   isSecurityReady?: boolean;
@@ -45,39 +43,31 @@ type VectorDBSettingsProps = {
 
 const VectorDBSettings = ({
   onUpdateSettings,
-  onUploadFiles,
-  onExtract,
-  onIngestAll,
+  onPDFExtract,
+  onUploadAll,
   onVectorSearch,
-  onSaveSecurity,
   isSettingsLoading,
-  isUploadingFiles,
-  isExtracting,
-  isIngestingAll,
+  isPDFExtracting,
+  isUploadingAll,
   isVectorSearching,
   isSavingSecurity,
   isSecurityReady,
   settingsError,
-  uploadError,
-  extractError,
-  ingestAllError,
+  pdfExtractError,
+  uploadAllError,
   vectorSearchError,
-  securityError,
   searchResults,
   searchPrompt,
   elapsedTime,
-  initialSecurity,
   defaultSettings,
 }: VectorDBSettingsProps) => {
-  // ---- Settings form ----
-  const [embeddingModel, setEmbeddingModel] = useState<string>(
-    defaultSettings.embeddingModel ?? "qwen3_0_6b",
-  );
-  const [searchType, setSearchType] = useState<NonNullable<VectorSettingsBodyType["searchType"]>>(
-    (defaultSettings.searchType as any) ?? "hybrid",
-  );
-  const [chunkSize, setChunkSize] = useState<number>(defaultSettings.chunkSize ?? 512);
-  const [overlap, setOverlap] = useState<number>(defaultSettings.overlap ?? 64);
+  const [dirPath, setDirPath] = useState("");
+  const [question, setQuestion] = useState("");
+  const [topK, setTopK] = useState(5);
+  const [securityLevel, setSecurityLevel] = useState(3);
+  const [selectedModel, setSelectedModel] = useState<
+    "bge" | "qwen0.4b" | "qwen4b"
+  >("bge");
 
   // ---- Upload form ----
   const [files, setFiles] = useState<File[]>([]);
@@ -199,8 +189,8 @@ const VectorDBSettings = ({
   };
 
   return (
-    <div style={{ padding: 16 }}>
-      <h1 style={{ marginBottom: 24 }}>벡터 DB 설정</h1>
+    <div>
+      <h1>벡터 DB 설정</h1>
 
       {/* Security */}
       <section style={{ marginBottom: 28 }}>
@@ -236,192 +226,213 @@ const VectorDBSettings = ({
       {/* Settings */}
       <section style={{ marginBottom: 28 }}>
         <h2>설정 업데이트</h2>
-        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}>
-          <label>
-            임베딩 모델:&nbsp;
-            <select
-              value={embeddingModel}
-              onChange={(e) => setEmbeddingModel(e.target.value)}
-              style={{ width: 240, padding: 6 }}
-            >
-              <option value="qwen3_4b">qwen3_4b</option>
-              <option value="qwen3_0_6b">qwen3_0_6b</option>
-              <option value="bge">bge</option>
-            </select>
-          </label>
-          <label>
-            검색 방식:&nbsp;
-            <select
-              value={searchType ?? "hybrid"}
-              onChange={(e) => setSearchType(e.target.value as any)}
-              style={{ width: 160, padding: 6 }}
-            >
-              <option value="hybrid">hybrid</option>
-              <option value="semantic">semantic</option>
-              <option value="bm25">bm25</option>
-            </select>
-          </label>
-          <label>
-            chunkSize:&nbsp;
-            <input
-              type="number"
-              min={1}
-              value={chunkSize}
-              onChange={(e) => setChunkSize(Number(e.target.value))}
-              style={{ width: 120, padding: 6 }}
-            />
-          </label>
-          <label>
-            overlap:&nbsp;
-            <input
-              type="number"
-              min={0}
-              value={overlap}
-              onChange={(e) => setOverlap(Number(e.target.value))}
-              style={{ width: 120, padding: 6 }}
-            />
-          </label>
-          <button onClick={handleSaveSettings} disabled={isSettingsLoading} style={{ padding: "8px 16px" }}>
-            {getSaveLabel()}
-          </button>
-        </div>
-        {settingsError && <p style={{ color: "red", marginTop: 8 }}>에러: {settingsError.message}</p>}
-      </section>
+        <button
+          onClick={() => onUpdateSettings(defaultSettings)}
+          disabled={isSettingsLoading}
+        >
+          {isSettingsLoading ? "업데이트 중..." : "설정 저장"}
+        </button>
 
-      {/* Upload / Extract / Ingest */}
-      <section style={{ marginBottom: 28 }}>
-        <h2>파일 업로드 · 추출 · 인제스트</h2>
-        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}>
-          <input
-            type="file"
-            accept="application/pdf"
-            multiple
-            onChange={(e) => setFiles(Array.from(e.target.files || []))}
-          />
-          <button onClick={handleUploadFiles} disabled={isUploadingFiles} style={{ padding: "8px 16px" }}>
-            {getUploadLabel()}
-          </button>
-          <button onClick={onExtract} disabled={isExtracting} style={{ padding: "8px 16px" }}>
-            {getExtractLabel()}
-          </button>
-          <button onClick={onIngestAll} disabled={isIngestingAll} style={{ padding: "8px 16px" }}>
-            {getIngestAllLabel()}
-          </button>
-        </div>
-        {!!files.length && (
-          <div style={{ marginTop: 8, fontSize: 13, color: "#555" }}>
-            선택된 파일: {files.map((f) => f.name).join(", ")}
-          </div>
+        {settingsError && (
+          <p style={{ color: "red" }}>에러: {settingsError.message}</p>
         )}
-        {uploadError && <p style={{ color: "red", marginTop: 8 }}>업로드 에러: {uploadError.message}</p>}
-        {extractError && <p style={{ color: "red", marginTop: 8 }}>추출 에러: {extractError.message}</p>}
-        {ingestAllError && <p style={{ color: "red", marginTop: 8 }}>인제스트 에러: {ingestAllError.message}</p>}
       </section>
 
-      {/* Search */}
+      {/* PDF 추출 */}
+      <section>
+        <h2>PDF 추출</h2>
+        <div>
+          <input
+            type="text"
+            value={dirPath}
+            onChange={(e) => setDirPath(e.target.value)}
+            placeholder="추출할 디렉토리 경로를 입력하세요"
+            style={{ width: "400px", marginRight: "10px" }}
+          />
+          <button onClick={handlePDFExtractClick} disabled={isPDFExtracting}>
+            {isPDFExtracting ? "PDF 추출 중..." : "PDF 추출 시작"}
+          </button>
+        </div>
+
+        {pdfExtractError && (
+          <p style={{ color: "red" }}>
+            PDF 추출 에러: {pdfExtractError.message}
+          </p>
+        )}
+      </section>
+
+      {/* 벡터 DB 업로드 */}
+      <section>
+        <h2>벡터 DB 업로드</h2>
+        <p>추출된 모든 텍스트를 임베딩하여 벡터 DB에 저장합니다.</p>
+        <button
+          onClick={onUploadAll}
+          disabled={isUploadingAll}
+          style={{
+            padding: "10px 20px",
+            backgroundColor: isUploadingAll ? "#ccc" : "#007bff",
+            color: "white",
+            border: "none",
+            borderRadius: "4px",
+            cursor: isUploadingAll ? "not-allowed" : "pointer",
+          }}
+        >
+          {isUploadingAll ? "업로드 중..." : "모든 파일 벡터 DB에 업로드"}
+        </button>
+
+        {uploadAllError && (
+          <p style={{ color: "red" }}>업로드 에러: {uploadAllError.message}</p>
+        )}
+      </section>
+
+      {/* 벡터 검색 */}
       <section>
         <h2>벡터 검색</h2>
-        <div style={{ marginTop: 8 }}>
-          <input
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="예) 부정청탁 내규에 대해 알려줘"
-            style={{ width: 560, maxWidth: "100%", padding: 8 }}
-          />
-        </div>
-        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 12 }}>
-          <label>
-            TopK:&nbsp;
+        <p>사용자 질의를 받아 벡터 검색 및 스니펫을 반환합니다.</p>
+        <div style={{ marginBottom: "15px" }}>
+          <div style={{ marginBottom: "10px" }}>
             <input
-              type="number"
-              min={1}
-              value={topK}
-              onChange={(e) => setTopK(Number(e.target.value))}
-              style={{ width: 80, padding: 6 }}
+              type="text"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="검색할 질문을 입력하세요 (예: 부정청탁에 관련된 내용을 알려줘)"
+              style={{ width: "500px", marginRight: "10px", padding: "8px" }}
             />
-          </label>
-          <label>
-            Security Level:&nbsp;
-            <input
-              type="number"
-              min={1}
-              value={securityLevel}
-              onChange={(e) => setSecurityLevel(Number(e.target.value))}
-              style={{ width: 80, padding: 6 }}
-            />
-          </label>
-          <label>
-            Task Type:&nbsp;
-            <select value={taskType} onChange={(e) => setTaskType(e.target.value as any)} style={{ padding: 6 }}>
-              <option value="qna">qna</option>
-              <option value="doc_gen">doc_gen</option>
-              <option value="summary">summary</option>
-            </select>
-          </label>
-          <label>
-            Search Mode:&nbsp;
-            <select value={searchMode ?? "hybrid"} onChange={(e) => setSearchMode(e.target.value as any)} style={{ padding: 6 }}>
-              <option value="hybrid">hybrid</option>
-              <option value="semantic">semantic</option>
-              <option value="bm25">bm25</option>
-            </select>
-          </label>
-          <label>
-            Source Filter(쉼표/공백 구분):&nbsp;
-            <input
-              value={sourceFilterText}
-              onChange={(e) => setSourceFilterText(e.target.value)}
-              placeholder="예: 규정, 내규, 2023"
-              style={{ width: 360, maxWidth: "100%", padding: 6 }}
-            />
-          </label>
-          <button onClick={handleSearch} disabled={isVectorSearching} style={{ padding: "8px 16px" }}>
-            {getSearchLabel()}
+          </div>
+          <div
+            style={{
+              marginBottom: "10px",
+              display: "flex",
+              alignItems: "center",
+              gap: "15px",
+            }}
+          >
+            <label>
+              Top K:
+              <input
+                type="number"
+                value={topK}
+                onChange={(e) => setTopK(Number(e.target.value))}
+                min="1"
+                max="20"
+                style={{ width: "60px", marginLeft: "5px", padding: "4px" }}
+              />
+            </label>
+            <label>
+              Security Level:
+              <input
+                type="number"
+                value={securityLevel}
+                onChange={(e) => setSecurityLevel(Number(e.target.value))}
+                min="1"
+                max="5"
+                style={{ width: "60px", marginLeft: "5px", padding: "4px" }}
+              />
+            </label>
+            <label>
+              Model:
+              <select
+                value={selectedModel}
+                onChange={(e) =>
+                  setSelectedModel(
+                    e.target.value as "bge" | "qwen0.4b" | "qwen4b"
+                  )
+                }
+                style={{ marginLeft: "5px", padding: "4px" }}
+              >
+                <option value="bge">BGE</option>
+                <option value="qwen0.4b">Qwen 0.4B</option>
+                <option value="qwen4b">Qwen 4B</option>
+              </select>
+            </label>
+          </div>
+          <button
+            onClick={handleVectorSearchClick}
+            disabled={isVectorSearching}
+            style={{
+              padding: "10px 20px",
+              backgroundColor: isVectorSearching ? "#ccc" : "#28a745",
+              color: "white",
+              border: "none",
+              borderRadius: "4px",
+              cursor: isVectorSearching ? "not-allowed" : "pointer",
+            }}
+          >
+            {isVectorSearching ? "검색 중..." : "벡터 검색 실행"}
           </button>
         </div>
-        {vectorSearchError && <p style={{ color: "red", marginTop: 8 }}>검색 에러: {vectorSearchError.message}</p>}
 
+        {vectorSearchError && (
+          <p style={{ color: "red" }}>검색 에러: {vectorSearchError.message}</p>
+        )}
+
+        {/* 검색 결과 표시 */}
         {searchPrompt && (
-          <div style={{ marginTop: 16 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3>검색 결과</h3>
-              {typeof elapsedTime === "number" && (
-                <span style={{ fontSize: 12, color: "#666" }}>처리시간: {elapsedTime.toFixed(2)}s</span>
+          <div style={{ marginTop: "20px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "10px",
+              }}
+            >
+              <h3>검색 결과:</h3>
+              {elapsedTime && (
+                <span style={{ fontSize: "14px", color: "#666" }}>
+                  처리 시간: {elapsedTime.toFixed(2)}초
+                </span>
               )}
             </div>
+
+            {/* Prompt 표시 */}
             <div
               style={{
                 border: "1px solid #ddd",
-                borderRadius: 8,
-                padding: 16,
-                background: "#fafafa",
-                marginBottom: 10,
+                borderRadius: "8px",
+                padding: "20px",
+                backgroundColor: "#f8f9fa",
+                marginBottom: "15px",
               }}
             >
-              <h4 style={{ margin: "0 0 8px" }}>생성된 프롬프트</h4>
-              <pre
+              <h4 style={{ margin: "0 0 15px 0", color: "#333" }}>
+                생성된 프롬프트:
+              </h4>
+              <div
                 style={{
-                  margin: 0,
                   whiteSpace: "pre-wrap",
-                  fontSize: 13,
-                  lineHeight: 1.6,
-                  background: "#fff",
-                  padding: 12,
-                  border: "1px solid #eee",
-                  borderRadius: 6,
-                  maxHeight: 420,
+                  fontSize: "14px",
+                  lineHeight: "1.6",
+                  color: "#555",
+                  maxHeight: "500px",
                   overflowY: "auto",
+                  backgroundColor: "white",
+                  padding: "15px",
+                  borderRadius: "4px",
+                  border: "1px solid #e9ecef",
                 }}
               >
                 {searchPrompt}
-              </pre>
+              </div>
             </div>
-            {Array.isArray(searchResults) && (
-              <div style={{ fontSize: 13, color: "#555" }}>
-                {searchResults.length > 0 ? `관련 문서 ${searchResults.length}개` : "관련 문서 없음"}
+
+            {/* 추가 정보 표시 */}
+            {searchResults && (
+              <div
+                style={{ fontSize: "14px", color: "#666", marginTop: "10px" }}
+              >
+                {searchResults.length > 0 ? (
+                  <p>관련 문서 {searchResults.length}개 발견</p>
+                ) : (
+                  <p>관련 문서를 찾지 못했습니다.</p>
+                )}
               </div>
             )}
           </div>
+        )}
+
+        {!searchPrompt && searchResults && searchResults.length === 0 && (
+          <p style={{ color: "#666" }}>검색 결과가 없습니다.</p>
         )}
       </section>
     </div>

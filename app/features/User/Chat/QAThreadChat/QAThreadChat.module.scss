@@ -1,57 +1,9 @@
-@use "../../../../styles/mixins"as *;
+@use "../../../../styles/mixins" as *;
 
 .thread_chats {
   @include flex-column-start-center;
+  @include custom-scrollbar();
   height: 100%;
   width: 100%;
   flex: 1;
-  @include custom-scrollbar();
-}
-
-.list {
-  @include spacing(padding, md);
-  max-width: 1000px;
-  flex: 1;
-  list-style: none;
-}
-
-
-.user .bubble {
-  @include flex-end;
-  flex-direction: column;
-  padding: 0.3rem 0 2rem 18rem;
-
-  .content {
-    @include spacing(padding, sm);
-    border-radius: var(--radius);
-    border-bottom-right-radius: 0;
-    background: var(--color-gray-300);
-    color: var(--text-primary);
-    
-  }
-}
-
-.assistant .bubble {
-  @include flex-start;
-  flex-direction: column;
-  width: 100%;
-    padding: 0.3rem 5rem 0.3rem 0;
-
-  .content {
-    color: var(--text-primary);
-  }
-}
-
-.item {
-  gap: 5rem;
-}
-
-
-.time {
-  font-size: 11px;
-  opacity: 0.7;
-}
-
-.empty {
-  color: var(--text-secondary);
 }

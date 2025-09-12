@@ -1,0 +1,142 @@
+@use "../../../styles/mixins" as *;
+
+.loading_container {
+  &.centered {
+    @include flex-center;
+    min-height: 200px;
+    width: 100%;
+  }
+
+  &.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    z-index: 9999;
+    @include flex-center;
+  }
+
+  &.size_sm {
+    @include flex-row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    font-size: 0.7rem;
+    .spinner {
+      width: var(--icon-md);
+      height: var(--icon-md);
+    }
+  }
+
+  &.size_md {
+    @include flex-column;
+    gap: var(--spacing-lg);
+    .spinner {
+      width: 40px;
+      height: 40px;
+    }
+  }
+  &.size_lg {
+    @include flex-column;
+    gap: var(--spacing-lg);
+    .spinner {
+      width: 56px;
+      height: 56px;
+    }
+  }
+}
+
+.spinner_wrapper {
+  @include flex-center;
+}
+
+.spinner {
+  border-radius: 50%;
+  position: relative;
+
+  // 기본 스타일 (단색 스피너)
+  &.default {
+    border: 3px solid var(--color-gray-300);
+    border-top: 3px solid var(--color-primary);
+    animation: spin 1s linear infinite;
+  }
+
+  // 그라데이션 원형 스피너 - 정확한 크기로 다시 시도
+  &.gradient_circle {
+    border: 3px solid var(--color-gray-300);
+    animation: spin 1.2s linear infinite;
+    overflow: visible;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: -3px;
+      right: -3px;
+      bottom: -3px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: var(--color-secondary);
+      border-right-color: #da4ee6;
+      border-bottom-color: var(--color-primary);
+      border-left-color: #105ada;
+      opacity: 0.8;
+    }
+  }
+
+  @include will-change(transform);
+}
+
+.message {
+  color: var(--color-muted-foreground);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-normal);
+  text-align: center;
+  margin: 0;
+  @include text-ellipsis(2);
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// 추가 유틸리티 클래스들
+.loading_container.inline {
+  display: inline-flex;
+  min-height: auto;
+}
+
+.loading_container.no_message {
+  .message {
+    display: none;
+  }
+}
+
+// 페이지 전체를 차지하는 로딩 (ChatPage용)
+.loading_container.fullpage {
+  @include flex-center;
+  min-height: calc(100vh - 120px);
+  width: 100%;
+}

@@ -37,7 +37,7 @@
 @mixin shared_sidebar_item {
   @include sidebar-item(balanced);
   @include hover-effect;
-  padding: 0.8rem 0.5rem;
+  padding: 0.5rem 0.5rem;
   color: var(--color-muted-foreground);
   transition: all 0.2s cubic-bezier(.22,.61,.36,1);
   
@@ -82,9 +82,9 @@
 @mixin sub_list_item {
   @include spacing(padding, sm);
   @include spacing(padding-left, md);
-  @include spacing(padding-right, lg);
-  flex: 1;
+  @include spacing(padding-right, md);
   font-size: 0.8rem;
+  flex: 1;
   text-decoration: none;
   border-radius: 4px;
   transition: all 0.2s ease;
@@ -113,27 +113,15 @@
   }
 }
 
-// Use SVG as a colorable mask with currentColor
-@mixin sidebar_mask_icon($size: md) {
-  @include icon-size($size);
-  display: inline-block;
-  background-color: currentColor;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-}
 
 .icon_mask_md {
-  @include sidebar_mask_icon(md);
+  @include icon_mask(md);
 }
 
 .icon_mask_sm {
-  @include sidebar_mask_icon(sm);
+  @include icon_mask(sm);
 }
 .icon_mask_xs {
-  @include sidebar_mask_icon(xs);
+  @include icon_mask(xs);
 }
 

@@ -1,0 +1,18 @@
+@use "../../../../../../../styles/mixins" as *;
+
+.upload_modal {
+  @include flex_column;
+  @include spacing(gap, md);
+}
+
+.file_input {
+  display: none;
+}
+
+.file_list_container {
+  height: 14rem;
+  @include custom-scrollbar;
+  @include spacing(padding, sm);
+  //background: var(--color-background);
+  //@include radius(md);
+}

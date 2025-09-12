@@ -17,7 +17,8 @@ alwaysApply: true
 - 공통 요소는 shared로 모아 재사용.
 - 서버에서만 필요한 코드와 브라우저 코드를 명확히 분리.
 - 모든 요소는 스타일 전역변수, mixin 함수 사용 해야함
-- Axios useQuery, useMutation 사용
+- Axios React Query 사용 
+  - API 관련 클래스는 `app/api/api.ts` 파일에 존재함(개발자가 미리 `pnpm api` 스크립트로 api 를 복사? 해놓음.)
 - 삼항연산자 사용 불가.
 - 가독성있는 코드 (복잡해질경우 모듈화 추천)
 - 에러는 `features/Error/` 폴더에 만들기.
