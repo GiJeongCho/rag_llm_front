@@ -22,17 +22,17 @@
   overflow-y: auto;
 
   &.sm {
-    width: 320px;
+    width: 35rem;
     max-width: 90vw;
   }
 
   &.md {
-    width: 600px;
+    width: 43rem;
     max-width: 90vw;
   }
 
   &.lg {
-    width: 720px;
+    width: 55rem;
     max-width: 95vw;
   }
 }

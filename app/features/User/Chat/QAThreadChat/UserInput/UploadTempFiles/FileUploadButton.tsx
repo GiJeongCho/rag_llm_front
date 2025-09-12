@@ -1,12 +1,16 @@
-
 import classNames from "classnames/bind";
 import styles from "./FileUploadButton.module.scss";
 const cx = classNames.bind(styles);
 
-const FileUploadButton = ({stream, fileInputRef, upload}: {
-  stream: any, fileInputRef: any, upload: any
+const FileUploadButton = ({
+  stream,
+  fileInputRef,
+  upload,
+}: {
+  stream: any;
+  fileInputRef: any;
+  upload: any;
 }) => {
-
   // 파일 첨부 버튼 클릭
   const handleAttachClick = () => {
     if (upload.isPending || stream.isPending) return;
@@ -15,13 +19,18 @@ const FileUploadButton = ({stream, fileInputRef, upload}: {
   };
 
   // 파일 선택 처리
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    const file = files[0];
-    upload.mutate({ file });
-    e.currentTarget.value = "";
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputEl = e.currentTarget;
+    const list = inputEl.files;
+    if (!list || list.length === 0) return;
+    const files = Array.from(list);
+    inputEl.value = "";
+
+    for (const f of files) {
+      await upload.mutateAsync({ files: [f] });
+    }
   };
+
   return (
     <>
       <button
@@ -36,6 +45,7 @@ const FileUploadButton = ({stream, fileInputRef, upload}: {
       <input
         ref={fileInputRef}
         type="file"
+        multiple
         onChange={handleFileChange}
         style={{ display: "none" }}
       />
