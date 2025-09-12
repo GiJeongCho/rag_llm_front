@@ -1,20 +1,12 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useRef } from "react";
+import { useMemo } from "react";
 import VectorDBSettings from "~/features/Admin/VectorDB/VectorDBSetting/VectorDBSettings";
 import api from "~/api";
-import type { VectorSettingsBodyType, PDFExtractRequestType } from "~/api/api";
-
-// 벡터 검색 실행 요청 타입 (새로운 API 스펙)
-type VectorExecuteRequestType = {
-  question: string;
-  topK: number;
-  securityLevel: number;
-  model: "bge" | "qwen0.4b" | "qwen4b";
-};
+import type { VectorSettingsBodyType, ExecuteBodyType, SecurityLevelSingleBodyType } from "~/api/api";
+import useVectorSettingMutation from "~/features/Admin/hooks/useVectorDBSettingMutation";
 
 const VectorDBSettingsPage = () => {
-  const lastSecurityBodyRef = useRef<any>(null);
-  // Read current security levels
+  // 보안 레벨 조회
   const { data: securityLevelsData } = useQuery({
     queryKey: ["security-levels"],
     queryFn: () =>
@@ -23,211 +15,116 @@ const VectorDBSettingsPage = () => {
         .then((r) => r.data),
   });
 
-  // 벡터 설정 업데이트 훅 - 임베딩 모델/검색 타입 변경
+  // 벡터 기본 설정 조회
+  const { data: vectorSettingsData } = useQuery({
+    queryKey: ["vector-settings"],
+    queryFn: () => api.v1.readVectorSettingsV1AdminVectorSettingsGet().then(r => r.data),
+  });
+
+  // 벡터 설정 저장
   const {
     mutate: updateSettings,
     isPending: isSettingsLoading,
     error: settingsError,
   } = useVectorSettingMutation();
 
-  // PDF 추출 훅 - 디렉토리에서 PDF 파일들을 추출하여 텍스트로 변환
+  // 파일 업로드
   const {
-    mutate: extractPDF,
-    isPending: isPDFExtracting,
-    error: pdfExtractError,
+    mutate: uploadFiles,
+    isPending: isUploadingFiles,
+    error: uploadError,
   } = useMutation({
     mutationFn: async (files: File[]) => {
-      console.log("파일 업로드 API 호출:", files.map(f => f.name));
-      const result = await api.v1.uploadRawFileV1AdminVectorUploadFilePost({ files } as any);
-      console.log("파일 업로드 API 응답:", result);
-      return result;
-    },
-    onSuccess: (result) => {
-      console.log("파일 업로드 성공:", result);
-      alert("파일 업로드 완료");
-    },
-    onError: (e: any) => {
-      console.error("파일 업로드 실패:", e);
-      alert("파일 업로드에 실패했습니다.");
+      const res = await api.v1.uploadRawFileV1AdminVectorUploadFilePost({ files } as any);
+      return res;
     },
   });
 
-  // 2) PDF 추출
+  // PDF 추출
   const {
     mutate: extract,
     isPending: isExtracting,
     error: extractError,
   } = useMutation({
-    mutationFn: async () => {
-      console.log("PDF 추출 API 호출");
-      const result = await api.v1.ragExtractEndpointV1AdminVectorExtractPost();
-      console.log("PDF 추출 API 응답:", result);
-      return result;
-    },
-    onSuccess: (result) => {
-      console.log("PDF 추출 성공:", result);
-      alert("PDF 추출이 완료되었습니다.");
-    },
-    onError: (e) => {
-      console.error("PDF 추출 실패:", e);
-      alert("PDF 추출에 실패했습니다.");
-    },
+    mutationFn: async () => api.v1.ragExtractEndpointV1AdminVectorExtractPost(),
   });
 
-  // 벡터 DB 업로드 훅 - 추출된 모든 텍스트를 임베딩하여 벡터 DB에 저장
+  // 인제스트(전체 업로드)
   const {
     mutate: uploadAll,
-    isPending: isUploadingAll,
-    error: uploadAllError,
+    isPending: isIngestingAll,
+    error: ingestAllError,
   } = useMutation({
-    mutationFn: async () => {
-      console.log("인제스트 API 호출");
-      const result = await api.v1.ragIngestEndpointV1AdminVectorUploadAllPost();
-      console.log("인제스트 API 응답:", result);
-      return result;
-    },
+    mutationFn: async () => api.v1.ragIngestEndpointV1AdminVectorUploadAllPost(),
     onSuccess: (res) => {
-      console.log("인제스트 성공:", res);
       const d = res.data as any;
-      alert(
-        `모든 파일이 벡터 DB에 업로드되었습니다. (${data.inserted_chunks}개 청크 삽입)`
-      );
-    },
-    onError: (error) => {
-      console.error("벡터 DB 업로드 실패:", error);
-      alert("벡터 DB 업로드에 실패했습니다.");
+      alert(`모든 파일이 벡터 DB에 업로드되었습니다. (${d?.inserted_chunks ?? "?"}개 청크 삽입)`);
     },
   });
 
-  // 4) 보안 레벨 저장
+  // 보안 레벨 저장(단일 작업유형)
   const {
-    mutate: saveSecurity,
+    mutate: saveSecurityOne,
     isPending: isSavingSecurity,
     error: securityError,
   } = useMutation({
     mutationFn: (payload: {
       service: "doc_gen" | "summary" | "qna";
-      data: TaskSecurityConfigType;
-    }) => {
-      // Always send a complete payload. If server data isn't loaded yet, fallback to defaults
-      // so we never send undefined keys (prevents 422 on rapid saves after switching service).
-      const normalize = (
-        cfg?: TaskSecurityConfigType
-      ): TaskSecurityConfigType => {
-        const levels = cfg?.levels ?? {};
-        return {
-          maxLevel: 3,
-          levels: {
-            "1": levels["1"] ?? "",
-            "2": levels["2"] ?? "",
-            "3": levels["3"] ?? "",
-          },
-        };
-      };
-      const base = {
-        doc_gen: normalize(securityLevelsData?.doc_gen),
-        summary: normalize(securityLevelsData?.summary),
-        qna: normalize(securityLevelsData?.qna),
-      } as Record<"doc_gen" | "summary" | "qna", TaskSecurityConfigType>;
-      const body = {
-        doc_gen:
-          payload.service === "doc_gen"
-            ? normalize(payload.data)
-            : base.doc_gen,
-        summary:
-          payload.service === "summary"
-            ? normalize(payload.data)
-            : base.summary,
-        qna: payload.service === "qna" ? normalize(payload.data) : base.qna,
-      };
-      lastSecurityBodyRef.current = body;
-      // Debug: inspect payload to diagnose 422 shape errors
-      console.debug("[saveSecurity] request body", body);
-      return api.v1.setSecurityLevelsV1AdminVectorSecurityLevelsPost(body);
-    },
-    onSuccess: () => alert("보안 설정이 저장되었습니다."),
-    onError: (e) => {
-      const data = (e as any)?.response?.data;
-      const detail = data?.detail || data?.message || JSON.stringify(data);
-      console.error(
-        "보안 설정 저장 실패:",
-        e,
-        data,
-        lastSecurityBodyRef.current
-      );
-      alert(
-        `보안 설정 저장에 실패했습니다.\n${
-          detail ?? ""
-        }\n\n요청 본문:\n${JSON.stringify(
-          lastSecurityBodyRef.current,
-          null,
-          2
-        )}`
-      );
-    },
+      data: SecurityLevelSingleBodyType;
+    }) =>
+      api.v1.setSecurityLevelsOneV1AdminVectorSecurityLevelsTaskTypePost(
+        payload.service,
+        payload.data
+      ),
   });
 
-  // 5) 검색
+  // 관리자 검색
   const {
     mutate: vectorSearch,
     isPending: isVectorSearching,
     error: vectorSearchError,
-    data: searchResults,
+    data: searchRes,
   } = useMutation({
-    mutationFn: (searchData: VectorExecuteRequestType) =>
-      api.instance.post("/v1/admin/vector/execute", searchData),
-    onSuccess: (response) => {
-      const data = response.data;
-      console.log("벡터 검색 결과:", data); // TODO 응답 타입을 정의해야 함. 현재 any
-    },
-    onError: (error) => {
-      console.error("벡터 검색 실패:", error);
-      alert("벡터 검색에 실패했습니다.");
-    },
+    mutationFn: (body: ExecuteBodyType) =>
+      api.v1.ragSearchEndpointV1AdminVectorExecutePost(body),
   });
 
-  // TODO 기본 설정값은 실제로는 서버에서 가져와야 함 (현재는 하드코딩)
+  // default 설정값
   const defaultSettings: VectorSettingsBodyType = {
-    embeddingModel: "default-model",
-    searchType: "semantic",
+    embeddingModel: vectorSettingsData?.embeddingModel ?? "qwen3_0_6b",
+    searchType: (vectorSettingsData?.searchType as any) ?? "hybrid",
+    chunkSize: vectorSettingsData?.chunkSize ?? 512,
+    overlap: vectorSettingsData?.overlap ?? 64,
   };
 
-  // 설정 업데이트 핸들러 - 벡터 설정 변경 시 호출
-  const handleUpdateSettings = (data: VectorSettingsBodyType) => {
-    updateSettings(data, {
-      onSuccess: () => {
-        alert("설정이 업데이트되었습니다.");
-      },
-      onError: () => {
-        alert("설정 업데이트에 실패했습니다.");
-      },
-    });
-  };
-
-  // PDF 추출 핸들러 - 디렉토리 경로를 받아 PDF 추출 실행
-  const handlePDFExtract = (dirPath: string) => {
-    extractPDF({ dir_path: dirPath });
-  };
-
-  // 벡터 DB 업로드 핸들러 - 모든 추출된 파일을 벡터 DB에 업로드
-  const handleUploadAll = () => {
-    uploadAll();
-  };
-
-  // 벡터 검색 핸들러 - 검색 질의와 옵션을 받아 벡터 검색 실행
-  const handleVectorSearch = (searchData: VectorExecuteRequestType) => {
-    vectorSearch(searchData);
-  };
+  // 초기 보안 레벨 normalize
+  const initialSecurity = useMemo(() => {
+    const normalize = (cfg?: SecurityLevelSingleBodyType): SecurityLevelSingleBodyType => {
+      const levels = cfg?.levels ?? {};
+      return {
+        maxLevel: 3,
+        levels,
+      };
+    };
+    return {
+      doc_gen: normalize(securityLevelsData?.doc_gen),
+      summary: normalize(securityLevelsData?.summary),
+      qna: normalize(securityLevelsData?.qna),
+    };
+  }, [securityLevelsData]);
 
   return (
     <VectorDBSettings
-      onUpdateSettings={handleUpdateSettings}
-      onPDFExtract={handlePDFExtract}
-      onUploadAll={handleUploadAll}
-      onVectorSearch={handleVectorSearch}
+      onUpdateSettings={updateSettings}
+      onUploadFiles={uploadFiles}
+      onExtract={extract}
+      onIngestAll={uploadAll}
+      onVectorSearch={vectorSearch}
+      onSaveSecurity={(service, data) => saveSecurityOne({ service, data })}
       isSettingsLoading={isSettingsLoading}
-      isPDFExtracting={isPDFExtracting}
-      isUploadingAll={isUploadingAll}
+      isUploadingFiles={isUploadingFiles}
+      isExtracting={isExtracting}
+      isIngestingAll={isIngestingAll}
       isVectorSearching={isVectorSearching}
       isSavingSecurity={isSavingSecurity}
       isSecurityReady={!!securityLevelsData}
@@ -240,6 +137,7 @@ const VectorDBSettingsPage = () => {
       searchResults={searchRes?.data?.hits || null}
       searchPrompt={searchRes?.data?.prompt || null}
       elapsedTime={searchRes?.data?.elapsed_sec || null}
+      initialSecurity={initialSecurity}
       defaultSettings={defaultSettings}
     />
   );

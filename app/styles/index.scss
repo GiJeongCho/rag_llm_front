@@ -2,7 +2,7 @@
 @use "./variables" as *;
 @use "./mixins" as *;
 @use "./reset" as *;
-@use "./empty.css" as *;
+@import "./empty.css";
 
 
 .loading-bar {

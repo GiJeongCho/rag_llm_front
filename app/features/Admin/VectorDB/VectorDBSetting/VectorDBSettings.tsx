@@ -207,7 +207,7 @@ const VectorDBSettings = ({
             settingsError={settingsError}
           />
 
-          <div>
+          <div className={cx("uploadSection")}>
             <h2 className={cx("sectionTitle")}>파일 업로드</h2>
             <FileOperations
               files={files}

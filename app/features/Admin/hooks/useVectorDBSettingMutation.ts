@@ -6,7 +6,7 @@ const useVectorSettingMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: VectorSettingsBodyType) => 
-        api.v1.updateVectorSettingsV1AdminVectorSettingsPut(data),
+        api.v1.updateVectorSettingsV1AdminVectorSettingsPost(data),
 
     onSuccess: () => {
         // 성공 시 관련 쿼리 무효화 (캐시 갱신)
