@@ -1,4 +1,4 @@
-@use "../../../styles/mixins"as *;
+@use "../../../styles/mixins" as *;
 
 .sidebar {
   @include flex-column;
@@ -19,7 +19,6 @@
   }
 }
 
-
 @mixin sidebar_nav {
   flex-shrink: 0;
   @include flex-column;
@@ -27,10 +26,12 @@
 }
 @mixin hover-effect {
   cursor: pointer;
-  &:hover, &:active, &.selected {
+  &:hover,
+  &:active,
+  &.selected {
     color: var(--color-foreground);
     font-weight: var(--font-weight-semibold);
-    transition: all 0.2s cubic-bezier(.22,.61,.36,1);
+    transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
   }
 }
 
@@ -39,8 +40,8 @@
   @include hover-effect;
   padding: 0.5rem 0.5rem;
   color: var(--color-muted-foreground);
-  transition: all 0.2s cubic-bezier(.22,.61,.36,1);
-  
+  transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+
   > img {
     @include icon-size(md);
   }
@@ -52,7 +53,7 @@
 
 @mixin sidebar_label_wrap {
   overflow: hidden;
-  transition: all 0.2s cubic-bezier(.22,.61,.36,1);
+  transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
 
   &.collapsed {
     display: none;
@@ -75,7 +76,6 @@
   &:active,
   &.selected {
     font-weight: var(--font-weight-semibold);
-
   }
 }
 
@@ -90,7 +90,9 @@
   transition: all 0.2s ease;
   cursor: pointer;
   color: var(--color-muted-foreground);
-  &:hover, &:active, &.selected {
+  &:hover,
+  &:active,
+  &.selected {
     color: var(--color-foreground);
     font-weight: var(--font-weight-semibold);
   }
@@ -101,18 +103,18 @@
   padding-right: 0.5rem;
   align-items: center;
   flex-shrink: 0;
-  
+  display: flex;
+
   > img {
     @include icon-size(sm);
     cursor: pointer;
     transition: opacity 0.2s ease;
-    
+
     &:hover {
       opacity: 0.7;
     }
   }
 }
-
 
 .icon_mask_md {
   @include icon_mask(md);
@@ -124,4 +126,3 @@
 .icon_mask_xs {
   @include icon_mask(xs);
 }
-

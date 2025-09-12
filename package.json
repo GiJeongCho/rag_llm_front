@@ -7,7 +7,7 @@
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
-    "api": "swagger-typescript-api generate -p http://localhost:3006/openapi.json -o ./app/api/ -n api.ts --axios --type-suffix=Type",
+    "api": "swagger-typescript-api generate -p http://localhost:3005/openapi.json -o ./app/api/ -n api.ts --axios --type-suffix=Type",
     "test": "vitest --run",
     "test:watch": "vitest"
   },

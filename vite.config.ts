@@ -7,7 +7,10 @@ export default defineConfig({
   plugins: [reactRouter(), tsconfigPaths()],
   resolve: {
     alias: {
-      "katex/dist/katex.min.css": path.resolve(__dirname, "app/styles/empty.css"),
+      "katex/dist/katex.min.css": path.resolve(
+        __dirname,
+        "app/styles/empty.css"
+      ),
     },
   },
   ssr: {
@@ -15,8 +18,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/v1': {
-        target: 'http://localhost:3006',
+      "/v1": {
+        target: "http://localhost:3005",
         changeOrigin: true,
         secure: false,
       },
