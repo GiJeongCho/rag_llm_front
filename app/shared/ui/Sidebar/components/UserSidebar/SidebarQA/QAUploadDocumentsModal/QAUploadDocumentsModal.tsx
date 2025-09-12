@@ -7,6 +7,7 @@ import { useUploadProcessor } from "./hooks/useUploadProcessor";
 import { useServerDocuments } from "./hooks/useServerDocuments";
 import { UploadList } from "./UploadedList/UploadedList";
 import { ServerDocumentsList } from "./ServerDocumentsList/ServerDocumentsList";
+import { useDuplicateUploadResolver } from "./hooks/useDuplicateUploadResolver";
 
 const cx = classNames.bind(styles);
 
@@ -23,11 +24,16 @@ const UploadDocumentsModal = ({
 }: UploadDocumentsModalProps) => {
   const { items, isUploading, processFiles, removeItem, reset } =
     useUploadProcessor(workspaceSlug, isOpen);
-
   const { documents, removeServerDocument, isDeleting } = useServerDocuments(
     workspaceSlug,
     isOpen
   );
+  const titles = documents.map((d) => d.title);
+  const handleFiles = useDuplicateUploadResolver(titles, processFiles, {
+    enabled: isOpen,
+    message:
+      "같은 제목의 문서가 이미 존재합니다.\n이름을 변경하여 업로드하시겠습니까?",
+  });
 
   const handleClose = () => {
     reset();
@@ -46,7 +52,7 @@ const UploadDocumentsModal = ({
     >
       <div className={cx("upload_modal")}>
         <Dropzone
-          onFiles={processFiles}
+          onFiles={handleFiles}
           multiple={true}
           activeClassName={cx("drag_active")}
           disabled={isUploading}
