@@ -1,0 +1,75 @@
+@import "../../../../styles/variables.scss";
+* {
+    list-style: none;
+    font-style: none;
+    vertical-align: top;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.vector_db_search {
+    display: flex;
+    gap: var(--spacing-xxxl);
+    font-family: var(--font-sans);
+    background-color: var(--color-white-op);
+    // padding: var(--spacing-xxl);
+    height: 100vh;
+}
+
+.main_panel {
+    width: 100%;
+    .flex {
+        display: flex;
+        // margin-top: 30px;
+        height: 100%;
+        width: 100%;
+        .right {
+            width: 50%;
+            min-width: 500px;
+            padding: var(--spacing-xxl);
+            .selector {
+            }
+        }
+
+        .result {
+            width: 50%;
+            min-width: 500px;
+            border-left: solid 1px var(--color-gray-500);
+            padding: var(--spacing-xxl);
+            background-color: var(--color-background);
+        }
+    }
+}
+
+.modal_content {
+    button {
+        margin-top: 20px;
+        margin-right: 10px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+    }
+}
+
+.fileDeleteBtn {
+    color: var(--color-secondary);
+    background-color: var(--color-secondary-50);
+    border: 1px solid var(--color-secondary) !important;
+    transition: 0.3s;
+    &:hover {
+        background-color: var(--color-secondary);
+        color: var(--color-white);
+    }
+}
+
+.modalBtn {
+    margin-top: 20px;
+    margin-right: 10px;
+    padding: 10px 80px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    width: 47%;
+}
