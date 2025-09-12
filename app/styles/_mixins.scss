@@ -85,11 +85,7 @@
 }
 
 // 4. 전환/애니메이션
-@mixin transition(
-  $properties: all,
-  $duration: 0.2s,
-  $timing: cubic-bezier(0.22, 0.61, 0.36, 1)
-) {
+@mixin transition($properties: all, $duration: 0.2s, $timing: cubic-bezier(0.22, 0.61, 0.36, 1)) {
   transition: $properties $duration $timing;
 }
 
@@ -122,6 +118,8 @@
   // Firefox
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
+  background: transparent;
+
   // Webkit 계열
   &::-webkit-scrollbar {
     width: 4px;
@@ -275,11 +273,7 @@
   align-items: center;
   @include form-padding($padding-style);
   color: var(--color-muted-foreground);
-  @include transition(
-    color 0.2s ease,
-    background 0.2s ease,
-    font-weight 0.2s ease
-  );
+  @include transition(color 0.2s ease, background 0.2s ease, font-weight 0.2s ease);
   text-decoration: none;
   cursor: pointer;
   gap: 0.5rem;

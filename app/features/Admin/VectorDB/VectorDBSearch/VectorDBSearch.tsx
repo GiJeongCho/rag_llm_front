@@ -36,6 +36,7 @@ const VectorDBSearch = () => {
     const [enableTypingEffect, setEnableTypingEffect] = useState<boolean>(true);
     const [ragSearchResults, setRagSearchResults] = useState<VectorFileType[]>([]);
     const [lastQuestion, setLastQuestion] = useState<string>("");
+    const [isSearchCancelled, setIsSearchCancelled] = useState<boolean>(false);
 
 
 
@@ -161,6 +162,64 @@ const VectorDBSearch = () => {
         fetchVectorFiles();
     }, []);
 
+    // 파일 목록 새로고침 함수를 전역으로 노출
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+        (window as any).refreshVectorFiles = async () => {
+            try {
+                console.log("파일 목록 새로고침 시작");
+                setIsLoading(true);
+                setError(null);
+                const response = await api.v1.listVectorFilesOverviewV1AdminVectorFilesOverviewGet();
+                const data = response.data;
+                console.log("파일 목록 API 응답:", data);
+
+                setVectorOverview(data);
+
+                let filesArray: VectorFileType[] = [];
+
+                if (data && data.items) {
+                    const items = data.items;
+                    console.log("items 데이터:", items);
+                    filesArray = items.map((item: any) => ({
+                        fileName: item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || "Unknown",
+                        taskType: item.taskType || "doc_gen",
+                    }));
+                    setAllVectorFiles(filesArray);
+                    setVectorFiles(filesArray);
+                    console.log("파일 목록 업데이트 완료 (items):", filesArray);
+                } else if (data && data.files) {
+                    const items = data.files;
+                    console.log("files 데이터:", items);
+                    filesArray = items.map((file: any) => ({
+                        fileName: file.name || file.filename || "Unknown",
+                        taskType: file.taskType || "doc_gen",
+                    }));
+                    setAllVectorFiles(items);
+                    setVectorFiles(filesArray);
+                    console.log("파일 목록 업데이트 완료 (files):", filesArray);
+                } else if (Array.isArray(data)) {
+                    console.log("배열 데이터:", data);
+                    filesArray = data.map((item: any) => ({
+                        fileName: item.name || item.filename || "Unknown",
+                        taskType: item.taskType || "doc_gen",
+                    }));
+                    setAllVectorFiles(data);
+                    setVectorFiles(filesArray);
+                    console.log("파일 목록 업데이트 완료 (array):", filesArray);
+                } else {
+                    console.log("알 수 없는 데이터 구조:", data);
+                }
+            } catch (err: any) {
+                console.error("파일 목록 새로고침 실패:", err);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+    }
+}, []);
+;
+
     // 작업 유형에 따른 필터링
     const filterFilesByTaskType = (taskType: string) => {
         const filteredItems = allVectorFiles.filter((item: VectorFileType) => item.taskType === taskType);
@@ -195,6 +254,7 @@ const VectorDBSearch = () => {
             setIsRagLoading(true);
             setRagError(null);
             setResultText("");
+            setIsSearchCancelled(false);
 
             console.log("[RAG Search] request", {
                 question,
@@ -211,17 +271,52 @@ const VectorDBSearch = () => {
                 securityLevel,
                 taskType: selectedTaskType,
                 searchMode: searchMode as "hybrid" | "semantic" | "bm25",
+                sourceFilter: null, // 빈 배열 대신 null로 설정
             });
 
             console.log("[RAG Search] response", response.status, response.data);
 
-            if (response.data && response.data.result) {
-                setResultText(response.data.result);
-            } else if (response.data && response.data.answer) {
-                setResultText(response.data.answer);
+            // 응답 데이터 구조 확인 및 결과 텍스트 설정
+            let resultText = "";
+            if (response.data) {
+                // hits 배열에서 답변 추출
+                if (response.data.hits && Array.isArray(response.data.hits) && response.data.hits.length > 0) {
+                    // hits 배열의 첫 번째 항목에서 답변 추출
+                    const firstHit = response.data.hits[0];
+                    if (firstHit.snippet) {
+                        resultText = firstHit.snippet;
+                    } else if (firstHit.answer) {
+                        resultText = firstHit.answer;
+                    } else if (firstHit.content) {
+                        resultText = firstHit.content;
+                    } else if (firstHit.text) {
+                        resultText = firstHit.text;
+                    } else if (firstHit.response) {
+                        resultText = firstHit.response;
+                    } else {
+                        // hits 구조 확인을 위해 로그 출력
+                        console.log("[RAG Search] First hit structure:", Object.keys(firstHit));
+                        resultText = "검색 결과를 찾았지만 답변을 추출할 수 없습니다.";
+                    }
+                } else if (response.data.result) {
+                    resultText = response.data.result;
+                } else if (response.data.answer) {
+                    resultText = response.data.answer;
+                } else if (response.data.response) {
+                    resultText = response.data.response;
+                } else if (response.data.content) {
+                    resultText = response.data.content;
+                } else if (typeof response.data === "string") {
+                    resultText = response.data;
+                } else {
+                    console.log("[RAG Search] Unknown response structure:", Object.keys(response.data));
+                    resultText = "검색 결과를 처리할 수 없습니다.";
+                }
             } else {
-                setResultText("검색 결과가 없습니다.");
+                resultText = "검색 결과가 없습니다.";
             }
+            
+            setResultText(resultText);
 
             // 검색 결과에서 관련 문서들 추출 (check_file 배열 사용)
             if (response.data && response.data.check_file && Array.isArray(response.data.check_file)) {
@@ -247,6 +342,13 @@ const VectorDBSearch = () => {
         } finally {
             setIsRagLoading(false);
         }
+    };
+
+    // 검색 중지 핸들러
+    const handleStopSearch = () => {
+        setIsSearchCancelled(true);
+        setIsRagLoading(false);
+        setEnableTypingEffect(false);
     };
 
     if (isLoading) {
@@ -307,6 +409,9 @@ const VectorDBSearch = () => {
                                 onTaskTypeChange={handleTaskTypeChange}
                                 onExecute={handleRagSearch}
                                 onFileSearch={handleFileSearch}
+                                isRagLoading={isRagLoading}
+                                isTyping={isTyping}
+                                onStopSearch={handleStopSearch}
                             />
                         </div>
                     </div>
@@ -323,6 +428,8 @@ const VectorDBSearch = () => {
                             onDeleteFile={handleDeleteClick}
                             question={displayedQuestion}
                             isQuestionTyping={isQuestionTyping}
+                            isSearchCancelled={isSearchCancelled}
+                            onStopSearch={handleStopSearch}
                         />
                         <Modal isOpen={showDeleteModal} onClose={handleCancelDelete} title="파일 삭제 확인">
                             <div>

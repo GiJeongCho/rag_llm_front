@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import VectorDBSettings from "~/features/Admin/VectorDB/VectorDBSettings";
+import VectorDBSettings from "~/features/Admin/VectorDB/VectorDBSetting/VectorDBSettings";
 import api from "~/api";
 import type { ExecuteBodyType, TaskSecurityConfigType, VectorSettingsBodyType } from "~/api/api";
 

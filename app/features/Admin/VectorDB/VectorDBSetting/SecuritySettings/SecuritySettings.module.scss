@@ -1,0 +1,182 @@
+.securitySection {
+  margin-bottom: 28px;
+
+  .sectionTitle {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .securityGrid {
+    display: block;
+    margin-top: 8px;
+
+    .securityCard {
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      padding: 12px;
+
+      .serviceSelector {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+
+        .label {
+          font-weight: 600;
+        }
+
+        .select {
+          padding: 10px 6px;
+          border: 1px solid #ddd;
+          border-radius: 4px;
+          background: white;
+          flex: 1;
+          outline: none;
+          transition: 0.3s;
+
+          &:hover {
+            border-color: var(--color-primary);
+          }
+        }
+      }
+
+      .levelGrid {
+        display: grid;
+        gap: 10px;
+
+        .levelRow {
+          border: 1px solid #eee;
+          border-radius: 8px;
+          padding: 12px;
+          background: #fafafa;
+
+          .levelHeader {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            img {
+              cursor: pointer;
+            }
+          }
+
+          .levelInput {
+            margin-top: 8px;
+
+            .input {
+              width: 100%;
+              padding: 10px 8px;
+              border: 1px solid #ddd;
+              border-radius: 6px;
+              background: white;
+              outline: none;
+              transition: 0.3s;
+
+              &:focus {
+                border-color: var(--color-primary);
+              }
+            }
+
+            .levelKeywordFile {
+              margin-top: 10px;
+              .btnStyle {
+                width: 100%;
+                border: 1px solid #ddd;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                background: none;
+                cursor: pointer;
+                font-size: 12px;
+                padding: 10px 8px;
+                border-radius: 6px;
+                transition: 0.3s;
+                background: white;
+
+                &:hover {
+                  border-color: var(--color-primary);
+                  background-color: var(--color-primary-50);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      .buttonGroup {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+
+        .saveButton {
+          padding: 14px 65px;
+          background: var(--color-primary);
+          color: white;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 14px;
+          transition: 0.3s;
+          border-style: none;
+
+          &:hover:not(:disabled) {
+            background: var(--color-primary-50);
+            color: var(--color-primary);
+            border: 1px solid var(--color-primary);
+          }
+
+          &:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+          }
+        }
+      }
+
+      .error {
+        color: #dc3545;
+        margin-top: 8px;
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+.uploadArea {
+  border: 2px dashed #b48bf2;
+  border-radius: 12px;
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  background: #f8f9fa;
+}
+
+.flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.securityEdit {
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fileSelect {
+  width: 100%;
+  border: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 10px 8px;
+  border-radius: 6px;
+  transition: 0.3s;
+  background: white;
+  &:focus {
+    border-color: var(--color-primary);
+  }
+}

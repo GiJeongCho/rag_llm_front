@@ -1,4 +1,4 @@
-@use "../../../styles/mixins"as *;
+@use "../../../styles/mixins" as *;
 
 .layout {
   /* runtime variables */
@@ -27,20 +27,21 @@
 
   &_main {
     @include card(xl);
-    box-shadow: 0 0 10px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 10px 10px rgba(95, 95, 95, 0.1);
     @include flex-center;
     flex: 1; // 부모의 남은 공간을 모두 차지
     height: 100%;
     overflow: hidden;
-
   }
 
   &_wrap {
     margin: 0;
     width: 100%;
     height: 100%;
-    overflow: hidden; // wrap에서도 스크롤하지 않음
+    overflow: auto; // wrap에서도 스크롤하지 않음
     display: flex;
     flex-direction: column;
+    background-color: #ffffff4d !important;
+    @include custom-scrollbar();
   }
 }

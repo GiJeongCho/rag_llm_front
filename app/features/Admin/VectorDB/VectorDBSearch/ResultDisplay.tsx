@@ -19,6 +19,8 @@ interface ResultDisplayProps {
     onDeleteFile?: (file: VectorFileType) => void;
     question?: string;
     isQuestionTyping?: boolean;
+    isSearchCancelled?: boolean;
+    onStopSearch?: () => void;
 }
 
 const ResultDisplay = ({
@@ -33,6 +35,8 @@ const ResultDisplay = ({
     onDeleteFile,
     question,
     isQuestionTyping,
+    isSearchCancelled,
+    onStopSearch,
 }: ResultDisplayProps) => {
     return (
         <div className={cx("result_panel", mode)}>
@@ -79,7 +83,6 @@ const ResultDisplay = ({
                                 lineHeight: 1.6,
                                 fontSize: 14,
                                 fontFamily: "inherit",
-                                position: "relative",
                             }}
                             dangerouslySetInnerHTML={{
                                 __html:

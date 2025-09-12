@@ -9,9 +9,12 @@ interface SearchInputProps {
     onTaskTypeChange?: (taskType: string) => void;
     onExecute?: (question: string) => void;
     onFileSearch?: (searchTerm: string) => void;
+    isRagLoading?: boolean;
+    isTyping?: boolean;
+    onStopSearch?: () => void;
 }
 
-const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecute, onFileSearch }: SearchInputProps) => {
+const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecute, onFileSearch, isRagLoading, isTyping, onStopSearch }: SearchInputProps) => {
     const [selectedTaskType, setSelectedTaskType] = useState("doc_gen");
     const [fileSearchTerm, setFileSearchTerm] = useState("");
     const [question, setQuestion] = useState("");
@@ -100,13 +103,24 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
             />
 
             <div className={cx("buttonBox")}>
-                <button
-                    type="button"
-                    className={cx("execBtn")}
-                    onClick={() => onExecute?.(question)}
-                >
-                    실행
-                </button>
+                {(isRagLoading || isTyping) ? (
+                    <button
+                        type="button"
+                        className={cx("execBtn", "stopBtn")}
+                        onClick={onStopSearch}
+                        
+                    >
+                        중지
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        className={cx("execBtn")}
+                        onClick={() => onExecute?.(question)}
+                    >
+                        실행
+                    </button>
+                )}
             </div>
         </div>
     );

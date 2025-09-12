@@ -1,7 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
-import VectorDBSettings from "~/features/Admin/VectorDB/VectorDBSettings";
-import useVectorSettingMutation from "~/features/Admin/hooks/useVectorDBSettingMutation";
+import VectorDBSettings from "~/features/Admin/VectorDB/VectorDBSetting/VectorDBSettings";
 import api from "~/api";
 import type { VectorSettingsBodyType, PDFExtractRequestType } from "~/api/api";
 
@@ -37,13 +36,40 @@ const VectorDBSettingsPage = () => {
     isPending: isPDFExtracting,
     error: pdfExtractError,
   } = useMutation({
-    mutationFn: (data: PDFExtractRequestType) =>
-      api.v1.ragExtractEndpointV1AdminVectorExtractPost(data),
-    onSuccess: () => {
+    mutationFn: async (files: File[]) => {
+      console.log("파일 업로드 API 호출:", files.map(f => f.name));
+      const result = await api.v1.uploadRawFileV1AdminVectorUploadFilePost({ files } as any);
+      console.log("파일 업로드 API 응답:", result);
+      return result;
+    },
+    onSuccess: (result) => {
+      console.log("파일 업로드 성공:", result);
+      alert("파일 업로드 완료");
+    },
+    onError: (e: any) => {
+      console.error("파일 업로드 실패:", e);
+      alert("파일 업로드에 실패했습니다.");
+    },
+  });
+
+  // 2) PDF 추출
+  const {
+    mutate: extract,
+    isPending: isExtracting,
+    error: extractError,
+  } = useMutation({
+    mutationFn: async () => {
+      console.log("PDF 추출 API 호출");
+      const result = await api.v1.ragExtractEndpointV1AdminVectorExtractPost();
+      console.log("PDF 추출 API 응답:", result);
+      return result;
+    },
+    onSuccess: (result) => {
+      console.log("PDF 추출 성공:", result);
       alert("PDF 추출이 완료되었습니다.");
     },
-    onError: (error) => {
-      console.error("PDF 추출 실패:", error);
+    onError: (e) => {
+      console.error("PDF 추출 실패:", e);
       alert("PDF 추출에 실패했습니다.");
     },
   });
@@ -54,9 +80,15 @@ const VectorDBSettingsPage = () => {
     isPending: isUploadingAll,
     error: uploadAllError,
   } = useMutation({
-    mutationFn: () => api.instance.post("/v1/admin/vector/upload-all"),
-    onSuccess: (response) => {
-      const data = response.data;
+    mutationFn: async () => {
+      console.log("인제스트 API 호출");
+      const result = await api.v1.ragIngestEndpointV1AdminVectorUploadAllPost();
+      console.log("인제스트 API 응답:", result);
+      return result;
+    },
+    onSuccess: (res) => {
+      console.log("인제스트 성공:", res);
+      const d = res.data as any;
       alert(
         `모든 파일이 벡터 DB에 업로드되었습니다. (${data.inserted_chunks}개 청크 삽입)`
       );

@@ -1,0 +1,91 @@
+.fileSection {
+  margin-bottom: 28px;
+}
+
+.dropZone {
+  border: 2px dashed var(--color-primary);
+  border-radius: 12px;
+  height: 410px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(to top, #f2e9ff, #f4efff, #f7f4ff, #fbfaff, #ffffff);
+  cursor: pointer;
+  transition: 0.3s;
+  position: relative;
+
+  &:hover {
+    background-image: linear-gradient(to top, #e3cfff, #e8dbff, #efe8ff, #f6f3ff, #ffffff);
+    border: 2px dashed var(--color-primary);
+  }
+
+  &.dragOver {
+    background-image: linear-gradient(to top, #e3cfff, #e8dbff, #efe8ff, #f6f3ff, #ffffff);
+    border: 2px dashed var(--color-primary);
+    transform: scale(1.02);
+  }
+
+  &.loading {
+    background: var(--color-primary-50);
+    cursor: not-allowed;
+  }
+}
+
+.hiddenInput {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dropZoneContent {
+  text-align: center;
+  padding: 20px;
+}
+
+.uploadIcon {
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  svg {
+    transition: transform 0.2s ease;
+  }
+}
+
+.dropZone:hover .uploadIcon svg {
+  transform: translateY(-2px);
+}
+
+.dropZoneTitle {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.dropZoneSubtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.fileList {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #555;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.error {
+  color: #dc3545;
+  margin-top: 12px;
+  font-size: 14px;
+  padding: 8px 12px;
+  background: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+}

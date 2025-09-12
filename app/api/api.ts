@@ -10,6 +10,25 @@
  * ---------------------------------------------------------------
  */
 
+/** ActivePromptBody */
+export interface ActivePromptBodyType {
+  /**
+   * Category
+   * doc_gen | summary | qna
+   */
+  category: string;
+  /**
+   * Subtask
+   * doc_gen 전용 서브테스크
+   */
+  subtask?: string | null;
+  /**
+   * Promptid
+   * 선택할 프롬프트 ID
+   */
+  promptId: number;
+}
+
 /** Attachment */
 export interface AttachmentType {
   /** Name */
@@ -61,6 +80,16 @@ export interface CreatePromptBodyType {
    * @default []
    */
   variables?: PromptVariableType[];
+}
+
+/** DefaultModelBody */
+export interface DefaultModelBodyType {
+  /** Category */
+  category: string;
+  /** Subcategory */
+  subcategory?: string | null;
+  /** Modelname */
+  modelName: string;
 }
 
 /**
@@ -160,6 +189,11 @@ export interface FineTuneRequestType {
    */
   gradientAccumulationSteps?: number;
   /**
+   * Quantizationbits
+   * QLORA 전용: 양자화 비트 선택 (4 또는 8)
+   */
+  quantizationBits?: number | null;
+  /**
    * Tuningtype
    * 파인튜닝 방식: LORA | QLORA | FULL
    * @default "QLORA"
@@ -200,25 +234,26 @@ export interface InferBodyType {
 export interface InsertBaseModelBodyType {
   /**
    * Name
-   * 베이스 모델 표시 이름 (llm_models에 category='all'로 단일 저장)
+   * 베이스 모델 표시 이름 (예: gpt-oss-20b)
    */
   name: string;
   /**
    * Model Path
-   * (옵션) 모델 로컬 경로. 미지정 시 STORAGE_ROOT/name 가정
+   * 옵션. 상대/절대 모두 허용. 미지정 시 STORAGE_ROOT/name 가정
    */
   model_path?: string | null;
   /**
    * Provider
-   * 모델 제공자: huggingface | openai 등
+   * 모델 제공자
    * @default "huggingface"
    */
   provider?: string;
   /**
-   * Tags
-   * 등록 카테고리: all | qa | doc_gen | summary
+   * Category
+   * 항상 'all'로 저장(단일 레코드)
+   * @default "all"
    */
-  tags?: string[] | null;
+  category?: string;
 }
 
 /** ModelLoadBody */
@@ -288,11 +323,16 @@ export interface PromptVariableType {
   type: string;
 }
 
-/** SecurityLevelsBody */
-export interface SecurityLevelsBodyType {
-  doc_gen: TaskSecurityConfigType;
-  summary: TaskSecurityConfigType;
-  qna: TaskSecurityConfigType;
+/** SecurityLevelSingleBody */
+export interface SecurityLevelSingleBodyType {
+  /**
+   * Maxlevel
+   * 최대 보안 레벨(>=1)
+   * @min 1
+   */
+  maxLevel: number;
+  /** Levels */
+  levels?: Record<string, string | string[]>;
 }
 
 /** SingleIngestBody */
@@ -320,21 +360,6 @@ export interface StreamChatRequestType {
    * @default false
    */
   reset?: boolean | null;
-}
-
-/** TaskSecurityConfig */
-export interface TaskSecurityConfigType {
-  /**
-   * Maxlevel
-   * 최대 보안 레벨 (>=1)
-   * @min 1
-   */
-  maxLevel: number;
-  /**
-   * Levels
-   * 레벨별 키워드 설정. 예: {'1': '@일반@공개', '2': '@연구@연봉', '3': '@부정@개인정보'}
-   */
-  levels?: Record<string, string>;
 }
 
 /** TempCleanupBody */
@@ -991,16 +1016,20 @@ export class Api<
      * No description
      *
      * @tags Admin Document
-     * @name GetSecurityLevelsV1AdminVectorSecurityLevelsGet
-     * @summary 작업유형별 보안레벨 규칙 조회
-     * @request GET:/v1/admin/vector/security-levels
+     * @name SetSecurityLevelsOneV1AdminVectorSecurityLevelsTaskTypePost
+     * @summary 작업유형별 보안레벨 규칙 '개별' 저장(doc_gen/summary/qna 중 하나)
+     * @request POST:/v1/admin/vector/security-levels/{taskType}
      */
-    getSecurityLevelsV1AdminVectorSecurityLevelsGet: (
+    setSecurityLevelsOneV1AdminVectorSecurityLevelsTaskTypePost: (
+      taskType: "doc_gen" | "summary" | "qna",
+      data: SecurityLevelSingleBodyType,
       params: RequestParams = {},
     ) =>
-      this.request<any, void>({
-        path: `/v1/admin/vector/security-levels`,
-        method: "GET",
+      this.request<any, void | HTTPValidationErrorType>({
+        path: `/v1/admin/vector/security-levels/${taskType}`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),
@@ -1009,19 +1038,21 @@ export class Api<
      * No description
      *
      * @tags Admin Document
-     * @name SetSecurityLevelsV1AdminVectorSecurityLevelsPost
-     * @summary 1. 작업유형별 보안레벨 규칙 설정(doc_gen/summary/qna 각각)
-     * @request POST:/v1/admin/vector/security-levels
+     * @name GetSecurityLevelsV1AdminVectorSecurityLevelsGet
+     * @summary 보안레벨 규칙 조회(전체 또는 특정 작업유형)
+     * @request GET:/v1/admin/vector/security-levels
      */
-    setSecurityLevelsV1AdminVectorSecurityLevelsPost: (
-      data: SecurityLevelsBodyType,
+    getSecurityLevelsV1AdminVectorSecurityLevelsGet: (
+      query?: {
+        /** Tasktype */
+        taskType?: "doc_gen" | "summary" | "qna" | null;
+      },
       params: RequestParams = {},
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/admin/vector/security-levels`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
+        method: "GET",
+        query: query,
         format: "json",
         ...params,
       }),
@@ -1205,8 +1236,29 @@ export class Api<
      * No description
      *
      * @tags Admin Document
+     * @name DeleteVectorFilesPostV1AdminVectorDeletePost
+     * @summary [POST] 파일 이름 목록(doc_id 스템) 기반 삭제. taskType 지정 시 해당 작업유형만 삭제
+     * @request POST:/v1/admin/vector/delete
+     */
+    deleteVectorFilesPostV1AdminVectorDeletePost: (
+      data: DeleteFilesBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void | HTTPValidationErrorType>({
+        path: `/v1/admin/vector/delete`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document
      * @name DeleteVectorFilesV1AdminVectorDeleteDelete
-     * @summary 파일 이름 목록(doc_id 스템) 기반으로 해당 문서 청크 삭제(작업유형 전체)
+     * @summary 파일 이름 목록(doc_id 스템) 기반 삭제. taskType 지정 시 해당 작업유형만 삭제
      * @request DELETE:/v1/admin/vector/delete
      */
     deleteVectorFilesV1AdminVectorDeleteDelete: (
@@ -1394,7 +1446,7 @@ export class Api<
      *
      * @tags Admin LLM
      * @name InsertBaseModelRouteV1AdminLlmModelInsertBasePost
-     * @summary 오프라인 환경용 베이스 모델 메타 등록(qa/doc_gen/summary) | 모든 카테고리 들어가게 해야함 | insert_base_model에서 model_path가 비어 있으면 storage/model/<name>로 자동 설정합니다.
+     * @summary 오프라인 환경용 베이스 모델 메타 등록(qa/doc_gen/summary/qna)
      * @request POST:/v1/admin/llm/model/insert-base
      */
     insertBaseModelRouteV1AdminLlmModelInsertBasePost: (
@@ -1415,7 +1467,7 @@ export class Api<
      *
      * @tags Admin LLM
      * @name InferRouteV1AdminLlmInferPost
-     * @summary 로컬 모델로 단발 추론 실행(테스트용) | 이거 일단 보류
+     * @summary 로컬 모델로 단발 추론 실행(테스트용)
      * @request POST:/v1/admin/llm/infer
      */
     inferRouteV1AdminLlmInferPost: (
@@ -1436,7 +1488,7 @@ export class Api<
      *
      * @tags Admin LLM
      * @name SetSettingsV1AdminLlmSettingsPost
-     * @summary RAG에서 반환할 문서 수(topK) 설정 | 일단 보류
+     * @summary RAG에서 반환할 문서 수(topK) 설정
      * @request POST:/v1/admin/llm/settings
      */
     setSettingsV1AdminLlmSettingsPost: (
@@ -1464,7 +1516,7 @@ export class Api<
       query: {
         /**
          * Category
-         * base | qa | doc_gen | summary
+         * base | qa | doc_gen | summary | all
          */
         category: string;
       },
@@ -1504,7 +1556,7 @@ export class Api<
      *
      * @tags Admin LLM
      * @name ModelUnloadV1AdminLlmSettingsModelUnloadPost
-     * @summary 모델명을 기준으로 명시적 언로드 (모든 카테고리에서 내려간 것으로 간주)
+     * @summary 모델명을 기준으로 명시적 언로드
      * @request POST:/v1/admin/llm/settings/model-unload
      */
     modelUnloadV1AdminLlmSettingsModelUnloadPost: (
@@ -1525,7 +1577,7 @@ export class Api<
      *
      * @tags Admin LLM
      * @name CompareModelsListV1AdminLlmCompareModelsGet
-     * @summary 최근 평가 결과 기준 모델 비교 목록 => 카테고리별 평가 기준 목록.
+     * @summary 최근 평가 결과 기준 모델 비교 목록
      * @request GET:/v1/admin/llm/compare-models
      */
     compareModelsListV1AdminLlmCompareModelsGet: (
@@ -1548,13 +1600,21 @@ export class Api<
      *
      * @tags Admin LLM
      * @name GetPromptsV1AdminLlmPromptsGet
-     * @summary 카테고리별 프롬프트 목록 조회
+     * @summary 카테고리/서브테스크별 프롬프트 목록 조회
      * @request GET:/v1/admin/llm/prompts
      */
     getPromptsV1AdminLlmPromptsGet: (
       query: {
-        /** Category */
+        /**
+         * Category
+         * doc_gen | summary | qa
+         */
         category: string;
+        /**
+         * Subtask
+         * doc_gen 전용: report | travel_plan | meeting_minutes 등
+         */
+        subtask?: string | null;
       },
       params: RequestParams = {},
     ) =>
@@ -1571,13 +1631,21 @@ export class Api<
      *
      * @tags Admin LLM
      * @name CreatePromptRouteV1AdminLlmPromptsPost
-     * @summary 프롬프트 생성
+     * @summary 프롬프트 생성(카테고리/서브테스크별)
      * @request POST:/v1/admin/llm/prompts
      */
     createPromptRouteV1AdminLlmPromptsPost: (
       query: {
-        /** Category */
+        /**
+         * Category
+         * doc_gen | summary | qa
+         */
         category: string;
+        /**
+         * Subtask
+         * doc_gen 전용
+         */
+        subtask?: string | null;
       },
       data: CreatePromptBodyType,
       params: RequestParams = {},
@@ -1670,6 +1738,141 @@ export class Api<
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name GetActivePromptRouteV1AdminLlmPromptActiveGet
+     * @summary 현재 선택된(활성) 프롬프트 조회
+     * @request GET:/v1/admin/llm/prompt/active
+     */
+    getActivePromptRouteV1AdminLlmPromptActiveGet: (
+      query: {
+        /**
+         * Category
+         * doc_gen | summary | qa
+         */
+        category: string;
+        /**
+         * Subtask
+         * doc_gen 전용
+         */
+        subtask?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompt/active`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name SetActivePromptRouteV1AdminLlmPromptActivePost
+     * @summary 프롬프트 선택(활성화) 저장
+     * @request POST:/v1/admin/llm/prompt/active
+     */
+    setActivePromptRouteV1AdminLlmPromptActivePost: (
+      data: ActivePromptBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompt/active`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name GetDefaultModelRouteV1AdminLlmSettingsDefaultModelGet
+     * @summary (카테고리/서브테스크) 기본 모델 조회
+     * @request GET:/v1/admin/llm/settings/default-model
+     */
+    getDefaultModelRouteV1AdminLlmSettingsDefaultModelGet: (
+      query: {
+        /**
+         * Category
+         * qa | qna | doc_gen | summary
+         */
+        category: string;
+        /**
+         * Subcategory
+         * doc_gen 서브테스크
+         */
+        subcategory?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/settings/default-model`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name SetDefaultModelRouteV1AdminLlmSettingsDefaultModelPost
+     * @summary (카테고리/서브테스크) 기본 모델 지정(단일 보장)
+     * @request POST:/v1/admin/llm/settings/default-model
+     */
+    setDefaultModelRouteV1AdminLlmSettingsDefaultModelPost: (
+      data: DefaultModelBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/settings/default-model`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name SelectModelRouteV1AdminLlmSettingsSelectModelGet
+     * @summary 과업별 실제 사용할 모델 선택(기본→활성→베이스)
+     * @request GET:/v1/admin/llm/settings/select-model
+     */
+    selectModelRouteV1AdminLlmSettingsSelectModelGet: (
+      query: {
+        /**
+         * Category
+         * qa | qna | doc_gen | summary
+         */
+        category: string;
+        /**
+         * Subcategory
+         * doc_gen 서브테스크
+         */
+        subcategory?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/settings/select-model`,
+        method: "GET",
+        query: query,
         format: "json",
         ...params,
       }),
