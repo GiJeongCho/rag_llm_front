@@ -1,3 +1,16 @@
-@use "./variables"as *;
-@use "./mixins"as *;
-@use "./reset"as *;
+/* app/styles/index.scss 맨 위 */
+@use "./variables" as *;
+@use "./mixins" as *;
+@use "./reset" as *;
+@use "./empty.css" as *;
+
+
+.loading-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-main);
+    z-index: 9999;
+}

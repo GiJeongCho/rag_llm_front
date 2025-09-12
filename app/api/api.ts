@@ -30,11 +30,8 @@ export interface BodyCompanyLoginMockCompanyLoginPostType {
 
 /** Body_upload_endpoint_v1_document_upload_post */
 export interface BodyUploadEndpointV1DocumentUploadPostType {
-  /**
-   * File
-   * @format binary
-   */
-  file: File;
+  /** Files */
+  files: File[];
   /** Addtoworkspaces */
   addToWorkspaces?: string | null;
 }
@@ -342,13 +339,15 @@ export interface TaskSecurityConfigType {
 
 /** TempCleanupBody */
 export interface TempCleanupBodyType {
-  /** Doc Ids */
-  doc_ids?: string[] | null;
+  /** Workspaceslug */
+  workspaceSlug?: string;
+  /** Docids */
+  docIds: string[] | null;
   /**
-   * Dry Run
+   * Dryrun
    * @default false
    */
-  dry_run?: boolean;
+  dryRun?: boolean;
 }
 
 /** TopKSettingsBody */
@@ -546,7 +545,7 @@ export type RequestParams = Omit<
 export interface ApiConfig<SecurityDataType = unknown>
   extends Omit<AxiosRequestConfig, "data" | "cancelToken"> {
   securityWorker?: (
-    securityData: SecurityDataType | null,
+    securityData: SecurityDataType | null
   ) => Promise<AxiosRequestConfig | void> | AxiosRequestConfig | void;
   secure?: boolean;
   format?: ResponseType;
@@ -588,7 +587,7 @@ export class HttpClient<SecurityDataType = unknown> {
 
   protected mergeRequestParams(
     params1: AxiosRequestConfig,
-    params2?: AxiosRequestConfig,
+    params2?: AxiosRequestConfig
   ): AxiosRequestConfig {
     const method = params1.method || (params2 && params2.method);
 
@@ -629,7 +628,7 @@ export class HttpClient<SecurityDataType = unknown> {
         const isFileType = formItem instanceof Blob || formItem instanceof File;
         formData.append(
           key,
-          isFileType ? formItem : this.stringifyFormItem(formItem),
+          isFileType ? formItem : this.stringifyFormItem(formItem)
         );
       }
 
@@ -691,7 +690,7 @@ export class HttpClient<SecurityDataType = unknown> {
  * @version 0.1.0
  */
 export class Api<
-  SecurityDataType extends unknown,
+  SecurityDataType extends unknown
 > extends HttpClient<SecurityDataType> {
   /**
    * No description
@@ -735,7 +734,7 @@ export class Api<
      */
     uploadEndpointV1DocumentUploadPost: (
       data: BodyUploadEndpointV1DocumentUploadPostType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/document/upload`,
@@ -750,17 +749,17 @@ export class Api<
      * No description
      *
      * @tags document
-     * @name TempCleanupEndpointV1DocumentTempCleanupPost
-     * @summary 임시 저장 문서 정리(임시 문서 삭제)
-     * @request POST:/v1/document/temp/cleanup
+     * @name TempCleanupEndpointV1DocumentDeleteDocumentsDelete
+     * @summary 서버문서 삭제 / 워크스페이스 문서+임베딩 삭제 || 임시 문서 삭제
+     * @request DELETE:/v1/document/delete-documents
      */
-    tempCleanupEndpointV1DocumentTempCleanupPost: (
+    tempCleanupEndpointV1DocumentDeleteDocumentsDelete: (
       data: TempCleanupBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
-        path: `/v1/document/temp/cleanup`,
-        method: "POST",
+        path: `/v1/document/delete-documents`,
+        method: "DELETE",
         body: data,
         type: ContentType.Json,
         format: "json",
@@ -784,7 +783,7 @@ export class Api<
         category: string;
       },
       data: NewWorkspaceBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<NewWorkspaceResponseType, HTTPValidationErrorType>({
         path: `/v1/workspace/new`,
@@ -806,7 +805,7 @@ export class Api<
      */
     getWorkspaceBySlugV1WorkspaceSlugGet: (
       slug: string,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<WorkspaceDetailResponseType, HTTPValidationErrorType>({
         path: `/v1/workspace/${slug}`,
@@ -825,7 +824,7 @@ export class Api<
      */
     deleteWorkspaceV1WorkspaceSlugDelete: (
       slug: string,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/workspace/${slug}`,
@@ -845,13 +844,32 @@ export class Api<
     updateWorkspaceV1WorkspaceSlugUpdatePost: (
       slug: string,
       data: WorkspaceUpdateBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<WorkspaceUpdateResponseType, HTTPValidationErrorType>({
         path: `/v1/workspace/${slug}/update`,
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 각 워크스페이스에 등록된 documents를 반환한다. TODO : 유저 정보도 넣어야하나?
+     *
+     * @tags workspace
+     * @name ListWorkspaceDocumentsV1WorkspaceSlugDocumentsGet
+     * @summary 워크스페이스 별 인스턴스에 로컬로 저장된 모든 문서 목록
+     * @request GET:/v1/workspace/{slug}/documents
+     */
+    listWorkspaceDocumentsV1WorkspaceSlugDocumentsGet: (
+      slug: string,
+      params: RequestParams = {}
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/documents`,
+        method: "GET",
         format: "json",
         ...params,
       }),
@@ -874,7 +892,7 @@ export class Api<
         category: string;
       },
       data: StreamChatRequestType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/workspace/${slug}/stream-chat`,
@@ -905,7 +923,7 @@ export class Api<
         category: string;
       },
       data: StreamChatRequestType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/workspace/${slug}/thread/${threadSlug}/stream-chat`,
@@ -928,7 +946,7 @@ export class Api<
     getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet: (
       slug: string,
       threadSlug: string,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/workspace/${slug}/thread/${threadSlug}/chats`,
@@ -963,7 +981,7 @@ export class Api<
      */
     updateVectorSettingsV1AdminVectorSettingsPost: (
       data: VectorSettingsBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/admin/vector/settings`,
@@ -983,7 +1001,7 @@ export class Api<
      * @request GET:/v1/admin/vector/security-levels
      */
     getSecurityLevelsV1AdminVectorSecurityLevelsGet: (
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void>({
         path: `/v1/admin/vector/security-levels`,
@@ -1002,7 +1020,7 @@ export class Api<
      */
     setSecurityLevelsV1AdminVectorSecurityLevelsPost: (
       data: SecurityLevelsBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/admin/vector/security-levels`,
@@ -1023,7 +1041,7 @@ export class Api<
      */
     uploadRawFileV1AdminVectorUploadFilePost: (
       data: BodyUploadRawFileV1AdminVectorUploadFilePostType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/admin/vector/upload-file`,
@@ -1076,7 +1094,7 @@ export class Api<
      */
     ragIngestOneEndpointV1AdminVectorUploadOnePost: (
       data: SingleIngestBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/admin/vector/upload-one`,
@@ -1097,7 +1115,7 @@ export class Api<
      */
     ragSearchEndpointV1AdminVectorExecutePost: (
       data: ExecuteBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/admin/vector/execute`,
@@ -1118,7 +1136,7 @@ export class Api<
      */
     userRagSearchEndpointV1UserVectorExecutePost: (
       data: ExecuteBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/user/vector/execute`,
@@ -1160,7 +1178,7 @@ export class Api<
         /** Tasktype */
         taskType?: "doc_gen" | "summary" | "qna" | null;
       },
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/admin/vector/files`,
@@ -1179,7 +1197,7 @@ export class Api<
      * @request GET:/v1/admin/vector/files/overview
      */
     listVectorFilesOverviewV1AdminVectorFilesOverviewGet: (
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void>({
         path: `/v1/admin/vector/files/overview`,
@@ -1198,7 +1216,7 @@ export class Api<
      */
     deleteVectorFilesV1AdminVectorDeleteDelete: (
       data: DeleteFilesBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
         path: `/v1/admin/vector/delete`,
@@ -1218,7 +1236,7 @@ export class Api<
      * @request POST:/v1/admin/vector/delete-all
      */
     ragDeleteDbEndpointV1AdminVectorDeleteAllPost: (
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, void>({
         path: `/v1/admin/vector/delete-all`,
@@ -1244,7 +1262,7 @@ export class Api<
         category: string;
       },
       data: FineTuneRequestType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/fine-tuning`,
@@ -1274,7 +1292,7 @@ export class Api<
         /** Jobid */
         jobId: string;
       },
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/fine-tuning`,
@@ -1293,7 +1311,7 @@ export class Api<
      * @request GET:/v1/admin/llm/fine-tuning/train-dirs
      */
     getTrainDirsV1AdminLlmFineTuningTrainDirsGet: (
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, any>({
         path: `/v1/admin/llm/fine-tuning/train-dirs`,
@@ -1322,7 +1340,7 @@ export class Api<
          */
         tail?: number;
       },
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/fine-tuning/logs`,
@@ -1345,7 +1363,7 @@ export class Api<
         /** Jobid */
         jobId: string;
       },
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/fine-tuning/stream`,
@@ -1365,7 +1383,7 @@ export class Api<
      */
     downloadModelRouteV1AdminLlmModelDownloadPost: (
       data: DownloadModelBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/model/download`,
@@ -1386,7 +1404,7 @@ export class Api<
      */
     insertBaseModelRouteV1AdminLlmModelInsertBasePost: (
       data: InsertBaseModelBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/model/insert-base`,
@@ -1407,7 +1425,7 @@ export class Api<
      */
     inferRouteV1AdminLlmInferPost: (
       data: InferBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/infer`,
@@ -1428,7 +1446,7 @@ export class Api<
      */
     setSettingsV1AdminLlmSettingsPost: (
       data: TopKSettingsBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/settings`,
@@ -1455,7 +1473,7 @@ export class Api<
          */
         category: string;
       },
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/settings/model-list`,
@@ -1475,7 +1493,7 @@ export class Api<
      */
     modelLoadV1AdminLlmSettingsModelLoadPost: (
       data: ModelLoadBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/settings/model-load`,
@@ -1496,7 +1514,7 @@ export class Api<
      */
     modelUnloadV1AdminLlmSettingsModelUnloadPost: (
       data: ModelLoadBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/settings/model-unload`,
@@ -1520,7 +1538,7 @@ export class Api<
         /** Category */
         category: string;
       },
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/compare-models`,
@@ -1543,7 +1561,7 @@ export class Api<
         /** Category */
         category: string;
       },
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/prompts`,
@@ -1567,7 +1585,7 @@ export class Api<
         category: string;
       },
       data: CreatePromptBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/prompts`,
@@ -1589,7 +1607,7 @@ export class Api<
      */
     getPromptRouteV1AdminLlmPromptPromptIdGet: (
       promptId: number,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/prompt/${promptId}`,
@@ -1609,7 +1627,7 @@ export class Api<
     updatePromptRouteV1AdminLlmPromptPromptIdPut: (
       promptId: number,
       data: UpdatePromptBodyType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/prompt/${promptId}`,
@@ -1630,7 +1648,7 @@ export class Api<
      */
     deletePromptRouteV1AdminLlmPromptPromptIdDelete: (
       promptId: number,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/prompt/${promptId}`,
@@ -1650,7 +1668,7 @@ export class Api<
     testPromptRouteV1AdminLlmPromptPromptIdPost: (
       promptId: number,
       data: Record<string, any> | null,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/prompt/${promptId}`,
@@ -1671,7 +1689,7 @@ export class Api<
      */
     ssoLoginV1SsoLoginPost: (
       data: CompanyUserInfoType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/sso/login`,
@@ -1756,7 +1774,7 @@ export class Api<
      */
     companyLoginMockCompanyLoginPost: (
       data: BodyCompanyLoginMockCompanyLoginPostType,
-      params: RequestParams = {},
+      params: RequestParams = {}
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/mock-company/login`,

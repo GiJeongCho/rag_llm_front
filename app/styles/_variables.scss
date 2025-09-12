@@ -1,32 +1,36 @@
 :root {
   /* 색/토큰 */
-  --color-primary: #6B0EED;
-  --color-primary-hover: #F9F4FF;
+  --color-primary: #6b0eed;
+  --color-primary-hover: #f5eeff;
+  --color-primary-10: #6b0eed1a;
+  /* 10% 투명도 */
+  --color-primary-30: #6b0eed4d;
+  /* 30% 투명도 */
   --color-secondary: #e60a50;
-  --color-background: #F5F4F3;
+  --color-background: #f5f4f3;
   --color-foreground: #222222;
   --color-muted: #f8f9fa;
   --color-muted-foreground: #6c757d;
   --color-input: #e9ecef;
-  --color-border: #E9E9E9;
-  --color-white: #FFFFFF;
-  --color-gray-100: #F5EEEF;
+  --color-border: #e9e9e9;
+  --color-white: #ffffff;
+  --color-gray-100: #f5eeef;
   --color-gray-300: #ebe9e6;
-  --color-gray-700: #868E9B;
+  --color-gray-700: #868e9b;
   --color-base: #758091;
   --color-base-50: #758091;
   --color-black: #000000;
-  --color-btn-hover: #DBDEE7;
-  --gradient-main: linear-gradient(130deg,
-      #e60a50 0%,
-      #da4ee6 25%,
-      #7816e0 54%,
-      #105ada 75%,
-      #03439a 100%);
+  --color-btn-hover: #dbdee7;
+  --gradient-main: linear-gradient(
+    130deg,
+    #e60a50 0%,
+    #da4ee6 25%,
+    #7816e0 54%,
+    #105ada 75%,
+    #03439a 100%
+  );
   --gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
 
-
-  
   /* 타이포그래피 */
   --font-sans: "Pretendard", sans-serif;
   --font-sans-point: "Raleway", sans-serif;
@@ -45,7 +49,7 @@
   /* 16px */
   --spacing-xl: 1.25rem;
   /* 20px */
-  --spacing-xxl: 2rem;
+  --spacing-xxl: 1.7rem;
   /* 32px */
   --spacing-xxxl: 3rem;
   /* 48px */
@@ -56,11 +60,13 @@
   --icon-md: 16px;
   --icon-lg: 20px;
   --icon-xl: 24px;
+  --icon-xxl: 32px;
+  --icon-xxxl: 52px;
 
   /* 레이아웃 */
   --radius: 0.5rem;
   --radius-sm: 0.35rem;
   --radius-md: 0.5rem;
-  --radius-lg: 1rem;
-
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
 }

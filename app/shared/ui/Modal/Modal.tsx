@@ -9,19 +9,20 @@ type ModalProps = {
   onClose: () => void;
   children: React.ReactNode;
   title?: string;
+  subtitle?: string;
   size?: "sm" | "md" | "lg";
   showCloseButton?: boolean;
 };
 
-const Modal = ({ 
-  isOpen, 
-  onClose, 
-  children, 
-  title, 
+const Modal = ({
+  isOpen,
+  onClose,
+  children,
+  title,
+  subtitle,
   size = "md",
-  showCloseButton = true 
+  showCloseButton = true,
 }: ModalProps) => {
-  
   // ESC 키로 모달 닫기
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -45,16 +46,19 @@ const Modal = ({
 
   return (
     <div className={cx("modal_overlay")} onClick={onClose}>
-      <div 
-        className={cx("modal_content", size)} 
+      <div
+        className={cx("modal_content", size)}
         onClick={(e) => e.stopPropagation()}
       >
         {(title || showCloseButton) && (
           <div className={cx("modal_header")}>
-            {title && <h2 className={cx("modal_title")}>{title}</h2>}
+            <div className={cx("modal_header_content")}>
+              {title && <h2 className={cx("modal_title")}>{title}</h2>}
+              {subtitle && <p className={cx("modal_subtitle")}>{subtitle}</p>}
+            </div>
             {showCloseButton && (
-              <button 
-                className={cx("modal_close")} 
+              <button
+                className={cx("modal_close")}
                 onClick={onClose}
                 aria-label="닫기"
               >
@@ -63,10 +67,7 @@ const Modal = ({
             )}
           </div>
         )}
-        
-        <div className={cx("modal_body")}>
-          {children}
-        </div>
+        <div className={cx("modal_body")}>{children}</div>
       </div>
     </div>
   );

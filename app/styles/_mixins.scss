@@ -65,6 +65,11 @@
   align-items: center;
 }
 
+@mixin base-divider($margin: 0.5rem) {
+  width: 100%;
+  margin: $margin 0;
+}
+
 // 3. 말줄임 처리
 @mixin text-ellipsis($lines: 1) {
   @if $lines==1 {
@@ -111,14 +116,13 @@
   @include will-change(max-height);
 }
 
-
 // 6. 스크롤바
 @mixin custom-scrollbar() {
   overflow-y: auto;
   // Firefox
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
-  
+
   // Webkit 계열
   &::-webkit-scrollbar {
     width: 4px;
@@ -139,17 +143,36 @@
 
   &:hover {
     scrollbar-color: var(--color-border) transparent;
-    
+
     &::-webkit-scrollbar-thumb {
       background: var(--color-border);
     }
   }
-    // 스크롤바 코너와 버튼 제거
+  // 스크롤바 코너와 버튼 제거
   &::-webkit-scrollbar-corner,
   &::-webkit-scrollbar-button {
     display: none;
     background: transparent;
   }
+}
+
+// SVG 아이콘 색상 제어가능 함수수
+@mixin icon_mask($size: md) {
+  @include icon-size($size);
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 // 7. 접근성/유틸
@@ -224,22 +247,18 @@
 // 11-2. 폼 요소 전용 패딩 (버튼, 인풋 등에 최적화)
 // 사용 예시:
 // @include form-padding(balanced)  - 세로 작게, 가로 넓게 (기본, 균형잡힌 UI)
-// @include form-padding(uniform)   - 모든 방향 동일 (통일된 패딩)
 // @include form-padding(compact)   - 컴팩트한 느낌
 // @include form-padding(spacious)  - 여유있는 느낌
 @mixin form-padding($style: balanced) {
   @if $style==balanced {
     // 세로는 작게, 가로는 넓게 (일반적인 UI 패턴)
     padding: var(--spacing-sm) var(--spacing-lg); // 8px 16px
-  } @else if $style==uniform {
-    // 모든 방향 동일 (사용자 요청 옵션)
-    padding: var(--spacing-md); // 12px 12px 12px 12px
   } @else if $style==compact {
     // 좀 더 컴팩트한 느낌
-    padding: var(--spacing-xs) var(--spacing-md); // 4px 12px
+    padding: var(--spacing-md) var(--spacing-lg); // 4px 12px
   } @else if $style==spacious {
     // 좀 더 여유있는 느낌
-    padding: var(--spacing-md) var(--spacing-xl); // 10px 20px
+    padding: var(--spacing-md) var(--spacing-xxxl); // 10px 20px
   }
 }
 
@@ -318,18 +337,65 @@
 // 16. 버튼 variants
 @mixin button-base($padding-style: balanced) {
   @include flex-center;
-  gap: 0.5rem;
   @include form-padding($padding-style);
+  @include transition(all 0.2s);
+  gap: 0.5rem;
   border-radius: var(--radius);
-  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   text-decoration: none;
   border: none;
-  @include transition(all 0.2s);
   font-family: var(--font-sans-point);
 }
 
+// 추가: 버튼 프라이머리 (예: 저장버튼)
+@mixin button-primary($padding-style: balanced) {
+  @include button-base($padding-style);
+  color: var(--color-white);
+  background-color: var(--color-primary);
+  border: 1px solid var(--color-primary);
 
+  &:hover {
+    @include hover-elevate;
+    background-color: var(--color-primary);
+  }
+  &:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  &:focus-visible {
+    @include focus-ring(var(--color-primary));
+  }
+}
+
+// 추가: 버튼 고스트 (예: 취소버튼)
+@mixin button-ghost($padding-style: balanced) {
+  @include button-base($padding-style);
+  color: var(--color-foreground);
+  background-color: var(--color-primary-hover);
+  border: 1px solid var(--color-primary);
+
+  &:hover {
+    @include hover-elevate;
+  }
+
+  &:active {
+    background-color: var(--color-input);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    @include focus-ring(var(--color-primary));
+  }
+}
 
 // 18. 그라데이션 텍스트
 @mixin gradient-text($gradient: var(--gradient-brand)) {
