@@ -23,7 +23,6 @@ export const useServerDocuments = (
       {
         docIds: [id],
         workspaceSlug,
-        dryRun: false,
       },
       {
         onSuccess: () => {
