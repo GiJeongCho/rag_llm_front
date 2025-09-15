@@ -1,3 +1,7 @@
+/* app/features/Admin/VectorDB/VectorDBSetting/SecuritySettings/SecuritySettings.module.scss */
+@import "../../../../../styles/mixins";
+@import "../../../../../styles/variables";
+
 .securitySection {
   margin-bottom: 28px;
 
@@ -15,12 +19,16 @@
       border: 1px solid #e8e8e8;
       border-radius: 10px;
       padding: 12px;
+      height: 657px;
+      display: flex;
+      flex-direction: column;
 
       .serviceSelector {
         display: flex;
         gap: 8px;
         align-items: center;
         margin-bottom: 12px;
+        flex-shrink: 0;
 
         .label {
           font-weight: 600;
@@ -42,21 +50,45 @@
       }
 
       .levelGrid {
-        display: grid;
+        display: flex;
+        flex-direction: column;
         gap: 10px;
+        flex: 1;
+        overflow: hidden; // 스크롤 제거 (levelRow에서 스크롤)
+
+        // 저장 버튼이 없을 때 레벨별 높이 증가
+        &.no-save-button {
+          .levelRow {
+            min-height: 180px;
+            &:nth-child(1) {
+              height: 190px;
+            }
+            &:nth-child(2) {
+              height: 190px;
+            }
+            &:nth-child(3) {
+              height: 190px;
+            }
+          }
+        }
 
         .levelRow {
-          border: 1px solid #eee;
+          border: 1px solid var(--color-gray-300);
           border-radius: 8px;
           padding: 12px;
           background: #fafafa;
+          overflow: auto; // 여기에서만 스크롤
+          @include custom-scrollbar();
 
           .levelHeader {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            img {
+
+            .openIcon {
               cursor: pointer;
+              width: 16px;
+              height: 16px;
             }
           }
 
@@ -75,31 +107,110 @@
               &:focus {
                 border-color: var(--color-primary);
               }
+              &.invalid {
+                border-color: #ef4444;
+              }
             }
 
-            .levelKeywordFile {
-              margin-top: 10px;
-              .btnStyle {
-                width: 100%;
-                border: 1px solid #ddd;
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                background: none;
+            .hint {
+              margin-top: 6px;
+              font-size: 12px;
+              color: #ef4444;
+            }
+
+            .fileSection {
+              margin-top: 12px;
+              display: flex;
+              gap: 8px;
+              align-items: center;
+
+              .fileInputGroup {
+                position: relative;
+                flex: 1;
+
+                .fileInput {
+                  position: absolute;
+                  opacity: 0;
+                  width: 0;
+                  height: 0;
+                }
+
+                .fileLabel {
+                  display: block;
+                  padding: 8px 12px;
+                  border: 1px solid #ddd;
+                  border-radius: 6px;
+                  background: #f8f9fa;
+                  cursor: pointer;
+                  font-size: 12px;
+                  color: #6c757d;
+                  transition: 0.3s;
+
+                  &:hover {
+                    background: #e9ecef;
+                    border-color: var(--color-primary);
+                  }
+                }
+              }
+
+              .addFromFileButton {
+                padding: 8px 16px;
+                background: #f8f9fa;
+                color: #6c757d;
+                border: 1px solid #dee2e6;
+                border-radius: 6px;
                 cursor: pointer;
                 font-size: 12px;
-                padding: 10px 8px;
-                border-radius: 6px;
                 transition: 0.3s;
-                background: white;
+                white-space: nowrap;
 
-                &:hover {
-                  border-color: var(--color-primary);
-                  background-color: var(--color-primary-50);
+                &:hover:not(:disabled) {
+                  background: #e9ecef;
+                  color: #495057;
+                }
+
+                &:disabled {
+                  background: #f8f9fa;
+                  color: #adb5bd;
+                  cursor: not-allowed;
                 }
               }
             }
           }
+
+          .levelPreview {
+            margin-top: 8px;
+          }
+
+          .chipsWrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+          }
+
+          .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+          }
+
+          .chip {
+            padding: 5px 13px;
+            border: 1px solid #e5e7eb;
+            border-radius: 50px;
+            background: #fff;
+            font-size: 14px;
+            white-space: nowrap;
+            display: inline-block;
+          }
+
+          .chipEmpty {
+            color: #9ca3af;
+            font-size: 12px;
+          }
+
+          /* 더보기 버튼 제거됨 */
         }
       }
 
@@ -107,6 +218,7 @@
         display: flex;
         gap: 8px;
         margin-top: 12px;
+        flex-shrink: 0;
 
         .saveButton {
           padding: 14px 65px;
@@ -140,17 +252,6 @@
   }
 }
 
-.uploadArea {
-  border: 2px dashed #b48bf2;
-  border-radius: 12px;
-  min-height: 260px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #888;
-  background: #f8f9fa;
-}
-
 .flex {
   display: flex;
   align-items: center;
@@ -158,25 +259,18 @@
   gap: 8px;
 }
 
-.securityEdit {
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.fileSelect {
-  width: 100%;
-  border: 1px solid #ddd;
-  display: flex;
+.securityEditBtn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: none;
   cursor: pointer;
   font-size: 12px;
-  padding: 10px 8px;
-  border-radius: 6px;
-  transition: 0.3s;
-  background: white;
-  &:focus {
-    border-color: var(--color-primary);
+
+  &:hover {
+    color: var(--color-primary);
   }
 }
