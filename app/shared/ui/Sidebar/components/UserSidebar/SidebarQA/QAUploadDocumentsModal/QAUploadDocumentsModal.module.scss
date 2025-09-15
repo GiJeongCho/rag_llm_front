@@ -13,6 +13,16 @@
   height: 14rem;
   @include custom-scrollbar;
   @include spacing(padding, sm);
-  //background: var(--color-background);
-  //@include radius(md);
+  // background: var(--color-background);
+  @include radius(md);
+  .empty_documents {
+    @include flex-column;
+    justify-content: center;
+    // background: var(--color-background);
+    @include radius(md);
+    height: 100%;
+    color: var(--color-gray-500);
+    text-align: center;
+    font-size: var(--font-size-lg);
+  }
 }

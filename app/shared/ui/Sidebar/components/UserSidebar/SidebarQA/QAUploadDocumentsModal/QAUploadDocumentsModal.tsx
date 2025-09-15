@@ -69,6 +69,12 @@ const UploadDocumentsModal = ({
               disabled={isDeleting}
             />
           )}
+          {documents.length === 0 && !hasPendingOrError && (
+            <div className={cx("empty_documents")}>
+              <h3>아직 업로드 중인 파일이나 등록된 문서가 없습니다.</h3>
+              <p>파일을 드래그 하거나 클릭하여 업로드를 시작하세요</p>
+            </div>
+          )}
         </div>
 
         <ActionButtons primaryLabel="닫기" onPrimary={handleClose} />
