@@ -1,5 +1,5 @@
 @use "@styles/mixins" as mixin;
-@use "../../Sidebar.module.scss" as sidebar;
+@use "@/shared/ui/Sidebar/Sidebar.module.scss" as sidebar;
 
 .user_search {
   @include mixin.flex-column;

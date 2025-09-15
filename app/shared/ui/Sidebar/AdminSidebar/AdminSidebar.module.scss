@@ -1,4 +1,4 @@
-@use "../../Sidebar.module.scss" as sidebar;
+@use "@/shared/ui/Sidebar/Sidebar.module.scss" as sidebar;
 @use "@styles/mixins" as mixin;
 
 .admin_nav {

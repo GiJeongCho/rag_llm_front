@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import classNames from "classnames/bind";
 import styles from "./QADropdown.module.scss";
-import Dropdown from "../../../../Dropdown/Dropdown";
+import Dropdown from "~/shared/ui/Dropdown/Dropdown";
 import useDeleteWorkspaceMutation from "~/shared/hooks/useDeleteWorkspaceMutation";
 import QAUploadDocumentsModal from "./QAUploadDocumentsModal/QAUploadDocumentsModal";
 

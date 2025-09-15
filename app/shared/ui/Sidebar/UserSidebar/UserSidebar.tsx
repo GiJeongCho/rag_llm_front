@@ -4,8 +4,8 @@ import { Link, useLocation } from "react-router";
 import { useState } from "react";
 import { useWorkspacesQAQuery } from "~/shared/hooks/useWorkspacesQuery";
 import useNewWorkspaceMutation from "~/shared/hooks/useNewWorkspaceMutation";
-import WorkspacesContent from "./SidebarQA/QAList";
-import NewWorkspaceModal from "~/shared/ui/Sidebar/components/UserSidebar/SidebarQA/NewQAModal";
+import WorkspacesContent from "./SidebarQA/QAList/QAList";
+import NewWorkspaceModal from "~/shared/ui/Sidebar/UserSidebar/SidebarQA/NewQAModal";
 
 const cx = classNames.bind(styles);
 

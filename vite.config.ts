@@ -27,6 +27,7 @@ export default defineConfig({
     },
   },
   ssr: {
+    // Server Side Rendering 시 외부 라이브러리 제외
     noExternal: ["streamdown", "rehype-katex", "katex", "shiki"],
   },
   server: {
