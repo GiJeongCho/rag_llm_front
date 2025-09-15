@@ -207,6 +207,7 @@ const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
           onCancel={rename.cancel}
           primaryDisabled={rename.isSubmitting}
           primaryLoading={rename.isSubmitting}
+          primaryAutoFocus
         />
       </Modal>
     </div>

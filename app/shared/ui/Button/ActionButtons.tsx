@@ -16,6 +16,7 @@ type ActionButtonsProps = {
   onCancel?: () => void;
   cancelDisabled?: boolean;
   className?: string;
+  primaryAutoFocus?: boolean;
 };
 
 const ActionButtons = ({
@@ -30,6 +31,7 @@ const ActionButtons = ({
   onCancel,
   cancelDisabled = false,
   className,
+  primaryAutoFocus = false,
 }: ActionButtonsProps) => {
   let primaryText = primaryLabel;
   if (primaryLoading) {
@@ -45,6 +47,7 @@ const ActionButtons = ({
         className={cx("btn_primary")}
         onClick={onPrimary}
         disabled={primaryDisabled}
+        autoFocus={primaryAutoFocus}
       >
         {primaryText}
       </button>
