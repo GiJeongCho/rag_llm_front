@@ -95,26 +95,31 @@ const VectorDBSettings = ({
     (() => {
       const levels = initialSecurity?.doc_gen?.levels;
       if (!levels) return { "1": "", "2": "", "3": "" };
-      
+
       const result: Record<string, string> = {};
       for (const [key, value] of Object.entries(levels)) {
-        result[key] = Array.isArray(value) ? value.join(", ") : value;
+        result[key] = Array.isArray(value) ? value.join(" ") : value;
       }
       return { "1": result["1"] ?? "", "2": result["2"] ?? "", "3": result["3"] ?? "" };
     })(),
   );
+  const [levelFiles, setLevelFiles] = useState<Record<string, File | null>>({
+    "1": null,
+    "2": null,
+    "3": null,
+  });
 
   useEffect(() => {
     // Always enforce 3 levels regardless of server value
     setMaxLevel(3);
     const cfg = initialSecurity?.[service];
     const target = cfg?.levels ?? {};
-    
+
     const base: Record<string, string> = {};
     for (const [key, value] of Object.entries(target)) {
-      base[key] = Array.isArray(value) ? value.join(", ") : value;
+      base[key] = Array.isArray(value) ? value.join(" ") : value;
     }
-    
+
     setLevelInputs({
       "1": base["1"] ?? "",
       "2": base["2"] ?? "",
@@ -141,19 +146,29 @@ const VectorDBSettings = ({
     onUpdateSettings({ embeddingModel, searchType, chunkSize, overlap });
   };
 
-  const handleUploadFiles = () => {
-    if (!files.length) return;
-    onUploadFiles(files);
+  const handleUploadFiles = (filesToUpload: File[]) => {
+    if (!filesToUpload.length) return;
+    onUploadFiles(filesToUpload);
   };
 
-  const handleSaveSecurity = () => {
-    const payloadLevels: Record<string, string> = {
-      "1": levelInputs["1"] ?? "",
-      "2": levelInputs["2"] ?? "",
-      "3": levelInputs["3"] ?? "",
-    };
-    onSaveSecurity(service, { maxLevel: 3, levels: payloadLevels });
+// app/features/Admin/VectorDB/VectorDBSetting/VectorDBSettings.tsx 내 handleSaveSecurity
+const handleSaveSecurity = () => {
+  const toTokens = (raw: string): string[] => {
+    return (raw || "")
+      .split(/\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
   };
+
+  onSaveSecurity(service, {
+    maxLevel: 3,
+    levels: {
+      "1": toTokens(levelInputs["1"]),
+      "2": toTokens(levelInputs["2"]),
+      "3": toTokens(levelInputs["3"]),
+    },
+  });
+};;;
 
   const handleSearch = () => {
     if (!question.trim()) return;
@@ -170,6 +185,37 @@ const VectorDBSettings = ({
 
   const handleLevelInputChange = (key: string, value: string) => {
     setLevelInputs((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleLevelFileChange = (key: string, file: File | null) => {
+    setLevelFiles((prev) => ({ ...prev, [key]: file }));
+  };
+
+  const handleAddKeywordsFromFile = (key: string) => {
+    const file = levelFiles[key];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const content = e.target?.result as string;
+      if (content) {
+        // 파일 내용을 공백으로 분리하여 키워드로 변환
+        const keywords = content
+          .split(/\s+/)
+          .map(s => s.trim())
+          .filter(Boolean)
+          .join(" ");
+        
+        // 기존 키워드에 추가 (공백으로 구분)
+        const current = levelInputs[key] || "";
+        const combined = current ? `${current} ${keywords}` : keywords;
+        setLevelInputs((prev) => ({ ...prev, [key]: combined }));
+        
+        // 파일 선택 해제
+        setLevelFiles((prev) => ({ ...prev, [key]: null }));
+      }
+    };
+    reader.readAsText(file);
   };
 
   return (
@@ -189,6 +235,9 @@ const VectorDBSettings = ({
             isSavingSecurity={isSavingSecurity}
             isSecurityReady={isSecurityReady}
             securityError={securityError}
+            levelFiles={levelFiles}
+            onLevelFileChange={handleLevelFileChange}
+            onAddKeywordsFromFile={handleAddKeywordsFromFile}
           />
         </div>
 
@@ -207,7 +256,7 @@ const VectorDBSettings = ({
             settingsError={settingsError}
           />
 
-          <div className={cx("uploadSection")}>
+          <div className={cx("uploadSectio")}>
             <h2 className={cx("sectionTitle")}>파일 업로드</h2>
             <FileOperations
               files={files}
