@@ -7,10 +7,23 @@ export default defineConfig({
   plugins: [reactRouter(), tsconfigPaths()],
   resolve: {
     alias: {
+      "@": path.resolve(__dirname, "app"),
+      "@styles": path.resolve(__dirname, "app/styles"),
       "katex/dist/katex.min.css": path.resolve(
         __dirname,
         "app/styles/empty.css"
       ),
+    },
+  },
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: "modern-compiler",
+        loadPaths: [
+          path.resolve(__dirname, "app"),
+          path.resolve(__dirname, "app/styles"),
+        ],
+      },
     },
   },
   ssr: {
@@ -20,6 +33,8 @@ export default defineConfig({
     proxy: {
       "/v1": {
         target: "http://localhost:3005",
+        // target: "http://localhost:3008",
+        // target: "http://localhost:3007",
         changeOrigin: true,
         secure: false,
       },

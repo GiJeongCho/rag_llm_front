@@ -1,6 +1,5 @@
 @use "../../Sidebar.module.scss" as sidebar;
-@use "../../../../../styles/mixins" as mixin;
-
+@use "@styles/mixins" as mixin;
 
 .admin_nav {
   padding-top: 1.8rem;
@@ -10,7 +9,9 @@
 .admin_item {
   @include sidebar.shared_sidebar_item;
   border-radius: var(--radius-md);
-  &:hover, &:active, &.selected {
+  &:hover,
+  &:active,
+  &.selected {
     background-color: var(--color-btn-hover);
   }
 }
@@ -45,6 +46,3 @@
   @include mixin.spacing(gap, sm);
   align-items: center;
 }
-
-
-

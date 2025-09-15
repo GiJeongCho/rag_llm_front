@@ -1,4 +1,4 @@
-@use "../../../../../styles/mixins" as *;
+@use "@styles/mixins" as *;
 
 .sidebar_head {
   @include flex-between-start;
@@ -17,11 +17,11 @@
 .sidebar_logo_box {
   @include flex-center;
   height: 2rem;
-  transition: all 0.45s cubic-bezier(.22,.61,.36,1);
+  transition: all 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
 
   img {
     height: 2rem;
-    transition: all 0.45s cubic-bezier(.22,.61,.36,1);
+    transition: all 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
   }
 
   .logo_full {

@@ -1,35 +1,35 @@
-@import "../../../../styles/variables.scss";
+@use "@styles/mixins";
 * {
-    list-style: none;
-    font-style: none;
-    vertical-align: top;
-    padding: 0;
-    margin: 0;
-    box-sizing: border-box;
-        font-family: 'Pretendard';
+  list-style: none;
+  font-style: none;
+  vertical-align: top;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  font-family: "Pretendard";
 }
 
 .section {
-    display: flex;
-    flex-direction: column;
-    margin: var(--spacing-xxl) 0;
-    .label {
-        font-weight: var(--font-weight-semibold);
-        margin-bottom: var(--spacing-sm);
-        font-size: 20px;
-    }
+  display: flex;
+  flex-direction: column;
+  margin: var(--spacing-xxl) 0;
+  .label {
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--spacing-sm);
+    font-size: 20px;
+  }
 
-    .select,
-    option {
-        padding: var(--spacing-md);
-        border: 1px solid var(  --color-gray-300);
-        border-radius: var(--radius-sm);
-        font-size: 14px;
-        color: var(--color-foreground);
-        outline: none;
-        transition: 0.3s;
-        &:focus {
-            border-color: var(--color-primary);
-        }
+  .select,
+  option {
+    padding: var(--spacing-md);
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--color-foreground);
+    outline: none;
+    transition: 0.3s;
+    &:focus {
+      border-color: var(--color-primary);
     }
+  }
 }

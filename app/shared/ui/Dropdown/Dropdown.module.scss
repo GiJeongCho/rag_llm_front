@@ -1,4 +1,4 @@
-@use "../../../styles/mixins" as *;
+@use "@styles/mixins" as *;
 
 .dropdown {
   position: relative;
@@ -16,12 +16,35 @@
   min-width: 10rem;
   animation: dropdownFadeIn 0.18s ease-out;
 
-  &.bottom-left { top: 100%; left: 0; margin-top: 6px; }
-  &.bottom-right { top: 100%; right: 0; margin-top: 6px; }
-  &.top-left { bottom: 100%; left: 0; margin-bottom: 6px; }
-  &.top-right { bottom: 100%; right: 0; margin-bottom: 6px; }
-  &.right { top: 0; left: 100%; margin-left: 8px; }
-  &.portal { top: 0; left: 0; }
+  &.bottom-left {
+    top: 100%;
+    left: 0;
+    margin-top: 6px;
+  }
+  &.bottom-right {
+    top: 100%;
+    right: 0;
+    margin-top: 6px;
+  }
+  &.top-left {
+    bottom: 100%;
+    left: 0;
+    margin-bottom: 6px;
+  }
+  &.top-right {
+    bottom: 100%;
+    right: 0;
+    margin-bottom: 6px;
+  }
+  &.right {
+    top: 0;
+    left: 100%;
+    margin-left: 8px;
+  }
+  &.portal {
+    top: 0;
+    left: 0;
+  }
 }
 
 .dropdown_content {
@@ -45,10 +68,17 @@
   text-align: left;
   transition: background-color 0.15s ease;
 
-  &:hover { background-color: var(--color-muted); }
-  &:focus { outline: none; background-color: var(--color-muted); }
+  &:hover {
+    background-color: var(--color-muted);
+  }
+  &:focus {
+    outline: none;
+    background-color: var(--color-muted);
+  }
 
-  &.danger { color: var(--color-destructive); }
+  &.danger {
+    color: var(--color-destructive);
+  }
 }
 
 :global(.dropdown_item_icon) {
@@ -60,8 +90,13 @@
   color: var(--color-muted-foreground);
 }
 
-
 @keyframes dropdownFadeIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

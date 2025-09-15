@@ -1,4 +1,4 @@
-@use "../../../../../../../../styles/mixins.scss" as *;
+@use "@styles/mixins.scss" as *;
 
 .file_list {
   @include flex-column; /* 또는 프로젝트에서 쓰는 표기면 flex_column */
