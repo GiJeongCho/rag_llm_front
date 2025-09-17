@@ -3,7 +3,7 @@ import classNames from "classnames/bind";
 import styles from "./QADropdown.module.scss";
 import Dropdown from "~/shared/ui/Dropdown/Dropdown";
 import useDeleteWorkspaceMutation from "~/shared/hooks/useDeleteWorkspaceMutation";
-import QAUploadDocumentsModal from "./QAUploadDocumentsModal/QAUploadDocumentsModal";
+import QAUploadDocumentsModal from "../QADocUploadModal/QADocUploadModal";
 
 const cx = classNames.bind(styles);
 

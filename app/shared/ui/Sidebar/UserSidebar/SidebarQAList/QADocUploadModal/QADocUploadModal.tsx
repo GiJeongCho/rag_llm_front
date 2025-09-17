@@ -2,7 +2,7 @@ import Modal from "~/shared/ui/Modal/Modal";
 import Dropzone from "~/shared/ui/Dropzone/Dropzone";
 import ActionButtons from "~/shared/ui/Button/ActionButtons";
 import classNames from "classnames/bind";
-import styles from "./QAUploadDocumentsModal.module.scss";
+import styles from "./QADocUploadModal.module.scss";
 import { useUploadProcessor } from "./hooks/useUploadProcessor";
 import { useServerDocuments } from "./hooks/useServerDocuments";
 import { UploadList } from "./UploadedList/UploadedList";
@@ -17,7 +17,7 @@ type UploadDocumentsModalProps = {
   workspaceSlug?: string;
 };
 
-const UploadDocumentsModal = ({
+const QADocUploadModal = ({
   isOpen,
   onClose,
   workspaceSlug,
@@ -83,4 +83,4 @@ const UploadDocumentsModal = ({
   );
 };
 
-export default UploadDocumentsModal;
+export default QADocUploadModal;

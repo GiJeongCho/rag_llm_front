@@ -4,8 +4,8 @@ import { Link, useLocation } from "react-router";
 import { useState } from "react";
 import { useWorkspacesQAQuery } from "~/shared/hooks/useWorkspacesQuery";
 import useNewWorkspaceMutation from "~/shared/hooks/useNewWorkspaceMutation";
-import QAList from "./SidebarQA/QAList/QAList";
-import NewWorkspaceModal from "~/shared/ui/Sidebar/UserSidebar/SidebarQA/NewQAModal";
+import QAList from "./SidebarQAList/SidebarQAList";
+import NewWorkspaceModal from "~/shared/ui/Sidebar/UserSidebar/SidebarQAList/NewQAModal/NewQAModal";
 import SidebarDocGen from "./SidebarDocGen/SidebarDocGen";
 import SidebarSummary from "./SidebarSummary/SidebarSummary";
 

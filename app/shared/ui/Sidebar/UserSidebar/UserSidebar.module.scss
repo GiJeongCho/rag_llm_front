@@ -31,7 +31,7 @@
 .user_nav {
   @include sidebar.sidebar_nav;
   align-items: start;
-  gap: 0.5rem;
+  gap: 0;
   .user_item {
     @include mixin.flex-row;
     padding: 0.5rem 0.5rem;

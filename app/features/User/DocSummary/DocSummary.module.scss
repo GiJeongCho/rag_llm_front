@@ -1,0 +1,232 @@
+@use "@styles/_mixins.scss" as *;
+
+.wrap {
+  @include flex-row;
+  height: 100vh;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.left {
+  @include spacing(gap, md);
+  background: var(--color-background);
+}
+
+.panel_header {
+  padding: var(--space-16, 16px);
+  font-weight: 600;
+}
+
+.panel_body {
+  padding: var(--space-16, 16px);
+  overflow: auto;
+}
+
+.empty {
+  color: var(--text-muted, #94a3b8);
+  font-size: 14px;
+}
+
+/* ===== 좌측 폼 예시 ===== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.group_title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary, #64748b);
+}
+
+.pill_nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pill_btn {
+  appearance: none;
+  border: 1px solid var(--color-border, #e5e7eb);
+  background: #fff;
+  color: #111827;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.pill_btn.active {
+  background: #111827;
+  color: #fff;
+  border-color: #111827;
+}
+
+.row {
+  display: grid;
+  gap: 12px;
+}
+.row.cols3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.label {
+  font-size: 12px;
+  color: var(--text-secondary, #64748b);
+}
+.input,
+.textarea {
+  width: 100%;
+  border: 1px solid var(--color-border, #e5e7eb);
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.textarea {
+  resize: vertical;
+}
+.helper {
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px 0;
+  flex-wrap: wrap;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-border, #e5e7eb);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.chip_text {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form_actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn_primary {
+  background: #111827;
+  color: #fff;
+}
+.btn_ghost {
+  background: transparent;
+  border-color: var(--color-border, #e5e7eb);
+  color: #111827;
+}
+
+/* ===== 우측 결과 예시 ===== */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+.result_bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.result_title {
+  font-size: 16px;
+  font-weight: 700;
+}
+.result_actions {
+  display: flex;
+  gap: 8px;
+}
+.icon_btn {
+  border: 1px solid var(--color-border, #e5e7eb);
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.result_view {
+  flex: 1;
+  min-height: 240px;
+  border: 1px dashed var(--color-border-muted, #edf2f7);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.muted {
+  color: var(--text-muted, #94a3b8);
+}
+
+.result_pager {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.pager_btn {
+  border: 1px solid var(--color-border, #e5e7eb);
+  background: #fff;
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+/* 반응형 */
+@media (max-width: 1024px) {
+  .row.cols3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+// /* 반응형 */
+// @media (max-width: 1024px) {
+//   .wrap {
+//     grid-template-columns: 1fr;
+//   }
+//   .left,
+//   .right {
+//     min-height: 240px;
+//   }
+// }

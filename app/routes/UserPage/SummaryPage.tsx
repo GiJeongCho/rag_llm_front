@@ -1,5 +1,7 @@
+import DocSummary from "~/features/User/DocSummary/DocSummary";
+
 const SummaryPage = () => {
-  return <div>SummaryPage</div>;
+  return <DocSummary />;
 };
 
 export default SummaryPage;

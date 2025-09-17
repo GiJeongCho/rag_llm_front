@@ -1,5 +1,7 @@
+import DocSummary from "~/features/User/DocSummary/DocSummary";
+
 const DocGenPage = () => {
-  return <div>DocGenPage</div>;
+  return <DocSummary />;
 };
 
 export default DocGenPage;

@@ -1,11 +1,11 @@
 import type { WorkspaceListItemType } from "~/api/api";
 import classNames from "classnames/bind";
-import styles from "./QAList.module.scss";
+import styles from "./SidebarQAList.module.scss";
 import { Link } from "react-router";
 import { useState } from "react";
 import { useLocation } from "react-router";
-import QADropdown from "../QADropdown";
-import QAUploadDocumentsModal from "../QAUploadDocumentsModal/QAUploadDocumentsModal";
+import QADropdown from "./QADropdown/QADropdown";
+import QAUploadDocumentsModal from "./QADocUploadModal/QADocUploadModal";
 import Modal from "~/shared/ui/Modal/Modal";
 import ActionButtons from "~/shared/ui/Button/ActionButtons";
 import useInlineRename from "~/shared/hooks/useInlineRename";
@@ -16,7 +16,7 @@ type QAListProps = {
   isCollapsed?: boolean;
 };
 
-const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
+const SidebarQAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
   const location = useLocation();
   const [selectedWorkspaceSlug, setSelectedWorkspaceSlug] = useState<
     string | null
@@ -214,4 +214,4 @@ const QAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
   );
 };
 
-export default QAList;
+export default SidebarQAList;
