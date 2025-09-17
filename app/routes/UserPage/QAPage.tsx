@@ -1,6 +1,6 @@
 import { useParams } from "react-router";
-import ThreadChats from "~/features/User/Chat/QAThreadChat/QAThreadChat";
-import useWorkspaceChatQuery from "~/features/User/Chat/hooks/useWorkspaceChatQuery";
+import ThreadChats from "~/features/User/QA/QAThreadChat";
+import useWorkspaceChatQuery from "~/features/User/QA/hooks/useWorkspaceChatQuery";
 import Loading from "~/shared/ui/Loading/Loading";
 
 const ChatPage = () => {

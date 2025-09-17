@@ -1,7 +1,7 @@
 // app/shared/ui/Sidebar/components/UserSidebar/SidebarQA/QAUploadDocumentsModal/hooks/useServerDocuments.ts
 import { useQueryClient } from "@tanstack/react-query";
 import useWorkspaceDocumentsQuery from "~/shared/hooks/useUploadedDocumentsQuery";
-import useDeleteUserDocumentsMutation from "~/features/User/Chat/hooks/useDeleteUserDocumentsMutation";
+import useDeleteUserDocumentsMutation from "~/features/User/QA/hooks/useDeleteUserDocumentsMutation";
 import type { ServerDocument } from "../types";
 
 export const useServerDocuments = (

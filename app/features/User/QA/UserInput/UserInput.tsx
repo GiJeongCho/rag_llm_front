@@ -2,9 +2,9 @@ import { useState, useRef } from "react";
 import styles from "./UserInput.module.scss";
 import { Textarea } from "@headlessui/react";
 import classNames from "classnames/bind";
-import Dropdown from "../../../../../shared/ui/Dropdown/Dropdown";
-import useStreamChatStream from "../../hooks/useStreamChatStream";
-import useFileUploadMutation from "../../hooks/useFileUploadMutation";
+import Dropdown from "~/shared/ui/Dropdown/Dropdown";
+import useStreamChatStream from "../hooks/useStreamChatStream";
+import useFileUploadMutation from "../hooks/useFileUploadMutation";
 import FileUpload from "./UploadTempFiles/FileUpload";
 import type { StreamChatRequestType } from "~/api/api";
 

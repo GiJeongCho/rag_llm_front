@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import FileUploadButton from "./FileUploadButton";
 import Loading from "~/shared/ui/Loading/Loading";
 import classNames from "classnames/bind";
-import useDeleteUserDocumentsMutation from "~/features/User/Chat/hooks/useDeleteUserDocumentsMutation";
+import useDeleteUserDocumentsMutation from "~/features/User/QA/hooks/useDeleteUserDocumentsMutation";
 
 const cx = classNames.bind(styles);
 
