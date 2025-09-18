@@ -1,0 +1,96 @@
+.labelsCard {
+    border: 1px solid var(--color-gray-300);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--color-white);
+}
+
+.tableHeader {
+    display: grid;
+    grid-template-columns: 180px 1fr 76px;
+    align-items: center;
+    padding: 10px 25px;
+    background: var(--color-muted);
+    color: var(--color-gray-700);
+    font-weight: 600;
+}
+
+.headerDelete {
+    text-align: center;
+}
+
+.rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 180px 1fr 56px;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 25px;
+    border-top: 1px solid var(--color-gray-300);
+}
+
+.cellLabel {
+    font-weight: 600;
+    color: var(--color-foreground);
+}
+.cellValue {
+    color: var(--color-foreground);
+}
+
+.cellDelete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--color-gray-300);
+    background: #fff;
+    cursor: pointer;
+}
+
+.deleteIcon {
+    width: 16px;
+    height: 16px;
+    mask: url("/cancel.png") no-repeat center;
+    -webkit-mask: url("/cancel.png") no-repeat center;
+    background: var(--color-gray-700);
+}
+
+.rangeWrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dateInput {
+    width: 180px;
+    padding: 8px 10px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 6px;
+}
+
+.tilde {
+    color: var(--color-gray-700);
+}
+
+.inputText {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 6px;
+    
+    &:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
+}
+
+.textarea {
+    width: 100%;
+    resize: none;
+}

@@ -1,0 +1,98 @@
+import classNames from "classnames/bind";
+import styles from "./LLMmodelMemoryUpload.module.scss"
+import { useState } from "react";
+import Loading from "~/shared/ui/Loading/Loading";
+import { useModelListQuery, type ModelListItem } from "../hooks/useModelListQuery";
+
+const cx = classNames.bind(styles);
+
+const LLMmodelMemoryUpload = () => {
+    const [category, setCategory] = useState<"all" | "base" | "qa" | "doc_gen" | "summary"| "Business_Trip_Plan"|"Business_Trip_Report"|"Meeting_Minutes">("all");
+    const { data, isLoading, isError } = useModelListQuery(category);
+
+    const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const v = e.target.value;
+        if (v === "all") setCategory("all");
+        else if (v === "qa") setCategory("qa");
+        else if (v === "doc_gen") setCategory("doc_gen");
+        else if (v === "summary") setCategory("summary");
+        else if (v === "base") setCategory("base");
+        else if (v === "Business_Trip_Plan") setCategory("Business_Trip_Plan");
+        else if (v === "Business_Trip_Report") setCategory("Business_Trip_Report");
+        else if (v === "Meeting_Minutes") setCategory("Meeting_Minutes");
+    };
+
+    if (isLoading) return <Loading message="모델 목록을 불러오는 중..." />;
+    if (isError) return <div style={{ padding: 16 }}>모델 목록을 불러오지 못했습니다.</div>;
+
+    const list: ModelListItem[] = data || [];
+
+    return (
+        <div className={cx("container")}>
+            <h1 className={cx("title")}>LLM 모델 메모리 업로드</h1>
+            <div className={cx("descFlex")}>
+                <p className={cx("desc")}>등록된 모델 목록을 조회하고 실행 할 수 있습니다.
+                    로드 버튼을 누르면 메모리가 업로드 됩니다.</p>
+                <select className={cx("select")} value={category} onChange={handleChange}>
+                    <option value="all">all</option>
+                    <option value="qa">QnA</option>
+                    <option value="doc_gen">문서생성</option>
+                    <option value="summary">문서요약</option>
+                    <option value="base">base</option>
+                    <option value="Business_Trip_Plan">출장계획서</option>
+                    <option value="Business_Trip_Report">출장보고서</option>
+                    <option value="Meeting_Minutes">회의록</option>
+                </select>
+            </div>
+
+            <div className={cx("model_list")}>
+                <div className={cx("list_title")}>
+                    <ul>
+                        <li className={cx("li_flex")}>
+                            <div>모델명</div>
+                            <div>종류</div>
+                            <div>로드/언로드</div>
+                            <div>생성일</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div className={cx("list_model")}>
+                    <ul>
+                        {list.map((item: ModelListItem, idx: number) => {
+                            const isEven = idx % 2 === 1;   
+                            let typeLabel = "-";
+                            if (item.kind === "base") typeLabel = "기본모델";
+                            else if (item.kind === "finetuned") typeLabel = "미세 조정 모델";
+
+                            let statusLabel = "언로드";
+                            if (item.loaded) statusLabel = "로드";
+
+                            return (
+                                <li key={`${item.name}-${idx}`} className={cx("li_flex", { even: isEven })}>
+                                    <div>{item.name}</div>
+                                    <div>{category === "all" ? "기본모델" : "미세 조정 모델"}</div>
+                                    <div>
+                                        <button className={cx("btn")}>{statusLabel}</button>
+                                    </div>
+                                    <div>{item.createdAt || "-"}</div>
+                                </li>
+                            );
+                        })}
+                        {list.length === 0 && (
+                            <li className={cx("li_flex")}>
+                                <div>표시할 모델이 없습니다.</div>
+                                <div />
+                                <div />
+                                <div />
+                            </li>
+                        )}
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    )
+}
+
+export default LLMmodelMemoryUpload;

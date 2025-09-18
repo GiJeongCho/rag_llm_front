@@ -1,0 +1,19 @@
+* {
+  list-style: none;
+  font-style: none;
+  vertical-align: top;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.container {
+  padding: var(--spacing-xxl);
+}
+
+.title {
+  margin-bottom: var(--spacing-md);
+  padding-bottom: 15px;
+}
+
+

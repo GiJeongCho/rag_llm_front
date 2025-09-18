@@ -10,6 +10,7 @@ import { useTypingEffect } from "./hooks/useTypingEffect";
 
 import api from "../../../../api";
 import Modal from "../../../../shared/ui/Modal/Modal";
+import Loading from "~/shared/ui/Loading/Loading";
 
 const cx = classNames.bind(styles);
 
@@ -44,6 +45,8 @@ const VectorDBSearch = () => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     // 삭제 대상에 파일명과 taskType 함께 저장
     const [fileToDelete, setFileToDelete] = useState<VectorFileType | null>(null);
+    const [deletingKey, setDeletingKey] = useState<string | null>(null);
+    const [isDeletingInModal, setIsDeletingInModal] = useState<boolean>(false);
 
     const handleDeleteClick = (file: VectorFileType) => {
         setFileToDelete(file);
@@ -54,6 +57,9 @@ const VectorDBSearch = () => {
         if (!fileToDelete) return;
 
         try {
+            const key = `${fileToDelete.fileName}__${fileToDelete.taskType}`;
+            setDeletingKey(key);
+            setIsDeletingInModal(true);
             await api.v1.deleteVectorFilesV1AdminVectorDeleteDelete({
                 filesToDelete: [fileToDelete.fileName],
                 taskType: fileToDelete.taskType,
@@ -73,15 +79,20 @@ const VectorDBSearch = () => {
 
             setShowDeleteModal(false);
             setFileToDelete(null);
+            setDeletingKey(null);
+            setIsDeletingInModal(false);
         } catch (error) {
             console.error("파일 삭제 실패:", error);
             alert("삭제 중 오류가 발생했습니다.");
+            setDeletingKey(null);
+            setIsDeletingInModal(false);
         }
     };
 
     const handleCancelDelete = () => {
         setShowDeleteModal(false);
         setFileToDelete(null);
+        setIsDeletingInModal(false);
     }
 
     const handleTaskTypeChange = (taskType: string) => {
@@ -365,7 +376,9 @@ const VectorDBSearch = () => {
                             height: "100%",
                         }}
                     >
-                        <div className={cx("result")}>💖✨💞💫 파일을 불러오는 중💖✨💞💫</div>
+                        <div className={cx("result")}>
+                            <Loading/>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -426,6 +439,7 @@ const VectorDBSearch = () => {
                             enableTypingEffect={enableTypingEffect}
                             onToggleTypingEffect={() => setEnableTypingEffect(!enableTypingEffect)}
                             onDeleteFile={handleDeleteClick}
+                            deletingKey={deletingKey}
                             question={displayedQuestion}
                             isQuestionTyping={isQuestionTyping}
                             isSearchCancelled={isSearchCancelled}
@@ -436,11 +450,11 @@ const VectorDBSearch = () => {
                                 <p>
                                     <strong>{fileToDelete?.fileName}</strong> [{fileToDelete?.taskType}] 파일을 정말 <span style={{color:"#e60a50", fontWeight:"bold"}}>삭제</span>하시겠습니까?
                                 </p>
-                                <button className={cx("fileDeleteCancleBtn","modalBtn")} onClick={handleCancelDelete}>
+                                <button className={cx("fileDeleteCancleBtn","modalBtn")} onClick={handleCancelDelete} disabled={isDeletingInModal}>
                                     취소
                                 </button>
-                                <button className={cx("fileDeleteBtn","modalBtn")} onClick={handleConfirmDelete}>
-                                    삭제
+                                <button className={cx("fileDeleteBtn","modalBtn")} onClick={handleConfirmDelete} disabled={isDeletingInModal} aria-busy={isDeletingInModal}>
+                                    {isDeletingInModal ? "삭제 중..." : "삭제"}
                                 </button>
                             </div>
                         </Modal>
