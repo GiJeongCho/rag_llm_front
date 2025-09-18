@@ -1,0 +1,92 @@
+* {
+    list-style: none;
+    text-decoration: none;
+}
+
+.container {
+    padding: var(--spacing-xxl);
+    .title {
+        margin-bottom: 30px;
+    }
+
+    .descFlex {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        .desc {
+            color: #7e7e7e;
+            font-size: 14px;
+        }
+
+        .select {
+            border: none;
+            width: 200px;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--color-gray-500);
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+    }
+
+    .model_list {
+        border: 1px solid var(--color-gray-300);
+        height: 100%;
+        border-radius: var(--radius-lg);
+        padding: var(--spacing-xxl);
+        margin-top: var(--spacing-xl);
+        overflow: auto;
+        
+        .li_flex {
+            display: grid;
+            grid-template-columns: 3fr 3.5fr 3fr 1fr;;
+            align-items: center; 
+            text-align: center; 
+            padding: 10px;
+            
+
+            div {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                &:first-child {
+                    justify-content: flex-start;
+                    text-align: left;
+                }
+            }
+        }
+
+        .list_title {
+            font-weight: 600;
+            border-bottom: 1px solid var(--color-gray-300);
+            margin-bottom: 10px;
+        }
+
+        .list_model {
+            ul {
+                li {
+                    border-radius: var(--radius-sm);
+                    &.even {
+                        background: #f3f3f4;
+                    }
+                }
+            }
+        }
+
+        .btn {
+            width: 100px;
+            padding: 5px 0;
+            border: 1px solid var(--color-primary);
+            color: var(--color-primary);
+            border-radius: 6px;
+            background: var(--color-primary-50);
+            cursor: pointer;
+            transition: 0.3s;
+
+            &:hover {
+                background: var(--color-primary);
+                color: var(--color-white);
+            }
+        }
+    }
+}

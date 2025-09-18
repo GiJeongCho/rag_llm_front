@@ -61,12 +61,12 @@ const AdminMenuItems: AdminMenuItem[] = [
       },
       {
         name: "서비스별 LLM 선택 및 평가",
-        path: "/admin/test-model",
+        path: "/admin/llm-select-evaluation",
         icon: "/admin-sidebar-LLMselect.svg",
       },
       {
         name: "모델 관리",
-        path: "/admin/model-management",
+        path: "/admin/LLM-memory-upload",
         icon: "/admin-sidebar-medelControl.svg",
       },
       {

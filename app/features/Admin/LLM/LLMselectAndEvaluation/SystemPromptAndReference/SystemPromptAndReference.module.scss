@@ -1,0 +1,152 @@
+@use "@styles/mixins" as *;
+
+* {
+  list-style: none;
+  font-style: none;
+  vertical-align: top;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.section {
+  @include spacing(padding-top, xl);
+}
+.section_title {
+  font-size: 18px;
+  font-weight: var(--font-weight-semibold);
+  @include spacing(padding-bottom, md);
+}
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  padding: var(--spacing-md);
+  background-color: #fff;
+}
+.card_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  @include spacing(padding, lg);
+  border-bottom: 1px solid var(--color-border);
+  > div {
+    width: 100%;
+  }
+}
+.card_title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.prompt_select {
+  width: 100%;
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  margin-top: 8px;
+  transition: 0.3s;
+  background-color: #fff;
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+}
+
+.prompt_input_wrap {
+  @include spacing(padding, lg);
+}
+.label {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+}
+.prompt_textarea {
+  width: 100%;
+  background-color: #fff;
+  min-height: 110px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  transition: 0.3s;
+  margin-top: 8px;
+  resize: none;
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+}
+.upload_wrap {
+  @include spacing(padding, lg);
+  @include spacing(padding-top, 0);
+}
+.upload_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  @include spacing(padding-bottom, md);
+}
+.upload_title {
+  font-weight: var(--font-weight-semibold);
+}
+.upload_meta {
+  display: flex;
+  gap: var(--spacing-sm);
+  color: var(--color-muted-foreground);
+  font-size: 12px;
+  .divider {
+    width: 1px;
+    background: var(--color-border);
+    display: inline-block;
+    height: 12px;
+  }
+}
+
+.drop_flex {
+  display: flex;
+  gap: var(--spacing-lg);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  height: 160px;
+}
+
+.dropzone_container {
+  width: 50%;
+}
+
+.dz_title {
+  font-weight: var(--font-weight-semibold);
+  @include spacing(padding-top, sm);
+}
+.dz_sub {
+  font-size: 12px;
+  color: var(--color-muted-foreground);
+  @include spacing(padding-top, xs);
+}
+.file_list {
+  width: 48%;
+  list-style: none;
+  margin: 0;
+  padding: var(--spacing-md) var(--spacing-sm) 0;
+  height: 160px;
+  overflow: auto;
+  @include custom-scrollbar();
+}
+.file_item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  @include spacing(padding, xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  @include spacing(margin-bottom, xs);
+}
+.file_dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.file_name {
+  font-size: 13px;
+}
+
+.model_pickers_wrap { @include spacing(padding, lg); @include spacing(padding-top, md); }
