@@ -1,6 +1,6 @@
 import classNames from "classnames/bind";
 import styles from "./ServerDocumentsList.module.scss";
-import type { ServerDocument } from "../types";
+import type { ServerDocument } from "~/shared/ui/UploadList/UploadList";
 
 const cx = classNames.bind(styles);
 

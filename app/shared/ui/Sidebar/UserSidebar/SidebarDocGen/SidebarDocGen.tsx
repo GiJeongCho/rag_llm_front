@@ -22,7 +22,7 @@ const SidebarDocGen = ({
     <button
       type="button"
       className={cx("user_item", {
-        collapsed: !isCollapsed,
+        collapsed: isCollapsed,
         selected: isActive,
       })}
       title="문서 생성"

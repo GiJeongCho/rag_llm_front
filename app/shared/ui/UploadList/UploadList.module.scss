@@ -1,12 +1,11 @@
 @use "@styles/mixins.scss" as *;
 
 .file_list {
-  @include flex-column; /* 또는 프로젝트에서 쓰는 표기면 flex_column */
-  @include spacing(gap, sm);
+  @include flex-column;
+  @include spacing(gap, xs);
   list-style: none;
   padding: 0;
   margin: 0;
-  padding-bottom: var(--spacing-sm);
 }
 
 .file_row {
@@ -17,14 +16,15 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-white);
-  @include spacing(padding, xs);
+  @include spacing-xy(padding, xxs, sm);
 }
 
 .file_name {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  align-items: center;
   @include spacing-xy(padding, xs, sm);
 }
 
@@ -63,7 +63,6 @@
 
 .file_remove {
   @include spacing-xy(padding, xs, sm);
-
   border: none;
   background: transparent;
   color: var(--color-muted-foreground);
@@ -72,5 +71,9 @@
 
   &:hover {
     color: var(--color-foreground);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }

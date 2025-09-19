@@ -3,9 +3,9 @@ import Dropzone from "~/shared/ui/Dropzone/Dropzone";
 import ActionButtons from "~/shared/ui/Button/ActionButtons";
 import classNames from "classnames/bind";
 import styles from "./QADocUploadModal.module.scss";
-import { useUploadProcessor } from "./hooks/useUploadProcessor";
+import { useUploadProcessor } from "~/shared/hooks/useUploadProcessor";
 import { useServerDocuments } from "./hooks/useServerDocuments";
-import { UploadList } from "./UploadedList/UploadedList";
+import { UploadList } from "~/shared/ui/UploadList/UploadList";
 import { ServerDocumentsList } from "./ServerDocumentsList/ServerDocumentsList";
 import { useDuplicateUploadResolver } from "./hooks/useDuplicateUploadResolver";
 
@@ -60,7 +60,11 @@ const QADocUploadModal = ({
 
         <div className={cx("file_list_container")}>
           {hasPendingOrError && (
-            <UploadList items={items} onRemove={removeItem} />
+            <UploadList
+              items={items}
+              onRemove={removeItem}
+              disabled={isUploading}
+            />
           )}
           {documents.length > 0 && (
             <ServerDocumentsList

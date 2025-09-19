@@ -1,22 +1,36 @@
 import classNames from "classnames/bind";
-import styles from "./UploadedList.module.scss";
-import type { UploadItem } from "../types";
+import styles from "./UploadList.module.scss";
 
 const cx = classNames.bind(styles);
+
+export type UploadItem = {
+  id: string;
+  file: File;
+  name: string;
+  status: "ready" | "uploading" | "success" | "error";
+};
+
+export type ServerDocument = {
+  id?: string;
+  title: string;
+};
 
 type Props = {
   items: UploadItem[];
   onRemove: (id: string) => void;
+  disabled?: boolean;
+  className?: string;
 };
 
-export const UploadList = ({ items, onRemove }: Props) => {
+export const UploadList = ({ items, onRemove, disabled, className }: Props) => {
   if (items.length === 0) return null;
 
   return (
-    <ul className={cx("file_list")}>
+    <ul className={cx("file_list", className)}>
       {items.map((item) => {
         const flags = {
           dot_uploading: item.status === "uploading",
+          dot_success: item.status === "success",
           dot_error: item.status === "error",
         };
         return (
@@ -28,6 +42,7 @@ export const UploadList = ({ items, onRemove }: Props) => {
               className={cx("file_remove")}
               onClick={() => onRemove(item.id)}
               aria-label="로컬 업로드 항목 제거"
+              disabled={disabled}
             >
               ✕
             </button>
@@ -37,3 +52,7 @@ export const UploadList = ({ items, onRemove }: Props) => {
     </ul>
   );
 };
+
+/* 예시
+<UploadList items={items} onRemove={removeItem} disabled={isUploading} />
+*/

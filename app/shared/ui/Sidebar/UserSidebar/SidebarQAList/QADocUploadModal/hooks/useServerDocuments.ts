@@ -2,7 +2,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import useWorkspaceDocumentsQuery from "~/shared/hooks/useUploadedDocumentsQuery";
 import useDeleteUserDocumentsMutation from "~/features/User/QA/hooks/useDeleteUserDocumentsMutation";
-import type { ServerDocument } from "../types";
+import type { ServerDocument } from "~/shared/ui/UploadList/UploadList";
 
 export const useServerDocuments = (
   workspaceSlug?: string,

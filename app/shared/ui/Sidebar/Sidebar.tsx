@@ -52,6 +52,7 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
           bottom: "0.5rem",
           left: "12rem",
           width: "4rem",
+          height: "2rem",
           borderRadius: "0.5rem",
         }}
       >

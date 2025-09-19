@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import useFileUploadMutation from "~/features/User/QA/hooks/useFileUploadMutation";
-import type { UploadItem } from "../types";
+import type { UploadItem } from "~/shared/ui/UploadList/UploadList";
 
 export const useUploadProcessor = (
   workspaceSlug?: string,
@@ -10,6 +10,10 @@ export const useUploadProcessor = (
 ) => {
   const [items, setItems] = useState<UploadItem[]>([]);
   const queryClient = useQueryClient();
+
+  console.log("items", items);
+  console.log("workspaceSlug", workspaceSlug);
+  console.log("enabled", enabled);
 
   const mutation = useFileUploadMutation(
     useMemo(() => {

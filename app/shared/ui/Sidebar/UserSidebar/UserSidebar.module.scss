@@ -30,7 +30,6 @@
 
 .user_nav {
   @include sidebar.sidebar_nav;
-  align-items: start;
   gap: 0;
   .user_item {
     @include mixin.flex-row;
@@ -39,6 +38,8 @@
     color: var(--color-muted-foreground);
     transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
     border: none;
+    align-items: center;
+    gap: 0.5rem;
     > img {
       @include mixin.icon-size(md);
     }
@@ -71,6 +72,7 @@
   border: 2px solid var(--color-primary);
   background: var(--color-white);
   font-size: 1rem;
+  height: 2.5rem;
 
   &:hover {
     @include mixin.hover-elevate(-1px);
