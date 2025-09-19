@@ -3,7 +3,7 @@ import ThreadChats from "~/features/User/QA/QAThreadChat";
 import useWorkspaceChatQuery from "~/features/User/QA/hooks/useWorkspaceChatQuery";
 import Loading from "~/shared/ui/Loading/Loading";
 
-const ChatPage = () => {
+const QAPage = () => {
   const { slug, threadSlug } = useParams();
 
   if (!slug || !threadSlug) {
@@ -36,4 +36,4 @@ const ChatPage = () => {
   return <ThreadChats chats={chats} slug={slug} threadSlug={threadSlug} />;
 };
 
-export default ChatPage;
+export default QAPage;
