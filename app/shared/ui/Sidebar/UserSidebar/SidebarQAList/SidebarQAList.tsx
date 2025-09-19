@@ -2,7 +2,7 @@ import type { WorkspaceListItemType } from "~/api/api";
 import classNames from "classnames/bind";
 import styles from "./SidebarQAList.module.scss";
 import { Link } from "react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import QADropdown from "./QADropdown/QADropdown";
 import QAUploadDocumentsModal from "./QADocUploadModal/QADocUploadModal";
@@ -14,9 +14,10 @@ const cx = classNames.bind(styles);
 type QAListProps = {
   workspaces: WorkspaceListItemType[];
   isCollapsed?: boolean;
+  search: string | null;
 };
 
-const SidebarQAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
+const SidebarQAList = ({ workspaces, isCollapsed = false, search }: QAListProps) => {
   const location = useLocation();
   const [selectedWorkspaceSlug, setSelectedWorkspaceSlug] = useState<
     string | null
@@ -39,6 +40,15 @@ const SidebarQAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
     }
   };
 
+  const filteredWorkspaces = workspaces?.filter((workspace) => {
+    if (!search) return true;
+    if (search.toLowerCase().includes(workspace.name.toLowerCase())) return true;
+    if (workspace.threads?.some((thread) => thread.name.toLowerCase().includes(search?.toLowerCase() || ""))) return true;
+
+    return false;
+  });
+
+
   return (
     <div
       className={cx({
@@ -46,7 +56,7 @@ const SidebarQAList = ({ workspaces, isCollapsed = false }: QAListProps) => {
         collapsed: isCollapsed,
       })}
     >
-      {workspaces?.map((workspace) => {
+      {filteredWorkspaces?.map((workspace) => {
         const isWorkspaceRouteActive = location.pathname.includes(
           `/workspace/${workspace.slug}/`
         );
