@@ -7,7 +7,7 @@ import type {
 import { Api } from "./api";
 
 // 환경변수에서 백엔드 URL 가져오기
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3005"; //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3006"; //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
 
 // Axios 인스턴스 생성
 const api = new Api({
@@ -61,3 +61,5 @@ api.instance.interceptors.response.use(
 );
 
 export default api;
+// 타입 재노출: 훅 등에서 "~/api" 경로로 타입을 가져올 수 있게 함
+export type { ModelLoadBodyType } from "./api";

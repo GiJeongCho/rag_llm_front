@@ -19,6 +19,7 @@ interface ResultDisplayProps {
     onDeleteFile?: (file: VectorFileType) => void;
     question?: string;
     isQuestionTyping?: boolean;
+    deletingKey?: string | null;
     isSearchCancelled?: boolean;
     onStopSearch?: () => void;
 }
@@ -35,6 +36,7 @@ const ResultDisplay = ({
     onDeleteFile,
     question,
     isQuestionTyping,
+    deletingKey,
     isSearchCancelled,
     onStopSearch,
 }: ResultDisplayProps) => {
@@ -47,14 +49,21 @@ const ResultDisplay = ({
             <div style={{ marginBottom: 10, fontSize: 12, color: "#666" }}>문서 개수: {documents.length}</div>
 
             <ul className={cx("documents")}>
-                {documents.map((doc, idx) => (
-                    <li key={`${doc.fileName}-${doc.taskType}-${idx}`}>
-                        {doc.fileName} [{doc.taskType}]
-                        <figure onClick={() => onDeleteFile?.(doc)}>
-                            <img src="/cancel.png" alt="삭제" />
-                        </figure>
-                    </li>
-                ))}
+                {documents.map((doc, idx) => {
+                    const docKey = `${doc.fileName}__${doc.taskType}`;
+                    const isDeleting = deletingKey === docKey;
+                    return (
+                        <li key={`${doc.fileName}-${doc.taskType}-${idx}`} className={cx({ deleting: isDeleting })}>
+                            {doc.fileName} [{doc.taskType}]
+                            {isDeleting && <span className={cx("deleting_indicator")}>삭제 중...</span>}
+                            {!isDeleting && (
+                                <figure onClick={() => onDeleteFile?.(doc)}>
+                                    <img src="/cancel.png" alt="삭제" />
+                                </figure>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
 
             {mode === "rag" && (
