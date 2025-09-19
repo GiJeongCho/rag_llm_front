@@ -61,3 +61,5 @@ api.instance.interceptors.response.use(
 );
 
 export default api;
+// 타입 재노출: 훅 등에서 "~/api" 경로로 타입을 가져올 수 있게 함
+export type { ModelLoadBodyType } from "./api";

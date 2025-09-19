@@ -1,0 +1,95 @@
+import classNames from "classnames/bind";
+import styles from "./DatasetUploadSection.module.scss";
+import Dropzone from "~/shared/ui/Dropzone/Dropzone";
+import { useMemo, useState } from "react";
+
+const cx = classNames.bind(styles);
+
+type Props = {
+    onFiles?: (files: File[]) => void;
+};
+
+type ListedItem = {
+    id: string;
+    file: File;
+    name: string;
+    valid: boolean;
+};
+
+const DatasetUploadSection = ({ onFiles }: Props) => {
+    const [items, setItems] = useState<ListedItem[]>([]);
+
+    const validate = (file: File): boolean => {
+        const name = file.name.toLowerCase();
+        // 가벼운 확장자 검증: 텍스트/스프레드시트/오디오/CSV 등 허용
+        const allowed = [
+            ".txt",
+            ".csv",
+            ".tsv",
+            ".xlsx",
+            ".xls",
+            ".json",
+            ".md",
+            ".docx",
+            ".wav",
+            ".mp3",
+            ".m4a",
+        ];
+        const hasKnownExt = allowed.some((ext) => name.endsWith(ext));
+        // 확장자가 없어도 이름만 있는 데이터셋을 허용 (스크린샷 케이스 대응)
+        const looksLikeNoExt = !name.includes(".");
+        return hasKnownExt || looksLikeNoExt;
+    };
+
+    const handleFiles = (files: File[]) => {
+        const next: ListedItem[] = files.map((f) => ({
+            id: `${f.name}-${f.size}-${f.lastModified}`,
+            file: f,
+            name: f.name,
+            valid: validate(f),
+        }));
+        setItems((prev) => {
+            // 이름 기준 중복 제거
+            const map = new Map<string, ListedItem>();
+            [...prev, ...next].forEach((it) => {
+                if (!map.has(it.id)) map.set(it.id, it);
+            });
+            return Array.from(map.values());
+        });
+        if (onFiles) onFiles(files);
+    };
+
+    const handleRemove = (id: string) => {
+        setItems((prev) => prev.filter((x) => x.id !== id));
+    };
+
+    const hasItems = useMemo(() => items.length > 0, [items]);
+
+    return (
+        <section className={cx("section")} aria-labelledby="dataset-upload-title">
+            <h2 id="dataset-upload-title" className={cx("title")}>Dataset 업로드</h2>
+            <p className={cx("desc")}>파인튜닝 시 더 많은 데이터를 사용할수록 일반화 성능이 높아집니다. 가능하다면 전체 데이터를 활용하세요.</p>
+            <div className={cx("dz_container")}>
+                <Dropzone onFiles={handleFiles} multiple={true} activeClassName={cx("drag_active")} />
+            </div>
+
+            {hasItems && (
+                <div className={cx("file_list_wrap")}> 
+                    <ul className={cx("file_list")}>
+                        {items.map((it) => (
+                            <li key={it.id} className={cx("file_item")}> 
+                                <span className={cx("file_name")}>{it.name}</span>
+                                <span className={cx("status", { ok: it.valid, error: !it.valid })} aria-label={it.valid ? "valid" : "invalid"} />
+                                <button type="button" className={cx("remove_btn")} aria-label="remove" onClick={() => handleRemove(it.id)}>×</button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </section>
+    );
+};
+
+export default DatasetUploadSection;
+
+

@@ -3,12 +3,15 @@ import styles from "./LLMmodelMemoryUpload.module.scss"
 import { useState } from "react";
 import Loading from "~/shared/ui/Loading/Loading";
 import { useModelListQuery, type ModelListItem } from "../hooks/useModelListQuery";
+import { useModelLoadMutation, useModelUnloadMutation } from "../hooks/useModelLoadMutation";
 
 const cx = classNames.bind(styles);
 
 const LLMmodelMemoryUpload = () => {
     const [category, setCategory] = useState<"all" | "base" | "qa" | "doc_gen" | "summary"| "Business_Trip_Plan"|"Business_Trip_Report"|"Meeting_Minutes">("all");
     const { data, isLoading, isError } = useModelListQuery(category);
+    const modelLoadMutation = useModelLoadMutation();
+    const modelUnloadMutation = useModelUnloadMutation();
 
     const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const v = e.target.value;
@@ -20,6 +23,18 @@ const LLMmodelMemoryUpload = () => {
         else if (v === "Business_Trip_Plan") setCategory("Business_Trip_Plan");
         else if (v === "Business_Trip_Report") setCategory("Business_Trip_Report");
         else if (v === "Meeting_Minutes") setCategory("Meeting_Minutes");
+    };
+    
+    const handleLoadToggle = async (modelName: string, isLoaded: boolean) => {
+        try {
+            if (isLoaded) {
+                await modelUnloadMutation.mutateAsync({ modelName });
+            } else {
+                await modelLoadMutation.mutateAsync({ modelName });
+            }
+        } catch (error) {
+            console.error("모델 로드/언로드 실패:", error);
+        }
     };
 
     if (isLoading) return <Loading message="모델 목록을 불러오는 중..." />;
@@ -65,15 +80,21 @@ const LLMmodelMemoryUpload = () => {
                             if (item.kind === "base") typeLabel = "기본모델";
                             else if (item.kind === "finetuned") typeLabel = "미세 조정 모델";
 
-                            let statusLabel = "언로드";
-                            if (item.loaded) statusLabel = "로드";
+                            // 버튼 라벨은 현재 상태 표시
+                            const statusLabel = item.loaded ? "로드" : "언로드";
 
                             return (
                                 <li key={`${item.name}-${idx}`} className={cx("li_flex", { even: isEven })}>
                                     <div>{item.name}</div>
                                     <div>{category === "all" ? "기본모델" : "미세 조정 모델"}</div>
                                     <div>
-                                        <button className={cx("btn")}>{statusLabel}</button>
+                                        <button 
+                                            className={cx("btn")} 
+                                            onClick={() => handleLoadToggle(item.name, item.loaded)}
+                                            disabled={modelLoadMutation.isPending || modelUnloadMutation.isPending}
+                                        >
+                                            {(modelLoadMutation.isPending || modelUnloadMutation.isPending) ? "처리중..." : statusLabel}
+                                        </button>
                                     </div>
                                     <div>{item.createdAt || "-"}</div>
                                 </li>

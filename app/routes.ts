@@ -17,6 +17,8 @@ export default [
         route("admin/prompt-LLM-settings", "routes/AdminPage/PromptAndLLMSettingsPage.tsx"),
         route("admin/LLM-memory-upload", "routes/AdminPage/LLMmodelMemoryUploadPage.tsx"),
         route("admin/llm-select-evaluation", "routes/AdminPage/LLMselectAndEvaluationPage.tsx"),
+        route("admin/finetuning-settings", "routes/AdminPage/LLMmodelFinetuningPage.tsx"),
+        route("admin/llm-detail-settings", "routes/AdminPage/LLMdetailSettingsPage.tsx"),
         //TODO 라우팅구조가 복잡해지면 더 세세하게 나눠야함. 각 라우팅마다 다른 레이아웃도 중첩으로 사용 가능
     ]),
 

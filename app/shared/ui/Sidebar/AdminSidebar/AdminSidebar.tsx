@@ -56,7 +56,7 @@ const AdminMenuItems: AdminMenuItem[] = [
     subItem: [
       {
         name: "LLM 모델별 세부 설정",
-        path: "/admin/llm-settings",
+        path: "/admin/llm-detail-settings",
         icon: "/admin-sidebar-LLMmedelSetting.svg",
       },
       {
@@ -71,7 +71,7 @@ const AdminMenuItems: AdminMenuItem[] = [
       },
       {
         name: "LLM 모델 파인튜닝",
-        path: "/admin/document-settings",
+        path: "/admin/finetuning-settings",
         icon: "/admin-sidebar-tuning.svg",
       },
     ],
