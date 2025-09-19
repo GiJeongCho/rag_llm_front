@@ -68,8 +68,8 @@ const ServiceModelSettings = ({ models, onApply }: Props) => {
                 <div className={cx("field")}>
                     <label className={cx("label")}>모델 선택</label>
                     <select className={cx("select")} value={model} onChange={(e) => handleModelChange(e.target.value)}>
-                        <option value="Qwen2.5-7B-Instruct-1M" disabled>Qwen2.5-7B-Instruct-1M</option>
-                        <option value="gpt-oss-20b" disabled>gpt-oss-20b</option>
+                        <option value="Qwen2.5-7B-Instruct-1M">Qwen2.5-7B-Instruct-1M</option>
+                        <option value="gpt-oss-20b">gpt-oss-20b</option>
                     </select>
                 </div>
             </div>

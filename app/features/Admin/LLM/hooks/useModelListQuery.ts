@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "~/api";
 
+
 export type ModelListItem = {
     name: string;
     kind: "base" | "finetuned" | "unknown";
@@ -12,7 +13,15 @@ export const useModelListQuery = (category: "all" | "base" | "qa" | "doc_gen" | 
     return useQuery({
         queryKey: ["admin-llm", "model-list", category],
         queryFn: async () => {
-            const res = await api.v1.modelListV1AdminLlmSettingsModelListGet({ category });
+            // 서버는 base | qa | doc_gen | summary | all 만 허용할 수 있어 세부 카테고리는 doc_gen으로 매핑
+            const normalizedCategory =
+                category === "Business_Trip_Plan" ||
+                category === "Business_Trip_Report" ||
+                category === "Meeting_Minutes"
+                    ? "doc_gen"
+                    : category;
+
+            const res = await api.v1.modelListV1AdminLlmSettingsModelListGet({ category: normalizedCategory });
             const data = res.data as any;
 
             let items: any[] = [];
@@ -31,6 +40,9 @@ export const useModelListQuery = (category: "all" | "base" | "qa" | "doc_gen" | 
                     loaded = x.loaded;
                 } else if (typeof x.isLoaded === "boolean") {
                     loaded = x.isLoaded;
+                } else if (typeof x.active === "boolean") {
+                    // 일부 백엔드는 active로 로드 상태를 제공
+                    loaded = x.active;
                 } else if (typeof x.status === "string") {
                     const s = String(x.status).toLowerCase();
                     if (s.indexOf("load") >= 0 && s.indexOf("un") === -1) {

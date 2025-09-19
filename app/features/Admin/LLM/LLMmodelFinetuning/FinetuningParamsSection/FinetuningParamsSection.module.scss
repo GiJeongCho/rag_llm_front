@@ -1,0 +1,71 @@
+* {
+    list-style: none;
+    font-style: none;
+    vertical-align: top;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.section {
+}
+.title {
+    font-size: 16px;
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--spacing-md);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 20px 0;
+    .label {
+        font-size: 15px;
+    }
+    p {
+        font-size: 12px;
+        margin: 0;
+        color: var(--color-muted-foreground);
+    }
+    .input,
+    .select {
+        padding: 10px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        outline: none;
+        transition: 0.3s;
+        &:focus {
+            border-color: var(--color-primary);
+        }
+    }
+}
+
+.toggle {
+    width: 50px;
+    height: 28px;
+    border-radius: 50px;
+    background: #ccc;
+    position: relative;
+    cursor: pointer;
+    transition: 0.3s ease;
+
+    .circle {
+        width: 22px;
+        height: 22px;
+        background: #fff;
+        border-radius: 50%;
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        transition: left 0.3s ease;
+    }
+
+    &.on {
+        background: var(--color-primary);
+
+        .circle {
+            left: 25px; // 오른쪽으로 이동
+        }
+    }
+}

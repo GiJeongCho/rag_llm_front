@@ -1,0 +1,27 @@
+.container {
+    padding: var(--spacing-xxl);
+    .flex {
+        display: flex;
+        gap: 50px;
+        .left {
+            width: 50%;
+        }
+        .right {
+            width: 50%;
+            .finetuning_param {
+                background-color: var(--color-white);
+                padding: var(--spacing-xl);
+                border-radius: var(--radius-md);
+                border: var(--color-gray-300) 1px solid;
+                margin: var(--spacing-xxl) 0;
+            }
+            .finetuning_schedule {
+                background-color: var(--color-white);
+                padding: var(--spacing-xl);
+                margin-top: var(--spacing-xl);
+                border-radius: var(--radius-md);
+                border: var(--color-gray-300) 1px solid;
+            }
+        }
+    }
+}
