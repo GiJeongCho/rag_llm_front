@@ -47,6 +47,8 @@ const FinetuningParamsSection = () => {
                 <select className={cx("select")} value={tuningType} onChange={(e) => setTuningType(e.target.value)}>
                     <option>QLORA</option>
                     <option>LORA</option>
+                    <option>FULL</option>
+                    <option>finetuning</option>
                 </select>
             </div>
             <div className={cx("field")}>
@@ -56,7 +58,7 @@ const FinetuningParamsSection = () => {
                 </div>
                 <select className={cx("select")} value={nbits} onChange={(e) => setNbits(e.target.value)}>
                     <option>8 bit</option>
-                    <option>16 bit</option>
+                    <option>4 bit</option>
                 </select>
             </div>
             <div className={cx("field")}>

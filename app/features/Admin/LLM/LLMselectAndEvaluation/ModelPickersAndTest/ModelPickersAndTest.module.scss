@@ -28,6 +28,10 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     padding: 0 var(--spacing-md);
+    transition: .3s;
+    &:focus{
+        border:1px solid var(--color-primary);
+    }
 }
 .actions {
     margin-top: 10px;

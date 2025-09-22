@@ -34,7 +34,7 @@
 }
 .score {
     font-size: 12px;
-    color: var(--color-muted-foreground);
+    color: var(--color-primary);
 }
 .card_body {
     @include spacing(padding, md);

@@ -19,6 +19,7 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles }: Props) => {
     const [files, setFiles] = useState<UploadedFile[]>([]);
     const { data: modelList } = useModelListQuery("all");
     const modelNames = (modelList ?? []).map((m) => m.name);
+    const pickerModels = ["bge_m3", "qwen3_0_6b", "qwen3_4b"];
 
     const handleFiles = (incoming: File[]) => {
         const mapped = incoming.map((f) => ({ id: `${f.name}-${f.size}-${f.lastModified}`, name: f.name, size: f.size }));
@@ -100,7 +101,7 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles }: Props) => {
 
                 </div>
                 <div className={cx("model_pickers_wrap")}>
-                    <ModelPickersAndTest modelOptions={modelNames} />
+                    <ModelPickersAndTest modelOptions={pickerModels} />
                 </div>
             </div>
         </section>

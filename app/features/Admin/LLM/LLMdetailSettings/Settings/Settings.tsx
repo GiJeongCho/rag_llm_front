@@ -19,9 +19,8 @@ const Settings = () => {
 
     const modelOptions = useMemo(() => [
         "모델 설정",
-        "gpt-4o-mini",
-        "gpt-4o",
-        "claude-3.5-sonnet",
+        "Qwen2.5-7B-Instruct-1M",
+        "gpt-oss-20b",
     ], []);
 
     const historyOptions = useMemo(() => [10, 20, 30, 45], []);

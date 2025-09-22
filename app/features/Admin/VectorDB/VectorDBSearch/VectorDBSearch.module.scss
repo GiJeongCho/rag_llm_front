@@ -15,6 +15,7 @@
   background-color: var(--color-white-op);
   // padding: var(--spacing-xxl);
   height: 100vh;
+  overflow: hidden;
 }
 
 .main_panel {
@@ -76,3 +77,4 @@
   cursor: pointer;
   width: 47%;
 }
+

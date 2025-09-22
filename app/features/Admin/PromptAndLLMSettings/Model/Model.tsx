@@ -14,8 +14,8 @@ const Model = ({ model, setModel }: Props) => {
             <label>모델 선택</label>
             <select value={model} onChange={(e) => setModel(e.target.value)}>
                 <option value="">선택하세요</option>
-                <option value="gpt Oss-20b">gpt Oss-20b</option>
-                <option value="gpt Oss-20b">gpt Oss-20b</option>
+                <option value="gpt-oss-20b">gpt-oss-20b</option>
+                <option value="Qwen2.5-7B-Instruct-1M">Qwen2.5-7B-Instruct-1M</option>
             </select>
         </div>
     );

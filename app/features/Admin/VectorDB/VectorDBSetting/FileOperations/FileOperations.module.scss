@@ -77,6 +77,8 @@
   padding: 0;
   display: grid;
   gap: 8px;
+  height: 80px;
+  overflow: auto;
 }
 
 .fileItem {
@@ -87,6 +89,7 @@
   border: 1px solid #e9ecef;
   border-radius: 10px;
   background: #fff;
+  height: 55px;
 }
 
 .fileInfo {

@@ -232,7 +232,6 @@ const FileOperations: React.FC<FileOperationsProps> = ({
                 </span>
               </div>
               <span className={cx("fileActions")}>
-                {/* 상태별 아이콘 표시 */}
                 {fileWithStatus.status === 'pending' && (
                   <span className={cx("statusDot", "pending")} aria-label="대기중" title="업로드 대기중" />
                 )}

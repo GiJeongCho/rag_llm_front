@@ -86,7 +86,7 @@ const ResultDisplay = ({
                             <strong>에러:</strong> {ragError}
                         </div>
                     ) : resultText ? (
-                        <div
+                        <div  className={cx("result_text")}
                             style={{
                                 whiteSpace: "pre-wrap",
                                 lineHeight: 1.6,
