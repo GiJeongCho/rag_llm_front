@@ -2,24 +2,23 @@
 @use "@styles/mixins" as *;
 
 @keyframes blink {
-    0%,
-    50% {
-        opacity: 1;
-    }
-    51%,
-    100% {
-        opacity: 0;
-    }
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
 }
 
 h1 {
-    font-size: 15px;
-    color: var(--color-muted-foreground);
-    font-weight: 500;
+  font-size: 15px;
+  color: var(--color-muted-foreground);
+  font-weight: 500;
 }
 
 .result_panel {
-
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -28,7 +27,9 @@ h1 {
     .documents {
       max-height: 300px;
       margin-bottom: 20px;
+
       background-color: var(--color-white);
+
     }
 
     .result_box {
@@ -44,6 +45,7 @@ h1 {
 
       p,
       div {
+
         flex: 1;
         overflow-y: auto;
         @include custom-scrollbar();
@@ -61,17 +63,21 @@ h1 {
       overflow-y: auto;
       background-color: var(--color-white) !important;
       @include custom-scrollbar();
+
     }
+  }
 
     .result_box {
       display: none;
     }
+
   }
-}
+
 
 .documents {
   background-color: var(--color-white);
   border-radius: 8px;
+
   box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
   padding: 10px;
   overflow: auto;
@@ -85,6 +91,7 @@ h1 {
     opacity: 0.7;
     transition: 0.3s;
     border-radius: 7px;
+
 
     &.deleting {
       opacity: 0.6;
@@ -104,6 +111,7 @@ h1 {
         opacity: 0.7;
         transition: 0.3s;
       }
+
     }
 
     &:hover {
@@ -140,6 +148,8 @@ h1 {
   }
 }
 
+
 .result_text {
   margin-top: 10px;
+
 }

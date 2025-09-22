@@ -41,7 +41,6 @@
   padding: 0.5rem 0.5rem;
   color: var(--color-muted-foreground);
   transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
-
   > img {
     @include icon-size(md);
   }

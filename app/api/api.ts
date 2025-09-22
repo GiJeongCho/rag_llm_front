@@ -109,20 +109,6 @@ export interface DeleteFilesBodyType {
   taskType?: "doc_gen" | "summary" | "qna" | null;
 }
 
-/** DownloadModelBody */
-export interface DownloadModelBodyType {
-  /**
-   * Repo
-   * HuggingFace repo id, e.g. Qwen/Qwen2.5-7B-Instruct-1M
-   */
-  repo: string;
-  /**
-   * Name
-   * Local folder name to store under STORAGE_ROOT
-   */
-  name: string;
-}
-
 /** ExecuteBody */
 export interface ExecuteBodyType {
   /** Question */
@@ -155,6 +141,16 @@ export interface ExecuteBodyType {
 
 /** FineTuneRequest */
 export interface FineTuneRequestType {
+  /**
+   * Category
+   * qa | doc_gen | summary
+   */
+  category: string;
+  /**
+   * Subcategory
+   * 세부 테스크. 현재 주로 doc_gen에서 사용
+   */
+  subcategory?: string | null;
   /** Basemodelname */
   baseModelName: string;
   /** Savemodelname */
@@ -190,7 +186,7 @@ export interface FineTuneRequestType {
   gradientAccumulationSteps?: number;
   /**
    * Quantizationbits
-   * QLORA 전용: 양자화 비트 선택 (4 또는 8)
+   * QLORA 전용: 양자화 비트 (4 또는 8)
    */
   quantizationBits?: number | null;
   /**
@@ -228,32 +224,6 @@ export interface InferBodyType {
    * @default 0.7
    */
   temperature?: number;
-}
-
-/** InsertBaseModelBody */
-export interface InsertBaseModelBodyType {
-  /**
-   * Name
-   * 베이스 모델 표시 이름 (예: gpt-oss-20b)
-   */
-  name: string;
-  /**
-   * Model Path
-   * 옵션. 상대/절대 모두 허용. 미지정 시 STORAGE_ROOT/name 가정
-   */
-  model_path?: string | null;
-  /**
-   * Provider
-   * 모델 제공자
-   * @default "huggingface"
-   */
-  provider?: string;
-  /**
-   * Category
-   * 항상 'all'로 저장(단일 레코드)
-   * @default "all"
-   */
-  category?: string;
 }
 
 /** ModelLoadBody */
@@ -380,16 +350,6 @@ export interface ThreadUpdateRequestType {
   name: string;
 }
 
-/** TopKSettingsBody */
-export interface TopKSettingsBodyType {
-  /**
-   * Topk
-   * RAG 반환 문서 수
-   * @exclusiveMin 0
-   */
-  topK: number;
-}
-
 /** UpdatePromptBody */
 export interface UpdatePromptBodyType {
   /** Title */
@@ -408,6 +368,18 @@ export interface ValidationErrorType {
   msg: string;
   /** Error Type */
   type: string;
+}
+
+/** VariableItem */
+export interface VariableItemType {
+  /** Type */
+  type: string;
+  /** Key */
+  key: string;
+  /** Value */
+  value?: string | null;
+  /** Description */
+  description: string;
 }
 
 /** VectorSettingsBody */
@@ -538,6 +510,62 @@ export interface WorkspaceUpdateResponseType {
   workspace: WorkspaceDetailResponseType;
   /** Message */
   message?: string | null;
+}
+
+/** TemplateContentResponse */
+export interface RoutersUsersDocGenTemplatesTemplateContentResponseType {
+  /** Id */
+  id: number;
+  /** Name */
+  name: string;
+  /** Content */
+  content: string;
+  /** Variables */
+  variables: VariableItemType[];
+}
+
+/** TemplateListItem */
+export interface RoutersUsersDocGenTemplatesTemplateListItemType {
+  /** Id */
+  id: number;
+  /** Name */
+  name: string;
+  /** Content */
+  content: string;
+  /** Variables */
+  variables: VariableItemType[];
+}
+
+/** TemplateListResponse */
+export interface RoutersUsersDocGenTemplatesTemplateListResponseType {
+  /** Templates */
+  templates: RoutersUsersDocGenTemplatesTemplateListItemType[];
+}
+
+/** TemplateContentResponse */
+export interface RoutersUsersSummaryTemplatesTemplateContentResponseType {
+  /** Id */
+  id: number;
+  /** Name */
+  name: string;
+  /** Content */
+  content: string;
+}
+
+/** TemplateListItem */
+export interface RoutersUsersSummaryTemplatesTemplateListItemType {
+  /** Id */
+  id: number;
+  /** Name */
+  name: string;
+  /** Content */
+  content: string;
+}
+
+/** TemplateListResponse */
+export interface RoutersUsersSummaryTemplatesTemplateListResponseType {
+  /** Templates */
+  templates: RoutersUsersSummaryTemplatesTemplateListItemType[];
 }
 
 import type {
@@ -1326,22 +1354,22 @@ export class Api<
       }),
 
     /**
-     * No description
+     * @description - 하위호환: Query category가 오더라도, 실제 처리는 body.category를 원천으로 사용. - QLORA일 때 quantizationBits(4/8) 검증은 FineTuneRequest validator에서 수행.
      *
      * @tags Admin LLM - FineTuning
      * @name LaunchFineTuningV1AdminLlmFineTuningPost
-     * @summary 파인튜닝 설정 및 실행 (카테고리 필수)
+     * @summary 파인튜닝 설정 및 실행 (Body에 category/subcategory 포함)
      * @request POST:/v1/admin/llm/fine-tuning
      */
     launchFineTuningV1AdminLlmFineTuningPost: (
-      query: {
+      data: FineTuneRequestType,
+      query?: {
         /**
          * Category
-         * qa | doc_gen | summary
+         * (하위호환) qa | doc_gen | summary. 지정 시 body.category 보다 우선하지 않음
          */
-        category: string;
+        category?: string | null;
       },
-      data: FineTuneRequestType,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
@@ -1364,13 +1392,14 @@ export class Api<
      */
     readFineTuningStatusV1AdminLlmFineTuningGet: (
       query: {
-        /**
-         * Category
-         * qa | doc_gen | summary
-         */
-        category: string;
         /** Jobid */
         jobId: string;
+        /**
+         * Category
+         * (옵션) qa | doc_gen | summary. 기본값 qa
+         * @default "qa"
+         */
+        category?: string;
       },
       params: RequestParams = {},
     ) =>
@@ -1442,6 +1471,12 @@ export class Api<
       query: {
         /** Jobid */
         jobId: string;
+        /**
+         * Category
+         * (옵션) qa | doc_gen | summary. 기본값 qa
+         * @default "qa"
+         */
+        category?: string;
       },
       params: RequestParams = {},
     ) =>
@@ -1449,48 +1484,6 @@ export class Api<
         path: `/v1/admin/llm/fine-tuning/stream`,
         method: "GET",
         query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM
-     * @name DownloadModelRouteV1AdminLlmModelDownloadPost
-     * @summary HuggingFace 저장소에서 모델 다운로드 (오프라인 환경에서는 미사용)
-     * @request POST:/v1/admin/llm/model/download
-     */
-    downloadModelRouteV1AdminLlmModelDownloadPost: (
-      data: DownloadModelBodyType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/model/download`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM
-     * @name InsertBaseModelRouteV1AdminLlmModelInsertBasePost
-     * @summary 오프라인 환경용 베이스 모델 메타 등록(qa/doc_gen/summary/qna)
-     * @request POST:/v1/admin/llm/model/insert-base
-     */
-    insertBaseModelRouteV1AdminLlmModelInsertBasePost: (
-      data: InsertBaseModelBodyType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/model/insert-base`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
         format: "json",
         ...params,
       }),
@@ -1520,27 +1513,6 @@ export class Api<
      * No description
      *
      * @tags Admin LLM
-     * @name SetSettingsV1AdminLlmSettingsPost
-     * @summary RAG에서 반환할 문서 수(topK) 설정
-     * @request POST:/v1/admin/llm/settings
-     */
-    setSettingsV1AdminLlmSettingsPost: (
-      data: TopKSettingsBodyType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/settings`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM
      * @name ModelListV1AdminLlmSettingsModelListGet
      * @summary 모델 목록과 로드/활성 상태 조회 (카테고리별 또는 base 전용)
      * @request GET:/v1/admin/llm/settings/model-list
@@ -1549,9 +1521,14 @@ export class Api<
       query: {
         /**
          * Category
-         * base | qa | doc_gen | summary | all
+         * base | qa | doc_gen | summary | all (또는 'doc_gen:report' 형식 지원)
          */
         category: string;
+        /**
+         * Subcategory
+         * 서브카테고리. 지정 시 category와 결합하여 'cat:subcat'으로 전달
+         */
+        subcategory?: string | null;
       },
       params: RequestParams = {},
     ) =>
@@ -1615,8 +1592,25 @@ export class Api<
      */
     compareModelsListV1AdminLlmCompareModelsGet: (
       query: {
-        /** Category */
+        /**
+         * Category
+         * qa | doc_gen | summary
+         */
         category: string;
+        /**
+         * Subcategory
+         * 세부 테스크 (doc_gen 확장 포함)
+         */
+        subcategory?: string | null;
+        /** Modelid */
+        modelId?: number | null;
+        /** Promptid */
+        promptId?: number | null;
+        /**
+         * Prompt
+         * 치환 완료된 프롬프트 원문(옵션)
+         */
+        prompt?: string | null;
       },
       params: RequestParams = {},
     ) =>
@@ -1676,7 +1670,7 @@ export class Api<
         category: string;
         /**
          * Subtask
-         * doc_gen 전용
+         * doc_gen 전용: report | travel_plan | meeting_minutes 등
          */
         subtask?: string | null;
       },
@@ -1974,6 +1968,86 @@ export class Api<
     listActiveSessionsV1SsoActiveSessionsGet: (params: RequestParams = {}) =>
       this.request<any, any>({
         path: `/v1/sso/active-sessions`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags summary
+     * @name ListSummaryTemplatesRouteV1SummaryTemplatesGet
+     * @summary 요약용 템플릿 전체 목록(상세 포함)
+     * @request GET:/v1/summary/templates
+     */
+    listSummaryTemplatesRouteV1SummaryTemplatesGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<RoutersUsersSummaryTemplatesTemplateListResponseType, any>({
+        path: `/v1/summary/templates`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags summary
+     * @name GetSummaryTemplateRouteV1SummaryTemplateTemplateIdGet
+     * @summary 선택 템플릿 콘텐츠 조회
+     * @request GET:/v1/summary/template/{template_id}
+     */
+    getSummaryTemplateRouteV1SummaryTemplateTemplateIdGet: (
+      templateId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        RoutersUsersSummaryTemplatesTemplateContentResponseType,
+        HTTPValidationErrorType
+      >({
+        path: `/v1/summary/template/${templateId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags doc_gen
+     * @name ListDocGenTemplatesRouteV1DocGenTemplatesGet
+     * @summary 문서생성용 템플릿 전체 목록(상세+변수 포함)
+     * @request GET:/v1/doc-gen/templates
+     */
+    listDocGenTemplatesRouteV1DocGenTemplatesGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<RoutersUsersDocGenTemplatesTemplateListResponseType, any>({
+        path: `/v1/doc-gen/templates`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags doc_gen
+     * @name GetDocGenTemplateRouteV1DocGenTemplateTemplateIdGet
+     * @summary 문서생성 템플릿 단건(상세+변수)
+     * @request GET:/v1/doc-gen/template/{template_id}
+     */
+    getDocGenTemplateRouteV1DocGenTemplateTemplateIdGet: (
+      templateId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        RoutersUsersDocGenTemplatesTemplateContentResponseType,
+        HTTPValidationErrorType
+      >({
+        path: `/v1/doc-gen/template/${templateId}`,
         method: "GET",
         format: "json",
         ...params,

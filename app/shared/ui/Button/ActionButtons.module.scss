@@ -2,13 +2,15 @@
 @use "@styles/mixins" as *;
 
 .actions {
-  display: flex;
+  @include flex-row;
   justify-content: flex-end;
   gap: 8px;
 }
 .btn_primary {
-  @include button-primary(spacious);
+  width: 9.5rem;
+  @include button-primary(compact);
 }
 .btn_ghost {
-  @include button-ghost(spacious);
+  width: 9.5rem;
+  @include button-ghost(compact);
 }

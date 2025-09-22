@@ -7,7 +7,11 @@ import type {
 import { Api } from "./api";
 
 // 환경변수에서 백엔드 URL 가져오기
+<<<<<<< HEAD
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3004"; //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
+=======
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3005"; //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
+>>>>>>> develop
 
 // Axios 인스턴스 생성
 const api = new Api({

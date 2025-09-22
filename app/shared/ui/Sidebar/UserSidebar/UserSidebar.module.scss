@@ -30,18 +30,34 @@
 
 .user_nav {
   @include sidebar.sidebar_nav;
-}
-.user_item {
-  @include sidebar.shared_sidebar_item;
-  &:hover,
-  &:active,
-  &.selected {
-    background-color: var(--color-btn-hover);
-    border-radius: var(--radius-md);
+  gap: 0;
+  .user_item {
+    @include mixin.flex-row;
+    padding: 0.5rem 0.5rem;
+    background-color: transparent;
+    color: var(--color-muted-foreground);
+    transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    border: none;
+    align-items: center;
+    gap: 0.5rem;
+    > img {
+      @include mixin.icon-size(md);
+    }
+    &.collapsed {
+      //사이드바 접힐 경우
+      gap: 0.5rem;
+      justify-content: center; // 중앙 정렬 추가
+    }
+    &:hover,
+    &:active,
+    &.selected {
+      background-color: var(--color-btn-hover);
+      border-radius: var(--radius-md);
+    }
   }
-}
-.user_label_wrap {
-  @include sidebar.sidebar_label_wrap;
+  .user_label_wrap {
+    @include sidebar.sidebar_label_wrap;
+  }
 }
 
 // 컴포넌트별 유틸리티 클래스
@@ -56,6 +72,7 @@
   border: 2px solid var(--color-primary);
   background: var(--color-white);
   font-size: 1rem;
+  height: 2.5rem;
 
   &:hover {
     @include mixin.hover-elevate(-1px);

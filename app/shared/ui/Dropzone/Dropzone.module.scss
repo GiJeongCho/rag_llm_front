@@ -14,7 +14,7 @@
   );
 
   cursor: pointer;
-  @include spacing(padding, xl);
+  @include spacing(padding, lg);
   transition: border-color 0.2s ease, background-color 0.2s ease;
 
   &:hover {
@@ -51,7 +51,7 @@
 }
 
 .icon_container {
-  @include spacing(padding-bottom, md);
+  @include spacing(padding-bottom, xs);
   .icon {
     &.upload_cloud {
       @include icon_mask(xxxl);
@@ -65,8 +65,7 @@
 .default_title {
   color: var(--color-foreground);
   font-weight: var(--font-weight-semibold);
-  font-size: 1.1rem;
-  @include spacing(padding-bottom, xs);
+  font-size: 1rem;
 }
 
 .default_sub {

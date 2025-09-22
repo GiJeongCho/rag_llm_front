@@ -68,6 +68,9 @@
 @mixin base-divider($margin: 0.5rem) {
   width: 100%;
   margin: $margin 0;
+  height: 1px;
+  background-color: var(--color-border);
+  border: none;
 }
 
 // 3. 말줄임 처리
@@ -85,7 +88,11 @@
 }
 
 // 4. 전환/애니메이션
-@mixin transition($properties: all, $duration: 0.2s, $timing: cubic-bezier(0.22, 0.61, 0.36, 1)) {
+@mixin transition(
+  $properties: all,
+  $duration: 0.2s,
+  $timing: cubic-bezier(0.22, 0.61, 0.36, 1)
+) {
   transition: $properties $duration $timing;
 }
 
@@ -249,13 +256,13 @@
 @mixin form-padding($style: balanced) {
   @if $style==balanced {
     // 세로는 작게, 가로는 넓게 (일반적인 UI 패턴)
-    padding: var(--spacing-sm) var(--spacing-lg); // 8px 16px
+    padding: var(--spacing-xs) var(--spacing-lg); // 8px 16px
   } @else if $style==compact {
     // 좀 더 컴팩트한 느낌
-    padding: var(--spacing-md) var(--spacing-lg); // 4px 12px
+    padding: var(--spacing-sm) var(--spacing-lg); // 4px 12px
   } @else if $style==spacious {
     // 좀 더 여유있는 느낌
-    padding: var(--spacing-md) var(--spacing-xxxl); // 10px 20px
+    padding: var(--spacing-sm) var(--spacing-xxxl); // 10px 20px
   }
 }
 
@@ -273,7 +280,11 @@
   align-items: center;
   @include form-padding($padding-style);
   color: var(--color-muted-foreground);
-  @include transition(color 0.2s ease, background 0.2s ease, font-weight 0.2s ease);
+  @include transition(
+    color 0.2s ease,
+    background 0.2s ease,
+    font-weight 0.2s ease
+  );
   text-decoration: none;
   cursor: pointer;
   gap: 0.5rem;
