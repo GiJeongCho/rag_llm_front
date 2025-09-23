@@ -1,0 +1,43 @@
+.container {
+    background-color: var(--color-background);
+    min-height: 100%;
+    overflow-y: scroll;
+
+    header {
+        font-size: 26px;
+        font-weight: 600;
+        padding: 20px 0 30px 10%;
+    }
+}
+
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+}
+
+.content {
+    width: 100%;
+    max-width: 80%;
+
+    h3 {
+        background-color: inherit;
+        margin-bottom: 16px;
+    }
+
+    main {
+        background-color: white;
+        border-radius: 15px;
+        padding: 50px;
+    }
+}
+
+.btn {
+    padding: 50px 40px;
+    button {
+        width: 26%;
+        padding: 14px 36px;
+        border-radius: 5px;
+    }
+}

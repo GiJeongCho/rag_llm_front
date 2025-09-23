@@ -182,9 +182,10 @@ const DocSummary = ({
                 )}
                 <div className={cx("form_actions")}>
                   <ActionButtons
-                    primaryLabel="실행하기 →"
-                    onPrimary={() => {}}
-                    showCancel={false}
+                    primaryLabel="실행하기 →" 
+                    onPrimary={() => {}} //TODO 실행 로직 추가
+                    onCancel={() => {}} //TODO 취소 로직 추가
+                    cancelLabel="초기화"
                   />
                 </div>
               </Field>
