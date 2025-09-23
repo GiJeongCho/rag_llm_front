@@ -1,3 +1,5 @@
+@use '@styles/_mixins.scss' as *;
+
 .container {
     background-color: var(--color-background);
     min-height: 100%;
@@ -23,21 +25,20 @@
 
     h3 {
         background-color: inherit;
-        margin-bottom: 16px;
+        @include spacing(margin-bottom, md);
     }
 
     main {
         background-color: white;
         border-radius: 15px;
-        padding: 50px;
+        @include spacing(padding, xxl);
     }
 }
 
 .btn {
-    padding: 50px 40px;
+    @include spacing(padding, xl);
     button {
-        width: 26%;
-        padding: 14px 36px;
-        border-radius: 5px;
+        width: 20%;
+        @include spacing(padding, md);
     }
 }

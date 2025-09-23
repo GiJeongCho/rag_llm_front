@@ -1,36 +1,36 @@
-@use "@styles/_mixins.scss" as *;
+@use '@styles/_mixins.scss' as *;
 
 .group {
-  @include spacing(gap, md);
-  @include flex-column;
+    @include spacing(gap, md);
+    @include flex-column;
 }
 
 .row {
-  display: flex;
-  justify-content: space-between;
+    display: flex;
+    justify-content: space-between;
 
-  .row-item {
-    padding-bottom: 0.3rem;
-    width: 70%;
-    &:last-child {
-      width: 30%;
+    .row-item {
+        padding-bottom: 0.3rem;
+        width: 70%;
+        &:last-child {
+            width: 30%;
+        }
+        label {
+            font-weight: 700;
+        }
+        p {
+            color: #515151;
+        }
     }
-    label {
-      font-weight: 700;
-    }
-    p {
-      color: #515151;
-    }
-  }
 }
 
-
 .custom-btn {
-  align-self: end;
-  width: 33.3%;
-  color: #E60A50;
-  background-color: #FFE9F0;
-  border: 1px solid #E60A50;
-  padding: 14px 36px;
-  border-radius: 5px;
+    align-self: end;
+    width: 30%;
+    color: #e60a50;
+    background-color: #ffe9f0;
+    border: 1px solid #e60a50;
+    @include spacing(padding, md);
+    border-radius: 5px;
+    font-size: 0.8rem;
 }

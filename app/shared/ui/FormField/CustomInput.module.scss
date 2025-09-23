@@ -1,25 +1,26 @@
-@use "@styles/_mixins.scss" as *;
+@use '@styles/_mixins.scss' as *;
 
 .field {
-  display: flex;
-  flex-direction: column;
-  &:not(:last-child) {
-    padding-bottom: 20px;
-  }
+    display: flex;
+    flex-direction: column;
+    &:not(:last-child) {
+        padding-bottom: 20px;
+    }
 }
 
 .group_title {
-  font-weight: 700;
-  padding-bottom: 0.3rem;
+    font-weight: 700;
+    padding-bottom: 0.3rem;
 }
 
 .input {
-  width: 100%;
-  @include input-field(primary, compact);
-  @include card(sm);
+    width: 100%;
+    @include input-field(primary, compact);
+    @include card(sm);
 }
 
 .description {
-  color: #515151;
-  padding-bottom: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--color-gray-700);
+    padding-bottom: 0.3rem;
 }
