@@ -1,0 +1,55 @@
+@use '@styles/mixins.scss' as *;
+
+.file_list {
+    @include flex-column; /* 또는 프로젝트에서 쓰는 표기면 flex_column */
+    @include spacing(gap, xs);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.file_row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    @include spacing-xy(padding, xxs, sm);
+}
+
+.file_name {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.75rem;
+    @include spacing-xy(padding, xs, sm);
+}
+
+.file_status {
+    @include icon_size(sm);
+    display: inline-block;
+    border-radius: 9999px;
+    vertical-align: middle;
+
+    &.dot_success {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='6' fill='%236B0EED'/%3E%3Cpath d='M3 6.13331L4.90911 8L9 4' stroke='white' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+}
+
+.file_remove {
+    @include spacing-xy(padding, xs, sm);
+
+    border: none;
+    background: transparent;
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+    font-size: 14px;
+
+    &:hover {
+        color: var(--color-foreground);
+    }
+}

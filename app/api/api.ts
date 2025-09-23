@@ -75,6 +75,8 @@ export interface CreatePromptBodyType {
   title: string;
   /** Prompt */
   prompt: string;
+  /** Userprompt */
+  userPrompt?: string | null;
   /**
    * Variables
    * @default []
@@ -107,6 +109,20 @@ export interface DeleteFilesBodyType {
    * 지정 시 해당 작업유형 데이터만 삭제. 미지정 시 전체 작업유형에서 삭제
    */
   taskType?: "doc_gen" | "summary" | "qna" | null;
+}
+
+/** DocGenRequest */
+export interface DocGenRequestType {
+  /** Systemprompt */
+  systemPrompt?: string | null;
+  /** Userprompt */
+  userPrompt?: string | null;
+  /** Templateid */
+  templateId: number;
+  /** Variables */
+  variables?: Record<string, string>;
+  /** Attachments */
+  attachments?: AttachmentType[];
 }
 
 /** ExecuteBody */
@@ -330,6 +346,24 @@ export interface StreamChatRequestType {
    * @default false
    */
   reset?: boolean | null;
+  /** Templateid */
+  templateId?: number | null;
+  /** Templatevariables */
+  templateVariables?: Record<string, string>;
+  /** Templatetext */
+  templateText?: string | null;
+  /** Systemprompt */
+  systemPrompt?: string | null;
+}
+
+/** SummaryRequest */
+export interface SummaryRequestType {
+  /** Systemprompt */
+  systemPrompt?: string | null;
+  /** Userprompt */
+  userPrompt: string;
+  /** Attachments */
+  attachments?: AttachmentType[];
 }
 
 /** TempCleanupBody */
@@ -356,6 +390,8 @@ export interface UpdatePromptBodyType {
   title?: string | null;
   /** Prompt */
   prompt?: string | null;
+  /** Userprompt */
+  userPrompt?: string | null;
   /** Variables */
   variables?: PromptVariableType[] | null;
 }
@@ -520,6 +556,8 @@ export interface RoutersUsersDocGenTemplatesTemplateContentResponseType {
   name: string;
   /** Content */
   content: string;
+  /** Sub Content */
+  sub_content?: string | null;
   /** Variables */
   variables: VariableItemType[];
 }
@@ -532,6 +570,8 @@ export interface RoutersUsersDocGenTemplatesTemplateListItemType {
   name: string;
   /** Content */
   content: string;
+  /** Sub Content */
+  sub_content?: string | null;
   /** Variables */
   variables: VariableItemType[];
 }
@@ -996,6 +1036,94 @@ export class Api<
     /**
      * No description
      *
+     * @tags workspace_chat
+     * @name SummaryEndpointV1WorkspaceSlugSummaryPost
+     * @summary 문서 요약 실행
+     * @request POST:/v1/workspace/{slug}/summary
+     */
+    summaryEndpointV1WorkspaceSlugSummaryPost: (
+      slug: string,
+      data: SummaryRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/summary`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags workspace_chat
+     * @name DocGenEndpointV1WorkspaceSlugDocGenPost
+     * @summary 문서 생성 실행
+     * @request POST:/v1/workspace/{slug}/doc-gen
+     */
+    docGenEndpointV1WorkspaceSlugDocGenPost: (
+      slug: string,
+      data: DocGenRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/doc-gen`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags workspace_chat
+     * @name SummaryStreamEndpointV1WorkspaceSlugSummaryStreamPost
+     * @summary 문서 요약 실행 (스트리밍)
+     * @request POST:/v1/workspace/{slug}/summary/stream
+     */
+    summaryStreamEndpointV1WorkspaceSlugSummaryStreamPost: (
+      slug: string,
+      data: SummaryRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/summary/stream`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags workspace_chat
+     * @name DocGenStreamEndpointV1WorkspaceSlugDocGenStreamPost
+     * @summary 문서 생성 실행 (스트리밍)
+     * @request POST:/v1/workspace/{slug}/doc-gen/stream
+     */
+    docGenStreamEndpointV1WorkspaceSlugDocGenStreamPost: (
+      slug: string,
+      data: DocGenRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/doc-gen/stream`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags Workspace Thread
      * @name GetWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet
      * @summary 워크스페이스에서 쓰레드채팅 히스토리 조회
@@ -1354,28 +1482,20 @@ export class Api<
       }),
 
     /**
-     * @description - 하위호환: Query category가 오더라도, 실제 처리는 body.category를 원천으로 사용. - QLORA일 때 quantizationBits(4/8) 검증은 FineTuneRequest validator에서 수행.
+     * @description body.category만 사용 (하위호환 없음)
      *
      * @tags Admin LLM - FineTuning
      * @name LaunchFineTuningV1AdminLlmFineTuningPost
-     * @summary 파인튜닝 설정 및 실행 (Body에 category/subcategory 포함)
+     * @summary 파인튜닝 설정 및 실행
      * @request POST:/v1/admin/llm/fine-tuning
      */
     launchFineTuningV1AdminLlmFineTuningPost: (
       data: FineTuneRequestType,
-      query?: {
-        /**
-         * Category
-         * (하위호환) qa | doc_gen | summary. 지정 시 body.category 보다 우선하지 않음
-         */
-        category?: string | null;
-      },
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/admin/llm/fine-tuning`,
         method: "POST",
-        query: query,
         body: data,
         type: ContentType.Json,
         format: "json",
@@ -1386,97 +1506,14 @@ export class Api<
      * No description
      *
      * @tags Admin LLM - FineTuning
-     * @name ReadFineTuningStatusV1AdminLlmFineTuningGet
-     * @summary 지정된 작업 ID의 파인튜닝 진행 상태와 결과를 조회
-     * @request GET:/v1/admin/llm/fine-tuning
-     */
-    readFineTuningStatusV1AdminLlmFineTuningGet: (
-      query: {
-        /** Jobid */
-        jobId: string;
-        /**
-         * Category
-         * (옵션) qa | doc_gen | summary. 기본값 qa
-         * @default "qa"
-         */
-        category?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/fine-tuning`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM - FineTuning
-     * @name GetTrainDirsV1AdminLlmFineTuningTrainDirsGet
-     * @summary 학습 데이터(root: storage/train_data) 하위 폴더 목록 조회
-     * @request GET:/v1/admin/llm/fine-tuning/train-dirs
-     */
-    getTrainDirsV1AdminLlmFineTuningTrainDirsGet: (
-      params: RequestParams = {},
-    ) =>
-      this.request<any, any>({
-        path: `/v1/admin/llm/fine-tuning/train-dirs`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM - FineTuning
-     * @name ReadFineTuningLogsV1AdminLlmFineTuningLogsGet
-     * @summary 파인튜닝 로그 tail 조회
-     * @request GET:/v1/admin/llm/fine-tuning/logs
-     */
-    readFineTuningLogsV1AdminLlmFineTuningLogsGet: (
-      query: {
-        /** Jobid */
-        jobId: string;
-        /**
-         * Tail
-         * @min 1
-         * @max 2000
-         * @default 200
-         */
-        tail?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/fine-tuning/logs`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM - FineTuning
      * @name StreamFineTuningV1AdminLlmFineTuningStreamGet
-     * @summary 파인튜닝 진행 상황을 SSE로 실시간 구독
+     * @summary 파인튜닝 진행 상황 SSE
      * @request GET:/v1/admin/llm/fine-tuning/stream
      */
     streamFineTuningV1AdminLlmFineTuningStreamGet: (
       query: {
         /** Jobid */
         jobId: string;
-        /**
-         * Category
-         * (옵션) qa | doc_gen | summary. 기본값 qa
-         * @default "qa"
-         */
-        category?: string;
       },
       params: RequestParams = {},
     ) =>
