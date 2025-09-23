@@ -48,10 +48,10 @@
   @include spacing(gap, md);
   @include flex-column;
 }
-.group_title {
-  font-weight: 700;
-  padding-bottom: 0.3rem;
-}
+//.group_title {
+//  font-weight: 700;
+//  padding-bottom: 0.3rem;
+//}
 
 .pill_nav {
   display: flex;
@@ -98,12 +98,12 @@
 .row.cols3 {
   grid-template-columns: repeat(3, 1fr);
 }
-.field {
-  display: flex;
-  flex-direction: column;
-}
-
-.input,
+//.field {
+//  display: flex;
+//  flex-direction: column;
+//}
+//
+//.input,
 .textarea {
   width: 100%;
   @include input-field(primary, compact);

@@ -1,28 +1,17 @@
 //Summary, DocGen 공통 마크업
-import { useState, type ReactNode } from "react";
-import styles from "./DocSummary.module.scss";
+import { Field, Fieldset, Label, Textarea } from "@headlessui/react";
 import classNames from "classnames/bind";
-import Dropzone from "~/shared/ui/Dropzone/Dropzone";
-import ActionButtons from "~/shared/ui/Button/ActionButtons";
-import {
-  Textarea,
-  Input,
-  Label,
-  Field,
-  Combobox,
-  ComboboxInput,
-  ComboboxOption,
-  ComboboxOptions,
-  ComboboxButton,
-  Fieldset,
-} from "@headlessui/react";
-import { CheckIcon, ChevronDownIcon } from "@heroicons/react/20/solid";
-import { UploadList } from "~/shared/ui/UploadList/UploadList";
+import { useState, type ReactNode } from "react";
 import { useUploadProcessor } from "~/shared/hooks/useUploadProcessor";
+import ActionButtons from "~/shared/ui/Button/ActionButtons";
+import Dropzone from "~/shared/ui/Dropzone/Dropzone";
+import CustomInput from "~/shared/ui/FormField/CustomInput";
 import { useDuplicateUploadResolver } from "~/shared/ui/Sidebar/UserSidebar/SidebarQAList/QADocUploadModal/hooks/useDuplicateUploadResolver";
 import { useServerDocuments } from "~/shared/ui/Sidebar/UserSidebar/SidebarQAList/QADocUploadModal/hooks/useServerDocuments";
 import { ServerDocumentsList } from "~/shared/ui/Sidebar/UserSidebar/SidebarQAList/QADocUploadModal/ServerDocumentsList/ServerDocumentsList";
+import { UploadList } from "~/shared/ui/UploadList/UploadList";
 import SelectModel from "../../../shared/ui/SelectModel/SelectModel";
+import styles from "./DocSummary.module.scss";
 
 const cx = classNames.bind(styles);
 
@@ -134,30 +123,27 @@ const DocSummary = ({
                 />
               </Field>
 
-              <Fieldset className={cx("group")}>
-                <div className={cx("row", "cols3")}>
-                  <Field className={cx("field")}>
-                    <Label className={cx("group_title")}>회의 일시</Label>
-                    <Input className={cx("input")} type="date" />
-                  </Field>
-                  <Field className={cx("field")}>
-                    <Label className={cx("group_title")}>작성자</Label>
-                    <Input
-                      className={cx("input")}
-                      type="text"
-                      placeholder="홍길동"
+              {category === "doc_gen" && (
+                <Fieldset className={cx("group")}>
+                  <div className={cx("row", "cols3")}>
+                    <CustomInput
+                      name="회의일시(영어로바꾸셈)"
+                      label={"회의 일시"}
+                      type="date"
                     />
-                  </Field>
-                  <Field className={cx("field")}>
-                    <Label className={cx("group_title")}>참여자</Label>
-                    <Input
-                      className={cx("input")}
-                      type="text"
+                    <CustomInput
+                      name="작성자(영어로바꾸셈)"
+                      label={"작성자"}
+                      placeholder={"홍길동"}
+                    />
+                    <CustomInput
+                      name="참여자(영어로바꾸셈)"
+                      label="참여자"
                       placeholder="이름1, 이름2"
                     />
-                  </Field>
-                </div>
-              </Fieldset>
+                  </div>
+                </Fieldset>
+              )}
 
               <Field className={cx("group")}>
                 <Label className={cx("group_title")}>
