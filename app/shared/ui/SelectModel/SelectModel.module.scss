@@ -1,97 +1,95 @@
-@import "@styles/mixins.scss";
+@import '@styles/mixins.scss';
 
 /* ===== Combobox (scss 기반) ===== */
 .select {
-  position: relative;
-  width: 10rem;
-  min-width: 10rem;
+    position: relative;
+    width: 10rem;
+    min-width: 10rem;
 }
 
 .root {
-  position: relative;
+    position: relative;
 }
 
 .control {
-  display: flex;
-  align-items: center;
-  padding-left: 0.2rem;
-  gap: var(--spacing-sm);
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--color-foreground);
+    display: flex;
+    align-items: center;
+    padding-left: 0.2rem;
+    gap: var(--spacing-sm);
+    border: none;
+    border-bottom: 1px solid var(--color-foreground);
 }
 
 .input {
-  min-width: 0; /* flex 아이템 축소 허용 */
-  overflow: hidden; /* 길면 숨김 */
-  text-overflow: ellipsis;
-  background: transparent;
-  border: none;
-  outline: none;
-  padding: 0;
-  color: var(--color-foreground);
-  font-weight: var(--font-weight-semibold);
+    min-width: 0; /* flex 아이템 축소 허용 */
+    overflow: hidden; /* 길면 숨김 */
+    text-overflow: ellipsis;
+    border: none;
+    outline: none;
+    padding: 0;
+    font-size: 0.75rem;
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
 }
 
 .button {
-  display: flex;
-  align-items: center;
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
+    display: flex;
+    align-items: center;
+    border: none;
+    padding: 0;
+    cursor: pointer;
 }
 
 /* heroicons size/color */
 .chevron {
-  width: var(--icon-lg);
-  height: var(--icon-lg);
-  color: var(--color-muted-foreground);
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+    color: var(--color-muted-foreground);
+    background: transparent;
 }
 
 .options {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  max-height: 220px;
-  overflow: auto;
-  z-index: 10;
-  @include custom-scrollbar();
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    max-height: 220px;
+    overflow: auto;
+    z-index: 10;
+    // @include custom-scrollbar();
 }
 
 .option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-
-  color: var(--color-foreground);
-  padding: var(--spacing-sm) var(--spacing-md);
-  gap: var(--spacing-sm);
-  &[data-headlessui-state~="active"] {
-    background: var(--color-btn-hover);
-  }
-
-  &[data-headlessui-state~="selected"] {
-    font-weight: var(--font-weight-semibold);
-  }
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    color: var(--color-foreground);
+    padding: var(--spacing-sm) var(--spacing-md);
+    gap: var(--spacing-sm);
+    &[data-headlessui-state~='active'] {
+        background: var(--color-btn-hover);
+    }
+    &[data-headlessui-state~='selected'] {
+        font-weight: var(--font-weight-semibold);
+    }
 }
 
 .check {
-  width: var(--icon-md);
-  height: var(--icon-md);
-  visibility: hidden;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    visibility: hidden;
 }
 
-.option[data-headlessui-state~="selected"] .check {
-  visibility: visible;
+.option[data-headlessui-state~='selected'] .check {
+    visibility: visible;
 }
 
 .option_label {
-  flex: 1;
+    flex: 1;
+    font-size: 0.75rem;
 }
