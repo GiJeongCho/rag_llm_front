@@ -1,0 +1,25 @@
+@use '@styles/_mixins.scss' as *;
+
+.field {
+    display: flex;
+    flex-direction: column;
+    &:not(:last-child) {
+        padding-bottom: 20px;
+    }
+}
+
+.group_title {
+    font-weight: 700;
+    padding-bottom: 0.3rem;
+}
+.textarea {
+    width: 100%;
+    @include input-field(primary, compact);
+    @include card(sm);
+    font-family: var(--font-family-sans);
+}
+.textarea {
+    resize: vertical;
+    height: 7rem;
+    min-height: 5rem;
+}

@@ -2,25 +2,85 @@
 
 .field {
     display: flex;
-    flex-direction: column;
-    &:not(:last-child) {
-        padding-bottom: 20px;
+    align-items: start;
+    justify-content: start;
+    @include spacing(padding-bottom, sm);
+}
+
+// Row 레이아웃 (기본)
+.field.row {
+    @include flex-between-start;
+
+    .group_title {
+        font-weight: 700;
+        padding-bottom: 0.3rem;
+        min-width: 30%; // 라벨 최소 너비 보장
+    }
+
+    .input {
+        width: 70%;
     }
 }
 
-.group_title {
-    font-weight: 700;
-    padding-bottom: 0.3rem;
+// Column 레이아웃
+.field.column {
+    flex-direction: column;
+    @include spacing(gap, xs);
+
+    .group_title {
+        font-weight: 700;
+        margin-bottom: 0;
+    }
+
+    .input {
+        width: 100%;
+    }
 }
 
 .input {
-    width: 100%;
+    display: flex;
+    justify-content: start;
     @include input-field(primary, compact);
     @include card(sm);
+    font-family: var(--font-family-sans);
 }
 
-.description {
+.input_key {
     font-size: 0.8rem;
     color: var(--color-gray-700);
-    padding-bottom: 0.3rem;
+    font-family: var(--font-family-sans);
+}
+
+// 3열 그리드에서는 column 레이아웃이 더 적합
+.row.cols3 .field {
+    &.row {
+        // 3열에서는 자동으로 column 스타일 적용
+        flex-direction: column;
+        @include spacing(gap, xs);
+
+        .group_title {
+            margin-bottom: 0;
+        }
+
+        .input {
+            width: 100%;
+        }
+    }
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+    .field.row {
+        flex-direction: column;
+        @include spacing(gap, xs);
+
+        .group_title {
+            min-width: auto;
+            margin-bottom: 0;
+        }
+
+        .input {
+            width: 100%;
+        }
+    }
 }
