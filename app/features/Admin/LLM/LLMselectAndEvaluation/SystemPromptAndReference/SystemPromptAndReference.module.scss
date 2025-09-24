@@ -74,9 +74,20 @@
     border-color: var(--color-primary);
   }
 }
-.upload_wrap {
+.sysprompt_wrap{
+margin-top: 15px
+}
+.upload_wrap,
+.sysprompt_wrap {
   @include spacing(padding, lg);
   @include spacing(padding-top, 0);
+}
+
+.sysprompt {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm);
+  margin: 10px 0;
 }
 .upload_header {
   display: flex;
@@ -149,4 +160,7 @@
   font-size: 13px;
 }
 
-.model_pickers_wrap { @include spacing(padding, lg); @include spacing(padding-top, md); }
+.model_pickers_wrap {
+  @include spacing(padding, lg);
+  @include spacing(padding-top, md);
+}

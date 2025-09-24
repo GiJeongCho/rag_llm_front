@@ -17,8 +17,9 @@ const LLMselectAndEvaluation = () => {
     const [selectedValues, setSelectedValues] = useState({
         task: "문서생성",
         subTask: "출장계획서",
-        model: ""
+        model: modelNames[0] ?? ""
     });
+    const [systemPrompt, setSystemPrompt] = useState<string>("basic");
 
     const handleApplySettings = (values: { task: string; subTask: string; model: string }) => {
         setSelectedValues(values);
@@ -54,8 +55,9 @@ const LLMselectAndEvaluation = () => {
             <ServiceModelSettings
                 models={modelNames}
                 onApply={handleApplySettings}
+                onSystemPromptChange={setSystemPrompt}
             />
-            <SystemPromptAndReference />
+            <SystemPromptAndReference serviceModel={selectedValues.model || (modelNames[0] ?? "")} systemPrompt={systemPrompt} />
             <PerformanceCards onSetDefaultModel={handleSetDefaultModel} />
 
             <Modal

@@ -37,8 +37,9 @@ const TaskSection = ({ onChange }: Props) => {
             <div className={cx("field")}>
                 <label className={cx("label")}>세부 테스크</label>
                 <select className={cx("select")} value={subTask} onChange={(e) => handleSubTask(e.target.value)}>
+                    <option value="">(선택안함)</option>
                     <option value="travel_plan">출장계획서</option>
-                    <option value="report ">보고서</option>
+                    <option value="report">보고서</option>
                     <option value="meeting_minutes">회의록</option>
                 </select>
             </div>

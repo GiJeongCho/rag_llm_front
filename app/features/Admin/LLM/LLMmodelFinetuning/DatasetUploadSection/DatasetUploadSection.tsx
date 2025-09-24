@@ -2,11 +2,13 @@ import classNames from "classnames/bind";
 import styles from "./DatasetUploadSection.module.scss";
 import Dropzone from "~/shared/ui/Dropzone/Dropzone";
 import { useMemo, useState } from "react";
+import { useTrainDirsQuery } from "../../hooks/useTrainDirsQuery";
 
 const cx = classNames.bind(styles);
 
 type Props = {
     onFiles?: (files: File[]) => void;
+    onSelectTrainFile?: (file: File | null) => void;
 };
 
 type ListedItem = {
@@ -16,8 +18,9 @@ type ListedItem = {
     valid: boolean;
 };
 
-const DatasetUploadSection = ({ onFiles }: Props) => {
+const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
     const [items, setItems] = useState<ListedItem[]>([]);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
     const validate = (file: File): boolean => {
         const name = file.name.toLowerCase();
@@ -70,7 +73,16 @@ const DatasetUploadSection = ({ onFiles }: Props) => {
             <h2 id="dataset-upload-title" className={cx("title")}>Dataset 업로드</h2>
             <p className={cx("desc")}>파인튜닝 시 더 많은 데이터를 사용할수록 일반화 성능이 높아집니다. 가능하다면 전체 데이터를 활용하세요.</p>
             <div className={cx("dz_container")}>
-                <Dropzone onFiles={handleFiles} multiple={true} activeClassName={cx("drag_active")} />
+                <Dropzone
+                    onFiles={(files) => {
+                        handleFiles(files);
+                        const first = files && files[0] ? files[0] : null;
+                        setSelectedFile(first);
+                        if (onSelectTrainFile) onSelectTrainFile(first);
+                    }}
+                    multiple={false}
+                    activeClassName={cx("drag_active")}
+                />
             </div>
 
             {hasItems && (
@@ -86,6 +98,8 @@ const DatasetUploadSection = ({ onFiles }: Props) => {
                     </ul>
                 </div>
             )}
+
+            {/* 서버 경로/파일명 입력 UI 제거 */}
         </section>
     );
 };

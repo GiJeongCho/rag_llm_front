@@ -12,16 +12,15 @@ type Props = {
 
 const SystemPromptSettings = ({ value, onShowList, readOnly }: Props) => {
     const handleChangePrompt = () => {
-        // TODO: 프롬프트 상세 조회/변경 모달 연동
+
     };
     const handleAddPrompt = () => {
-        // TODO: 프롬프트 추가 모달 연동
+
     };
     const handleDeletePrompt = () => {
-        // TODO: 프롬프트 삭제 확인 연동
+
     };
 
-    // 문서요약/QA 등에서 부모가 값을 관리하지 않더라도 사용자가 입력 가능하도록 로컬 상태 사용
     const [text, setText] = useState<string>(value || "");
     useEffect(() => {
         setText(value || "");
@@ -32,10 +31,10 @@ const SystemPromptSettings = ({ value, onShowList, readOnly }: Props) => {
             <div className={cx("header")}>
                 <div className={cx("title")}>시스템 프롬프트 설정</div>
                 <div className={cx("actions")}>
-                    <button type="button" className={cx("button")} onClick={handleAddPrompt}>
+                    {/* <button type="button" className={cx("button")} onClick={handleAddPrompt}>
                         <span className={cx("icon", "iconAdd")} />
                         <span>프롬프트 추가</span>
-                    </button>
+                    </button> */}
                     <button type="button" className={cx("button")} onClick={onShowList}>
                         <span className={cx("icon", "iconChange")} />
                         <span>프롬프트 목록</span>

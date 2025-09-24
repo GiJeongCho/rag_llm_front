@@ -4,7 +4,7 @@ import { useMemo } from "react";
 
 const cx = classNames.bind(styles);
 
-type LabelItem = { name: string; value: string; multiline?: boolean };
+type LabelItem = { name: string; value: string; multiline?: boolean; description?: string };
 
 type Props = {
     items: LabelItem[];
@@ -100,9 +100,10 @@ const Labels = ({ items, onChange }: Props) => {
             <div className={cx("tableHeader")}>
                 <div>레이블</div>
                 <div>예제 입력</div>
-                {/* <div className={cx("headerDelete")}>
+                <div>설명</div>
+                <div className={cx("headerDelete")}>
                     <span>삭제</span>
-                </div> */}
+                </div>
             </div>
             <div className={cx("rows")}>
                 {items.map((label) => (
@@ -111,9 +112,18 @@ const Labels = ({ items, onChange }: Props) => {
                         <div className={cx("cellValue")}>
                             {renderEditor(label)}
                         </div>
-                        {/* <button type="button" className={cx("cellDelete")} aria-label="삭제">
+                        <div className={cx("cellDesc")}>
+                            <input
+                                type="text"
+                                value={label.description ?? ""}
+                                placeholder="설명을 입력하세요"
+                                onChange={(e) => onChange(`${label.name}__desc`, e.target.value)}
+                                className={cx("descInput")}
+                            />
+                        </div>
+                        <button type="button" className={cx("cellDelete")} aria-label="삭제">
                             <span className={cx("deleteIcon")} />
-                        </button> */}
+                        </button>
                     </div>
                 ))}
             </div>
