@@ -1,7 +1,7 @@
 //Summary, DocGen 공통 마크업
 import classNames from 'classnames/bind';
 import { useState, type ReactNode } from 'react';
-import type { RoutersUsersDocGenTemplatesTemplateListItemType } from '~/api/api';
+import type { RoutersCommonsDocGenTemplatesTemplateListItemType } from '~/api/api';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import CustomInput from '~/shared/ui/FormField/CustomInput';
 import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
@@ -20,7 +20,7 @@ type DocGenProps = {
     workspaceSlug?: string;
     onSubmit?: () => void;
     onCancel?: () => void;
-    templates?: RoutersUsersDocGenTemplatesTemplateListItemType[];
+    templates?: RoutersCommonsDocGenTemplatesTemplateListItemType[];
 };
 
 type ModelOption = { id: number; name: string };
@@ -61,8 +61,8 @@ const DocGen = ({
 
         // 선택된 템플릿의 content와 sub_content를 프롬프트에 설정
         if (template) {
-            setSystemPrompt(template.content || '');
-            setSubPrompt(template.sub_content || '');
+            setSystemPrompt(template.system_prompt || '');
+            setSubPrompt(template.user_prompt || '');
 
             // variables 초기화
             if (template.variables) {
@@ -112,7 +112,7 @@ const DocGen = ({
                         {selectedTemplate && (
                             <>
                                 <CustomTextArea value={systemPrompt} onChange={setSystemPrompt} label="시스템 프롬프트" />
-                                {selectedTemplate.sub_content && (
+                                {selectedTemplate.user_prompt && (
                                     <CustomTextArea value={subPrompt} onChange={setSubPrompt} label="상세 지침" />
                                 )}
                                 {selectedTemplate?.variables && (
@@ -133,12 +133,7 @@ const DocGen = ({
                                 )}
                             </>
                         )}
-                        <CustomTextArea
-                            value={content}
-                            onChange={setContent}
-                            label="요청사항 입력"
-                            placeholder="건물 신축 A사업 설계 변경 및 건축 디자인 벤치마킹을 위한 회의록"
-                        />
+                        <CustomTextArea value={content} onChange={setContent} label="요청사항 입력" placeholder="요청사항을 입력하세요" />
                         <FileUploadSection.Component workspaceSlug={workspaceSlug} />
                         <ActionButtons
                             primaryLabel="실행하기 →"

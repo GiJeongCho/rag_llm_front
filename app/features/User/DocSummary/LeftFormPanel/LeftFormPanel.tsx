@@ -1,6 +1,6 @@
 import { Field, Fieldset, Label } from '@headlessui/react';
 import classNames from 'classnames/bind';
-import type { RoutersUsersDocGenTemplatesTemplateListItemType } from '~/api/api';
+import type { RoutersCommonsDocGenTemplatesTemplateListItemType } from '~/api/api';
 import { useDuplicateUploadResolver } from '~/shared/hooks/useDuplicateUploadResolver';
 import { useServerDocuments } from '~/shared/hooks/useServerDocuments';
 import { useUploadProcessor } from '~/shared/hooks/useUploadProcessor';
@@ -15,8 +15,19 @@ const cx = classNames.bind(styles);
 type TaskSelectorProps = {
     selectedTask?: string;
     onTaskChange?: (task: string) => void;
-    templates?: RoutersUsersDocGenTemplatesTemplateListItemType[];
+    templates?: RoutersCommonsDocGenTemplatesTemplateListItemType[];
     className?: string;
+};
+
+// 템플릿 이름을 한글로 변환하는 매핑 함수
+const getKoreanTaskName = (englishName: string): string => {
+    const taskNameMap: Record<string, string> = {
+        report: '보고서',
+        meeting: '회의록',
+        business_trip: '출장 보고서',
+    };
+
+    return taskNameMap[englishName] || englishName;
 };
 
 // TaskSelector 수정
@@ -34,7 +45,7 @@ class TaskSelector {
                                 type="button"
                                 className={cx('pill_btn', { active: selectedTask === task })}
                                 onClick={() => onTaskChange?.(task)}>
-                                {task}
+                                {getKoreanTaskName(task)}
                             </button>
                         </li>
                     ))}

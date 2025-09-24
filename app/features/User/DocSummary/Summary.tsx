@@ -1,7 +1,7 @@
 //Summary, DocGen 공통 마크업
 import classNames from 'classnames/bind';
 import { useState, type ReactNode } from 'react';
-import type { RoutersUsersSummaryTemplatesTemplateListItemType } from '~/api/api';
+import type { RoutersCommonsSummaryTemplatesTemplateListItemType } from '~/api/api';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import CustomInput from '~/shared/ui/FormField/CustomInput';
 import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
@@ -22,7 +22,7 @@ type DocSummaryProps = {
     category?: 'summary';
     onSubmit?: () => void;
     onCancel?: () => void;
-    templates?: RoutersUsersSummaryTemplatesTemplateListItemType[];
+    templates?: RoutersCommonsSummaryTemplatesTemplateListItemType[];
 };
 
 type ModelOption = { id: number; name: string };
@@ -37,7 +37,7 @@ const DocSummary = ({ leftHeader, rightHeader, className, workspaceSlug, categor
     const [selectedModel, setSelectedModel] = useState<ModelOption>(models[0]);
     const wrapClass = cx('wrap', className);
 
-    const systemPrompt = templates?.[0].content;
+    const systemPrompt = templates?.[0].system_prompt;
     const promptLabel = templates?.[0].name;
 
     return (
