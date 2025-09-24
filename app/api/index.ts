@@ -14,12 +14,18 @@ const api = new Api({
 api.instance.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
         // 요청 전 처리 로직 (나중에 토큰 추가 등)
-        console.log('Request sent:', {
-            method: config.method?.toUpperCase(),
-            url: config.url,
-            baseURL: config.baseURL,
-            fullURL: `${config.baseURL}${config.url}`,
-        });
+        try {
+            const isFineTuningStatusGet =
+                (config.method || '').toLowerCase() === 'get' && (config.url || '').includes('/v1/admin/llm/fine-tuning');
+            if (!isFineTuningStatusGet) {
+                console.log('Request sent:', {
+                    method: config.method?.toUpperCase(),
+                    url: config.url,
+                    baseURL: config.baseURL,
+                    fullURL: `${config.baseURL}${config.url}`,
+                });
+            }
+        } catch {}
         return config;
     },
     error => {
@@ -33,12 +39,19 @@ api.instance.interceptors.request.use(
 api.instance.interceptors.response.use(
     (response: AxiosResponse) => {
         // 응답 성공 처리
-        console.log('Response received:', {
-            status: response.status,
-            statusText: response.statusText,
-            url: response.config.url,
-            data: response.data,
-        });
+        try {
+            const method = (response.config.method || '').toLowerCase();
+            const url = response.config.url || '';
+            const isFineTuningStatusGet = method === 'get' && url.includes('/v1/admin/llm/fine-tuning');
+            if (!isFineTuningStatusGet) {
+                console.log('Response received:', {
+                    status: response.status,
+                    statusText: response.statusText,
+                    url: response.config.url,
+                    data: response.data,
+                });
+            }
+        } catch {}
         return response;
     },
     error => {
@@ -57,4 +70,4 @@ api.instance.interceptors.response.use(
 
 export default api;
 // 타입 재노출: 훅 등에서 "~/api" 경로로 타입을 가져올 수 있게 함
-export type { ModelLoadBodyType } from './api';
+export type { FineTuneRequestType, ModelLoadBodyType } from './api';

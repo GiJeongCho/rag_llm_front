@@ -1,16 +1,34 @@
 import classNames from "classnames/bind";
 import styles from "./FinetuningParamsSection.module.scss";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const cx = classNames.bind(styles);
 
-const FinetuningParamsSection = () => {
+type Props = {
+    onChange?: (v: {
+        batchSize: number;
+        epochs: number;
+        learningRate: number;
+        tuningType: string;
+        quantizationBits?: number | null;
+        overfittingPrevention: boolean;
+    }) => void;
+};
+
+const FinetuningParamsSection = ({ onChange }: Props) => {
     const [batchSize, setBatchSize] = useState(4);
     const [epochs, setEpochs] = useState(3);
     const [learningRate, setLearningRate] = useState(0.0002);
     const [tuningType, setTuningType] = useState("QLORA");
-    const [nbits, setNbits] = useState("8 bit");
+    const [nbits, setNbits] = useState("8");
     const [overfitGuard, setOverfitGuard] = useState(true);
+
+    useEffect(() => {
+        const quantizationBits = tuningType === "QLORA" ? Number(nbits) : null;
+        if (onChange) {
+            onChange({ batchSize, epochs, learningRate, tuningType, quantizationBits, overfittingPrevention: overfitGuard });
+        }
+    }, [batchSize, epochs, learningRate, tuningType, nbits, overfitGuard]);
 
     return (
         <section className={cx("section")} aria-labelledby="finetune-params-title">
@@ -48,7 +66,6 @@ const FinetuningParamsSection = () => {
                     <option>QLORA</option>
                     <option>LORA</option>
                     <option>FULL</option>
-                    <option>finetuning</option>
                 </select>
             </div>
             <div className={cx("field")}>
@@ -57,8 +74,8 @@ const FinetuningParamsSection = () => {
                     <p>vram 사용 절감에 bit를 선택하세요.</p>
                 </div>
                 <select className={cx("select")} value={nbits} onChange={(e) => setNbits(e.target.value)}>
-                    <option>8 bit</option>
-                    <option>4 bit</option>
+                    <option>8</option>
+                    <option>4</option>
                 </select>
             </div>
             <div className={cx("field")}>

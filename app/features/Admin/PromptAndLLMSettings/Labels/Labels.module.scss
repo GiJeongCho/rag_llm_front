@@ -7,7 +7,7 @@
 
 .tableHeader {
     display: grid;
-    grid-template-columns: 180px 1fr 76px;
+    grid-template-columns: 180px 1fr 1fr 76px;
     align-items: center;
     padding: 10px 25px;
     background: var(--color-muted);
@@ -26,7 +26,7 @@
 
 .row {
     display: grid;
-    grid-template-columns: 180px 1fr 56px;
+    grid-template-columns: 170px 2fr 2fr 52px;
     align-items: center;
     gap: 8px;
     padding: 10px 25px;
@@ -41,6 +41,10 @@
     color: var(--color-foreground);
 }
 
+.cellDesc {
+    color: var(--color-foreground);
+}
+
 .cellDelete {
     display: inline-flex;
     align-items: center;
@@ -48,7 +52,7 @@
     width: 36px;
     height: 28px;
     border-radius: 6px;
-    border: 1px solid var(--color-gray-300);
+    border: 1px solid transparent;
     background: #fff;
     cursor: pointer;
 }
@@ -59,6 +63,10 @@
     mask: url("/cancel.png") no-repeat center;
     -webkit-mask: url("/cancel.png") no-repeat center;
     background: var(--color-gray-700);
+    transition: 0.3s;
+    &:hover {
+        background-color: black;
+    }
 }
 
 .rangeWrap {
@@ -83,7 +91,7 @@
     padding: 8px;
     border: 1px solid var(--color-gray-300);
     border-radius: 6px;
-    
+
     &:focus {
         outline: none;
         border-color: var(--color-primary);
@@ -93,4 +101,15 @@
 .textarea {
     width: 100%;
     resize: none;
+}
+
+.descInput {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 6px;
+    &:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
 }

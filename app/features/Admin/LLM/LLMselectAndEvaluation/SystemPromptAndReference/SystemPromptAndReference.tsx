@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import classNames from "classnames/bind";
 import Dropzone from "~/shared/ui/Dropzone/Dropzone";
 import styles from "./SystemPromptAndReference.module.scss";
@@ -12,14 +12,17 @@ type UploadedFile = { id: string; name: string; size: number };
 type Props = {
     onChangePrompt?: (text: string) => void;
     onUploadFiles?: (files: File[]) => void;
+    serviceModel?: string;
+    systemPrompt?: string;
 };
 
-const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles }: Props) => {
-    const [systemPrompt, setSystemPrompt] = useState("");
+const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel, systemPrompt: systemPromptProp }: Props) => {
+    const [localSystemPrompt, setLocalSystemPrompt] = useState(systemPromptProp ?? "");
     const [files, setFiles] = useState<UploadedFile[]>([]);
     const { data: modelList } = useModelListQuery("all");
     const modelNames = (modelList ?? []).map((m) => m.name);
-    const pickerModels = ["bge_m3", "qwen3_0_6b", "qwen3_4b"];
+    const pickerModels = modelNames.length > 0 ? modelNames : ["gpt-oss-20b", "qwen3_0_6b"];
+    const selectedModels = { m1: serviceModel ?? pickerModels[0] };
 
     const handleFiles = (incoming: File[]) => {
         const mapped = incoming.map((f) => ({ id: `${f.name}-${f.size}-${f.lastModified}`, name: f.name, size: f.size }));
@@ -35,31 +38,36 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles }: Props) => {
         return `${(total / (1024 * 1024)).toFixed(1)} MB`;
     }, [files]);
 
+    useEffect(() => {
+        if (systemPromptProp !== undefined) setLocalSystemPrompt(systemPromptProp);
+    }, [systemPromptProp]);
+
     return (
         <section className={cx("section")} aria-labelledby="sys-prompt-title">
             <h2 id="sys-prompt-title" className={cx("section_title")}>출장 계획서 모델평가</h2>
 
             <div className={cx("card")} aria-labelledby="sys-select-title">
-                <div className={cx("card_header")}>
-                    <div>
-                        <div className={cx("card_title")} id="sys-select-title">시스템 프롬프트 선택</div>
-                        <select className={cx("prompt_select")}>
-                            <option value="none">프롬프트 없음</option>
-                            <option value="basic">기본 프롬프트</option>
-                            <option value="custom1">커스텀 프롬프트 1</option>
-                        </select>
+
+
+
+                <div className={cx("sysprompt_wrap")}>
+                    <div className={cx("upload_title")} id="sysprompt-title">시스템 프롬프트</div>
+                    <div className={cx("sysprompt")}>
+                        {/* 옵션에 있는 텍스트를 그대로 표시 */}
+                        {(systemPromptProp || localSystemPrompt || "기본 프롬프트")}
                     </div>
                 </div>
 
+                
                 <div className={cx("prompt_input_wrap")}>
                     <label className={cx("label")} htmlFor="prompt-input">프롬프트 입력</label>
                     <textarea
                         id="prompt-input"
                         className={cx("prompt_textarea")}
                         placeholder="[출장계획서 내용...] 이하, 이것을 틀에 맞게 작성해줘."
-                        value={systemPrompt}
+                        value={localSystemPrompt}
                         onChange={(e) => {
-                            setSystemPrompt(e.target.value);
+                            setLocalSystemPrompt(e.target.value);
                             if (onChangePrompt) onChangePrompt(e.target.value);
                         }}
                         rows={4}
@@ -96,16 +104,16 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles }: Props) => {
                                 ))}
                             </ul>
                         )}
-                        
+
                     </div>
 
                 </div>
                 <div className={cx("model_pickers_wrap")}>
-                    <ModelPickersAndTest modelOptions={pickerModels} />
+                    <ModelPickersAndTest modelOptions={pickerModels} selectedModels={selectedModels} />
                 </div>
             </div>
         </section>
-        
+
     );
 };
 

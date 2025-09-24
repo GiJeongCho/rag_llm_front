@@ -9,6 +9,7 @@ import Labels from "./Labels/Labels";
 import type { LabelItem } from "./Labels/Labels";
 import Model from "./Model/Model";
 import { useCreatePrompt, useListPrompts } from "./hooks/usePromptMutations";
+import PromptList from "./PromptList/PromptList";
 
 const cx = classNames.bind(styles);
 
@@ -98,19 +99,22 @@ const PromptAndLLMSettings = () => {
             </div>
 
             <div className={cx("promptSection")}>
-                <div >
-                    <div className={cx("promptSetting")}>
-                        <SystemPromptSettings
-                            value={systemPrompt}
-                            onShowList={() => setShowList(true)}
-                            readOnly={showSubTask}
-                        />
+                {!showList ? (
+                    <div>
+                        <div className={cx("promptSetting")}>
+                            <SystemPromptSettings
+                                value={systemPrompt}
+                                onShowList={() => setShowList(true)}
+                                readOnly={showSubTask}
+                            />
+                        </div>
+                        {showSubTask && subTask && (
+                            <Labels items={items} onChange={onItemChange} />
+                        )}
                     </div>
-
-                    {!showList && showSubTask && subTask && (
-                        <Labels items={items} onChange={onItemChange} />
-                    )}
-                </div>
+                ) : (
+                    <PromptList onAdd={() => setShowList(false)} />
+                )}
 
                 <div style={{ display: "flex", justifyContent: "flex-end" }}>
                     <button
