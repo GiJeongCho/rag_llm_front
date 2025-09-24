@@ -1,74 +1,72 @@
-@use "@styles/mixins" as *;
+@use '@styles/mixins' as *;
 
 .dropzone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%; // 부모 높이를 그대로 채움
-  border: 2px dashed var(--color-primary);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(
-    0deg,
-    rgba(226, 205, 255, 0.15) 0%,
-    rgba(223, 200, 255, 0) 100%
-  );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%; // 부모 높이를 그대로 채움
+    border: 2px dashed var(--color-primary);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(0deg, rgba(226, 205, 255, 0.15) 0%, rgba(223, 200, 255, 0) 100%);
 
-  cursor: pointer;
-  @include spacing(padding, lg);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+    cursor: pointer;
+    @include spacing(padding, xxl);
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease;
 
-  &:hover {
-    border-color: var(--color-primary);
-    background-color: rgba(130, 87, 230, 0.08);
-  }
+    &:hover {
+        border-color: var(--color-primary);
+        background-color: rgba(130, 87, 230, 0.08);
+    }
 
-  &.drag_active {
-    border-color: var(--color-primary);
-    background-color: rgba(130, 87, 230, 0.08);
-  }
+    &.drag_active {
+        border-color: var(--color-primary);
+        background-color: rgba(130, 87, 230, 0.08);
+    }
 }
 
 .dropzone_root {
-  position: relative;
-  &.disabled {
-    pointer-events: none; // 상호작용 차단
-    .dropzone {
-      opacity: 0.55; // 시각적으로 흐리게
-      cursor: not-allowed; // 커서 표시
-      filter: grayscale(0.15);
-      transition: opacity 0.2s ease;
+    position: relative;
+    &.disabled {
+        pointer-events: none; // 상호작용 차단
+        .dropzone {
+            opacity: 0.55; // 시각적으로 흐리게
+            cursor: not-allowed; // 커서 표시
+            filter: grayscale(0.15);
+            transition: opacity 0.2s ease;
+        }
     }
-  }
 }
 
 .file_input {
-  display: none;
+    display: none;
 }
 
 .default_inner {
-  text-align: center;
-  color: var(--color-muted-foreground);
+    text-align: center;
+    color: var(--color-muted-foreground);
 }
 
 .icon_container {
-  @include spacing(padding-bottom, xs);
-  .icon {
-    &.upload_cloud {
-      @include icon_mask(xxxl);
-      color: var(--color-primary);
-      -webkit-mask-image: url("/public/upload-cloud.svg");
-      mask-image: url("/public/upload-cloud.svg");
+    @include spacing(padding-bottom, xs);
+    .icon {
+        &.upload_cloud {
+            @include icon_mask(xxxl);
+            color: var(--color-primary);
+            -webkit-mask-image: url('/public/upload-cloud.svg');
+            mask-image: url('/public/upload-cloud.svg');
+        }
     }
-  }
 }
 
 .default_title {
-  color: var(--color-foreground);
-  font-weight: var(--font-weight-semibold);
-  font-size: 1rem;
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    font-size: 1rem;
 }
 
 .default_sub {
-  color: var(--color-foreground);
-  font-size: 12px;
+    color: var(--color-foreground);
+    font-size: 12px;
 }
