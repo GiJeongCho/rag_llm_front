@@ -1,0 +1,124 @@
+.wrap {
+    padding: 16px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 8px;
+    background: #fff;
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.title {
+    font-weight: 600;
+}
+.button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    height: 34px;
+    padding: 0 12px;
+    border-style: none;
+    span {
+        line-height: 34px;
+    }
+}
+.icon {
+    width: 16px;
+    height: 16px;
+    background: #777;
+    mask: url("/plus.png") no-repeat center;
+    -webkit-mask: url("/plus.png") no-repeat center;
+}
+.empty {
+    color: var(--color-gray-700);
+    padding: 20px 0;
+    text-align: center;
+}
+.list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 6px;
+    color: #555555;
+    transition: 0.3s;
+    &:nth-child(even) {
+        background-color: #f3f3f4;
+    }
+    &:hover {
+        color: black;
+    }
+}
+.meta {
+    display: flex;
+    flex-direction: column;
+}
+.sub {
+    color: var(--color-gray-700);
+    font-size: 12px;
+}
+.row_actions {
+    display: flex;
+    gap: 8px;
+}
+
+.small_btn.danger {
+    border-color: #ffc1c1;
+    background: #ffe5e5;
+    color: #b00020;
+}
+
+.cellDelete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+}
+
+.deleteIcon {
+    width: 16px;
+    height: 16px;
+    mask: url("/cancel.png") no-repeat center;
+    -webkit-mask: url("/cancel.png") no-repeat center;
+    background: var(--color-gray-700);
+    transition: 0.3s;
+    &:hover {
+        background-color: black;
+    }
+}
+
+.modalBtn {
+    button {
+        width: 50%;
+        padding: 10px 0;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        &.danger {
+            color: var(--color-secondary);
+            background-color: var(--color-secondary-50);
+            border: 1px solid var(--color-secondary) !important;
+            transition: 0.3s;
+            &:hover {
+                background-color: var(--color-secondary);
+                color: var(--color-white);
+            }
+        }
+    }
+}

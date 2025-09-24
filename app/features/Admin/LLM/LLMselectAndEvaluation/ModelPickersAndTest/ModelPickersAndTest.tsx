@@ -3,16 +3,34 @@ import styles from "./ModelPickersAndTest.module.scss";
 
 const cx = classNames.bind(styles);
 
+type Models = { m1?: string; m2?: string; m3?: string };
+
 type Props = {
     modelOptions: string[];
-    onRunTest?: (models: { m1?: string; m2?: string; m3?: string }) => void;
+    onRunTest?: (models: Models) => void;
+    selectedModels?: Models;
+    onModelChange?: (models: Models) => void;
 };
 
-const ModelPickersAndTest = ({ modelOptions, onRunTest }: Props) => {
+const ModelPickersAndTest = ({ modelOptions, onRunTest, selectedModels, onModelChange }: Props) => {
+    // local fallback state if parent doesn't control
+    const local = {
+        m1: (selectedModels?.m1 && selectedModels.m1.trim()) ? selectedModels.m1 : (modelOptions[0] ?? ""),
+        m2: selectedModels?.m2 ?? modelOptions[1] ?? "",
+        m3: selectedModels?.m3 ?? modelOptions[2] ?? "",
+    };
+
+    const handleModelChange = (key: keyof Models, value: string) => {
+        const next: Models = { ...(selectedModels ?? local), [key]: value };
+        if (onModelChange) onModelChange(next);
+    };
+
     const handleClick = () => {
+        const m1 = selectedModels?.m1 ?? local.m1;
+        const m2 = selectedModels?.m2 ?? local.m2;
+        const m3 = selectedModels?.m3 ?? local.m3;
         if (!onRunTest) return;
-        const [a, b, c] = modelOptions;
-        onRunTest({ m1: a, m2: b, m3: c });
+        onRunTest({ m1, m2, m3 });
     };
 
     return (
@@ -21,16 +39,16 @@ const ModelPickersAndTest = ({ modelOptions, onRunTest }: Props) => {
             <div className={cx("flex")}>
                 <div className={cx("field")}>
                     <label className={cx("label")}>모델1</label>
-                    <select className={cx("select")}>
-                        {modelOptions.map((m) => (
-                            <option key={`m1-${m}`} value={m}>{m}</option>
-                        ))}
-                        {modelOptions.length === 0 && <option value="" disabled>모델 없음</option>}
-                    </select>
+                    {/* 모델1은 상위 설정과 동기화된 읽기 전용 값으로 표시 */}
+                    <div className={cx("readonly_value")} aria-live="polite">{(selectedModels?.m1 && selectedModels.m1.trim()) ? selectedModels.m1 : (modelOptions[0] ?? "")}</div>
                 </div>
                 <div className={cx("field")}>
                     <label className={cx("label")}>모델2</label>
-                    <select className={cx("select")}>
+                    <select
+                        className={cx("select")}
+                        value={selectedModels?.m2 ?? local.m2}
+                        onChange={(e) => handleModelChange("m2", e.target.value)}
+                    >
                         {modelOptions.map((m) => (
                             <option key={`m2-${m}`} value={m}>{m}</option>
                         ))}
@@ -39,7 +57,11 @@ const ModelPickersAndTest = ({ modelOptions, onRunTest }: Props) => {
                 </div>
                 <div className={cx("field")}>
                     <label className={cx("label")}>모델3</label>
-                    <select className={cx("select")}>
+                    <select
+                        className={cx("select")}
+                        value={selectedModels?.m3 ?? local.m3}
+                        onChange={(e) => handleModelChange("m3", e.target.value)}
+                    >
                         {modelOptions.map((m) => (
                             <option key={`m3-${m}`} value={m}>{m}</option>
                         ))}
@@ -56,5 +78,4 @@ const ModelPickersAndTest = ({ modelOptions, onRunTest }: Props) => {
 };
 
 export default ModelPickersAndTest;
-
-
+// ...existing code...

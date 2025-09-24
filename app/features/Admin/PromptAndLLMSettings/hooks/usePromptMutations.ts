@@ -30,4 +30,18 @@ export const useListPrompts = (category: string, subtask?: string | null, enable
   });
 };
 
+export const useDeletePrompt = (category: string, subtask?: string | null) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["admin-llm", "delete-prompt", category, subtask ?? null],
+    mutationFn: async (id: number | string) => {
+      const res = await api.v1.deletePromptRouteV1AdminLlmPromptsDelete({ id: String(id) });
+      return res.data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-llm", "prompts", category, subtask ?? null] });
+    },
+  });
+};
+
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./ServiceModelSettings.module.scss";
 
@@ -7,12 +7,20 @@ const cx = classNames.bind(styles);
 type Props = {
     models: string[];
     onApply?: (params: { task: string; subTask: string; model: string }) => void;
+    onSystemPromptChange?: (promptKey: string) => void;
 };
 
-const ServiceModelSettings = ({ models, onApply }: Props) => {
+const ServiceModelSettings = ({ models, onApply, onSystemPromptChange }: Props) => {
     const [task, setTask] = useState("문서생성");
     const [subTask, setSubTask] = useState("출장계획서");
     const [model, setModel] = useState(models[0] || "");
+    const [sysPrompt, setSysPrompt] = useState<string>("basic");
+    const sysPromptLabels: Record<string, string> = {
+        none: "프롬프트 없음",
+        basic: "기본 프롬프트",
+        custom1: "커스텀 프롬프트 1",
+    };
+    const [selectedModels, setSelectedModels] = useState<{ m1?: string; m2?: string; m3?: string }>({ m1: undefined });
 
     const handleApply = () => {
         if (onApply) {
@@ -42,6 +50,27 @@ const ServiceModelSettings = ({ models, onApply }: Props) => {
         }
     };
 
+    const handleSysPromptChange = (key: string) => {
+        if (typeof key !== "string") return;
+        setSysPrompt(key);
+        if (onSystemPromptChange) onSystemPromptChange(sysPromptLabels[key] ?? key);
+    };
+
+    // 모델 목록이 로드되면 기본값을 상위로 즉시 반영
+    useEffect(() => {
+        const first = models[0] || "";
+        if (!model && first) {
+            setModel(first);
+            if (onApply) onApply({ task, subTask, model: first });
+        }
+    }, [models]);
+
+    // 시스템 프롬프트 초기값을 상위로 동기화
+    useEffect(() => {
+        if (onSystemPromptChange) onSystemPromptChange(sysPromptLabels[sysPrompt] ?? sysPrompt);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     return (
         <section className={cx("section")} aria-labelledby="service-model-settings-title">
             <h2 id="service-model-settings-title" className={cx("section_title")}>서비스별 모델 설정</h2>
@@ -68,14 +97,28 @@ const ServiceModelSettings = ({ models, onApply }: Props) => {
                 <div className={cx("field")}>
                     <label className={cx("label")}>모델 선택</label>
                     <select className={cx("select")} value={model} onChange={(e) => handleModelChange(e.target.value)}>
-                        <option value="Qwen2.5-7B-Instruct-1M">Qwen2.5-7B-Instruct-1M</option>
                         <option value="gpt-oss-20b">gpt-oss-20b</option>
+                        <option value="Qwen2.5-7B-Instruct-1M">Qwen2.5-7B-Instruct-1M</option>
                     </select>
                 </div>
             </div>
-            <div className={cx("actions")}>
-                <button type="button" className={cx("apply_btn")} onClick={handleApply}>적용</button>
+            <div className={cx("card_header")}>
+                <div>
+                    <div className={cx("card_title")} id="sys-select-title">시스템 프롬프트 선택</div>
+                    <select
+                        className={cx("prompt_select")}
+                        value={sysPrompt}
+                        onChange={(e) => handleSysPromptChange(e.target.value)}
+                    >
+                        <option value="none">프롬프트 없음</option>
+                        <option value="basic">기본 프롬프트</option>
+                        <option value="custom1">커스텀 프롬프트 1</option>
+                    </select>
+                </div>
             </div>
+            {/* <div className={cx("actions")}>
+                <button type="button" className={cx("apply_btn")} onClick={handleApply}>임시 적용</button>
+            </div> */}
         </section>
     );
 };
