@@ -15,6 +15,12 @@
   margin-bottom: var(--spacing-md);
 }
 .dz_container {
+  display: flex;
+  align-items: stretch; /* 자식이 세로로 늘어나게 */
+  min-height: 290px;
+  height: 290px;
+  width: 100%;            /* CHANGED: 부모 너비 보장 */
+  box-sizing: border-box;
 }
 .drag_active {
   outline: 2px dashed var(--color-primary);

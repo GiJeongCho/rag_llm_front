@@ -1,19 +1,21 @@
 @use '@styles/mixins' as *;
 
 .dropzone {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%; // 부모 높이를 그대로 채움
-    border: 2px dashed var(--color-primary);
-    border-radius: var(--radius-lg);
-    background: linear-gradient(0deg, rgba(226, 205, 255, 0.15) 0%, rgba(223, 200, 255, 0) 100%);
 
-    cursor: pointer;
-    @include spacing(padding, xxl);
-    transition:
-        border-color 0.2s ease,
-        background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%; // 부모 높이를 그대로 채움
+  flex: 1 1 0%;
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(0deg, rgba(226, 205, 255, 0.15) 0%, rgba(223, 200, 255, 0) 100%);
+
+  cursor: pointer;
+  @include spacing(padding, lg);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 
     &:hover {
         border-color: var(--color-primary);
@@ -27,15 +29,23 @@
 }
 
 .dropzone_root {
-    position: relative;
-    &.disabled {
-        pointer-events: none; // 상호작용 차단
-        .dropzone {
-            opacity: 0.55; // 시각적으로 흐리게
-            cursor: not-allowed; // 커서 표시
-            filter: grayscale(0.15);
-            transition: opacity 0.2s ease;
-        }
+
+  position: relative;
+  display: flex; /* 내부 .dropzone가 flex child로 제대로 늘어나게 함 */
+  flex: 1 1 0%; /* 가로로 늘어나게 허용 */
+  min-width: 0; /* overflow 문제 방지 (중요) */
+  width: 100%;
+  height: 100%;
+  align-items: stretch;
+  box-sizing: border-box;
+  &.disabled {
+    pointer-events: none; // 상호작용 차단
+    .dropzone {
+      opacity: 0.55; // 시각적으로 흐리게
+      cursor: not-allowed; // 커서 표시
+      filter: grayscale(0.15);
+      transition: opacity 0.2s ease;
+
     }
 }
 
@@ -49,14 +59,13 @@
 }
 
 .icon_container {
-    @include spacing(padding-bottom, xs);
-    .icon {
-        &.upload_cloud {
-            @include icon_mask(xxxl);
-            color: var(--color-primary);
-            -webkit-mask-image: url('/public/upload-cloud.svg');
-            mask-image: url('/public/upload-cloud.svg');
-        }
+  @include spacing(padding-bottom, xs);
+  .icon {
+    &.upload_cloud {
+      @include icon_mask(xxxl);
+      color: var(--color-primary);
+      -webkit-mask-image: url("/public/upload.svg");
+      mask-image: url("/public/upload.svg");
     }
 }
 
@@ -70,3 +79,4 @@
     color: var(--color-foreground);
     font-size: 12px;
 }
+}}

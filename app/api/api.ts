@@ -681,10 +681,7 @@ export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
   name: string;
   /** System Prompt */
   system_prompt: string;
-  /**
-   * User Prompt
-   * @default ""
-   */
+  /** User Prompt */
   user_prompt?: string | null;
   /** Variables */
   variables: VariableItemType[];
@@ -698,10 +695,7 @@ export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
   name: string;
   /** System Prompt */
   system_prompt: string;
-  /**
-   * User Prompt
-   * @default ""
-   */
+  /** User Prompt */
   user_prompt?: string | null;
   /** Variables */
   variables: VariableItemType[];
@@ -713,25 +707,20 @@ export interface RoutersCommonsDocGenTemplatesTemplateListResponseType {
   templates: RoutersCommonsDocGenTemplatesTemplateListItemType[];
 }
 
-/** TemplateContentResponse */
-export interface RoutersCommonsQaTemplatesTemplateContentResponseType {
+/** TemplateListItem */
+export interface RoutersCommonsQaTemplatesTemplateListItemType {
   /** Id */
   id: number;
   /** Name */
   name: string;
   /** System Prompt */
   system_prompt: string;
-  /**
-   * User Prompt
-   * @default ""
-   */
-  user_prompt?: string | null;
 }
 
 /** TemplateListResponse */
 export interface RoutersCommonsQaTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersCommonsQaTemplatesTemplateContentResponseType[];
+  templates: RoutersCommonsQaTemplatesTemplateListItemType[];
 }
 
 /** TemplateContentResponse */
@@ -742,11 +731,6 @@ export interface RoutersCommonsSummaryTemplatesTemplateContentResponseType {
   name: string;
   /** System Prompt */
   system_prompt: string;
-  /**
-   * User Prompt
-   * @default ""
-   */
-  user_prompt?: string | null;
 }
 
 /** TemplateListItem */
@@ -757,11 +741,6 @@ export interface RoutersCommonsSummaryTemplatesTemplateListItemType {
   name: string;
   /** System Prompt */
   system_prompt: string;
-  /**
-   * User Prompt
-   * @default ""
-   */
-  user_prompt?: string | null;
 }
 
 /** TemplateListResponse */
@@ -2248,70 +2227,6 @@ export class Api<
     /**
      * No description
      *
-     * @tags summary
-     * @name UpdateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut
-     * @summary 관리자용 | 요약 템플릿 수정
-     * @request PUT:/v1/summary/template/{template_id}
-     */
-    updateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut: (
-      templateId: number,
-      data: CreateTemplateRequestType,
-      params: RequestParams = {},
-    ) =>
-      this.request<
-        RoutersCommonsSummaryTemplatesTemplateContentResponseType,
-        HTTPValidationErrorType
-      >({
-        path: `/v1/summary/template/${templateId}`,
-        method: "PUT",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags summary
-     * @name DeleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete
-     * @summary 관리자용 | 요약 템플릿 삭제
-     * @request DELETE:/v1/summary/template/{template_id}
-     */
-    deleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete: (
-      templateId: number,
-      params: RequestParams = {},
-    ) =>
-      this.request<void, HTTPValidationErrorType>({
-        path: `/v1/summary/template/${templateId}`,
-        method: "DELETE",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags summary
-     * @name CreateQaSystemPromptV1SummaryTemplatePost
-     * @summary 관리자용 | QA 시스템 프롬프트 생성
-     * @request POST:/v1/summary/template
-     */
-    createQaSystemPromptV1SummaryTemplatePost: (
-      data: CreateTemplateRequestType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/summary/template`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
      * @tags doc_gen
      * @name ListDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet
      * @summary 사용자용 | 관리자 측에서 기본값으로 정해진 문서생성용 템플릿 각 세부 테스크 목록
@@ -2332,7 +2247,7 @@ export class Api<
      *
      * @tags doc_gen
      * @name ListDocGenTemplatesAllRouteV1DocGenTemplatesAllGet
-     * @summary 관리자용 | 문서생성용 템플릿 전체 목록 출력 (상세+변수포함)
+     * @summary 관리자용 | 문서생성용 템플릿 전체 목록(상세+변수+score 포함)
      * @request GET:/v1/doc-gen/templates/all
      */
     listDocGenTemplatesAllRouteV1DocGenTemplatesAllGet: (
@@ -2370,73 +2285,6 @@ export class Api<
     /**
      * No description
      *
-     * @tags doc_gen
-     * @name UpdateDocGenPromptV1DocGenTemplateTemplateIdPut
-     * @summary 관리자용 | 문서생성용 프롬프트 템플릿 수정
-     * @request PUT:/v1/doc-gen/template/{template_id}
-     */
-    updateDocGenPromptV1DocGenTemplateTemplateIdPut: (
-      templateId: number,
-      data: TemplatePayloadType,
-      params: RequestParams = {},
-    ) =>
-      this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseType,
-        HTTPValidationErrorType
-      >({
-        path: `/v1/doc-gen/template/${templateId}`,
-        method: "PUT",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags doc_gen
-     * @name DeleteDocGenPromptV1DocGenTemplateTemplateIdDelete
-     * @summary 관리자용 | 문서생성용 프롬프트 템플릿 삭제
-     * @request DELETE:/v1/doc-gen/template/{template_id}
-     */
-    deleteDocGenPromptV1DocGenTemplateTemplateIdDelete: (
-      templateId: number,
-      params: RequestParams = {},
-    ) =>
-      this.request<void, HTTPValidationErrorType>({
-        path: `/v1/doc-gen/template/${templateId}`,
-        method: "DELETE",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags doc_gen
-     * @name CreateDocGenPromptV1DocGenTemplatePost
-     * @summary 관리자용 | 문서생성용 프롬프트 템플릿 만들기
-     * @request POST:/v1/doc-gen/template
-     */
-    createDocGenPromptV1DocGenTemplatePost: (
-      data: TemplatePayloadType,
-      params: RequestParams = {},
-    ) =>
-      this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseType,
-        HTTPValidationErrorType
-      >({
-        path: `/v1/doc-gen/template`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
      * @tags QA
      * @name ListQaTemplatesAllRouteV1QaTemplatesAllGet
      * @summary 관리자용 | QA 템플릿 전체 목록(상세+변수+score 포함)
@@ -2447,73 +2295,6 @@ export class Api<
         path: `/v1/qa/templates/all`,
         method: "GET",
         format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags QA
-     * @name CreateQaSystemPromptV1QaTemplatePost
-     * @summary 관리자용 | QA 시스템 프롬프트 생성
-     * @request POST:/v1/qa/template
-     */
-    createQaSystemPromptV1QaTemplatePost: (
-      data: CreateTemplateRequestType,
-      params: RequestParams = {},
-    ) =>
-      this.request<
-        RoutersCommonsQaTemplatesTemplateContentResponseType,
-        HTTPValidationErrorType
-      >({
-        path: `/v1/qa/template`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags QA
-     * @name UpdateQaTemplateRouteV1QaTemplateTemplateIdPut
-     * @summary 관리자용 | QA 템플릿 수정
-     * @request PUT:/v1/qa/template/{template_id}
-     */
-    updateQaTemplateRouteV1QaTemplateTemplateIdPut: (
-      templateId: number,
-      data: CreateTemplateRequestType,
-      params: RequestParams = {},
-    ) =>
-      this.request<
-        RoutersCommonsQaTemplatesTemplateContentResponseType,
-        HTTPValidationErrorType
-      >({
-        path: `/v1/qa/template/${templateId}`,
-        method: "PUT",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags QA
-     * @name DeleteQaTemplateRouteV1QaTemplateTemplateIdDelete
-     * @summary 관리자용 | QA 템플릿 삭제
-     * @request DELETE:/v1/qa/template/{template_id}
-     */
-    deleteQaTemplateRouteV1QaTemplateTemplateIdDelete: (
-      templateId: number,
-      params: RequestParams = {},
-    ) =>
-      this.request<void, HTTPValidationErrorType>({
-        path: `/v1/qa/template/${templateId}`,
-        method: "DELETE",
         ...params,
       }),
   };

@@ -6,7 +6,6 @@
     gap: 20px;
     padding: var(--spacing-xxl);
     border-radius: 8px;
-    height: 100%;
 }
 
 .sectionCard {
@@ -48,13 +47,24 @@ h3 {
     border-radius: var(--radius-md);
     background-color: var(--color-white);
 
-    .promptSetting{
+    .promptSetting {
         margin-bottom: 30px;
-
+    }
+    .templateBadge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+    .badge {
+        color: var(--color-gray-800);
+        font-size: 20px;
+        font-weight: 700;
     }
     .saveBtn {
         margin-top: 20px;
-        padding: 13px 80px;
+        padding: 13px 0px;
+        width: 200px;
         background-color: var(--color-primary);
         color: #fff;
         border: none;
@@ -67,5 +77,44 @@ h3 {
             border: 1px solid var(--color-primary);
             color: var(--color-primary);
         }
+    }
+    .newPrompt {
+        margin-top: 20px;
+        margin-right: 10px;
+        padding: 13px 0px;
+        width: 200px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.3s;
+
+        &:hover {
+            background-color: var(--color-primary-50);
+            border: 1px solid var(--color-primary);
+            color: var(--color-primary);
+        }
+    }
+}
+
+.unSaveCancleBtn,
+.unSaveOkBtn {
+    margin-top: 20px;
+    margin-right: 10px;
+    padding: 10px 80px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    width: 48%;
+}
+
+.unSaveOkBtn{
+    border: 1px solid var(--color-primary);
+    color: var(--color-white);
+    background-color: var(--color-primary);
+    transition: .3s;
+    &:hover{
+        border: 1px solid var(--color-primary);
+        color: var(--color-primary);
+        background-color: var(--color-primary-50);
     }
 }

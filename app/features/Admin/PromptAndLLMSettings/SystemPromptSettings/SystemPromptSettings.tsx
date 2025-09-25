@@ -8,9 +8,16 @@ type Props = {
     value: string;
     onShowList?: () => void;
     readOnly?: boolean;
+    systemPromptPreview?: string;
+    templateBadgeLabel?: string;
+    onChangeText?: (text: string) => void;
+    isFresh?: boolean;
+    showPreview?: boolean;
+    docPromptValue?: string;
+    onChangeDocPrompt?: (text: string) => void;
 };
 
-const SystemPromptSettings = ({ value, onShowList, readOnly }: Props) => {
+const SystemPromptSettings = ({ value, onShowList, readOnly, systemPromptPreview, templateBadgeLabel, onChangeText, isFresh, showPreview = true, docPromptValue, onChangeDocPrompt }: Props) => {
     const handleChangePrompt = () => {
 
     };
@@ -28,6 +35,31 @@ const SystemPromptSettings = ({ value, onShowList, readOnly }: Props) => {
 
     return (
         <div className={cx("wrap")}>
+            {showPreview && (
+                <div className={cx("preview")}>
+                    <div className={cx("preview_header")}> 
+                        <div className={cx("preview_label")}>시스템 프롬프트</div>
+                        {/* {templateBadgeLabel && (
+                            <span className={cx("badge")}>{templateBadgeLabel}</span>
+                        )} */}
+                    </div>
+                    <div className={cx("preview_box")}>
+                        {(!systemPromptPreview || systemPromptPreview.trim().length === 0) ? (
+                            <input
+                                type="text"
+                                className={cx("preview_box")}
+                                placeholder="시스템 프롬프트를 입력하세요"
+                                value={docPromptValue ?? ""}
+                                onChange={(e) => {
+                                    if (onChangeDocPrompt) onChangeDocPrompt(e.target.value);
+                                }}
+                            />
+                        ) : (
+                            systemPromptPreview
+                        )}
+                    </div>
+                </div>
+            )}
             <div className={cx("header")}>
                 <div className={cx("title")}>시스템 프롬프트 설정</div>
                 <div className={cx("actions")}>
@@ -36,7 +68,8 @@ const SystemPromptSettings = ({ value, onShowList, readOnly }: Props) => {
                         <span>프롬프트 추가</span>
                     </button> */}
                     <button type="button" className={cx("button")} onClick={onShowList}>
-                        <span className={cx("icon", "iconChange")} />
+                        <img src="/edit.svg" alt="" />
+                        {/* <span className={cx("icon", "iconChange")} /> */}
                         <span>프롬프트 목록</span>
                     </button>
                     {/* <button type="button" className={cx("button")} onClick={handleDeletePrompt}>
@@ -50,8 +83,12 @@ const SystemPromptSettings = ({ value, onShowList, readOnly }: Props) => {
                 rows={8}
                 placeholder="시스템 프롬프트를 입력하세요"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
-                readOnly={!!readOnly}
+                onChange={(e) => {
+                    if (readOnly) return;
+                    setText(e.target.value);
+                    if (onChangeText) onChangeText(e.target.value);
+                }}
+                disabled={!!readOnly}
             />
         </div>
     );

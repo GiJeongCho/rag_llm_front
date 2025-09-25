@@ -208,7 +208,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
 
         <div className={cx("dropZoneContent")}> 
           <div className={cx("uploadIcon")}>
-            <img src="/upload.png" alt="Upload Icon" />
+            <img src="/upload.svg" alt="Upload Icon" />
           </div>
           <h3 className={cx("dropZoneTitle")}>
             {isLoading ? "처리 중..." : "Click to upload or drag and drop"}

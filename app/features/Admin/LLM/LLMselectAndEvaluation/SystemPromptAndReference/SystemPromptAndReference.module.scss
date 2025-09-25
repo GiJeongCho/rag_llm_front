@@ -121,6 +121,12 @@ margin-top: 15px
 
 .dropzone_container {
   width: 50%;
+    display: flex;
+  align-items: stretch; /* 자식이 세로로 늘어나게 */
+  min-height: 200px;
+  height: 200px;
+        /* CHANGED: 부모 너비 보장 */
+  box-sizing: border-box;
 }
 
 .dz_title {
@@ -137,7 +143,7 @@ margin-top: 15px
   list-style: none;
   margin: 0;
   padding: var(--spacing-md) var(--spacing-sm) 0;
-  height: 160px;
+  height: 200px;
   overflow: auto;
   @include custom-scrollbar();
 }
@@ -161,6 +167,7 @@ margin-top: 15px
 }
 
 .model_pickers_wrap {
+  margin-top: 20px;
   @include spacing(padding, lg);
   @include spacing(padding-top, md);
 }
