@@ -30,9 +30,9 @@
     display: flex;
     justify-content: start;
     align-items: center;
-    width: 8rem;
+    min-width: 8rem;
     appearance: none;
-    border: none;
+    border: 2px solid var(--color-gray-300);
     cursor: pointer;
     transition:
         background 0.2s ease,
@@ -40,45 +40,18 @@
         border-color 0.2s ease;
     font-size: 0.75rem;
     font-weight: var(--font-weight-semibold);
-}
-.pill_btn.active {
-    @include button-base(compact);
-    @include spacing(padding, sm);
-    justify-content: start;
-    color: var(--color-black);
-    border: 2px solid var(--color-primary);
+    color: var(--color-gray-700);
     background: var(--color-white);
-    font-size: 0.75rem;
+}
+
+.pill_btn.active {
+    color: var(--color-foreground) !important;
+    border: 2px solid var(--color-primary) !important;
 
     &:hover {
-        @include hover-elevate(-1px);
-        background-color: var(--color-primary-10);
+        color: var(--color-foreground) !important;
+        border-color: var(--color-primary) !important;
     }
-}
-
-.chips {
-    @include flex-column;
-    @include spacing(gap, xs);
-    display: flex;
-    list-style: none;
-    padding: 0;
-    flex-wrap: wrap;
-}
-.chip {
-    @include card(sm);
-    @include spacing(gap, xs);
-    @include flex-between-start;
-    @include spacing-xy(padding, xs, lg);
-    display: inline-flex;
-    align-items: center;
-    background: #fff;
-}
-.chip_text {
-    color: var(--color-gray-700);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.7rem;
 }
 
 /* 반응형 */

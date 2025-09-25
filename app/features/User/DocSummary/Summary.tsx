@@ -59,7 +59,7 @@ const DocSummary = ({ leftHeader, rightHeader, className, workspaceSlug, categor
                 </div>
                 <form className={cx('form')} onSubmit={e => e.preventDefault()}>
                     <div className={cx('panel_body')}>
-                        {/* 리스트중 가장 첫번째 내용 출력력 */}
+                        {/* 리스트중 가장 첫번째 내용 출력 */}
                         <CustomTextArea value={systemPrompt} label="시스템 프롬프트" />
                         <CustomTextArea label="텍스트 원문" placeholder="텍스트를 입력하거나 문서를 업로드하세요." />
                         <CustomInput name="userPrompt" layout="column" label="요약 요청사항" placeholder="요약 요청사항을 입력해주세요." />

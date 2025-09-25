@@ -144,6 +144,17 @@ export interface CreatePromptBodyType {
   variables?: PromptVariableType[];
 }
 
+/** CreateTemplateRequest */
+export interface CreateTemplateRequestType {
+  /** System Prompt */
+  system_prompt: string;
+  /**
+   * User Prompt
+   * @default ""
+   */
+  user_prompt?: string | null;
+}
+
 /** DefaultModelBody */
 export interface DefaultModelBodyType {
   /** Category */
@@ -283,29 +294,6 @@ export interface HTTPValidationErrorType {
   detail?: ValidationErrorType[];
 }
 
-/** InferBody */
-export interface InferBodyType {
-  /**
-   * Modelname
-   * Model folder name under STORAGE_ROOT or repo id
-   */
-  modelName: string;
-  /** Context */
-  context: string;
-  /** Question */
-  question: string;
-  /**
-   * Max Tokens
-   * @default 512
-   */
-  max_tokens?: number;
-  /**
-   * Temperature
-   * @default 0.7
-   */
-  temperature?: number;
-}
-
 /** ModelLoadBody */
 export interface ModelLoadBodyType {
   /**
@@ -373,6 +361,50 @@ export interface PromptVariableType {
   type: string;
 }
 
+/** RunEvalBody */
+export interface RunEvalBodyType {
+  /**
+   * Category
+   * qa | qna | doc_gen | summary
+   */
+  category: string;
+  /**
+   * Subcategory
+   * 세부테스크(= template.name)
+   */
+  subcategory?: string | null;
+  /**
+   * Promptid
+   * system_prompt_template.id
+   */
+  promptId: number;
+  /**
+   * Modelname
+   * 명시 모델명(없으면 테스크 기본 선정)
+   */
+  modelName?: string | null;
+  /**
+   * Userprompt
+   * 사용자 추가 프롬프트
+   */
+  userPrompt?: string | null;
+  /**
+   * Ragrefs
+   * ['milvus://collection/id', 'file://...']
+   */
+  ragRefs?: string[] | null;
+  /**
+   * Max Tokens
+   * @default 512
+   */
+  max_tokens?: number;
+  /**
+   * Temperature
+   * @default 0.7
+   */
+  temperature?: number;
+}
+
 /** SecurityLevelSingleBody */
 export interface SecurityLevelSingleBodyType {
   /**
@@ -438,6 +470,21 @@ export interface TempCleanupBodyType {
   docIds: string[] | null;
 }
 
+/** TemplatePayload */
+export interface TemplatePayloadType {
+  /** Name */
+  name: string;
+  /** System Prompt */
+  system_prompt: string;
+  /**
+   * User Prompt
+   * @default ""
+   */
+  user_prompt?: string | null;
+  /** Variables */
+  variables: VariableItemType[];
+}
+
 /** ThreadUpdateRequest */
 export interface ThreadUpdateRequestType {
   /**
@@ -480,6 +527,11 @@ export interface VariableItemType {
   value?: string | null;
   /** Description */
   description: string;
+  /**
+   * Required
+   * @default false
+   */
+  required?: boolean | null;
 }
 
 /** VectorSettingsBody */
@@ -629,7 +681,10 @@ export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
   name: string;
   /** System Prompt */
   system_prompt: string;
-  /** User Prompt */
+  /**
+   * User Prompt
+   * @default ""
+   */
   user_prompt?: string | null;
   /** Variables */
   variables: VariableItemType[];
@@ -643,7 +698,10 @@ export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
   name: string;
   /** System Prompt */
   system_prompt: string;
-  /** User Prompt */
+  /**
+   * User Prompt
+   * @default ""
+   */
   user_prompt?: string | null;
   /** Variables */
   variables: VariableItemType[];
@@ -655,20 +713,25 @@ export interface RoutersCommonsDocGenTemplatesTemplateListResponseType {
   templates: RoutersCommonsDocGenTemplatesTemplateListItemType[];
 }
 
-/** TemplateListItem */
-export interface RoutersCommonsQaTemplatesTemplateListItemType {
+/** TemplateContentResponse */
+export interface RoutersCommonsQaTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
   /** Name */
   name: string;
   /** System Prompt */
   system_prompt: string;
+  /**
+   * User Prompt
+   * @default ""
+   */
+  user_prompt?: string | null;
 }
 
 /** TemplateListResponse */
 export interface RoutersCommonsQaTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersCommonsQaTemplatesTemplateListItemType[];
+  templates: RoutersCommonsQaTemplatesTemplateContentResponseType[];
 }
 
 /** TemplateContentResponse */
@@ -679,6 +742,11 @@ export interface RoutersCommonsSummaryTemplatesTemplateContentResponseType {
   name: string;
   /** System Prompt */
   system_prompt: string;
+  /**
+   * User Prompt
+   * @default ""
+   */
+  user_prompt?: string | null;
 }
 
 /** TemplateListItem */
@@ -689,6 +757,11 @@ export interface RoutersCommonsSummaryTemplatesTemplateListItemType {
   name: string;
   /** System Prompt */
   system_prompt: string;
+  /**
+   * User Prompt
+   * @default ""
+   */
+  user_prompt?: string | null;
 }
 
 /** TemplateListResponse */
@@ -1893,16 +1966,16 @@ export class Api<
      * No description
      *
      * @tags Test LLM
-     * @name InferRouteV1TestLlmInferPost
-     * @summary 로컬 모델로 단발 추론 실행(테스트용)
-     * @request POST:/v1/test/llm/infer
+     * @name RunEvalRouteV1TestLlmRunPost
+     * @summary 선택된 템플릿/모델/사용자프롬프트(+RAG)로 단발 평가 실행 및 저장
+     * @request POST:/v1/test/llm/run
      */
-    inferRouteV1TestLlmInferPost: (
-      data: InferBodyType,
+    runEvalRouteV1TestLlmRunPost: (
+      data: RunEvalBodyType,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/infer`,
+        path: `/v1/test/llm/run`,
         method: "POST",
         body: data,
         type: ContentType.Json,
@@ -1914,36 +1987,44 @@ export class Api<
      * No description
      *
      * @tags Test LLM
-     * @name CompareModelsListV1TestLlmCompareModelsGet
-     * @summary 최근 평가 결과 기준 모델 비교 목록
-     * @request GET:/v1/test/llm/compare-models
+     * @name ListEvalRunsRouteV1TestLlmRunsGet
+     * @summary 평가 결과 조회(테스크/서브테스크/모델/사용자프롬프트 일치)
+     * @request GET:/v1/test/llm/runs
      */
-    compareModelsListV1TestLlmCompareModelsGet: (
+    listEvalRunsRouteV1TestLlmRunsGet: (
       query: {
         /**
          * Category
-         * qa | doc_gen | summary
+         * qa | qna | doc_gen | summary
          */
         category: string;
         /**
          * Subcategory
-         * 세부 테스크 (doc_gen 확장 포함)
+         * 세부 테스크(=template.name)
          */
         subcategory?: string | null;
-        /** Modelid */
-        modelId?: number | null;
-        /** Promptid */
-        promptId?: number | null;
         /**
-         * Prompt
-         * 치환 완료된 프롬프트 원문(옵션)
+         * Modelname
+         * llm_models.name
          */
-        prompt?: string | null;
+        modelName?: string | null;
+        /**
+         * Userprompt
+         * 사용자 입력 프롬프트(완전일치 비교)
+         */
+        userPrompt?: string | null;
+        /**
+         * Limit
+         * @min 1
+         * @max 200
+         * @default 50
+         */
+        limit?: number;
       },
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/compare-models`,
+        path: `/v1/test/llm/runs`,
         method: "GET",
         query: query,
         format: "json",
@@ -2167,6 +2248,70 @@ export class Api<
     /**
      * No description
      *
+     * @tags summary
+     * @name UpdateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut
+     * @summary 관리자용 | 요약 템플릿 수정
+     * @request PUT:/v1/summary/template/{template_id}
+     */
+    updateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut: (
+      templateId: number,
+      data: CreateTemplateRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        RoutersCommonsSummaryTemplatesTemplateContentResponseType,
+        HTTPValidationErrorType
+      >({
+        path: `/v1/summary/template/${templateId}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags summary
+     * @name DeleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete
+     * @summary 관리자용 | 요약 템플릿 삭제
+     * @request DELETE:/v1/summary/template/{template_id}
+     */
+    deleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete: (
+      templateId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HTTPValidationErrorType>({
+        path: `/v1/summary/template/${templateId}`,
+        method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags summary
+     * @name CreateQaSystemPromptV1SummaryTemplatePost
+     * @summary 관리자용 | QA 시스템 프롬프트 생성
+     * @request POST:/v1/summary/template
+     */
+    createQaSystemPromptV1SummaryTemplatePost: (
+      data: CreateTemplateRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/summary/template`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags doc_gen
      * @name ListDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet
      * @summary 사용자용 | 관리자 측에서 기본값으로 정해진 문서생성용 템플릿 각 세부 테스크 목록
@@ -2187,7 +2332,7 @@ export class Api<
      *
      * @tags doc_gen
      * @name ListDocGenTemplatesAllRouteV1DocGenTemplatesAllGet
-     * @summary 관리자용 | 문서생성용 템플릿 전체 목록(상세+변수+score 포함)
+     * @summary 관리자용 | 문서생성용 템플릿 전체 목록 출력 (상세+변수포함)
      * @request GET:/v1/doc-gen/templates/all
      */
     listDocGenTemplatesAllRouteV1DocGenTemplatesAllGet: (
@@ -2205,7 +2350,7 @@ export class Api<
      *
      * @tags doc_gen
      * @name GetDocGenTemplateRouteV1DocGenTemplateTemplateIdGet
-     * @summary 문서생성 템플릿 단건(상세+변수)
+     * @summary 문서생성성 템플릿 단건 출력(상세+변수)
      * @request GET:/v1/doc-gen/template/{template_id}
      */
     getDocGenTemplateRouteV1DocGenTemplateTemplateIdGet: (
@@ -2225,6 +2370,73 @@ export class Api<
     /**
      * No description
      *
+     * @tags doc_gen
+     * @name UpdateDocGenPromptV1DocGenTemplateTemplateIdPut
+     * @summary 관리자용 | 문서생성용 프롬프트 템플릿 수정
+     * @request PUT:/v1/doc-gen/template/{template_id}
+     */
+    updateDocGenPromptV1DocGenTemplateTemplateIdPut: (
+      templateId: number,
+      data: TemplatePayloadType,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        RoutersCommonsDocGenTemplatesTemplateContentResponseType,
+        HTTPValidationErrorType
+      >({
+        path: `/v1/doc-gen/template/${templateId}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags doc_gen
+     * @name DeleteDocGenPromptV1DocGenTemplateTemplateIdDelete
+     * @summary 관리자용 | 문서생성용 프롬프트 템플릿 삭제
+     * @request DELETE:/v1/doc-gen/template/{template_id}
+     */
+    deleteDocGenPromptV1DocGenTemplateTemplateIdDelete: (
+      templateId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HTTPValidationErrorType>({
+        path: `/v1/doc-gen/template/${templateId}`,
+        method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags doc_gen
+     * @name CreateDocGenPromptV1DocGenTemplatePost
+     * @summary 관리자용 | 문서생성용 프롬프트 템플릿 만들기
+     * @request POST:/v1/doc-gen/template
+     */
+    createDocGenPromptV1DocGenTemplatePost: (
+      data: TemplatePayloadType,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        RoutersCommonsDocGenTemplatesTemplateContentResponseType,
+        HTTPValidationErrorType
+      >({
+        path: `/v1/doc-gen/template`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags QA
      * @name ListQaTemplatesAllRouteV1QaTemplatesAllGet
      * @summary 관리자용 | QA 템플릿 전체 목록(상세+변수+score 포함)
@@ -2235,6 +2447,73 @@ export class Api<
         path: `/v1/qa/templates/all`,
         method: "GET",
         format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags QA
+     * @name CreateQaSystemPromptV1QaTemplatePost
+     * @summary 관리자용 | QA 시스템 프롬프트 생성
+     * @request POST:/v1/qa/template
+     */
+    createQaSystemPromptV1QaTemplatePost: (
+      data: CreateTemplateRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        RoutersCommonsQaTemplatesTemplateContentResponseType,
+        HTTPValidationErrorType
+      >({
+        path: `/v1/qa/template`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags QA
+     * @name UpdateQaTemplateRouteV1QaTemplateTemplateIdPut
+     * @summary 관리자용 | QA 템플릿 수정
+     * @request PUT:/v1/qa/template/{template_id}
+     */
+    updateQaTemplateRouteV1QaTemplateTemplateIdPut: (
+      templateId: number,
+      data: CreateTemplateRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        RoutersCommonsQaTemplatesTemplateContentResponseType,
+        HTTPValidationErrorType
+      >({
+        path: `/v1/qa/template/${templateId}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags QA
+     * @name DeleteQaTemplateRouteV1QaTemplateTemplateIdDelete
+     * @summary 관리자용 | QA 템플릿 삭제
+     * @request DELETE:/v1/qa/template/{template_id}
+     */
+    deleteQaTemplateRouteV1QaTemplateTemplateIdDelete: (
+      templateId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HTTPValidationErrorType>({
+        path: `/v1/qa/template/${templateId}`,
+        method: "DELETE",
         ...params,
       }),
   };

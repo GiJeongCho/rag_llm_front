@@ -1,10 +1,11 @@
 //Summary, DocGen 공통 마크업
 import classNames from 'classnames/bind';
-import { useState, type ReactNode } from 'react';
+import { useState, type JSX, type ReactNode } from 'react';
 import type { RoutersCommonsDocGenTemplatesTemplateListItemType } from '~/api/api';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import CustomInput from '~/shared/ui/FormField/CustomInput';
 import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
+import Duration from '~/shared/ui/FormField/Duration';
 import SelectModel from '~/shared/ui/SelectModel/SelectModel';
 import styles from './DocSummary.module.scss';
 import { FileUploadSection, TaskSelector } from './LeftFormPanel/LeftFormPanel';
@@ -58,12 +59,10 @@ const DocGen = ({
     const handleTaskChange = (taskName: string) => {
         setSelectedTask(taskName);
         const template = templates?.find(t => t.name === taskName);
-
         // 선택된 템플릿의 content와 sub_content를 프롬프트에 설정
         if (template) {
             setSystemPrompt(template.system_prompt || '');
             setSubPrompt(template.user_prompt || '');
-
             // variables 초기화
             if (template.variables) {
                 const initialValues = template.variables.reduce(
@@ -109,31 +108,80 @@ const DocGen = ({
                 <div className={cx('panel_body')}>
                     <form className={cx('form')} onSubmit={e => e.preventDefault()}>
                         <TaskSelector.Component selectedTask={selectedTask} onTaskChange={handleTaskChange} templates={templates} />
-                        {selectedTemplate && (
-                            <>
-                                <CustomTextArea value={systemPrompt} onChange={setSystemPrompt} label="시스템 프롬프트" />
-                                {selectedTemplate.user_prompt && (
-                                    <CustomTextArea value={subPrompt} onChange={setSubPrompt} label="상세 지침" />
-                                )}
-                                {selectedTemplate?.variables && (
-                                    <div className={cx('row', 'cols2')}>
-                                        {selectedTemplate.variables.map(v => (
-                                            <CustomInput
-                                                key={v.key}
-                                                name={v.key}
-                                                type={v.type === 'datetime' ? 'date' : 'text'}
-                                                label={v.key || ''}
-                                                placeholder={v.description || ''}
-                                                defaultValue={variableValues[v.key] || ''}
-                                                onChange={value => handleVariableChange(v.key, value)}
-                                                layout="row"
-                                            />
-                                        ))}
-                                    </div>
-                                )}
-                            </>
+                        {selectedTemplate?.system_prompt && (
+                            <CustomTextArea
+                                value={selectedTemplate.system_prompt}
+                                onChange={setContent}
+                                label="시스템 프롬프트"
+                                placeholder="시스템 프롬프트를 입력하세요"
+                            />
                         )}
-                        <CustomTextArea value={content} onChange={setContent} label="요청사항 입력" placeholder="요청사항을 입력하세요" />
+                        {selectedTemplate?.variables && (
+                            <div className={cx('row', 'cols2')}>
+                                {(() => {
+                                    const variables = selectedTemplate.variables;
+                                    const processedIndexes = new Set();
+                                    const elements: JSX.Element[] = []; // 타입 명시 추가
+
+                                    variables.forEach((v, index) => {
+                                        if (processedIndexes.has(index)) return;
+
+                                        // 시작일/종료일 패턴 체크
+                                        const isStartDate = v.key === '시작일' && v.type === 'datetime';
+                                        const nextVar = variables[index + 1];
+                                        const isEndDate = nextVar && nextVar.key === '종료일' && nextVar.type === 'datetime';
+
+                                        if (isStartDate && isEndDate) {
+                                            // Duration 컴포넌트 사용
+                                            elements.push(
+                                                <Duration
+                                                    key={`${v.key}-${nextVar.key}`}
+                                                    startDateKey={v.key}
+                                                    endDateKey={nextVar.key}
+                                                    startDateValue={variableValues[v.key]}
+                                                    endDateValue={variableValues[nextVar.key]}
+                                                    startDatePlaceholder={v.description}
+                                                    endDatePlaceholder={nextVar.description}
+                                                    onChange={value => handleVariableChange(v.key, value)}
+                                                />
+                                            );
+                                            processedIndexes.add(index);
+                                            processedIndexes.add(index + 1);
+                                        } else {
+                                            // 기존 로직
+                                            if (v.type === 'textarea' || v.type === 'multiline') {
+                                                elements.push(
+                                                    <CustomTextArea
+                                                        key={v.key}
+                                                        label={v.key || ''}
+                                                        placeholder={v.description || ''}
+                                                        value={variableValues[v.key] || ''}
+                                                        onChange={value => handleVariableChange(v.key, value)}
+                                                    />
+                                                );
+                                            } else {
+                                                elements.push(
+                                                    <CustomInput
+                                                        key={v.key}
+                                                        name={v.key}
+                                                        variableType={v.type}
+                                                        label={v.key || ''}
+                                                        placeholder={v.description || ''}
+                                                        defaultValue={variableValues[v.key] || ''}
+                                                        onChange={value => handleVariableChange(v.key, value)}
+                                                        layout="row"
+                                                    />
+                                                );
+                                            }
+                                            processedIndexes.add(index);
+                                        }
+                                    });
+
+                                    return elements;
+                                })()}
+                            </div>
+                        )}
+                        {/* <CustomTextArea value={content} onChange={setContent} label="요청사항 입력" placeholder="요청사항을 입력하세요" /> */}
                         <FileUploadSection.Component workspaceSlug={workspaceSlug} />
                         <ActionButtons
                             primaryLabel="실행하기 →"
