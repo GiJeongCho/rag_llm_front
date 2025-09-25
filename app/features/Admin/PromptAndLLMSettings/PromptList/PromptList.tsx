@@ -7,19 +7,32 @@ import { useDeletePrompt, useListPrompts } from "../hooks/usePromptMutations";
 const cx = classNames.bind(styles);
 
 type Props = {
-  onAdd: () => void;
+  templates?: Array<{
+    id: number | string;
+    name: string;
+    system_prompt: string;
+    user_prompt?: string | null;
+    variables?: Array<{ type: string; key: string; description: string; value?: string | null }>
+  }>;
+  onSelect?: (template: NonNullable<Props["templates"]>[number]) => void;
+  onAdd?: () => void;
+  onClose?: () => void;
 };
 
-const PromptList = ({ onAdd }: Props) => {
-  // TODO: 실제 선택된 task/subtask에서 category/subtask를 받아와야 함. 우선 doc_gen만.
-  const { data } = useListPrompts("doc_gen", null, true);
-  const items = useMemo(() => Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []), [data]);
+const PromptList = ({ templates, onSelect, onAdd, onClose }: Props) => {
+  // 기존 프롬프트 API 목록은 유지하되, 템플릿이 주어지면 그걸 우선 사용
+  const { data } = useListPrompts("doc_gen", null, !templates);
+  const apiItems = useMemo(() => Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []), [data]);
   const [dummy, setDummy] = useState<any[]>([
-    { id: "dummy-1", title: "기본 프롬프트", updatedAt: new Date().toISOString() },
-    { id: "dummy-2", title: "보고서 초안 프롬프트", updatedAt: new Date().toISOString() },
-    { id: "dummy-3", title: "요청서 템플릿 프롬프트", updatedAt: new Date().toISOString() },
+    { id: "dummy-1", title: "기본 프롬프트", updatedAt: new Date().toISOString(), system_prompt: "" },
+    { id: "dummy-2", title: "보고서 초안 프롬프트", updatedAt: new Date().toISOString(), system_prompt: "" },
+    { id: "dummy-3", title: "요청서 템플릿 프롬프트", updatedAt: new Date().toISOString(), system_prompt: "" },
   ]);
-  const itemsToRender = items.length > 0 ? items : dummy;
+  const itemsToRender: any[] = useMemo(() => {
+    if (templates && templates.length > 0) return templates;
+    if (apiItems.length > 0) return apiItems;
+    return dummy;
+  }, [templates, apiItems, dummy]);
 
   const [toDeleteId, setToDeleteId] = useState<string | number | null>(null);
   const del = useDeletePrompt("doc_gen", null);
@@ -30,10 +43,17 @@ const PromptList = ({ onAdd }: Props) => {
         <h2 className={cx("title")}>
           시스템 프롬프트 목록
         </h2>
-        <button type="button" className={cx("button")} onClick={onAdd}>
-          <span className={cx("icon", "iconAdd")} />
-          <span>프롬프트 추가</span>
-        </button>
+        <div>
+          {onAdd && (
+            <button type="button" className={cx("button")} onClick={onAdd}>
+              <span className={cx("icon", "iconAdd")} />
+              <span>프롬프트 추가</span>
+            </button>
+          )}
+          {onClose && (
+            <button type="button" className={cx("button")} onClick={onClose}>닫기</button>
+          )}
+        </div>
       </div>
 
       {itemsToRender.length === 0 ? (
@@ -42,20 +62,28 @@ const PromptList = ({ onAdd }: Props) => {
         </div>
       ) : (
         <ul className={cx("list")}>
-          {itemsToRender.map((p: any) => (
-            <li key={p.id} className={cx("item")}>
-              <div className={cx("meta")}>
-                <div className={cx("name")}>{p.title || p.name || `프롬프트 #${p.id}`}</div>
-                {/* <div className={cx("sub")}>{(p.updatedAt || p.createdAt || "").toString()}</div> */}
-              </div>
-              <div className={cx("row_actions")}>
-                {/* <button type="button" className={cx("small_btn", "danger")} onClick={() => setToDeleteId(p.id)}>삭제</button> */}
-                <button type="button" className={cx("cellDelete")} aria-label="삭제" onClick={() => setToDeleteId(p.id)}>
-                  <span className={cx("deleteIcon")} />
-                </button>
-              </div>
-            </li>
-          ))}
+          {itemsToRender.map((p: any) => {
+            const preview = (p.system_prompt || "").split("\n")[0];
+            const clickable = Boolean(onSelect);
+            return (
+              <li key={p.id} className={cx("item")}> 
+                {clickable ? (
+                  <button type="button" className={cx("item_btn")} onClick={() => onSelect && onSelect(p)}>
+                    <div className={cx("meta")}>
+                      <div className={cx("name")}>{p.title || p.name || `프롬프트 #${p.id}`}</div>
+                      <div className={cx("sub")}>{preview}</div>
+                    </div>
+                  </button>
+                ) : (
+                  <div className={cx("meta")}>
+                    <div className={cx("name")}>{p.title || p.name || `프롬프트 #${p.id}`}</div>
+                    <div className={cx("sub")}>{preview}</div>
+                  </div>
+                )}
+                <div className={cx("row_actions")}></div>
+              </li>
+            );
+          })}
         </ul>
       )}
 

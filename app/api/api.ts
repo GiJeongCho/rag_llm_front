@@ -47,6 +47,66 @@ export interface BodyCompanyLoginMockCompanyLoginPostType {
   password: string;
 }
 
+/** Body_launch_fine_tuning_v1_admin_llm_fine_tuning_post */
+export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
+  /**
+   * Category
+   * qa | doc_gen | summary
+   */
+  category?: string | null;
+  /**
+   * Basemodelname
+   * 베이스 모델 이름(예: gpt-oss)
+   */
+  baseModelName?: string | null;
+  /**
+   * Savemodelname
+   * 저장될 모델 표시 이름(미지정 시 자동 생성)
+   */
+  saveModelName?: string | null;
+  /**
+   * Systemprompt
+   * 시스템 프롬프트
+   */
+  systemPrompt?: string | null;
+  /** Batchsize */
+  batchSize?: number | null;
+  /** Epochs */
+  epochs?: number | null;
+  /** Learningrate */
+  learningRate?: number | null;
+  /** Overfittingprevention */
+  overfittingPrevention?: boolean | null;
+  /** Gradientaccumulationsteps */
+  gradientAccumulationSteps?: number | null;
+  /**
+   * Tuningtype
+   * LORA | QLORA | FULL
+   */
+  tuningType?: string | null;
+  /**
+   * Quantizationbits
+   * QLORA 전용: 4 또는 8
+   */
+  quantizationBits?: number | null;
+  /**
+   * Startat
+   * 예약 시작 ISO8601 (예: 2025-09-19T13:00:00)
+   */
+  startAt?: string | null;
+  /**
+   * Startnow
+   * 즉시 실행 여부 (True: 바로 시작, False: 예약만 등록)
+   */
+  startNow?: boolean | null;
+  /**
+   * Trainset
+   * 학습 CSV 파일
+   * @format binary
+   */
+  trainSet: File;
+}
+
 /** Body_upload_endpoint_v1_document_upload_post */
 export interface BodyUploadEndpointV1DocumentUploadPostType {
   /** Files */
@@ -75,6 +135,8 @@ export interface CreatePromptBodyType {
   title: string;
   /** Prompt */
   prompt: string;
+  /** Userprompt */
+  userPrompt?: string | null;
   /**
    * Variables
    * @default []
@@ -109,6 +171,20 @@ export interface DeleteFilesBodyType {
   taskType?: "doc_gen" | "summary" | "qna" | null;
 }
 
+/** DocGenRequest */
+export interface DocGenRequestType {
+  /** Systemprompt */
+  systemPrompt?: string | null;
+  /** Userprompt */
+  userPrompt?: string | null;
+  /** Templateid */
+  templateId: number;
+  /** Variables */
+  variables?: Record<string, string>;
+  /** Attachments */
+  attachments?: AttachmentType[];
+}
+
 /** ExecuteBody */
 export interface ExecuteBodyType {
   /** Question */
@@ -139,91 +215,72 @@ export interface ExecuteBodyType {
   searchMode?: "hybrid" | "semantic" | "bm25" | null;
 }
 
-/** FineTuneRequest */
-export interface FineTuneRequestType {
+/** FineTuneLaunchResponse */
+export interface FineTuneLaunchResponseType {
   /**
-   * Category
-   * qa | doc_gen | summary
+   * Jobid
+   * 생성된 작업 ID (ft-job-xxxx)
    */
-  category: string;
+  jobId: string;
   /**
-   * Subcategory
-   * 세부 테스크. 현재 주로 doc_gen에서 사용
+   * Started
+   * 즉시 실행 여부(True면 즉시 스레드 시작)
    */
-  subcategory?: string | null;
-  /** Basemodelname */
-  baseModelName: string;
-  /** Savemodelname */
-  saveModelName: string;
-  /** Systemprompt */
-  systemPrompt: string;
+  started: boolean;
+}
+
+/** FineTuneStatusResponse */
+export interface FineTuneStatusResponseType {
   /**
-   * Batchsize
-   * @default 4
+   * Jobid
+   * 작업 ID
    */
-  batchSize?: number;
+  jobId: string;
   /**
-   * Epochs
-   * @default 3
+   * Status
+   * queued | scheduled | running | succeeded | failed
    */
-  epochs?: number;
+  status: string;
   /**
-   * Learningrate
-   * @default 0.0002
+   * Learningprogress
+   * 학습 진행률 0~100
+   * @min 0
+   * @max 100
+   * @default 0
    */
-  learningRate?: number;
+  learningProgress?: number;
   /**
-   * Overfittingprevention
-   * @default true
+   * Saveprogress
+   * 저장 단계 진행률 0~100
+   * @default 0
    */
-  overfittingPrevention?: boolean;
-  /** Trainsetfile */
-  trainSetFile: string;
+  saveProgress?: number | null;
   /**
-   * Gradientaccumulationsteps
-   * @default 8
+   * Savestage
+   * 저장 단계 라벨(adapter/tokenizer/model/done 등)
    */
-  gradientAccumulationSteps?: number;
+  saveStage?: string | null;
   /**
-   * Quantizationbits
-   * QLORA 전용: 양자화 비트 (4 또는 8)
+   * Roughscore
+   * 간이 점수(ROUGE 0~100 환산)
    */
-  quantizationBits?: number | null;
+  roughScore?: number | null;
   /**
-   * Tuningtype
-   * 파인튜닝 방식: LORA | QLORA | FULL
-   * @default "QLORA"
+   * Rouge1F1
+   * 최종 ROUGE-1 F1 (0.0~1.0)
    */
-  tuningType?: string | null;
+  rouge1F1?: number | null;
+  /**
+   * Error
+   * 에러 메시지(있을 때만)
+   */
+  error?: string | null;
 }
 
 /** HTTPValidationError */
 export interface HTTPValidationErrorType {
   /** Detail */
   detail?: ValidationErrorType[];
-}
-
-/** InferBody */
-export interface InferBodyType {
-  /**
-   * Modelname
-   * Model folder name under STORAGE_ROOT or repo id
-   */
-  modelName: string;
-  /** Context */
-  context: string;
-  /** Question */
-  question: string;
-  /**
-   * Max Tokens
-   * @default 512
-   */
-  max_tokens?: number;
-  /**
-   * Temperature
-   * @default 0.7
-   */
-  temperature?: number;
 }
 
 /** ModelLoadBody */
@@ -293,6 +350,50 @@ export interface PromptVariableType {
   type: string;
 }
 
+/** RunEvalBody */
+export interface RunEvalBodyType {
+  /**
+   * Category
+   * qa | qna | doc_gen | summary
+   */
+  category: string;
+  /**
+   * Subcategory
+   * 세부테스크(= template.name)
+   */
+  subcategory?: string | null;
+  /**
+   * Promptid
+   * system_prompt_template.id
+   */
+  promptId: number;
+  /**
+   * Modelname
+   * 명시 모델명(없으면 테스크 기본 선정)
+   */
+  modelName?: string | null;
+  /**
+   * Userprompt
+   * 사용자 추가 프롬프트
+   */
+  userPrompt?: string | null;
+  /**
+   * Ragrefs
+   * ['milvus://collection/id', 'file://...']
+   */
+  ragRefs?: string[] | null;
+  /**
+   * Max Tokens
+   * @default 512
+   */
+  max_tokens?: number;
+  /**
+   * Temperature
+   * @default 0.7
+   */
+  temperature?: number;
+}
+
 /** SecurityLevelSingleBody */
 export interface SecurityLevelSingleBodyType {
   /**
@@ -330,6 +431,24 @@ export interface StreamChatRequestType {
    * @default false
    */
   reset?: boolean | null;
+  /** Templateid */
+  templateId?: number | null;
+  /** Templatevariables */
+  templateVariables?: Record<string, string>;
+  /** Templatetext */
+  templateText?: string | null;
+  /** Systemprompt */
+  systemPrompt?: string | null;
+}
+
+/** SummaryRequest */
+export interface SummaryRequestType {
+  /** Systemprompt */
+  systemPrompt?: string | null;
+  /** Userprompt */
+  userPrompt: string;
+  /** Attachments */
+  attachments?: AttachmentType[];
 }
 
 /** TempCleanupBody */
@@ -356,6 +475,8 @@ export interface UpdatePromptBodyType {
   title?: string | null;
   /** Prompt */
   prompt?: string | null;
+  /** Userprompt */
+  userPrompt?: string | null;
   /** Variables */
   variables?: PromptVariableType[] | null;
 }
@@ -446,7 +567,10 @@ export interface WorkspaceDetailResponseType {
   updatedAt: string;
   /** Chathistory */
   chatHistory: number;
-  /** Systemprompt */
+  /**
+   * Systemprompt
+   * @default ""
+   */
   systemPrompt?: string | null;
   /**
    * Documents
@@ -501,71 +625,97 @@ export interface WorkspaceUpdateBodyType {
   temperature?: number | null;
   /** Chathistory */
   chatHistory?: number | null;
-  /** Systemprompt */
+  /**
+   * Systemprompt
+   * @default ""
+   */
   systemPrompt?: string | null;
 }
 
 /** WorkspaceUpdateResponse */
 export interface WorkspaceUpdateResponseType {
   workspace: WorkspaceDetailResponseType;
-  /** Message */
+  /**
+   * Message
+   * @default ""
+   */
   message?: string | null;
 }
 
 /** TemplateContentResponse */
-export interface RoutersUsersDocGenTemplatesTemplateContentResponseType {
+export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
   /** Name */
   name: string;
-  /** Content */
-  content: string;
+  /** System Prompt */
+  system_prompt: string;
+  /** User Prompt */
+  user_prompt?: string | null;
   /** Variables */
   variables: VariableItemType[];
 }
 
 /** TemplateListItem */
-export interface RoutersUsersDocGenTemplatesTemplateListItemType {
+export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
   /** Id */
   id: number;
   /** Name */
   name: string;
-  /** Content */
-  content: string;
+  /** System Prompt */
+  system_prompt: string;
+  /** User Prompt */
+  user_prompt?: string | null;
   /** Variables */
   variables: VariableItemType[];
 }
 
 /** TemplateListResponse */
-export interface RoutersUsersDocGenTemplatesTemplateListResponseType {
+export interface RoutersCommonsDocGenTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersUsersDocGenTemplatesTemplateListItemType[];
+  templates: RoutersCommonsDocGenTemplatesTemplateListItemType[];
+}
+
+/** TemplateListItem */
+export interface RoutersCommonsQaTemplatesTemplateListItemType {
+  /** Id */
+  id: number;
+  /** Name */
+  name: string;
+  /** System Prompt */
+  system_prompt: string;
+}
+
+/** TemplateListResponse */
+export interface RoutersCommonsQaTemplatesTemplateListResponseType {
+  /** Templates */
+  templates: RoutersCommonsQaTemplatesTemplateListItemType[];
 }
 
 /** TemplateContentResponse */
-export interface RoutersUsersSummaryTemplatesTemplateContentResponseType {
+export interface RoutersCommonsSummaryTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
   /** Name */
   name: string;
-  /** Content */
-  content: string;
+  /** System Prompt */
+  system_prompt: string;
 }
 
 /** TemplateListItem */
-export interface RoutersUsersSummaryTemplatesTemplateListItemType {
+export interface RoutersCommonsSummaryTemplatesTemplateListItemType {
   /** Id */
   id: number;
   /** Name */
   name: string;
-  /** Content */
-  content: string;
+  /** System Prompt */
+  system_prompt: string;
 }
 
 /** TemplateListResponse */
-export interface RoutersUsersSummaryTemplatesTemplateListResponseType {
+export interface RoutersCommonsSummaryTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersUsersSummaryTemplatesTemplateListItemType[];
+  templates: RoutersCommonsSummaryTemplatesTemplateListItemType[];
 }
 
 import type {
@@ -996,6 +1146,94 @@ export class Api<
     /**
      * No description
      *
+     * @tags workspace_chat
+     * @name SummaryEndpointV1WorkspaceSlugSummaryPost
+     * @summary 문서 요약 실행
+     * @request POST:/v1/workspace/{slug}/summary
+     */
+    summaryEndpointV1WorkspaceSlugSummaryPost: (
+      slug: string,
+      data: SummaryRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/summary`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags workspace_chat
+     * @name DocGenEndpointV1WorkspaceSlugDocGenPost
+     * @summary 문서 생성 실행
+     * @request POST:/v1/workspace/{slug}/doc-gen
+     */
+    docGenEndpointV1WorkspaceSlugDocGenPost: (
+      slug: string,
+      data: DocGenRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/doc-gen`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags workspace_chat
+     * @name SummaryStreamEndpointV1WorkspaceSlugSummaryStreamPost
+     * @summary 문서 요약 실행 (스트리밍)
+     * @request POST:/v1/workspace/{slug}/summary/stream
+     */
+    summaryStreamEndpointV1WorkspaceSlugSummaryStreamPost: (
+      slug: string,
+      data: SummaryRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/summary/stream`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags workspace_chat
+     * @name DocGenStreamEndpointV1WorkspaceSlugDocGenStreamPost
+     * @summary 문서 생성 실행 (스트리밍)
+     * @request POST:/v1/workspace/{slug}/doc-gen/stream
+     */
+    docGenStreamEndpointV1WorkspaceSlugDocGenStreamPost: (
+      slug: string,
+      data: DocGenRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/doc-gen/stream`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags Workspace Thread
      * @name GetWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet
      * @summary 워크스페이스에서 쓰레드채팅 히스토리 조회
@@ -1354,30 +1592,22 @@ export class Api<
       }),
 
     /**
-     * @description - 하위호환: Query category가 오더라도, 실제 처리는 body.category를 원천으로 사용. - QLORA일 때 quantizationBits(4/8) 검증은 FineTuneRequest validator에서 수행.
+     * No description
      *
      * @tags Admin LLM - FineTuning
      * @name LaunchFineTuningV1AdminLlmFineTuningPost
-     * @summary 파인튜닝 설정 및 실행 (Body에 category/subcategory 포함)
+     * @summary 파인튜닝 실행(텍스트 파라미터 + 학습 파일 업로드)
      * @request POST:/v1/admin/llm/fine-tuning
      */
     launchFineTuningV1AdminLlmFineTuningPost: (
-      data: FineTuneRequestType,
-      query?: {
-        /**
-         * Category
-         * (하위호환) qa | doc_gen | summary. 지정 시 body.category 보다 우선하지 않음
-         */
-        category?: string | null;
-      },
+      data: BodyLaunchFineTuningV1AdminLlmFineTuningPostType,
       params: RequestParams = {},
     ) =>
-      this.request<any, HTTPValidationErrorType>({
+      this.request<FineTuneLaunchResponseType, void | HTTPValidationErrorType>({
         path: `/v1/admin/llm/fine-tuning`,
         method: "POST",
-        query: query,
         body: data,
-        type: ContentType.Json,
+        type: ContentType.FormData,
         format: "json",
         ...params,
       }),
@@ -1387,23 +1617,20 @@ export class Api<
      *
      * @tags Admin LLM - FineTuning
      * @name ReadFineTuningStatusV1AdminLlmFineTuningGet
-     * @summary 지정된 작업 ID의 파인튜닝 진행 상태와 결과를 조회
+     * @summary 파인튜닝 진행 상태 조회
      * @request GET:/v1/admin/llm/fine-tuning
      */
     readFineTuningStatusV1AdminLlmFineTuningGet: (
       query: {
-        /** Jobid */
-        jobId: string;
         /**
-         * Category
-         * (옵션) qa | doc_gen | summary. 기본값 qa
-         * @default "qa"
+         * Jobid
+         * 조회할 작업 ID
          */
-        category?: string;
+        jobId: string;
       },
       params: RequestParams = {},
     ) =>
-      this.request<any, HTTPValidationErrorType>({
+      this.request<FineTuneStatusResponseType, void | HTTPValidationErrorType>({
         path: `/v1/admin/llm/fine-tuning`,
         method: "GET",
         query: query,
@@ -1414,94 +1641,18 @@ export class Api<
     /**
      * No description
      *
-     * @tags Admin LLM - FineTuning
-     * @name GetTrainDirsV1AdminLlmFineTuningTrainDirsGet
-     * @summary 학습 데이터(root: storage/train_data) 하위 폴더 목록 조회
-     * @request GET:/v1/admin/llm/fine-tuning/train-dirs
-     */
-    getTrainDirsV1AdminLlmFineTuningTrainDirsGet: (
-      params: RequestParams = {},
-    ) =>
-      this.request<any, any>({
-        path: `/v1/admin/llm/fine-tuning/train-dirs`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM - FineTuning
-     * @name ReadFineTuningLogsV1AdminLlmFineTuningLogsGet
-     * @summary 파인튜닝 로그 tail 조회
-     * @request GET:/v1/admin/llm/fine-tuning/logs
-     */
-    readFineTuningLogsV1AdminLlmFineTuningLogsGet: (
-      query: {
-        /** Jobid */
-        jobId: string;
-        /**
-         * Tail
-         * @min 1
-         * @max 2000
-         * @default 200
-         */
-        tail?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/fine-tuning/logs`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM - FineTuning
-     * @name StreamFineTuningV1AdminLlmFineTuningStreamGet
-     * @summary 파인튜닝 진행 상황을 SSE로 실시간 구독
-     * @request GET:/v1/admin/llm/fine-tuning/stream
-     */
-    streamFineTuningV1AdminLlmFineTuningStreamGet: (
-      query: {
-        /** Jobid */
-        jobId: string;
-        /**
-         * Category
-         * (옵션) qa | doc_gen | summary. 기본값 qa
-         * @default "qa"
-         */
-        category?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/fine-tuning/stream`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
      * @tags Admin LLM
-     * @name InferRouteV1AdminLlmInferPost
-     * @summary 로컬 모델로 단발 추론 실행(테스트용)
-     * @request POST:/v1/admin/llm/infer
+     * @name TestPromptRouteV1AdminLlmPromptPromptIdPost
+     * @summary 프롬프트 테스트 실행(치환/추론/평가 로그 적재)
+     * @request POST:/v1/admin/llm/prompt/{prompt_id}
      */
-    inferRouteV1AdminLlmInferPost: (
-      data: InferBodyType,
+    testPromptRouteV1AdminLlmPromptPromptIdPost: (
+      promptId: number,
+      data: Record<string, any> | null,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/infer`,
+        path: `/v1/admin/llm/prompt/${promptId}`,
         method: "POST",
         body: data,
         type: ContentType.Json,
@@ -1513,20 +1664,80 @@ export class Api<
      * No description
      *
      * @tags Admin LLM
+     * @name GetPromptRouteV1AdminLlmPromptPromptIdGet
+     * @summary 프롬프트 상세 조회
+     * @request GET:/v1/admin/llm/prompt/{prompt_id}
+     */
+    getPromptRouteV1AdminLlmPromptPromptIdGet: (
+      promptId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompt/${promptId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name UpdatePromptRouteV1AdminLlmPromptPromptIdPut
+     * @summary 프롬프트 수정
+     * @request PUT:/v1/admin/llm/prompt/{prompt_id}
+     */
+    updatePromptRouteV1AdminLlmPromptPromptIdPut: (
+      promptId: number,
+      data: UpdatePromptBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompt/${promptId}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
+     * @name DeletePromptRouteV1AdminLlmPromptPromptIdDelete
+     * @summary 프롬프트 삭제
+     * @request DELETE:/v1/admin/llm/prompt/{prompt_id}
+     */
+    deletePromptRouteV1AdminLlmPromptPromptIdDelete: (
+      promptId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/llm/prompt/${promptId}`,
+        method: "DELETE",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM
      * @name ModelListV1AdminLlmSettingsModelListGet
-     * @summary 모델 목록과 로드/활성 상태 조회 (카테고리별 또는 base 전용)
+     * @summary 모델 목록과 로드/활성 상태 조회 (카테고리/서브테스크별)
      * @request GET:/v1/admin/llm/settings/model-list
      */
     modelListV1AdminLlmSettingsModelListGet: (
       query: {
         /**
          * Category
-         * base | qa | doc_gen | summary | all (또는 'doc_gen:report' 형식 지원)
+         * qa | doc_gen | summary | base | all
          */
         category: string;
         /**
          * Subcategory
-         * 서브카테고리. 지정 시 category와 결합하여 'cat:subcat'으로 전달
+         * doc_gen 서브테스크(=template.name, 예: '출장계획서')
          */
         subcategory?: string | null;
       },
@@ -1578,46 +1789,6 @@ export class Api<
         method: "POST",
         body: data,
         type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM
-     * @name CompareModelsListV1AdminLlmCompareModelsGet
-     * @summary 최근 평가 결과 기준 모델 비교 목록
-     * @request GET:/v1/admin/llm/compare-models
-     */
-    compareModelsListV1AdminLlmCompareModelsGet: (
-      query: {
-        /**
-         * Category
-         * qa | doc_gen | summary
-         */
-        category: string;
-        /**
-         * Subcategory
-         * 세부 테스크 (doc_gen 확장 포함)
-         */
-        subcategory?: string | null;
-        /** Modelid */
-        modelId?: number | null;
-        /** Promptid */
-        promptId?: number | null;
-        /**
-         * Prompt
-         * 치환 완료된 프롬프트 원문(옵션)
-         */
-        prompt?: string | null;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/compare-models`,
-        method: "GET",
-        query: query,
         format: "json",
         ...params,
       }),
@@ -1691,88 +1862,6 @@ export class Api<
      * No description
      *
      * @tags Admin LLM
-     * @name GetPromptRouteV1AdminLlmPromptPromptIdGet
-     * @summary 프롬프트 상세 조회
-     * @request GET:/v1/admin/llm/prompt/{prompt_id}
-     */
-    getPromptRouteV1AdminLlmPromptPromptIdGet: (
-      promptId: number,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/prompt/${promptId}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM
-     * @name UpdatePromptRouteV1AdminLlmPromptPromptIdPut
-     * @summary 프롬프트 수정
-     * @request PUT:/v1/admin/llm/prompt/{prompt_id}
-     */
-    updatePromptRouteV1AdminLlmPromptPromptIdPut: (
-      promptId: number,
-      data: UpdatePromptBodyType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/prompt/${promptId}`,
-        method: "PUT",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM
-     * @name DeletePromptRouteV1AdminLlmPromptPromptIdDelete
-     * @summary 프롬프트 삭제
-     * @request DELETE:/v1/admin/llm/prompt/{prompt_id}
-     */
-    deletePromptRouteV1AdminLlmPromptPromptIdDelete: (
-      promptId: number,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/prompt/${promptId}`,
-        method: "DELETE",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM
-     * @name TestPromptRouteV1AdminLlmPromptPromptIdPost
-     * @summary 프롬프트 테스트 실행(치환/추론/평가 로그 적재)
-     * @request POST:/v1/admin/llm/prompt/{prompt_id}
-     */
-    testPromptRouteV1AdminLlmPromptPromptIdPost: (
-      promptId: number,
-      data: Record<string, any> | null,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/prompt/${promptId}`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM
      * @name GetActivePromptRouteV1AdminLlmPromptActiveGet
      * @summary 현재 선택된(활성) 프롬프트 조회
      * @request GET:/v1/admin/llm/prompt/active
@@ -1824,48 +1913,17 @@ export class Api<
     /**
      * No description
      *
-     * @tags Admin LLM
-     * @name GetDefaultModelRouteV1AdminLlmSettingsDefaultModelGet
-     * @summary (카테고리/서브테스크) 기본 모델 조회
-     * @request GET:/v1/admin/llm/settings/default-model
+     * @tags Test LLM
+     * @name RunEvalRouteV1TestLlmRunPost
+     * @summary 선택된 템플릿/모델/사용자프롬프트(+RAG)로 단발 평가 실행 및 저장
+     * @request POST:/v1/test/llm/run
      */
-    getDefaultModelRouteV1AdminLlmSettingsDefaultModelGet: (
-      query: {
-        /**
-         * Category
-         * qa | qna | doc_gen | summary
-         */
-        category: string;
-        /**
-         * Subcategory
-         * doc_gen 서브테스크
-         */
-        subcategory?: string | null;
-      },
+    runEvalRouteV1TestLlmRunPost: (
+      data: RunEvalBodyType,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/settings/default-model`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin LLM
-     * @name SetDefaultModelRouteV1AdminLlmSettingsDefaultModelPost
-     * @summary (카테고리/서브테스크) 기본 모델 지정(단일 보장)
-     * @request POST:/v1/admin/llm/settings/default-model
-     */
-    setDefaultModelRouteV1AdminLlmSettingsDefaultModelPost: (
-      data: DefaultModelBodyType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/settings/default-model`,
+        path: `/v1/test/llm/run`,
         method: "POST",
         body: data,
         type: ContentType.Json,
@@ -1876,12 +1934,60 @@ export class Api<
     /**
      * No description
      *
-     * @tags Admin LLM
-     * @name SelectModelRouteV1AdminLlmSettingsSelectModelGet
-     * @summary 과업별 실제 사용할 모델 선택(기본→활성→베이스)
-     * @request GET:/v1/admin/llm/settings/select-model
+     * @tags Test LLM
+     * @name ListEvalRunsRouteV1TestLlmRunsGet
+     * @summary 평가 결과 조회(테스크/서브테스크/모델/사용자프롬프트 일치)
+     * @request GET:/v1/test/llm/runs
      */
-    selectModelRouteV1AdminLlmSettingsSelectModelGet: (
+    listEvalRunsRouteV1TestLlmRunsGet: (
+      query: {
+        /**
+         * Category
+         * qa | qna | doc_gen | summary
+         */
+        category: string;
+        /**
+         * Subcategory
+         * 세부 테스크(=template.name)
+         */
+        subcategory?: string | null;
+        /**
+         * Modelname
+         * llm_models.name
+         */
+        modelName?: string | null;
+        /**
+         * Userprompt
+         * 사용자 입력 프롬프트(완전일치 비교)
+         */
+        userPrompt?: string | null;
+        /**
+         * Limit
+         * @min 1
+         * @max 200
+         * @default 50
+         */
+        limit?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/test/llm/runs`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Test LLM
+     * @name GetDefaultModelRouteV1TestLlmSettingsDefaultModelGet
+     * @summary (카테고리/서브테스크) 기본 모델 조회
+     * @request GET:/v1/test/llm/settings/default-model
+     */
+    getDefaultModelRouteV1TestLlmSettingsDefaultModelGet: (
       query: {
         /**
          * Category
@@ -1897,7 +2003,59 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/llm/settings/select-model`,
+        path: `/v1/test/llm/settings/default-model`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Test LLM
+     * @name SetDefaultModelRouteV1TestLlmSettingsDefaultModelPost
+     * @summary (카테고리/서브테스크) 기본 모델 지정(단일 보장)
+     * @request POST:/v1/test/llm/settings/default-model
+     */
+    setDefaultModelRouteV1TestLlmSettingsDefaultModelPost: (
+      data: DefaultModelBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/test/llm/settings/default-model`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Test LLM
+     * @name SelectModelRouteV1TestLlmSettingsSelectModelGet
+     * @summary 테스크별 디폴트 모델 확인(프롬프트 테이블 기반)
+     * @request GET:/v1/test/llm/settings/select-model
+     */
+    selectModelRouteV1TestLlmSettingsSelectModelGet: (
+      query: {
+        /**
+         * Category
+         * qa | qna | doc_gen | summary
+         */
+        category: string;
+        /**
+         * Subcategory
+         * doc_gen 서브테스크
+         */
+        subcategory?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/test/llm/settings/select-model`,
         method: "GET",
         query: query,
         format: "json",
@@ -1977,19 +2135,41 @@ export class Api<
      * No description
      *
      * @tags summary
-     * @name ListSummaryTemplatesRouteV1SummaryTemplatesGet
-     * @summary 요약용 템플릿 전체 목록(상세 포함)
-     * @request GET:/v1/summary/templates
+     * @name ListSummaryTemplatesRouteV1SummaryTemplatesIsDefaultGet
+     * @summary 사용자용 | 요약용 템플릿 전체 목록(상세 포함)
+     * @request GET:/v1/summary/templates/is_default
      */
-    listSummaryTemplatesRouteV1SummaryTemplatesGet: (
+    listSummaryTemplatesRouteV1SummaryTemplatesIsDefaultGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersUsersSummaryTemplatesTemplateListResponseType, any>({
-        path: `/v1/summary/templates`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
+      this.request<RoutersCommonsSummaryTemplatesTemplateListResponseType, any>(
+        {
+          path: `/v1/summary/templates/is_default`,
+          method: "GET",
+          format: "json",
+          ...params,
+        },
+      ),
+
+    /**
+     * No description
+     *
+     * @tags summary
+     * @name ListSummaryTemplatesRouteV1SummaryTemplatesAllGet
+     * @summary 관리자용 | 요약용 템플릿 전체 목록(상세 포함)
+     * @request GET:/v1/summary/templates/all
+     */
+    listSummaryTemplatesRouteV1SummaryTemplatesAllGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<RoutersCommonsSummaryTemplatesTemplateListResponseType, any>(
+        {
+          path: `/v1/summary/templates/all`,
+          method: "GET",
+          format: "json",
+          ...params,
+        },
+      ),
 
     /**
      * No description
@@ -2004,7 +2184,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersUsersSummaryTemplatesTemplateContentResponseType,
+        RoutersCommonsSummaryTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
         path: `/v1/summary/template/${templateId}`,
@@ -2017,15 +2197,33 @@ export class Api<
      * No description
      *
      * @tags doc_gen
-     * @name ListDocGenTemplatesRouteV1DocGenTemplatesGet
-     * @summary 문서생성용 템플릿 전체 목록(상세+변수 포함)
-     * @request GET:/v1/doc-gen/templates
+     * @name ListDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet
+     * @summary 사용자용 | 관리자 측에서 기본값으로 정해진 문서생성용 템플릿 각 세부 테스크 목록
+     * @request GET:/v1/doc-gen/templates/is_default
      */
-    listDocGenTemplatesRouteV1DocGenTemplatesGet: (
+    listDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersUsersDocGenTemplatesTemplateListResponseType, any>({
-        path: `/v1/doc-gen/templates`,
+      this.request<RoutersCommonsDocGenTemplatesTemplateListResponseType, any>({
+        path: `/v1/doc-gen/templates/is_default`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags doc_gen
+     * @name ListDocGenTemplatesAllRouteV1DocGenTemplatesAllGet
+     * @summary 관리자용 | 문서생성용 템플릿 전체 목록(상세+변수+score 포함)
+     * @request GET:/v1/doc-gen/templates/all
+     */
+    listDocGenTemplatesAllRouteV1DocGenTemplatesAllGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<RoutersCommonsDocGenTemplatesTemplateListResponseType, any>({
+        path: `/v1/doc-gen/templates/all`,
         method: "GET",
         format: "json",
         ...params,
@@ -2044,10 +2242,26 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersUsersDocGenTemplatesTemplateContentResponseType,
+        RoutersCommonsDocGenTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template/${templateId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags QA
+     * @name ListQaTemplatesAllRouteV1QaTemplatesAllGet
+     * @summary 관리자용 | QA 템플릿 전체 목록(상세+변수+score 포함)
+     * @request GET:/v1/qa/templates/all
+     */
+    listQaTemplatesAllRouteV1QaTemplatesAllGet: (params: RequestParams = {}) =>
+      this.request<RoutersCommonsQaTemplatesTemplateListResponseType, any>({
+        path: `/v1/qa/templates/all`,
         method: "GET",
         format: "json",
         ...params,

@@ -1,7 +1,36 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 5px;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preview_header {
+
+}
+
+.preview_label {
+  font-size: 15px;
+  color: var(--color-gray-900);
+}
+
+.preview_box {
+  border: 1px solid var(--color-gray-300);
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: var(--color-gray-50);
+  color: var(--color-foreground);
+  white-space: pre-wrap;
+}
+
+.badge {
+  color: var(--color-gray-800);
+  font-size: 12px;
 }
 
 .header {
@@ -11,8 +40,8 @@
 }
 
 .title {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-gray-900);
 }
 
 .actions {
@@ -30,6 +59,21 @@
   background: var(--color-white);
   color: var(--color-foreground);
   cursor: pointer;
+  color: #777;
+  transition: 0.3s;
+  &:hover {
+    color: black;
+  }
+  img {
+    width: 16px;
+    height: 16px;
+    filter: invert(50%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(90%);
+    transition: 0.3s;
+  }
+
+   &:hover img{
+      filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
+    }
 }
 
 .icon {
@@ -39,12 +83,12 @@
 }
 
 .iconChange {
-  mask: url("/public/edit.png") no-repeat center;
-  -webkit-mask: url("/public/edit.png") no-repeat center;
+  mask: url("/public/edit.svg") no-repeat center;
+  -webkit-mask: url("/public/edit.svg") no-repeat center;
 }
 .iconAdd {
-  mask: url("/public/plus.png") no-repeat center;
-  -webkit-mask: url("/public/plus.png") no-repeat center;
+  mask: url("/public/plus.svg") no-repeat center;
+  -webkit-mask: url("/public/plus.svg") no-repeat center;
 }
 .iconDelete {
   mask: url("/public/cancel.png") no-repeat center;
@@ -57,5 +101,4 @@
   border: 1px solid var(--color-gray-300);
   border-radius: 6px;
   resize: none;
-
 }

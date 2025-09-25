@@ -41,11 +41,18 @@ const LearningParamsSection = ({ onChange }: Props) => {
                     <option value="Follow the company style guide strictly.">Follow the company style guide strictly.</option>
                 </select>
             </div>
+            <div className={cx("field")}>
+                <label className={cx("label")}>데이터셋 다운로드</label>
+                <div className={cx("dataset_down")}>
+                    <p>sdfsdfdsfdsfdsf</p>
+                    <button className={cx("dataset_down_btn")}>저장</button>
+                </div>
+            </div>
             {/* 상위 전달 */}
-            <input type="hidden" value={baseModel + modelName + systemPrompt} onChange={() => {}}
+            <input type="hidden" value={baseModel + modelName + systemPrompt} onChange={() => { }}
                 aria-hidden
-                onFocus={() => {}}
-                onBlur={() => {}}
+                onFocus={() => { }}
+                onBlur={() => { }}
             />
         </section>
     );
