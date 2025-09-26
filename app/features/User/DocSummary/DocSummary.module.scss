@@ -46,7 +46,7 @@
     .form {
         display: flex;
         flex-direction: column;
-        @include spacing(gap, md);
+        @include spacing(gap, xxl);
     }
 }
 
