@@ -162,6 +162,7 @@ const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, 
             <div className={cx("labelsCard")}>
                 <div className={cx("tableHeader")}>
                     <div>레이블</div>
+                    <div>타입</div>
                     <div>예제 입력</div>
                     <div>설명</div>
                     <div className={cx("headerDelete")}>
@@ -171,7 +172,6 @@ const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, 
                 <div className={cx("rows")}>
                     {items.map((label) => (
                         <div key={label.name} className={cx("row")}>
-                            {/* CELL: label name + type select (NEW) */}
                             <div className={cx("cellLabel")}>
                                 <div className={cx("labelName")} onDoubleClick={() => { if (!isReserved(label.name)) startRename(label.name); }}>
                                     {editingNameFor === label.name && !isReserved(label.name) ? (
@@ -190,23 +190,23 @@ const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, 
                                         label.name
                                     )}
                                 </div>
-                                {/* Type select: user can change type; calls onChangeType if provided */}
-                                <div className={cx("typeWrap")}>
-                                    <select
-                                        value={label.type ?? "text"}
-                                        onChange={(e) => {
-                                            const next = e.target.value as LabelItem["type"];
-                                            if (onChangeType) onChangeType(label.name, next);
-                                        }}
-                                        className={cx("typeSelect")}
-                                    >
-                                        <option value="text">텍스트</option>
-                                        <option value="textarea">멀티라인</option>
-                                        <option value="date">날짜</option>
-                                        <option value="date-range">기간</option>
-                                        <option value="number">숫자</option>
-                                    </select>
-                                </div>
+                            </div>
+
+                            <div className={cx("cellType")}>
+                                <select
+                                    value={label.type ?? "text"}
+                                    onChange={(e) => {
+                                        const next = e.target.value as LabelItem["type"];
+                                        if (onChangeType) onChangeType(label.name, next);
+                                    }}
+                                    className={cx("typeSelect")}
+                                >
+                                    <option value="text">텍스트</option>
+                                    <option value="textarea">멀티라인</option>
+                                    <option value="date">날짜</option>
+                                    <option value="date-range">기간</option>
+                                    <option value="number">숫자</option>
+                                </select>
                             </div>
 
                             <div className={cx("cellValue")}>

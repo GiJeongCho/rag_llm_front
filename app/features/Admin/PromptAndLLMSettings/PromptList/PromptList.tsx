@@ -2,11 +2,15 @@ import { useMemo, useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./PromptList.module.scss";
 import Modal from "~/shared/ui/Modal/Modal";
-import { useDeletePrompt, useListPrompts } from "../hooks/usePromptMutations";
+import { useListPrompts } from "../hooks/usePromptMutations";
+import api from "~/api";
+import { useQueryClient } from "@tanstack/react-query";
 
 const cx = classNames.bind(styles);
 
 type Props = {
+  category?: string; // CHANGED: allow caller to specify category (e.g., 'doc_gen')
+  enabled?: boolean; // if false, do not fetch API (useful when list UI is closed)
   templates?: Array<{
     id: number | string;
     name: string;
@@ -19,23 +23,38 @@ type Props = {
   onClose?: () => void;
 };
 
-const PromptList = ({ templates, onSelect, onAdd, onClose }: Props) => {
+const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: Props) => {
+  // Normalize category for API (map common UI values to backend expected keys)
+  const normalizedCategory = (category ?? "doc_gen") && String(category ?? "doc_gen");
+  const apiCategory = (() => {
+    const c = String(normalizedCategory).trim().toLowerCase();
+    if (c === "qna" || c === "q a" || c === "qa") return "qa";
+    if (c === "doc_gen" || c === "문서생성") return "doc_gen";
+    if (c === "summary" || c === "문서요약") return "summary";
+    return category ?? "doc_gen";
+  })();
+
   // 기존 프롬프트 API 목록은 유지하되, 템플릿이 주어지면 그걸 우선 사용
-  const { data } = useListPrompts("doc_gen", null, !templates);
+  // enabled: only fetch when caller allows (and templates not provided)
+  const { data } = useListPrompts(apiCategory, null, (typeof enabled === "undefined" ? !templates : enabled && !templates));
   const apiItems = useMemo(() => Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []), [data]);
-  const [dummy, setDummy] = useState<any[]>([
-    { id: "dummy-1", title: "기본 프롬프트", updatedAt: new Date().toISOString(), system_prompt: "" },
-    { id: "dummy-2", title: "보고서 초안 프롬프트", updatedAt: new Date().toISOString(), system_prompt: "" },
-    { id: "dummy-3", title: "요청서 템플릿 프롬프트", updatedAt: new Date().toISOString(), system_prompt: "" },
-  ]);
+  const [dummy, setDummy] = useState<any[] | null>(() => {
+    // CHANGED: only keep dummy templates for doc_gen category
+    return apiCategory === "doc_gen"
+      ? [
+          { id: "dummy-1", title: "기본 프롬프트", updatedAt: new Date().toISOString(), system_prompt: "" },
+        ]
+      : null;
+  });
+
   const itemsToRender: any[] = useMemo(() => {
     if (templates && templates.length > 0) return templates;
     if (apiItems.length > 0) return apiItems;
-    return dummy;
+    return dummy ?? [];
   }, [templates, apiItems, dummy]);
 
   const [toDeleteId, setToDeleteId] = useState<string | number | null>(null);
-  const del = useDeletePrompt("doc_gen", null);
+  const qc = useQueryClient();
 
   return (
     <div className={cx("wrap")}>
@@ -80,7 +99,16 @@ const PromptList = ({ templates, onSelect, onAdd, onClose }: Props) => {
                     <div className={cx("sub")}>{preview}</div>
                   </div>
                 )}
-                <div className={cx("row_actions")}></div>
+                <div className={cx("row_actions")}>
+                  <button
+                    type="button"
+                    className={cx("cellDelete")}
+                    aria-label="삭제"
+                    onClick={() => setToDeleteId(p.id)}
+                  >
+                    <span className={cx("deleteIcon")} />
+                  </button>
+                </div>
               </li>
             );
           })}
@@ -98,9 +126,18 @@ const PromptList = ({ templates, onSelect, onAdd, onClose }: Props) => {
               if (toDeleteId === null) return;
               try {
                 if (String(toDeleteId).startsWith("dummy-")) {
-                  setDummy((prev) => prev.filter((x) => String(x.id) !== String(toDeleteId)));
+                  setDummy((prev) => (prev ? prev.filter((x) => String(x.id) !== String(toDeleteId)) : prev));
                 } else {
-                  await del.mutateAsync(toDeleteId);
+                  const idNum = Number(toDeleteId);
+                  if (Number.isFinite(idNum)) {
+                    if (apiCategory === "qa") {
+                      await api.v1.deleteQaTemplateRouteV1QaTemplateTemplateIdDelete(idNum);
+                      await qc.invalidateQueries({ queryKey: ["templates", "qa", "all"] });
+                    } else if (apiCategory === "summary") {
+                      await api.v1.deleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete(idNum);
+                      await qc.invalidateQueries({ queryKey: ["templates", "summary", "all"] });
+                    }
+                  }
                 }
               } finally {
                 setToDeleteId(null);
