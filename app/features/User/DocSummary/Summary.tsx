@@ -33,7 +33,16 @@ const models: ModelOption[] = [
     { id: 3, name: 'gemma3-summary' },
 ];
 
-const DocSummary = ({ leftHeader, rightHeader, className, workspaceSlug, category, templates, onSubmit, onCancel }: DocSummaryProps) => {
+const DocSummary = ({
+    leftHeader,
+    rightHeader,
+    className,
+    workspaceSlug,
+    category,
+    templates,
+    onSubmit,
+    onCancel,
+}: DocSummaryProps) => {
     const [selectedModel, setSelectedModel] = useState<ModelOption>(models[0]);
     const wrapClass = cx('wrap', className);
 
@@ -44,7 +53,7 @@ const DocSummary = ({ leftHeader, rightHeader, className, workspaceSlug, categor
         <section className={wrapClass}>
             <div className={cx('left')}>
                 <div className={cx('header')}>
-                    <h2 className={cx('left_header')}>{leftHeader}</h2>
+                    <h2 className={cx('panel_header')}>{leftHeader}</h2>
                     <div className={cx('combobox_primary')}>
                         <SelectModel<ModelOption>
                             options={models}
@@ -62,7 +71,12 @@ const DocSummary = ({ leftHeader, rightHeader, className, workspaceSlug, categor
                         {/* 리스트중 가장 첫번째 내용 출력 */}
                         <CustomTextArea value={systemPrompt} label="시스템 프롬프트" />
                         <CustomTextArea label="텍스트 원문" placeholder="텍스트를 입력하거나 문서를 업로드하세요." />
-                        <CustomInput name="userPrompt" layout="column" label="요약 요청사항" placeholder="요약 요청사항을 입력해주세요." />
+                        <CustomInput
+                            name="userPrompt"
+                            layout="column"
+                            label="요약 요청사항"
+                            placeholder="요약 요청사항을 입력해주세요."
+                        />
                         <FileUploadSection.Component workspaceSlug={workspaceSlug} />
                         <ActionButtons
                             primaryLabel="실행하기 →"

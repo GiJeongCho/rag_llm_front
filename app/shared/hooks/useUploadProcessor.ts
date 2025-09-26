@@ -8,9 +8,9 @@ export const useUploadProcessor = (workspaceSlug?: string, enabled?: boolean) =>
     const [items, setItems] = useState<UploadItem[]>([]);
     const queryClient = useQueryClient();
 
-    console.log('items', items);
-    console.log('workspaceSlug', workspaceSlug);
-    console.log('enabled', enabled);
+    // console.log('items', items);
+    // console.log('workspaceSlug', workspaceSlug);
+    // console.log('enabled', enabled);
 
     const mutation = useFileUploadMutation(
         useMemo(() => {

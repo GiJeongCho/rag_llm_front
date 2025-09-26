@@ -2,6 +2,7 @@
 import classNames from 'classnames/bind';
 import { useState, type JSX, type ReactNode } from 'react';
 import type { RoutersCommonsDocGenTemplatesTemplateListItemType } from '~/api/api';
+import { type ModelListItem } from '~/shared/hooks/useModelListQuery';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import CustomInput from '~/shared/ui/FormField/CustomInput';
 import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
@@ -10,7 +11,6 @@ import SelectModel from '~/shared/ui/SelectModel/SelectModel';
 import styles from './DocSummary.module.scss';
 import { FileUploadSection, TaskSelector } from './LeftFormPanel/LeftFormPanel';
 import ResultPanel from './RightResultPanel/ResultPanel';
-
 const cx = classNames.bind(styles);
 
 type DocGenProps = {
@@ -22,15 +22,8 @@ type DocGenProps = {
     onSubmit?: () => void;
     onCancel?: () => void;
     templates?: RoutersCommonsDocGenTemplatesTemplateListItemType[];
+    models?: ModelListItem[];
 };
-
-type ModelOption = { id: number; name: string };
-
-const models: ModelOption[] = [
-    { id: 1, name: 'qwen2.5-7b-docgen' },
-    { id: 2, name: 'gpt-oss-20b-docgen' },
-    { id: 3, name: 'gemma3-docgen' },
-];
 
 const DocGen = ({
     category = 'doc_gen',
@@ -41,13 +34,16 @@ const DocGen = ({
     onSubmit,
     onCancel,
     templates,
+    models = [],
 }: DocGenProps) => {
     const wrapClass = cx('wrap', className);
-    const [selectedModel, setSelectedModel] = useState<ModelOption>(models[0]);
+    const [selectedModel, setSelectedModel] = useState<ModelListItem | null>(models[0] || null);
     const [selectedTask, setSelectedTask] = useState<string>('');
     const [systemPrompt, setSystemPrompt] = useState<string>('');
     const [subPrompt, setSubPrompt] = useState<string>('');
     const [content, setContent] = useState<string>('');
+
+    console.log('models', models);
 
     // 선택된 템플릿 찾기
     const selectedTemplate = templates?.find(template => template.name === selectedTask);
@@ -59,7 +55,7 @@ const DocGen = ({
     const handleTaskChange = (taskName: string) => {
         setSelectedTask(taskName);
         const template = templates?.find(t => t.name === taskName);
-        // 선택된 템플릿의 content와 sub_content를 프롬프트에 설정
+        // system_prompt와 user_prompt 설정
         if (template) {
             setSystemPrompt(template.system_prompt || '');
             setSubPrompt(template.user_prompt || '');
@@ -94,14 +90,14 @@ const DocGen = ({
         <section className={wrapClass}>
             <div className={cx('left')}>
                 <div className={cx('header')}>
-                    <h3 className={cx('panel_header')}>{leftHeader}</h3>
+                    <h2 className={cx('panel_header')}>{leftHeader}</h2>
                     <div className={cx('combobox_primary')}>
-                        <SelectModel<ModelOption>
+                        <SelectModel<ModelListItem>
                             options={models}
-                            value={selectedModel}
-                            onChange={v => setSelectedModel(v ?? models[0])}
-                            getLabel={m => m.name}
-                            getKey={m => m.id}
+                            value={selectedModel || models[0]}
+                            onChange={v => setSelectedModel(v)}
+                            getLabel={m => m?.name || ''}
+                            getKey={m => m?.name || ''}
                             size="sm"
                             ariaLabel="Model"
                         />
@@ -109,19 +105,19 @@ const DocGen = ({
                 </div>
                 <div className={cx('panel_body')}>
                     <form className={cx('form')} onSubmit={e => e.preventDefault()}>
-                        <TaskSelector.Component
-                            selectedTask={selectedTask}
-                            onTaskChange={handleTaskChange}
-                            templates={templates}
+                        <TaskSelector.Component selectedTask={selectedTask} onTaskChange={handleTaskChange} templates={templates} />
+                        <CustomTextArea
+                            value={selectedTemplate?.system_prompt || ''}
+                            onChange={setContent}
+                            label="시스템 프롬프트"
+                            placeholder="시스템 프롬프트를 입력하세요"
                         />
-                        {selectedTemplate?.system_prompt && (
-                            <CustomTextArea
-                                value={selectedTemplate.system_prompt}
-                                onChange={setContent}
-                                label="시스템 프롬프트"
-                                placeholder="시스템 프롬프트를 입력하세요"
-                            />
-                        )}
+                        <CustomTextArea
+                            value={selectedTemplate?.user_prompt || ''}
+                            onChange={setContent}
+                            label="사용자 요청사항"
+                            placeholder="실제 요청사항을 입력하세요"
+                        />
                         {selectedTemplate?.variables && (
                             <div className={cx('row', 'cols2')}>
                                 {(() => {
@@ -181,7 +177,6 @@ const DocGen = ({
                                 })()}
                             </div>
                         )}
-                        {/* <CustomTextArea value={content} onChange={setContent} label="요청사항 입력" placeholder="요청사항을 입력하세요" /> */}
                         <FileUploadSection.Component workspaceSlug={workspaceSlug} />
                         <ActionButtons
                             primaryLabel="실행하기 →"
