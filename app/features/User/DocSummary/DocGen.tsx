@@ -67,7 +67,9 @@ const DocGen = ({
             if (template.variables) {
                 const initialValues = template.variables.reduce(
                     (acc, variable) => {
-                        acc[variable.key] = variable.value || '';
+                        if (variable.key) {
+                            acc[variable.key] = variable.value || '';
+                        }
                         return acc;
                     },
                     {} as Record<string, string>
@@ -107,7 +109,11 @@ const DocGen = ({
                 </div>
                 <div className={cx('panel_body')}>
                     <form className={cx('form')} onSubmit={e => e.preventDefault()}>
-                        <TaskSelector.Component selectedTask={selectedTask} onTaskChange={handleTaskChange} templates={templates} />
+                        <TaskSelector.Component
+                            selectedTask={selectedTask}
+                            onTaskChange={handleTaskChange}
+                            templates={templates}
+                        />
                         {selectedTemplate?.system_prompt && (
                             <CustomTextArea
                                 value={selectedTemplate.system_prompt}
@@ -124,25 +130,19 @@ const DocGen = ({
                                     const elements: JSX.Element[] = []; // 타입 명시 추가
 
                                     variables.forEach((v, index) => {
-                                        if (processedIndexes.has(index)) return;
+                                        if (processedIndexes.has(index) || !v.key) return;
 
                                         // 시작일/종료일 패턴 체크
-                                        const isStartDate = v.key === '시작일' && v.type === 'datetime';
+                                        const isStartDate = v.type === 'start_date';
                                         const nextVar = variables[index + 1];
-                                        const isEndDate = nextVar && nextVar.key === '종료일' && nextVar.type === 'datetime';
+                                        const isEndDate = nextVar && nextVar.type === 'end_date';
 
                                         if (isStartDate && isEndDate) {
                                             // Duration 컴포넌트 사용
                                             elements.push(
                                                 <Duration
                                                     key={`${v.key}-${nextVar.key}`}
-                                                    startDateKey={v.key}
-                                                    endDateKey={nextVar.key}
-                                                    startDateValue={variableValues[v.key]}
-                                                    endDateValue={variableValues[nextVar.key]}
-                                                    startDatePlaceholder={v.description}
-                                                    endDatePlaceholder={nextVar.description}
-                                                    onChange={value => handleVariableChange(v.key, value)}
+                                                    onChange={value => handleVariableChange(v.key!, value)}
                                                 />
                                             );
                                             processedIndexes.add(index);
@@ -156,7 +156,7 @@ const DocGen = ({
                                                         label={v.key || ''}
                                                         placeholder={v.description || ''}
                                                         value={variableValues[v.key] || ''}
-                                                        onChange={value => handleVariableChange(v.key, value)}
+                                                        onChange={value => handleVariableChange(v.key!, value)}
                                                     />
                                                 );
                                             } else {
@@ -168,7 +168,7 @@ const DocGen = ({
                                                         label={v.key || ''}
                                                         placeholder={v.description || ''}
                                                         defaultValue={variableValues[v.key] || ''}
-                                                        onChange={value => handleVariableChange(v.key, value)}
+                                                        onChange={value => handleVariableChange(v.key!, value)}
                                                         layout="row"
                                                     />
                                                 );

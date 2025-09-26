@@ -16,7 +16,7 @@ const SummaryPage = () => {
             />
         );
     if (isError) return <div>템플릿을 불러올 수 없습니다.</div>;
-    return <Summary workspaceSlug={slug} category="summary" leftHeader={<h2>텍스트 요약</h2>} templates={templatesData?.templates} />;
+    return <Summary workspaceSlug={slug} category="summary" leftHeader="텍스트 요약" templates={templatesData?.templates} />;
 };
 
 export default SummaryPage;

@@ -17,7 +17,9 @@ const DocGenPage = () => {
         );
     if (isError) return <div>템플릿을 불러올 수 없습니다.</div>;
 
-    return <DocGen workspaceSlug={slug} category="doc_gen" leftHeader={<h2>문서 생성</h2>} templates={templatesData?.templates || []} />;
+    return (
+        <DocGen workspaceSlug={slug} category="doc_gen" leftHeader="문서 생성" templates={templatesData?.templates || []} />
+    );
 };
 
 export default DocGenPage;
