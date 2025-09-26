@@ -144,6 +144,17 @@ export interface CreatePromptBodyType {
   variables?: PromptVariableType[];
 }
 
+/** CreateTemplateRequest */
+export interface CreateTemplateRequestType {
+  /** System Prompt */
+  system_prompt: string;
+  /**
+   * User Prompt
+   * @default ""
+   */
+  user_prompt?: string | null;
+}
+
 /** DefaultModelBody */
 export interface DefaultModelBodyType {
   /** Category */
@@ -459,6 +470,21 @@ export interface TempCleanupBodyType {
   docIds: string[] | null;
 }
 
+/** TemplatePayload */
+export interface TemplatePayloadType {
+  /** Name */
+  name: string;
+  /** System Prompt */
+  system_prompt: string;
+  /**
+   * User Prompt
+   * @default ""
+   */
+  user_prompt?: string | null;
+  /** Variables */
+  variables: VariableItemType[];
+}
+
 /** ThreadUpdateRequest */
 export interface ThreadUpdateRequestType {
   /**
@@ -501,6 +527,11 @@ export interface VariableItemType {
   value?: string | null;
   /** Description */
   description: string;
+  /**
+   * Required
+   * @default false
+   */
+  required?: boolean | null;
 }
 
 /** VectorSettingsBody */
@@ -648,10 +679,8 @@ export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
   id: number;
   /** Name */
   name: string;
-  /** System Prompt */
-  system_prompt: string;
-  /** User Prompt */
-  user_prompt?: string | null;
+  /** Content */
+  content: string;
   /** Variables */
   variables: VariableItemType[];
 }
@@ -662,10 +691,8 @@ export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
   id: number;
   /** Name */
   name: string;
-  /** System Prompt */
-  system_prompt: string;
-  /** User Prompt */
-  user_prompt?: string | null;
+  /** Content */
+  content: string;
   /** Variables */
   variables: VariableItemType[];
 }
@@ -673,33 +700,17 @@ export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
 /** TemplateListResponse */
 export interface RoutersCommonsDocGenTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersCommonsDocGenTemplatesTemplateListItemType[];
-}
-
-/** TemplateListItem */
-export interface RoutersCommonsQaTemplatesTemplateListItemType {
-  /** Id */
-  id: number;
-  /** Name */
-  name: string;
-  /** System Prompt */
-  system_prompt: string;
-}
-
-/** TemplateListResponse */
-export interface RoutersCommonsQaTemplatesTemplateListResponseType {
-  /** Templates */
-  templates: RoutersCommonsQaTemplatesTemplateListItemType[];
+  templates: RoutersUsersDocGenTemplatesTemplateListItemType[];
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsSummaryTemplatesTemplateContentResponseType {
+export interface RoutersUsersSummaryTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
   /** Name */
   name: string;
-  /** System Prompt */
-  system_prompt: string;
+  /** Content */
+  content: string;
 }
 
 /** TemplateListItem */
@@ -708,8 +719,8 @@ export interface RoutersCommonsSummaryTemplatesTemplateListItemType {
   id: number;
   /** Name */
   name: string;
-  /** System Prompt */
-  system_prompt: string;
+  /** Content */
+  content: string;
 }
 
 /** TemplateListResponse */
@@ -2196,17 +2207,63 @@ export class Api<
     /**
      * No description
      *
-     * @tags doc_gen
-     * @name ListDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet
-     * @summary 사용자용 | 관리자 측에서 기본값으로 정해진 문서생성용 템플릿 각 세부 테스크 목록
-     * @request GET:/v1/doc-gen/templates/is_default
+     * @tags summary
+     * @name UpdateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut
+     * @summary 관리자용 | 요약 템플릿 수정
+     * @request PUT:/v1/summary/template/{template_id}
      */
-    listDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet: (
+    updateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut: (
+      templateId: number,
+      data: CreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsDocGenTemplatesTemplateListResponseType, any>({
-        path: `/v1/doc-gen/templates/is_default`,
-        method: "GET",
+      this.request<
+        RoutersCommonsSummaryTemplatesTemplateContentResponseType,
+        HTTPValidationErrorType
+      >({
+        path: `/v1/summary/template/${templateId}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags summary
+     * @name DeleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete
+     * @summary 관리자용 | 요약 템플릿 삭제
+     * @request DELETE:/v1/summary/template/{template_id}
+     */
+    deleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete: (
+      templateId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HTTPValidationErrorType>({
+        path: `/v1/summary/template/${templateId}`,
+        method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags summary
+     * @name CreateQaSystemPromptV1SummaryTemplatePost
+     * @summary 관리자용 | QA 시스템 프롬프트 생성
+     * @request POST:/v1/summary/template
+     */
+    createQaSystemPromptV1SummaryTemplatePost: (
+      data: CreateTemplateRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/summary/template`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),
@@ -2215,15 +2272,15 @@ export class Api<
      * No description
      *
      * @tags doc_gen
-     * @name ListDocGenTemplatesAllRouteV1DocGenTemplatesAllGet
-     * @summary 관리자용 | 문서생성용 템플릿 전체 목록(상세+변수+score 포함)
-     * @request GET:/v1/doc-gen/templates/all
+     * @name ListDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet
+     * @summary 사용자용 | 관리자 측에서 기본값으로 정해진 문서생성용 템플릿 각 세부 테스크 목록
+     * @request GET:/v1/doc-gen/templates/is_default
      */
-    listDocGenTemplatesAllRouteV1DocGenTemplatesAllGet: (
+    listDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsDocGenTemplatesTemplateListResponseType, any>({
-        path: `/v1/doc-gen/templates/all`,
+      this.request<RoutersUsersDocGenTemplatesTemplateListResponseType, any>({
+        path: `/v1/doc-gen/templates`,
         method: "GET",
         format: "json",
         ...params,
@@ -2234,7 +2291,7 @@ export class Api<
      *
      * @tags doc_gen
      * @name GetDocGenTemplateRouteV1DocGenTemplateTemplateIdGet
-     * @summary 문서생성 템플릿 단건(상세+변수)
+     * @summary 문서생성성 템플릿 단건 출력(상세+변수)
      * @request GET:/v1/doc-gen/template/{template_id}
      */
     getDocGenTemplateRouteV1DocGenTemplateTemplateIdGet: (
@@ -2246,22 +2303,6 @@ export class Api<
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template/${templateId}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags QA
-     * @name ListQaTemplatesAllRouteV1QaTemplatesAllGet
-     * @summary 관리자용 | QA 템플릿 전체 목록(상세+변수+score 포함)
-     * @request GET:/v1/qa/templates/all
-     */
-    listQaTemplatesAllRouteV1QaTemplatesAllGet: (params: RequestParams = {}) =>
-      this.request<RoutersCommonsQaTemplatesTemplateListResponseType, any>({
-        path: `/v1/qa/templates/all`,
         method: "GET",
         format: "json",
         ...params,

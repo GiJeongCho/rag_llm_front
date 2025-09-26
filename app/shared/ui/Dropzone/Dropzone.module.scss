@@ -1,6 +1,7 @@
-@use "@styles/mixins" as *;
+@use '@styles/mixins' as *;
 
 .dropzone {
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16,18 +17,19 @@
     border-color 0.2s ease,
     background-color 0.2s ease;
 
-  &:hover {
-    border-color: var(--color-primary);
-    background-color: rgba(130, 87, 230, 0.08);
-  }
+    &:hover {
+        border-color: var(--color-primary);
+        background-color: rgba(130, 87, 230, 0.08);
+    }
 
-  &.drag_active {
-    border-color: var(--color-primary);
-    background-color: rgba(130, 87, 230, 0.08);
-  }
+    &.drag_active {
+        border-color: var(--color-primary);
+        background-color: rgba(130, 87, 230, 0.08);
+    }
 }
 
 .dropzone_root {
+
   position: relative;
   display: flex; /* 내부 .dropzone가 flex child로 제대로 늘어나게 함 */
   flex: 1 1 0%; /* 가로로 늘어나게 허용 */
@@ -43,17 +45,17 @@
       cursor: not-allowed; // 커서 표시
       filter: grayscale(0.15);
       transition: opacity 0.2s ease;
+
     }
-  }
 }
 
 .file_input {
-  display: none;
+    display: none;
 }
 
 .default_inner {
-  text-align: center;
-  color: var(--color-muted-foreground);
+    text-align: center;
+    color: var(--color-muted-foreground);
 }
 
 .icon_container {
@@ -65,16 +67,16 @@
       -webkit-mask-image: url("/public/upload.svg");
       mask-image: url("/public/upload.svg");
     }
-  }
 }
 
 .default_title {
-  color: var(--color-foreground);
-  font-weight: var(--font-weight-semibold);
-  font-size: 1rem;
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    font-size: 1rem;
 }
 
 .default_sub {
-  color: var(--color-foreground);
-  font-size: 12px;
+    color: var(--color-foreground);
+    font-size: 12px;
 }
+}}

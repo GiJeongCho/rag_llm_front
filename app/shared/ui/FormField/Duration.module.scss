@@ -1,0 +1,50 @@
+@use '@styles/mixins' as *;
+
+.duration {
+    @include flex-between-start;
+    @include spacing(gap, md);
+    @include spacing(padding-bottom, sm);
+
+    .duration_label {
+        font-weight: 700;
+        min-width: 5rem; // 라벨 최소 너비 보장
+        width: 5rem; // 라벨 최소 너비 보장
+    }
+
+    .duration_inputs {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 70%;
+    }
+}
+
+.input {
+    display: flex;
+    justify-content: start;
+    @include input-field(primary, compact);
+    @include card(sm);
+    font-family: var(--font-family-sans);
+}
+
+.duration_separator {
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 1rem;
+}
+
+@media (max-width: 1024px) {
+    .duration {
+        flex-direction: column;
+        align-items: start;
+        justify-content: start;
+        @include spacing(gap, xs);
+        .duration_inputs {
+            width: 100%;
+        }
+    }
+
+    .duration_separator {
+        text-align: center;
+    }
+}

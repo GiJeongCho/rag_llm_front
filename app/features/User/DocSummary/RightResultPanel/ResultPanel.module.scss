@@ -1,0 +1,83 @@
+@use '@styles/_mixins.scss' as *;
+/* ===== 우측 결과 패널 ===== */
+.result {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+.result_bar {
+    padding: 0 var(--spacing-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.result_title {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+}
+.divider {
+    @include base-divider();
+    border-color: var(--color-border-muted);
+}
+.result_actions {
+    display: flex;
+    @include spacing(gap, md);
+}
+.icon_btn {
+    @include spacing(padding, sm);
+    border: none;
+    cursor: pointer;
+    @include icon_mask(md);
+    &.download_btn {
+        -webkit-mask-image: url('/icon-download.svg');
+        mask-image: url('/icon-download.svg');
+    }
+    &.copy_btn {
+        -webkit-mask-image: url('/icon-download.svg');
+        mask-image: url('/icon-copy.svg');
+    }
+    &.like_btn {
+        -webkit-mask-image: url('/icon-like.svg');
+        mask-image: url('/icon-like.svg');
+    }
+    &.dislike_btn {
+        -webkit-mask-image: url('/icon-dislike.svg');
+        mask-image: url('/icon-dislike.svg');
+    }
+}
+
+.result_view {
+    padding: var(--spacing-sm) var(--spacing-lg);
+    flex: 1;
+    min-height: 240px;
+    border-radius: 12px;
+    display: flex;
+    align-items: start;
+    justify-content: flex-start;
+    padding-bottom: 50px; /// pager 공간 확보
+}
+
+.result_pager {
+    padding: var(--spacing-md) var(--spacing-lg);
+    @include spacing(gap, md);
+    position: absolute; // sticky → absolute로 변경
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--color-border, #e5e7eb);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+.muted {
+    color: var(--text-muted, #94a3b8);
+}
+.pager_btn {
+    border: none;
+    background: #fff;
+    border-radius: 8px;
+    padding: 4px 8px;
+    cursor: pointer;
+}

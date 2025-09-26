@@ -1,0 +1,62 @@
+@use '@styles/_mixins.scss' as *;
+/* ===== 좌측 폼 패널 ===== */
+
+.empty {
+    color: var(--text-muted, #94a3b8);
+}
+
+/* ===== 좌측 폼 예시 ===== */
+
+.group {
+    @include spacing(gap, md);
+    @include flex-column;
+}
+.group_title {
+    font-weight: 700;
+}
+
+.pill_nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.pill_btn {
+    @include card(sm);
+    @include spacing(padding, sm);
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    min-width: 8rem;
+    appearance: none;
+    border: 2px solid var(--color-gray-300);
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-gray-700);
+    background: var(--color-white);
+}
+
+.pill_btn.active {
+    color: var(--color-foreground) !important;
+    border: 2px solid var(--color-primary) !important;
+
+    &:hover {
+        color: var(--color-foreground) !important;
+        border-color: var(--color-primary) !important;
+    }
+}
+
+/* 반응형 */
+@media (max-width: 1024px) {
+    .row.cols3 {
+        grid-template-columns: 1fr;
+    }
+}
