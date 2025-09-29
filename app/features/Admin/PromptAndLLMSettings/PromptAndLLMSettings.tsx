@@ -70,6 +70,9 @@ const PromptAndLLMSettings = () => {
     const [systemPromptDraft, setSystemPromptDraft] = useState<string>("");
     const [saving, setSaving] = useState<boolean>(false);
     const queryClient = useQueryClient();
+    const [isSubTaskRequiredOpen, setIsSubTaskRequiredOpen] = useState(false);
+    const [isSaveSuccessOpen, setIsSaveSuccessOpen] = useState(false);
+    const [isEmptyInputOpen, setIsEmptyInputOpen] = useState(false);
 
     const handleChangeSubTask = (value: string) => {
         setSubTask(value);
@@ -140,7 +143,7 @@ const PromptAndLLMSettings = () => {
     const systemPromptPreview = isFreshPrompt ? "" : (selectedTemplate?.system_prompt ?? activeTemplate?.system_prompt ?? "");
     const [docPrompt, setDocPrompt] = useState<string>("");
 
-    // Sync labels to docPrompt: format as "이름: 값" per line when items change
+    // Sync labels to docPrompt: 항상 라벨 변경 내용을 유저 프롬프트에 반영
     useEffect(() => {
         if (!isDocGen) return;
         const lines = items
@@ -323,6 +326,9 @@ const PromptAndLLMSettings = () => {
                             // 라벨은 선택된 템플릿 변수로 교체
                             setSelectedTemplate(tpl);
                             setIsFreshPrompt(false);
+                            // 선택한 템플릿의 시스템/유저 프롬프트를 즉시 에디터 상태에 반영
+                            setSystemPromptDraft(String((tpl as any)?.system_prompt || ""));
+                            setDocPrompt(String((tpl as any)?.user_prompt || ""));
                             if ((tpl as any).variables && Array.isArray((tpl as any).variables)) {
                                 const vars = (tpl as any).variables as VariableItemType[];
                                 const typeMap: Record<string, LabelItem["type"]> = {
@@ -361,7 +367,9 @@ const PromptAndLLMSettings = () => {
                         if (isDocGen) {
                             const src: any = activeTemplate;
                             if (src && Array.isArray(src?.variables)) {
-                                setItems(mapVariablesToLabels(src.variables as VariableItemType[]));
+                                const base = mapVariablesToLabels(src.variables as VariableItemType[]);
+                                const cleared = base.map((it) => ({ ...it, value: "" }));
+                                setItems(cleared);
                             } else {
                                 setItems(initialItemsFor(subTask));
                             }
@@ -370,6 +378,7 @@ const PromptAndLLMSettings = () => {
                         }
                         setIsFreshPrompt(true);
                         setSystemPromptDraft("");
+                        setDocPrompt("");
                     }}>
                         새 프롬프트
                     </button>
@@ -377,19 +386,7 @@ const PromptAndLLMSettings = () => {
                         className={cx("saveBtn")}
                         disabled={saving}
                         onClick={async () => {
-                            // 문서생성(doc_gen): 기존 로직 유지
-                            if (isDocGen) {
-                                if (!showSubTask || !subtaskCode) return;
-                                const body = {
-                                    title: `${subTask} 기본 프롬프트`,
-                                    prompt: systemPromptDraft || "",
-                                    variables: [],
-                                };
-                                createPrompt.mutate(body);
-                                return;
-                            }
-
-                            // QnA/요약: 선택(또는 활성) 템플릿이 있으면 업데이트, 없으면 현재 카테고리로 생성
+                            // QnA/요약/문서생성 수정!
                             try {
                                 setSaving(true);
                                 const systemPrompt = (systemPromptDraft || systemPromptPreview || "").trim();
@@ -397,9 +394,20 @@ const PromptAndLLMSettings = () => {
 
                                 const isQa = category === "QnA" || category === "qa";
                                 const isSummary = category === "summary";
-                                const selectedIdCandidate = (selectedTemplate && (selectedTemplate as any).id) ?? (activeTemplate && (activeTemplate as any).id);
+                                const isDocGen = category === "doc_gen";
+                                const selectedIdCandidate = isFreshPrompt
+                                    ? undefined
+                                    : ((selectedTemplate && (selectedTemplate as any).id) ?? (activeTemplate && (activeTemplate as any).id));
                                 const selectedId = Number(selectedIdCandidate);
                                 const hasSelected = Number.isFinite(selectedId);
+                                let saved = false;
+
+                                // 입력 없음 가드: 전 카테고리 공통 체크
+                                const isCommonEmpty = systemPrompt.length === 0 && userPrompt.length === 0;
+                                if (!isDocGen && isCommonEmpty) {
+                                    setIsEmptyInputOpen(true);
+                                    return;
+                                }
 
                                 if (isQa) {
                                     if (hasSelected) {
@@ -408,6 +416,7 @@ const PromptAndLLMSettings = () => {
                                         await api.v1.createQaSystemPromptV1QaTemplatePost({ system_prompt: systemPrompt, user_prompt: userPrompt || null });
                                     }
                                     await queryClient.invalidateQueries({ queryKey: ["templates", "qa", "all"] });
+                                    saved = true;
                                 }
 
                                 if (isSummary) {
@@ -417,9 +426,60 @@ const PromptAndLLMSettings = () => {
                                         await api.v1.createQaSystemPromptV1SummaryTemplatePost({ system_prompt: systemPrompt, user_prompt: userPrompt });
                                     }
                                     await queryClient.invalidateQueries({ queryKey: ["templates", "summary", "all"] });
+                                    saved = true;
                                 }
+
+                                if (isDocGen) {
+                                    const subtaskSelected = Boolean(mapSubtaskToCode(subTask));
+                                    if (!hasSelected && !subtaskSelected) {
+                                        setIsSubTaskRequiredOpen(true);
+                                        return;
+                                    }
+                                    // 문서생성 입력 없음 체크: system/user 모두 비었고, 라벨 값도 모두 비었으면 경고
+                                    const allLabelValuesEmpty = items.length === 0 || items.every(it => !String(it.value ?? "").trim());
+                                    if (systemPrompt.length === 0 && userPrompt.length === 0 && allLabelValuesEmpty) {
+                                        setIsEmptyInputOpen(true);
+                                        return;
+                                    }
+                                    const uiTypeToApiType = (t?: LabelItem["type"]): string => {
+                                        if (!t) return "text";
+                                        if (t === "date-range") return "daterange";
+                                        if (t === "date") return "date";
+                                        if (t === "textarea") return "textarea";
+                                        if (t === "number") return "number";
+                                        return "text";
+                                    };
+                                    const uiVariables = Array.isArray(items) && items.length > 0
+                                        ? items.map(v => ({
+                                            key: v.name,
+                                            value: (v.value ?? "") as string,
+                                            description: v.description ?? "",
+                                            type: uiTypeToApiType(v.type),
+                                        }))
+                                        : Array.isArray((selectedTemplate as any)?.variables)
+                                            ? (selectedTemplate as any).variables
+                                            : Array.isArray((activeTemplate as any)?.variables)
+                                                ? (activeTemplate as any).variables
+                                                : [];
+                                    const payload = {
+                                        name: (selectedTemplate as any)?.name ?? mapSubtaskToCode(subTask) ?? undefined,
+                                        system_prompt: systemPrompt,
+                                        user_prompt: userPrompt || null,
+                                        variables: uiVariables,
+                                    };
+                                    if (hasSelected) {
+                                        await api.v1.updateDocGenPromptV1DocGenTemplateTemplateIdPut(selectedId, payload as any);
+                                    } else {
+                                        if (!mapSubtaskToCode(subTask)) {
+                                            return;
+                                        }
+                                        await api.v1.createDocGenPromptV1DocGenTemplatePost(payload as any);
+                                    }
+                                    await queryClient.invalidateQueries({ queryKey: ["templates", "doc_gen", "all"] });
+                                    saved = true;
+                                }
+                                if (saved) setIsSaveSuccessOpen(true);
                             } catch (e) {
-                                // 실패 시 간단히 콘솔에 로깅 (추후 토스트로 대체 가능)
                                 console.error(e);
                             } finally {
                                 setSaving(false);
@@ -448,7 +508,9 @@ const PromptAndLLMSettings = () => {
                             if (isDocGen) {
                                 const src: any = activeTemplate;
                                 if (src && Array.isArray(src?.variables)) {
-                                    setItems(mapVariablesToLabels(src.variables as VariableItemType[]));
+                                    const base = mapVariablesToLabels(src.variables as VariableItemType[]);
+                                    const cleared = base.map((it) => ({ ...it, value: "" }));
+                                    setItems(cleared);
                                 } else {
                                     setItems(initialItemsFor(subTask));
                                 }
@@ -457,7 +519,44 @@ const PromptAndLLMSettings = () => {
                             }
                             setIsFreshPrompt(true);
                             setSystemPromptDraft("");
+                            setDocPrompt("");
                         }}>계속</button>
+                </div>
+            </Modal>
+
+            <Modal
+                isOpen={isSubTaskRequiredOpen}
+                onClose={() => setIsSubTaskRequiredOpen(false)}
+                title="세부 테스크 선택 필요"
+                size="sm"
+            >
+                <div>문서생성 저장을 위해 세부 테스크를 선택해주세요.</div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("unSaveOkBtn")} onClick={() => setIsSubTaskRequiredOpen(false)}>확인</button>
+                </div>
+            </Modal>
+
+            <Modal
+                isOpen={isEmptyInputOpen}
+                onClose={() => setIsEmptyInputOpen(false)}
+                title="입력 내용 없음"
+                size="sm"
+            >
+                <div>저장할 내용이 없습니다. 항목을 입력하거나 템플릿을 선택해주세요.</div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("unSaveOkBtn")} onClick={() => setIsEmptyInputOpen(false)}>확인</button>
+                </div>
+            </Modal>
+
+            <Modal
+                isOpen={isSaveSuccessOpen}
+                onClose={() => setIsSaveSuccessOpen(false)}
+                title="저장 완료"
+                size="sm"
+            >
+                <div>변경사항이 저장되었습니다.</div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("unSaveOkBtn")} onClick={() => setIsSaveSuccessOpen(false)}>확인</button>
                 </div>
             </Modal>
 

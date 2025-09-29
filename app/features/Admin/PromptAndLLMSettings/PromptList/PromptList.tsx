@@ -42,8 +42,8 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
     // CHANGED: only keep dummy templates for doc_gen category
     return apiCategory === "doc_gen"
       ? [
-          { id: "dummy-1", title: "기본 프롬프트", updatedAt: new Date().toISOString(), system_prompt: "" },
-        ]
+        { id: "dummy-1", title: "기본 프롬프트", updatedAt: new Date().toISOString(), system_prompt: "" },
+      ]
       : null;
   });
 
@@ -85,7 +85,7 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
             const preview = (p.system_prompt || "").split("\n")[0];
             const clickable = Boolean(onSelect);
             return (
-              <li key={p.id} className={cx("item")}> 
+              <li key={p.id} className={cx("item")}>
                 {clickable ? (
                   <button type="button" className={cx("item_btn")} onClick={() => onSelect && onSelect(p)}>
                     <div className={cx("meta")}>
@@ -136,6 +136,9 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
                     } else if (apiCategory === "summary") {
                       await api.v1.deleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete(idNum);
                       await qc.invalidateQueries({ queryKey: ["templates", "summary", "all"] });
+                    } else if (apiCategory === "doc_gen") {
+                      await api.v1.deleteDocGenPromptV1DocGenTemplateTemplateIdDelete(idNum);
+                      await qc.invalidateQueries({ queryKey: ["templates", "doc_gen", "all"] });
                     }
                   }
                 }
