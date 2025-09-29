@@ -8,7 +8,7 @@ import CustomInput from '~/shared/ui/FormField/CustomInput';
 import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
 import SelectModel from '~/shared/ui/SelectModel/SelectModel';
 import styles from './DocSummary.module.scss';
-import { FileUploadSection } from './LeftFormPanel/LeftFormPanel';
+import { FileUploadSection } from './LeftFormPanel/UploadDocs';
 import ResultPanel from './RightResultPanel/ResultPanel';
 
 const cx = classNames.bind(styles);
