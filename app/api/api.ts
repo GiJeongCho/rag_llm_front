@@ -47,6 +47,64 @@ export interface BodyCompanyLoginMockCompanyLoginPostType {
   password: string;
 }
 
+/** Body_ensure_run_if_empty_upload_route_v1_test_llm_runs_ensure_upload_post */
+export interface BodyEnsureRunIfEmptyUploadRouteV1TestLlmRunsEnsureUploadPostType {
+  /**
+   * Category
+   * qa | qna | doc_gen | summary
+   */
+  category: string;
+  /**
+   * Subcategory
+   * 세부 테스크(=template.name)
+   */
+  subcategory?: string | null;
+  /** Modelname */
+  modelName?: string | null;
+  /** Userprompt */
+  userPrompt?: string | null;
+  /**
+   * Promptid
+   * system_prompt_template.id
+   */
+  promptId: number;
+  /**
+   * Files
+   * 테스트에 사용할 PDF 파일들(이 파일명 리스트가 pdf_list로 저장/비교됨)
+   */
+  files: File[];
+  /**
+   * Max Tokens
+   * @default 512
+   */
+  max_tokens?: number;
+  /**
+   * Temperature
+   * @default 0.7
+   */
+  temperature?: number;
+  /**
+   * Cleanup
+   * 실행 후 세션 정리 여부
+   * @default true
+   */
+  cleanup?: boolean;
+}
+
+/** Body_ingest_test_session_files_route_v1_test_llm_rag__sid__ingest_post */
+export interface BodyIngestTestSessionFilesRouteV1TestLlmRagSidIngestPostType {
+  /**
+   * Files
+   * 테스트용 PDF 파일들
+   */
+  files: File[];
+  /**
+   * Task Types
+   * 콤마로 구분된 작업유형(doc_gen,summary,qna). 기본: 전부
+   */
+  task_types?: string | null;
+}
+
 /** Body_launch_fine_tuning_v1_admin_llm_fine_tuning_post */
 export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
   /**
@@ -142,17 +200,6 @@ export interface CreatePromptBodyType {
    * @default []
    */
   variables?: PromptVariableType[];
-}
-
-/** CreateTemplateRequest */
-export interface CreateTemplateRequestType {
-  /** System Prompt */
-  system_prompt: string;
-  /**
-   * User Prompt
-   * @default ""
-   */
-  user_prompt?: string | null;
 }
 
 /** DefaultModelBody */
@@ -472,13 +519,19 @@ export interface TempCleanupBodyType {
 
 /** TemplatePayload */
 export interface TemplatePayloadType {
-  /** Name */
-  name: string;
-  /** System Prompt */
-  system_prompt: string;
+  /**
+   * Name
+   * @default "'business_trip' | 'report' | 'meeting'"
+   */
+  name?: string;
+  /**
+   * System Prompt
+   * @default "시스템프롬프트"
+   */
+  system_prompt?: string;
   /**
    * User Prompt
-   * @default ""
+   * @default "유저 프롬프트트"
    */
   user_prompt?: string | null;
   /** Variables */
@@ -519,14 +572,26 @@ export interface ValidationErrorType {
 
 /** VariableItem */
 export interface VariableItemType {
-  /** Type */
-  type: string;
-  /** Key */
-  key: string;
-  /** Value */
+  /**
+   * Type
+   * @default "'start_date'| 'end_date' | 'date' | 'text' | 'textarea' | 'number'"
+   */
+  type?: string;
+  /**
+   * Key
+   * @default "'시작일' | '종료일' | '"
+   */
+  key?: string;
+  /**
+   * Value
+   * @default "관리자 테스트 시 쓰일 예시 답안"
+   */
   value?: string | null;
-  /** Description */
-  description: string;
+  /**
+   * Description
+   * @default "사용자측에 보여줄 설명"
+   */
+  description?: string;
   /**
    * Required
    * @default false
@@ -677,13 +742,19 @@ export interface WorkspaceUpdateResponseType {
 export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
-  /** Name */
-  name: string;
-  /** System Prompt */
-  system_prompt: string;
+  /**
+   * Name
+   * @default "'business_trip' | 'report' | 'meeting'"
+   */
+  name?: string;
+  /**
+   * System Prompt
+   * @default "시스템 프롬프트"
+   */
+  system_prompt?: string;
   /**
    * User Prompt
-   * @default ""
+   * @default "유저 프롬프트"
    */
   user_prompt?: string | null;
   /** Variables */
@@ -694,13 +765,19 @@ export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
 export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
   /** Id */
   id: number;
-  /** Name */
-  name: string;
-  /** System Prompt */
-  system_prompt: string;
+  /**
+   * Name
+   * @default "'business_trip' | 'report' | 'meeting'"
+   */
+  name?: string;
+  /**
+   * System Prompt
+   * @default "시스템 프롬프트"
+   */
+  system_prompt?: string;
   /**
    * User Prompt
-   * @default ""
+   * @default "유저 프롬프트"
    */
   user_prompt?: string | null;
   /** Variables */
@@ -713,17 +790,37 @@ export interface RoutersCommonsDocGenTemplatesTemplateListResponseType {
   templates: RoutersCommonsDocGenTemplatesTemplateListItemType[];
 }
 
+/** CreateTemplateRequest */
+export interface RoutersCommonsQaTemplatesCreateTemplateRequestType {
+  /**
+   * System Prompt
+   * @default "시스템 프롬프트"
+   */
+  system_prompt?: string;
+  /**
+   * User Prompt
+   * @default "유저 프롬프트"
+   */
+  user_prompt?: string | null;
+}
+
 /** TemplateContentResponse */
 export interface RoutersCommonsQaTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
-  /** Name */
-  name: string;
-  /** System Prompt */
-  system_prompt: string;
+  /**
+   * Name
+   * @default "qa_prompt"
+   */
+  name?: string;
+  /**
+   * System Prompt
+   * @default "시스템 프롬프트"
+   */
+  system_prompt?: string;
   /**
    * User Prompt
-   * @default ""
+   * @default "유저 프롬프트"
    */
   user_prompt?: string | null;
 }
@@ -734,34 +831,60 @@ export interface RoutersCommonsQaTemplatesTemplateListResponseType {
   templates: RoutersCommonsQaTemplatesTemplateContentResponseType[];
 }
 
+/** CreateTemplateRequest */
+export interface RoutersCommonsSummaryTemplatesCreateTemplateRequestType {
+  /**
+   * System Prompt
+   * @default "(require)시스템 프롬프트"
+   */
+  system_prompt?: string;
+  /**
+   * User Prompt
+   * @default "(require)유저 프롬프트"
+   */
+  user_prompt?: string;
+}
+
 /** TemplateContentResponse */
 export interface RoutersCommonsSummaryTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
-  /** Name */
-  name: string;
-  /** System Prompt */
-  system_prompt: string;
+  /**
+   * Name
+   * @default "프롬프트 name"
+   */
+  name?: string;
+  /**
+   * System Prompt
+   * @default "시스템 프롬프트"
+   */
+  system_prompt?: string;
   /**
    * User Prompt
-   * @default ""
+   * @default "유저 프롬프트"
    */
-  user_prompt?: string | null;
+  user_prompt?: string;
 }
 
 /** TemplateListItem */
 export interface RoutersCommonsSummaryTemplatesTemplateListItemType {
   /** Id */
   id: number;
-  /** Name */
-  name: string;
-  /** System Prompt */
-  system_prompt: string;
+  /**
+   * Name
+   * @default "이름"
+   */
+  name?: string;
+  /**
+   * System Prompt
+   * @default "시스템 프롬프트"
+   */
+  system_prompt?: string;
   /**
    * User Prompt
-   * @default ""
+   * @default "유저 프롬프트"
    */
-  user_prompt?: string | null;
+  user_prompt?: string;
 }
 
 /** TemplateListResponse */
@@ -1988,7 +2111,7 @@ export class Api<
      *
      * @tags Test LLM
      * @name ListEvalRunsRouteV1TestLlmRunsGet
-     * @summary 평가 결과 조회(테스크/서브테스크/모델/사용자프롬프트 일치)
+     * @summary 평가 결과 조회(카테고리/서브테스크/모델/유저프롬프트/프롬프트ID/pdfList 완전일치)
      * @request GET:/v1/test/llm/runs
      */
     listEvalRunsRouteV1TestLlmRunsGet: (
@@ -2010,16 +2133,19 @@ export class Api<
         modelName?: string | null;
         /**
          * Userprompt
-         * 사용자 입력 프롬프트(완전일치 비교)
+         * 사용자 입력 프롬프트(완전일치)
          */
         userPrompt?: string | null;
         /**
-         * Limit
-         * @min 1
-         * @max 200
-         * @default 50
+         * Promptid
+         * system_prompt_template.id
          */
-        limit?: number;
+        promptId?: number | null;
+        /**
+         * Pdflist
+         * 업로드 원본 PDF 파일명 목록(완전일치)
+         */
+        pdfList?: string[] | null;
       },
       params: RequestParams = {},
     ) =>
@@ -2110,6 +2236,154 @@ export class Api<
         path: `/v1/test/llm/settings/select-model`,
         method: "GET",
         query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Test LLM
+     * @name CreateTestSessionRouteV1TestLlmRagSessionPost
+     * @summary 1. 테스트 세션 생성(임시 컬렉션 + 세션 폴더)
+     * @request POST:/v1/test/llm/rag/session
+     */
+    createTestSessionRouteV1TestLlmRagSessionPost: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, any>({
+        path: `/v1/test/llm/rag/session`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Test LLM
+     * @name IngestTestSessionFilesRouteV1TestLlmRagSidIngestPost
+     * @summary 세션 컬렉션으로 PDF 업로드+인제스트
+     * @request POST:/v1/test/llm/rag/{sid}/ingest
+     */
+    ingestTestSessionFilesRouteV1TestLlmRagSidIngestPost: (
+      sid: string,
+      data: BodyIngestTestSessionFilesRouteV1TestLlmRagSidIngestPostType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/test/llm/rag/${sid}/ingest`,
+        method: "POST",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Test LLM
+     * @name SearchTestSessionRouteV1TestLlmRagSidSearchGet
+     * @summary 세션 컬렉션에서만 검색(RAG)
+     * @request GET:/v1/test/llm/rag/{sid}/search
+     */
+    searchTestSessionRouteV1TestLlmRagSidSearchGet: (
+      sid: string,
+      query: {
+        /** Query */
+        query: string;
+        /**
+         * Top K
+         * @min 1
+         * @max 50
+         * @default 5
+         */
+        top_k?: number;
+        /**
+         * User Level
+         * @min 1
+         * @default 1
+         */
+        user_level?: number;
+        /**
+         * Task Type
+         * doc_gen | summary | qna
+         */
+        task_type: string;
+        /** Model */
+        model?: string | null;
+        /** Search Type */
+        search_type?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/test/llm/rag/${sid}/search`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Test LLM
+     * @name DeleteTestFilesSessionRouteV1TestLlmRagSidDeleteFilesPost
+     * @summary 세션 컬렉션에서 특정 파일만 삭제
+     * @request POST:/v1/test/llm/rag/{sid}/delete-files
+     */
+    deleteTestFilesSessionRouteV1TestLlmRagSidDeleteFilesPost: (
+      sid: string,
+      data: string[],
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/test/llm/rag/${sid}/delete-files`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Test LLM
+     * @name DropTestSessionRouteV1TestLlmRagSessionSidDelete
+     * @summary 세션 정리(컬렉션 드롭 + 폴더 삭제)
+     * @request DELETE:/v1/test/llm/rag/session/{sid}
+     */
+    dropTestSessionRouteV1TestLlmRagSessionSidDelete: (
+      sid: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/test/llm/rag/session/${sid}`,
+        method: "DELETE",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Test LLM
+     * @name EnsureRunIfEmptyUploadRouteV1TestLlmRunsEnsureUploadPost
+     * @summary 마지막. PDF 업로드 포함: 동일 조건 run 없으면 테스트 세션에 인제스트→RAG+LLM 실행 후 저장
+     * @request POST:/v1/test/llm/runs/ensure-upload
+     */
+    ensureRunIfEmptyUploadRouteV1TestLlmRunsEnsureUploadPost: (
+      data: BodyEnsureRunIfEmptyUploadRouteV1TestLlmRunsEnsureUploadPostType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/test/llm/runs/ensure-upload`,
+        method: "POST",
+        body: data,
+        type: ContentType.FormData,
         format: "json",
         ...params,
       }),
@@ -2255,7 +2529,7 @@ export class Api<
      */
     updateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut: (
       templateId: number,
-      data: CreateTemplateRequestType,
+      data: RoutersCommonsSummaryTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
@@ -2297,7 +2571,7 @@ export class Api<
      * @request POST:/v1/summary/template
      */
     createQaSystemPromptV1SummaryTemplatePost: (
-      data: CreateTemplateRequestType,
+      data: RoutersCommonsSummaryTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
@@ -2459,7 +2733,7 @@ export class Api<
      * @request POST:/v1/qa/template
      */
     createQaSystemPromptV1QaTemplatePost: (
-      data: CreateTemplateRequestType,
+      data: RoutersCommonsQaTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
@@ -2484,7 +2758,7 @@ export class Api<
      */
     updateQaTemplateRouteV1QaTemplateTemplateIdPut: (
       templateId: number,
-      data: CreateTemplateRequestType,
+      data: RoutersCommonsQaTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
