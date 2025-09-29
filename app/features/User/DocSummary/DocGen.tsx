@@ -1,20 +1,20 @@
-//Summary, DocGen 공통 마크업
 import classNames from 'classnames/bind';
-import { useState, type JSX, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { RoutersCommonsDocGenTemplatesTemplateListItemType } from '~/api/api';
 import { type ModelListItem } from '~/shared/hooks/useModelListQuery';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
-import CustomInput from '~/shared/ui/FormField/CustomInput';
 import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
-import Duration from '~/shared/ui/FormField/Duration';
 import SelectModel from '~/shared/ui/SelectModel/SelectModel';
 import styles from './DocSummary.module.scss';
-import { FileUploadSection, TaskSelector } from './LeftFormPanel/LeftFormPanel';
+import { useTemplateManager } from './hooks/useTemplateManager';
+import { TemplateSelector } from './LeftFormPanel/TemplateSelector';
+import TemplateVariables from './LeftFormPanel/TemplateVariables';
+import { FileUploadSection } from './LeftFormPanel/UploadDocs';
 import ResultPanel from './RightResultPanel/ResultPanel';
+
 const cx = classNames.bind(styles);
 
 type DocGenProps = {
-    category?: string;
     leftHeader?: ReactNode;
     rightHeader?: ReactNode;
     className?: string;
@@ -25,69 +25,23 @@ type DocGenProps = {
     models?: ModelListItem[];
 };
 
-const DocGen = ({
-    category = 'doc_gen',
-    leftHeader = '문서 생성',
-    rightHeader = '생성 결과',
-    className,
-    workspaceSlug,
-    onSubmit,
-    onCancel,
-    templates,
-    models = [],
-}: DocGenProps) => {
-    const wrapClass = cx('wrap', className);
+const DocGen = ({ leftHeader = '문서 생성', className, workspaceSlug, onSubmit, onCancel, templates, models = [] }: DocGenProps) => {
     const [selectedModel, setSelectedModel] = useState<ModelListItem | null>(models[0] || null);
-    const [selectedTask, setSelectedTask] = useState<string>('');
-    const [systemPrompt, setSystemPrompt] = useState<string>('');
-    const [subPrompt, setSubPrompt] = useState<string>('');
-    const [content, setContent] = useState<string>('');
 
-    console.log('models', models);
-
-    // 선택된 템플릿 찾기
-    const selectedTemplate = templates?.find(template => template.name === selectedTask);
-
-    // 템플릿의 variables로 동적 상태 생성
-    const [variableValues, setVariableValues] = useState<Record<string, string>>({});
-
-    // 템플릿이 변경될 때 변수 상태 초기화
-    const handleTaskChange = (taskName: string) => {
-        setSelectedTask(taskName);
-        const template = templates?.find(t => t.name === taskName);
-        // system_prompt와 user_prompt 설정
-        if (template) {
-            setSystemPrompt(template.system_prompt || '');
-            setSubPrompt(template.user_prompt || '');
-            // variables 초기화
-            if (template.variables) {
-                const initialValues = template.variables.reduce(
-                    (acc, variable) => {
-                        if (variable.key) {
-                            acc[variable.key] = variable.value || '';
-                        }
-                        return acc;
-                    },
-                    {} as Record<string, string>
-                );
-                setVariableValues(initialValues);
-            } else {
-                setVariableValues({});
-            }
-        }
-    };
-    console.log(selectedTemplate);
-
-    // 변수 값 변경 핸들러
-    const handleVariableChange = (key: string, value: string) => {
-        setVariableValues(prev => ({
-            ...prev,
-            [key]: value,
-        }));
-    };
+    const {
+        selectedTask,
+        selectedTemplate,
+        systemPrompt,
+        userPrompt,
+        variableValues,
+        handleTaskChange,
+        handleVariableChange,
+        setSystemPrompt,
+        setuserPrompt,
+    } = useTemplateManager({ templates });
 
     return (
-        <section className={wrapClass}>
+        <section className={cx('wrap', className)}>
             <div className={cx('left')}>
                 <div className={cx('header')}>
                     <h2 className={cx('panel_header')}>{leftHeader}</h2>
@@ -95,7 +49,7 @@ const DocGen = ({
                         <SelectModel<ModelListItem>
                             options={models}
                             value={selectedModel || models[0]}
-                            onChange={v => setSelectedModel(v)}
+                            onChange={setSelectedModel}
                             getLabel={m => m?.name || ''}
                             getKey={m => m?.name || ''}
                             size="sm"
@@ -105,79 +59,21 @@ const DocGen = ({
                 </div>
                 <div className={cx('panel_body')}>
                     <form className={cx('form')} onSubmit={e => e.preventDefault()}>
-                        <TaskSelector.Component selectedTask={selectedTask} onTaskChange={handleTaskChange} templates={templates} />
+                        <TemplateSelector.Component selectedTask={selectedTask} onTaskChange={handleTaskChange} templates={templates} />
                         <CustomTextArea
-                            value={selectedTemplate?.system_prompt || ''}
-                            onChange={setContent}
+                            value={systemPrompt}
+                            onChange={setSystemPrompt}
                             label="시스템 프롬프트"
                             placeholder="시스템 프롬프트를 입력하세요"
                         />
-                        <CustomTextArea
-                            value={selectedTemplate?.user_prompt || ''}
-                            onChange={setContent}
-                            label="사용자 요청사항"
-                            placeholder="실제 요청사항을 입력하세요"
+                        <TemplateVariables
+                            template={selectedTemplate}
+                            variableValues={variableValues}
+                            onVariableChange={handleVariableChange}
                         />
-                        {selectedTemplate?.variables && (
-                            <div className={cx('row', 'cols2')}>
-                                {(() => {
-                                    const variables = selectedTemplate.variables;
-                                    const processedIndexes = new Set();
-                                    const elements: JSX.Element[] = []; // 타입 명시 추가
 
-                                    variables.forEach((v, index) => {
-                                        if (processedIndexes.has(index) || !v.key) return;
-
-                                        // 시작일/종료일 패턴 체크
-                                        const isStartDate = v.type === 'start_date';
-                                        const nextVar = variables[index + 1];
-                                        const isEndDate = nextVar && nextVar.type === 'end_date';
-
-                                        if (isStartDate && isEndDate) {
-                                            // Duration 컴포넌트 사용
-                                            elements.push(
-                                                <Duration
-                                                    key={`${v.key}-${nextVar.key}`}
-                                                    onChange={value => handleVariableChange(v.key!, value)}
-                                                />
-                                            );
-                                            processedIndexes.add(index);
-                                            processedIndexes.add(index + 1);
-                                        } else {
-                                            // 기존 로직
-                                            if (v.type === 'textarea' || v.type === 'multiline') {
-                                                elements.push(
-                                                    <CustomTextArea
-                                                        key={v.key}
-                                                        label={v.key || ''}
-                                                        placeholder={v.description || ''}
-                                                        value={variableValues[v.key] || ''}
-                                                        onChange={value => handleVariableChange(v.key!, value)}
-                                                    />
-                                                );
-                                            } else {
-                                                elements.push(
-                                                    <CustomInput
-                                                        key={v.key}
-                                                        name={v.key}
-                                                        variableType={v.type}
-                                                        label={v.key || ''}
-                                                        placeholder={v.description || ''}
-                                                        defaultValue={variableValues[v.key] || ''}
-                                                        onChange={value => handleVariableChange(v.key!, value)}
-                                                        layout="row"
-                                                    />
-                                                );
-                                            }
-                                            processedIndexes.add(index);
-                                        }
-                                    });
-
-                                    return elements;
-                                })()}
-                            </div>
-                        )}
                         <FileUploadSection.Component workspaceSlug={workspaceSlug} />
+
                         <ActionButtons
                             primaryLabel="실행하기 →"
                             onPrimary={onSubmit || (() => {})}
@@ -189,7 +85,6 @@ const DocGen = ({
             </div>
 
             <div className={cx('right')}>
-                {/* <div className={cx('panel_header')}>{rightHeader}</div> */}
                 <div className={cx('panel_body')}>
                     <ResultPanel />
                 </div>

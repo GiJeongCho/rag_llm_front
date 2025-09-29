@@ -16,6 +16,7 @@
     @include input-field(primary, compact);
     @include card(sm);
     font-family: var(--font-family-sans);
+    font-size: 0.85rem;
 }
 .textarea {
     resize: vertical;

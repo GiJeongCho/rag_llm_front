@@ -1,4 +1,4 @@
-@import '@styles/mixins.scss';
+@use '@styles/mixins.scss';
 
 /* ===== Combobox (scss 기반) ===== */
 .select {
@@ -29,6 +29,7 @@
     padding: 0;
     font-size: 0.75rem;
     color: var(--color-foreground);
+    background-color: transparent;
     font-weight: var(--font-weight-semibold);
 }
 

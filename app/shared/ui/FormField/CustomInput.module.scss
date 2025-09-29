@@ -4,7 +4,7 @@
     display: flex;
     align-items: start;
     justify-content: start;
-    @include spacing(padding-bottom, sm);
+    @include spacing(padding-bottom, lg);
 }
 
 // Row 레이아웃 (기본)

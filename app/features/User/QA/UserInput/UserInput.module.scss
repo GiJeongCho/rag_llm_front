@@ -1,168 +1,177 @@
-@use "@styles/mixins" as *;
+@use '@styles/mixins' as *;
 
 .user_input {
-  @include spacing(padding, xs);
-  width: 100%;
-  max-width: 1000px;
-  padding-top: 0;
-  background: var(--color-background);
-  border-radius: var(--radius-xl);
+    @include spacing(padding, xs);
+    width: 100%;
+    max-width: 1000px;
+    padding-top: 0;
+    background: var(--color-background);
+    border-radius: var(--radius-xl);
 
-  margin-top: auto;
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
+    margin-top: auto;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
 
-  .header {
-    @include flex-between-start;
-    @include spacing-xy(padding, xs, lg);
-    color: var(--color-muted-foreground);
-    display: flex;
-    align-items: center;
-    padding-right: 0;
-  }
-
-  .model_button {
-    @include flex-between-start;
-    @include transition(background 0.4s ease);
-    @include spacing-xy(padding, md, lg);
-    background: none;
-    border: none;
-    color: var(--color-foreground);
-    font-weight: var(--font-weight-semibold);
-    font-size: 0.75rem;
-    width: 10rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    border-radius: var(--radius-lg);
-    &:hover {
-      @include transition(background 0.4s ease);
-      background: var(--color-btn-hover);
-    }
-  }
-
-  .caret {
-    @include icon_mask(sm);
-    -webkit-mask-image: url("/model-choice.svg");
-    mask-image: url("/model-choice.svg");
-  }
-
-  .input_box {
-    @include flex-end;
-    gap: 0.5rem;
-    background: var(--color-white);
-    border-radius: var(--radius-lg);
-
-    .input_wrap {
-      @include flex-column;
-      flex: 1;
-      display: flex;
-      width: 100%;
-      position: relative;
-    }
-  }
-
-  .icon_button {
-    @include transition(color 0.2s ease);
-    border: none;
-    outline: none;
-    margin: 0;
-    cursor: pointer;
-    color: var(--color-muted-foreground);
-    display: flex;
-
-    // 기본 스타일 (파일 첨부 버튼)
-    background: none;
-
-    &:hover {
-      color: var(--color-foreground);
-    }
-
-    &:focus {
-      outline: none;
-    }
-
-    // 전송 버튼 특별 스타일
-    &.send {
-      @include spacing(margin, md);
-      @include spacing(padding, sm);
-      @include transition(background 0.4s ease, color 0.2s ease);
-      background: var(--color-primary);
-      border-radius: var(--radius-md);
-      color: var(--color-white); // 아이콘 색상을 흰색으로
-
-      &:hover {
-        @include transition(background 0.4s ease, color 0.2s ease);
-        background: var(--color-primary-30);
+    .header {
+        @include flex-between-start;
+        @include spacing-xy(padding, xs, lg);
         color: var(--color-muted-foreground);
-      }
-      &:disabled {
-        opacity: 0.4;
-        cursor: default;
-        &:hover {
-          background: var(--color-primary);
-          color: var(--color-white);
+        display: flex;
+        align-items: center;
+        padding-right: 0;
+    }
+
+    .model_button {
+        @include flex-between-start;
+        @include transition(background 0.4s ease);
+        @include spacing-xy(padding, sm, lg);
+        background: none;
+        border: none;
+        color: var(--color-foreground);
+        font-weight: var(--font-weight-semibold);
+        font-size: 0.75rem;
+        width: 11rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        border-radius: var(--radius-lg);
+
+        .model_button_text {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap; // 이 줄이 핵심!
+            text-align: left;
         }
-      }
-    }
-  }
-
-  // 아이콘 스타일 (깔끔하게 분리)
-  .icon {
-    &.file_upload {
-      @include icon_mask(md);
-      -webkit-mask-image: url("/file-upload.svg");
-      mask-image: url("/file-upload.svg");
+        &:hover {
+            @include transition(background 0.4s ease);
+            background: var(--color-btn-hover);
+        }
     }
 
-    &.send_icon {
-      @include icon_mask(lg);
-      -webkit-mask-image: url("/up-arrow.svg");
-      mask-image: url("/up-arrow.svg");
-    }
-    &.send_stop {
-      @include icon_mask(md);
-      -webkit-mask-image: url("/stop.svg");
-      mask-image: url("/stop.svg");
-    }
-  }
-
-  .textarea {
-    border: none;
-    outline: none;
-    resize: none;
-    color: var(--color-foreground);
-    @include spacing-xy(padding, md, xxl);
-    padding-right: var(--spacing-sm);
-    padding-bottom: 0;
-    background: transparent;
-    max-height: 50rem;
-    min-height: 5rem;
-    font-family: var(--font-family-sans);
-
-    &::placeholder {
-      color: var(--color-muted-foreground);
+    .caret {
+        @include icon_mask(sm);
+        -webkit-mask-image: url('/model-choice.svg');
+        mask-image: url('/model-choice.svg');
     }
 
-    &[data-hover] {
-      background: transparent;
-    }
-    &:disabled {
-      color: var(--color-muted-foreground);
-      -webkit-text-fill-color: var(--color-muted-foreground); /* 사파리 */
-      caret-color: transparent; /* 커서 비표시 */
-      user-select: none; /* 드래그 금지 */
-      pointer-events: none; /* 클릭/포커스 금지 */
-      opacity: 0.6;
+    .input_box {
+        @include flex-end;
+        gap: 0.5rem;
+        background: var(--color-white);
+        border-radius: var(--radius-lg);
+
+        .input_wrap {
+            @include flex-column;
+            flex: 1;
+            display: flex;
+            width: 100%;
+            position: relative;
+        }
     }
 
-    &:disabled::placeholder {
-      color: var(--color-muted-foreground);
-      opacity: 0.7;
+    .icon_button {
+        @include transition(color 0.2s ease);
+        border: none;
+        outline: none;
+        margin: 0;
+        cursor: pointer;
+        color: var(--color-muted-foreground);
+        display: flex;
+
+        // 기본 스타일 (파일 첨부 버튼)
+        background: none;
+
+        &:hover {
+            color: var(--color-foreground);
+        }
+
+        &:focus {
+            outline: none;
+        }
+
+        // 전송 버튼 특별 스타일
+        &.send {
+            @include spacing(margin, md);
+            @include spacing(padding, sm);
+            @include transition(background 0.4s ease, color 0.2s ease);
+            background: var(--color-primary);
+            border-radius: var(--radius-md);
+            color: var(--color-white); // 아이콘 색상을 흰색으로
+
+            &:hover {
+                @include transition(background 0.4s ease, color 0.2s ease);
+                background: var(--color-primary-30);
+                color: var(--color-muted-foreground);
+            }
+            &:disabled {
+                opacity: 0.4;
+                cursor: default;
+                &:hover {
+                    background: var(--color-primary);
+                    color: var(--color-white);
+                }
+            }
+        }
     }
-  }
+
+    // 아이콘 스타일 (깔끔하게 분리)
+    .icon {
+        &.file_upload {
+            @include icon_mask(md);
+            -webkit-mask-image: url('/file-upload.svg');
+            mask-image: url('/file-upload.svg');
+        }
+
+        &.send_icon {
+            @include icon_mask(lg);
+            -webkit-mask-image: url('/up-arrow.svg');
+            mask-image: url('/up-arrow.svg');
+        }
+        &.send_stop {
+            @include icon_mask(md);
+            -webkit-mask-image: url('/stop.svg');
+            mask-image: url('/stop.svg');
+        }
+    }
+
+    .textarea {
+        border: none;
+        outline: none;
+        resize: none;
+        color: var(--color-foreground);
+        @include spacing-xy(padding, md, xxl);
+        padding-right: var(--spacing-sm);
+        padding-bottom: 0;
+        background: transparent;
+        max-height: 50rem;
+        min-height: 5rem;
+        font-family: var(--font-family-sans);
+        font-size: 0.85rem;
+
+        &::placeholder {
+            color: var(--color-muted-foreground);
+        }
+
+        &[data-hover] {
+            background: transparent;
+        }
+        &:disabled {
+            color: var(--color-muted-foreground);
+            -webkit-text-fill-color: var(--color-muted-foreground); /* 사파리 */
+            caret-color: transparent; /* 커서 비표시 */
+            user-select: none; /* 드래그 금지 */
+            pointer-events: none; /* 클릭/포커스 금지 */
+            opacity: 0.6;
+        }
+
+        &:disabled::placeholder {
+            color: var(--color-muted-foreground);
+            opacity: 0.7;
+        }
+    }
 }
 .divider {
-  @include base-divider(1rem);
+    @include base-divider(1rem);
 }
