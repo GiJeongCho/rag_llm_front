@@ -42,7 +42,7 @@ const Settings = () => {
                 </div>
             </div>
 
-            <div className={cx("group")}>
+            {/* <div className={cx("group")}>
                 <div className={cx("group_header")}>
                     <h2 className={cx("group_title")}>채팅 모드</h2>
                     <p className={cx("group_desc")}>채팅 문서 내용을 찾습니다. 그리고 LLM의 일반 지식을 같이 사용하여 답변을 제공합니다.</p>
@@ -54,7 +54,7 @@ const Settings = () => {
                         <option value="지시문">지시문</option>
                     </select>
                 </div>
-            </div>
+            </div> */}
 
 
             <div className={cx("group")}>

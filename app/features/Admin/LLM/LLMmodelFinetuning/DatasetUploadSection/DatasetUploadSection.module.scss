@@ -22,6 +22,17 @@
   width: 100%;            /* CHANGED: 부모 너비 보장 */
   box-sizing: border-box;
 }
+
+/* Ensure Dropzone's module-scoped classes (.dropzone_root, .dropzone) expand to fill this container.
+   Use :global because Dropzone styles are CSS modules and may not be reachable otherwise. */
+:global(.dropzone_root), :global(.dropzone) {
+  display: flex !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  align-items: stretch !important;
+}
 .drag_active {
   outline: 2px dashed var(--color-primary);
 }

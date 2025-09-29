@@ -32,7 +32,8 @@
 
 .tableHeader {
     display: grid;
-    grid-template-columns: 229px 1fr 564px 76px;
+    /* label / type / example / desc / delete */
+    grid-template-columns:165px 174px 540px 1fr 56px;
     align-items: center;
     padding: 10px 25px;
     background: var(--color-muted);
@@ -51,7 +52,8 @@
 
 .row {
     display: grid;
-    grid-template-columns: 210px 2fr 2fr 52px;
+    grid-template-columns: 144px 156px 1fr 1fr 44px
+;
     align-items: center;
     gap: 20px;
     padding: 10px 25px;
@@ -141,4 +143,24 @@
         outline: none;
         border-color: var(--color-primary);
     }
+}
+
+.typeSelect {
+    width: 160px;
+    padding: 8px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-foreground);
+    &:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
+}
+
+.cellDelete {
+    /* slightly more subtle delete button */
+    background: transparent;
+    border: 1px solid var(--color-gray-200);
+    color: var(--color-gray-600);
 }

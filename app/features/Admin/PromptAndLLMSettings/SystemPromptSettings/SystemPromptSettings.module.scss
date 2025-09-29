@@ -11,7 +11,8 @@
 }
 
 .preview_header {
-
+  display: flex;
+  justify-content: space-between;
 }
 
 .preview_label {
@@ -71,9 +72,9 @@
     transition: 0.3s;
   }
 
-   &:hover img{
-      filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
-    }
+  &:hover img {
+    filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
+  }
 }
 
 .icon {
@@ -100,5 +101,9 @@
   padding: 8px 12px;
   border: 1px solid var(--color-gray-300);
   border-radius: 6px;
+  resize: none;
+}
+
+.sys_textarea {
   resize: none;
 }
