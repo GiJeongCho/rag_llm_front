@@ -44,7 +44,7 @@ const DocSummary = ({ leftHeader, rightHeader, className, workspaceSlug, categor
         <section className={wrapClass}>
             <div className={cx('left')}>
                 <div className={cx('header')}>
-                    <h3 className={cx('panel_header')}>{leftHeader}</h3>
+                    <h2 className={cx('left_header')}>{leftHeader}</h2>
                     <div className={cx('combobox_primary')}>
                         <SelectModel<ModelOption>
                             options={models}
