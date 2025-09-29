@@ -1,24 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
-import api from "~/api";
+import { useQuery } from '@tanstack/react-query';
+import api from '~/api';
 
-const useWorkspaceChatQuery = (slug: string, threadSlug: string) => {
-  //console.log("\nslug :", slug, "\nthreadSlug :", threadSlug);
+const useWorkspaceChatQuery = (slug: string | undefined, threadSlug: string | undefined) => {
+    //console.log("\nslug :", slug, "\nthreadSlug :", threadSlug);
 
-  return useQuery({
-    queryKey: ["chat-history", slug, threadSlug], // ! 이렇게 queryKey 관리하는거 잘했어요
-    queryFn: async () =>
-      api.v1
-        .getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet(
-          slug,
-          threadSlug
-        )
-        .then((r) => r.data),
-    enabled: !!slug && !!threadSlug,
-    staleTime: Infinity, // 캐시 유지 시간
-    gcTime: 1000 * 60 * 60 * 24 * 30, // 30일
-    refetchOnWindowFocus: false, // 포커스 시 재요청 방지
-    refetchOnReconnect: false, // 재연결 시 재요청 방지
-    refetchOnMount: false, // 마운트 시 재요청 방지
-  });
+    return useQuery({
+        queryKey: ['chat-history', slug, threadSlug], // ! 이렇게 queryKey 관리하는거 잘했어요
+        queryFn: async () => api.v1.getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet(slug!, threadSlug!).then(r => r.data),
+        enabled: !!slug && !!threadSlug,
+        staleTime: Infinity, // 캐시 유지 시간
+        gcTime: 1000 * 60 * 60 * 24 * 30, // 30일
+        refetchOnWindowFocus: false, // 포커스 시 재요청 방지
+        refetchOnReconnect: false, // 재연결 시 재요청 방지
+        refetchOnMount: false, // 마운트 시 재요청 방지
+    });
 };
 export default useWorkspaceChatQuery;
