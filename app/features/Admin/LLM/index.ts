@@ -1,3 +1,1 @@
-export * from "./hooks/useModelListQuery";
-
-
+export * from '../../../shared/hooks/useModelListQuery';
