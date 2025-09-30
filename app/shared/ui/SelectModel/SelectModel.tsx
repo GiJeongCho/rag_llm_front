@@ -1,7 +1,7 @@
-import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react';
+import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import { CheckIcon, ChevronDownIcon } from '@heroicons/react/20/solid';
 import classNames from 'classnames/bind';
-import { useState } from 'react';
+import { type ReactNode } from 'react';
 import styles from './SelectModel.module.scss';
 
 const cx = classNames.bind(styles);
@@ -9,41 +9,73 @@ const cx = classNames.bind(styles);
 export type SelectProps<T> = {
     options: T[];
     value: T;
-    onChange: (value: T | null) => void;
+    onChange: (value: T) => void;
     getLabel: (item: T) => string;
     getKey: (item: T) => string | number;
     className?: string;
+    buttonClassName?: string;
+    optionsClassName?: string;
     size?: 'sm' | 'md' | 'lg';
     ariaLabel?: string;
+    disabled?: boolean;
+    loading?: boolean;
+    loadingElement?: ReactNode;
+    placeholder?: string;
+    customCaret?: ReactNode;
 };
 
-function SelectModel<T>({ options, value, onChange, getLabel, getKey, className, size = 'sm', ariaLabel = 'Select' }: SelectProps<T>) {
-    const [query, setQuery] = useState('');
+function SelectModel<T>({
+    options,
+    value,
+    onChange,
+    getLabel,
+    getKey,
+    className,
+    buttonClassName,
+    optionsClassName,
+    size = 'sm',
+    ariaLabel = 'Select',
+    disabled = false,
+    loading = false,
+    loadingElement,
+    placeholder = '모델 선택',
+    customCaret,
+}: SelectProps<T>) {
+    const getDisplayText = () => {
+        if (loading && loadingElement) {
+            return loadingElement;
+        }
+        if (!value) {
+            return placeholder;
+        }
+        return getLabel(value);
+    };
 
-    const filtered = query === '' ? options : options.filter(opt => getLabel(opt).toLowerCase().includes(query.toLowerCase()));
+    // onChange 핸들러를 명확하게 처리
+    const handleChange = (newValue: T | null) => {
+        if (newValue) {
+            onChange(newValue);
+        }
+    };
 
     return (
         <div className={cx('select', size, className)}>
-            <Combobox value={value} onChange={onChange} onClose={() => setQuery('')}>
-                {() => (
-                    <div className={cx('root')}>
-                        <div className={cx('control')}>
-                            <ComboboxInput className={cx('input')} aria-label={ariaLabel} displayValue={(item: T) => getLabel(item)} onChange={e => setQuery(e.target.value)} />
-                            <ComboboxButton className={cx('button')} aria-label="열기/닫기">
-                                <ChevronDownIcon className={cx('chevron')} />
-                            </ComboboxButton>
-                        </div>
+            <Combobox value={value} onChange={handleChange} disabled={disabled}>
+                <div className={cx('root')}>
+                    <ComboboxButton className={cx('button', buttonClassName)} aria-label={ariaLabel}>
+                        <span className={cx('selected_text')}>{getDisplayText()}</span>
+                        {customCaret || <ChevronDownIcon className={cx('chevron')} />}
+                    </ComboboxButton>
 
-                        <ComboboxOptions className={cx('options')}>
-                            {filtered.map(opt => (
-                                <ComboboxOption key={getKey(opt)} value={opt} className={cx('option')}>
-                                    <CheckIcon className={cx('check')} />
-                                    <div className={cx('option_label')}>{getLabel(opt)}</div>
-                                </ComboboxOption>
-                            ))}
-                        </ComboboxOptions>
-                    </div>
-                )}
+                    <ComboboxOptions className={cx('options', optionsClassName)}>
+                        {options.map(opt => (
+                            <ComboboxOption key={getKey(opt)} value={opt} className={cx('option')}>
+                                <div className={cx('option_label')}>{getLabel(opt)}</div>
+                                <CheckIcon className={cx('check')} />
+                            </ComboboxOption>
+                        ))}
+                    </ComboboxOptions>
+                </div>
             </Combobox>
         </div>
     );

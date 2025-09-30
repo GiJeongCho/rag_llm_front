@@ -3,8 +3,8 @@ import classNames from 'classnames/bind';
 import { useEffect, useRef, useState } from 'react';
 import type { StreamChatRequestType } from '~/api/api';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
-import Dropdown from '~/shared/ui/Dropdown/Dropdown';
 import Loading from '~/shared/ui/Loading/Loading';
+import SelectModel from '~/shared/ui/SelectModel/SelectModel';
 import useFileUploadMutation from '../hooks/useFileUploadMutation';
 import useStreamChatStream from '../hooks/useStreamChatStream';
 import FileUpload from './UploadTempFiles/FileUpload';
@@ -27,7 +27,7 @@ type UserInputProps = {
     onError?: (e: unknown) => void;
 };
 
-const UserInput = ({ slug, threadSlug, models, isLoadingModels = false, onStart, onSend, onChunk, onDone, onError }: UserInputProps) => {
+const UserInput = ({ slug, threadSlug, models = [], isLoadingModels = false, onStart, onSend, onChunk, onDone, onError }: UserInputProps) => {
     const [selectedModel, setSelectedModel] = useState<ModelListItem | null>(models[0] || null);
     const [message, setMessage] = useState<string>('');
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -37,6 +37,7 @@ const UserInput = ({ slug, threadSlug, models, isLoadingModels = false, onStart,
     const upload = useFileUploadMutation({ defaultWorkspaces: null });
     const [uploadedNames, setUploadedNames] = useState<string[]>([]);
     const [fileUploadKey, setFileUploadKey] = useState<number>(0);
+    const [modelError, setModelError] = useState<string>('');
     const removeUploadedNames = () => setUploadedNames([]);
 
     // 스트리밍 채팅 훅 사용
@@ -66,16 +67,29 @@ const UserInput = ({ slug, threadSlug, models, isLoadingModels = false, onStart,
     // 전송 버튼 클릭 시 스트리밍 시작
     const handleSend = async (msg: string) => {
         if (!msg) return;
+
+        // 모델 검증
+        if (!selectedModel?.provider || !selectedModel?.name) {
+            setModelError('모델이 선택되지 않았습니다. 모델을 선택해주세요.');
+            return;
+        }
+
+        setModelError('');
+
         onStart?.();
         onSend?.(msg);
         console.log('--- msg', msg);
 
         try {
-            const payload: StreamChatRequestType = { message: msg };
+            const payload: StreamChatRequestType = {
+                message: msg,
+                provider: selectedModel?.provider,
+                model: selectedModel?.name,
+            };
             if (uploadedNames.length > 0) {
                 payload.attachments = uploadedNames.map(n => ({
                     name: n,
-                    mime: 'application/pdf',
+                    mime: 'application/pdf,',
                     contentString: n,
                 }));
             }
@@ -126,58 +140,50 @@ const UserInput = ({ slug, threadSlug, models, isLoadingModels = false, onStart,
         }
     }, [models]);
 
-    // 모델 버튼 텍스트 결정
-    const getModelButtonText = () => {
-        if (isLoadingModels) return '모델 로딩 중...';
-        return selectedModel?.name || '모델 없음';
-    };
-
-    // 모델 드롭다운 메뉴 내용
-    const getModelMenuContent = () => {
-        if (isLoadingModels) {
-            return (
-                <div className="dropdown_item" style={{ opacity: 0.6, cursor: 'default' }}>
-                    모델 로딩 중...
-                </div>
-            );
-        }
-
+    useEffect(() => {
         if (models.length === 0) {
-            return (
-                <div className="dropdown_item" style={{ opacity: 0.6, cursor: 'default' }}>
-                    모델이 없습니다
-                </div>
-            );
+            setSelectedModel(null);
+            return;
         }
 
-        return models.map(model => (
-            <button key={model.name} className="dropdown_item" onClick={() => setSelectedModel(model)} type="button">
-                <span className="dropdown_item_icon">{selectedModel?.name === model.name ? '✓' : ''}</span>
-                {model.name}
-            </button>
-        ));
-    };
+        // 현재 선택된 모델이 새로운 models 배열에도 있는지 확인
+        if (selectedModel) {
+            const stillExists = models.find(m => m.id === selectedModel.id && m.provider === selectedModel.provider && m.name === selectedModel.name);
+
+            if (stillExists) {
+                // 선택된 모델이 여전히 존재하면 유지 (참조만 업데이트)
+                setSelectedModel(stillExists);
+                return;
+            }
+        }
+
+        // 선택된 모델이 없거나 더 이상 존재하지 않으면 첫 번째 모델로 설정
+        setSelectedModel(models[0]);
+    }, [models]);
+
+    // 모델이 선택될 때 에러 초기화
+    useEffect(() => {
+        if (selectedModel?.provider && selectedModel?.name) {
+            setModelError('');
+        }
+    }, [selectedModel]);
 
     return (
         <>
             <div className={cx('user_input')} aria-busy={stream.isPending || upload.isPending}>
                 <div className={cx('header')}>
-                    <Dropdown
-                        trigger={
-                            <button
-                                type="button"
-                                className={cx('model_button')}
-                                disabled={stream.isPending || isLoadingModels || models.length === 0}>
-                                <div className={cx('model_button_text')}>
-                                    {isLoadingModels && <Loading size="sm" variant="default" />}
-                                    <span>{getModelButtonText()}</span>
-                                </div>
-                                <span className={cx('caret')}>▾</span>
-                            </button>
-                        }
-                        position="bottom-left">
-                        <div>{getModelMenuContent()}</div>
-                    </Dropdown>
+                    <SelectModel<ModelListItem>
+                        options={models}
+                        value={selectedModel || models[0]}
+                        onChange={model => model && setSelectedModel(model)}
+                        getLabel={m => m.name}
+                        getKey={m => m.id}
+                        disabled={stream.isPending || isLoadingModels || models.length === 0}
+                        loading={isLoadingModels}
+                        loadingElement={<Loading size="sm" variant="default" />}
+                        buttonClassName={cx('model_button_custom')} // UserInput 스타일 적용
+                        ariaLabel="모델 선택"
+                    />
                 </div>
                 <div className={cx('input_box')}>
                     <div className={cx('input_wrap')}>

@@ -8,7 +8,7 @@ type UseTemplateManagerProps = {
 export const useTemplateManager = ({ templates }: UseTemplateManagerProps) => {
     const [selectedTask, setSelectedTask] = useState<string>('');
     const [systemPrompt, setSystemPrompt] = useState<string>('');
-    const [userPrompt, setuserPrompt] = useState<string>('');
+    const [userPrompt, setUserPrompt] = useState<string>('');
     const [variableValues, setVariableValues] = useState<Record<string, string>>({});
 
     // 선택된 템플릿 찾기
@@ -21,8 +21,8 @@ export const useTemplateManager = ({ templates }: UseTemplateManagerProps) => {
             const template = templates?.find(t => t.name === taskName);
 
             if (template) {
-                setSystemPrompt(template.system_prompt || '');
-                setuserPrompt(template.user_prompt || '');
+                setSystemPrompt(template.systemPrompt || '');
+                setUserPrompt(template.userPrompt || '');
 
                 // variables 초기화
                 if (template.variables) {
@@ -58,6 +58,6 @@ export const useTemplateManager = ({ templates }: UseTemplateManagerProps) => {
         handleTaskChange,
         handleVariableChange,
         setSystemPrompt,
-        setuserPrompt,
+        setUserPrompt,
     };
 };

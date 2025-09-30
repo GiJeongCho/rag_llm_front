@@ -1,155 +1,153 @@
-import { useMemo, useState } from "react";
-import classNames from "classnames/bind";
-import styles from "./PromptList.module.scss";
-import Modal from "~/shared/ui/Modal/Modal";
-import { useListPrompts } from "../hooks/usePromptMutations";
-import api from "~/api";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from '@tanstack/react-query';
+import classNames from 'classnames/bind';
+import { useMemo, useState } from 'react';
+import api from '~/api';
+import Modal from '~/shared/ui/Modal/Modal';
+import { useListPrompts } from '../hooks/usePromptMutations';
+import styles from './PromptList.module.scss';
 
 const cx = classNames.bind(styles);
 
 type Props = {
-  category?: string; // CHANGED: allow caller to specify category (e.g., 'doc_gen')
-  enabled?: boolean; // if false, do not fetch API (useful when list UI is closed)
-  templates?: Array<{
-    id: number | string;
-    name: string;
-    system_prompt: string;
-    user_prompt?: string | null;
-    variables?: Array<{ type: string; key: string; description: string; value?: string | null }>
-  }>;
-  onSelect?: (template: NonNullable<Props["templates"]>[number]) => void;
-  onAdd?: () => void;
-  onClose?: () => void;
+    category?: string; // CHANGED: allow caller to specify category (e.g., 'doc_gen')
+    enabled?: boolean; // if false, do not fetch API (useful when list UI is closed)
+    templates?: Array<{
+        id: number | string;
+        name: string;
+        systemPrompt: string;
+        userPrompt?: string | null;
+        variables?: Array<{ type: string; key: string; description: string; value?: string | null }>;
+    }>;
+    onSelect?: (template: NonNullable<Props['templates']>[number]) => void;
+    onAdd?: () => void;
+    onClose?: () => void;
 };
 
 const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: Props) => {
-  // Normalize category for API (map common UI values to backend expected keys)
-  const normalizedCategory = (category ?? "doc_gen") && String(category ?? "doc_gen");
-  const apiCategory = (() => {
-    const c = String(normalizedCategory).trim().toLowerCase();
-    if (c === "qna" || c === "q a" || c === "qa") return "qa";
-    if (c === "doc_gen" || c === "문서생성") return "doc_gen";
-    if (c === "summary" || c === "문서요약") return "summary";
-    return category ?? "doc_gen";
-  })();
+    // Normalize category for API (map common UI values to backend expected keys)
+    const normalizedCategory = (category ?? 'doc_gen') && String(category ?? 'doc_gen');
+    const apiCategory = (() => {
+        const c = String(normalizedCategory).trim().toLowerCase();
+        if (c === 'qna' || c === 'q a' || c === 'qa') return 'qa';
+        if (c === 'doc_gen' || c === '문서생성') return 'doc_gen';
+        if (c === 'summary' || c === '문서요약') return 'summary';
+        return category ?? 'doc_gen';
+    })();
 
-  // 기존 프롬프트 API 목록은 유지하되, 템플릿이 주어지면 그걸 우선 사용
-  // enabled: only fetch when caller allows (and templates not provided)
-  const { data } = useListPrompts(apiCategory, null, (typeof enabled === "undefined" ? !templates : enabled && !templates));
-  const apiItems = useMemo(() => Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []), [data]);
-  const [dummy, setDummy] = useState<any[] | null>(() => {
-    // CHANGED: only keep dummy templates for doc_gen category
-    return apiCategory === "doc_gen"
-      ? [
-        { id: "dummy-1", title: "기본 프롬프트", updatedAt: new Date().toISOString(), system_prompt: "" },
-      ]
-      : null;
-  });
+    // 기존 프롬프트 API 목록은 유지하되, 템플릿이 주어지면 그걸 우선 사용
+    // enabled: only fetch when caller allows (and templates not provided)
+    const { data } = useListPrompts(apiCategory, null, typeof enabled === 'undefined' ? !templates : enabled && !templates);
+    const apiItems = useMemo(() => (Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : []), [data]);
+    const [dummy, setDummy] = useState<any[] | null>(() => {
+        // CHANGED: only keep dummy templates for doc_gen category
+        return apiCategory === 'doc_gen'
+            ? [{ id: 'dummy-1', title: '기본 프롬프트', updatedAt: new Date().toISOString(), systemPrompt: '' }]
+            : null;
+    });
 
-  const itemsToRender: any[] = useMemo(() => {
-    if (templates && templates.length > 0) return templates;
-    if (apiItems.length > 0) return apiItems;
-    return dummy ?? [];
-  }, [templates, apiItems, dummy]);
+    const itemsToRender: any[] = useMemo(() => {
+        if (templates && templates.length > 0) return templates;
+        if (apiItems.length > 0) return apiItems;
+        return dummy ?? [];
+    }, [templates, apiItems, dummy]);
 
-  const [toDeleteId, setToDeleteId] = useState<string | number | null>(null);
-  const qc = useQueryClient();
+    const [toDeleteId, setToDeleteId] = useState<string | number | null>(null);
+    const qc = useQueryClient();
 
-  return (
-    <div className={cx("wrap")}>
-      <div className={cx("header")}>
-        <h2 className={cx("title")}>
-          시스템 프롬프트 목록
-        </h2>
-        <div>
-          {onAdd && (
-            <button type="button" className={cx("button")} onClick={onAdd}>
-              <span className={cx("icon", "iconAdd")} />
-              <span>프롬프트 추가</span>
-            </button>
-          )}
-          {onClose && (
-            <button type="button" className={cx("button")} onClick={onClose}>닫기</button>
-          )}
-        </div>
-      </div>
-
-      {itemsToRender.length === 0 ? (
-        <div className={cx("empty")}>
-          등록된 프롬프트가 없습니다.
-        </div>
-      ) : (
-        <ul className={cx("list")}>
-          {itemsToRender.map((p: any) => {
-            const preview = (p.system_prompt || "").split("\n")[0];
-            const clickable = Boolean(onSelect);
-            return (
-              <li key={p.id} className={cx("item")}>
-                {clickable ? (
-                  <button type="button" className={cx("item_btn")} onClick={() => onSelect && onSelect(p)}>
-                    <div className={cx("meta")}>
-                      <div className={cx("name")}>{p.title || p.name || `프롬프트 #${p.id}`}</div>
-                      <div className={cx("sub")}>{preview}</div>
-                    </div>
-                  </button>
-                ) : (
-                  <div className={cx("meta")}>
-                    <div className={cx("name")}>{p.title || p.name || `프롬프트 #${p.id}`}</div>
-                    <div className={cx("sub")}>{preview}</div>
-                  </div>
-                )}
-                <div className={cx("row_actions")}>
-                  <button
-                    type="button"
-                    className={cx("cellDelete")}
-                    aria-label="삭제"
-                    onClick={() => setToDeleteId(p.id)}
-                  >
-                    <span className={cx("deleteIcon")} />
-                  </button>
+    return (
+        <div className={cx('wrap')}>
+            <div className={cx('header')}>
+                <h2 className={cx('title')}>시스템 프롬프트 목록</h2>
+                <div>
+                    {onAdd && (
+                        <button type="button" className={cx('button')} onClick={onAdd}>
+                            <span className={cx('icon', 'iconAdd')} />
+                            <span>프롬프트 추가</span>
+                        </button>
+                    )}
+                    {onClose && (
+                        <button type="button" className={cx('button')} onClick={onClose}>
+                            닫기
+                        </button>
+                    )}
                 </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+            </div>
 
-      <Modal isOpen={toDeleteId !== null} onClose={() => setToDeleteId(null)} title="삭제 확인" size="sm">
-        <div style={{ paddingTop: 8 }}>정말 <span style={{ color: "#e60a50", fontWeight: "bold" }}>삭제</span>하시겠습니까?</div>
-        <div className={cx("modalBtn")} style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
-          <button type="button" className={cx("small_btn")} onClick={() => setToDeleteId(null)}>취소</button>
-          <button
-            type="button"
-            className={cx("small_btn", "danger")}
-            onClick={async () => {
-              if (toDeleteId === null) return;
-              try {
-                if (String(toDeleteId).startsWith("dummy-")) {
-                  setDummy((prev) => (prev ? prev.filter((x) => String(x.id) !== String(toDeleteId)) : prev));
-                } else {
-                  const idNum = Number(toDeleteId);
-                  if (Number.isFinite(idNum)) {
-                    if (apiCategory === "qa") {
-                      await api.v1.deleteQaTemplateRouteV1QaTemplateTemplateIdDelete(idNum);
-                      await qc.invalidateQueries({ queryKey: ["templates", "qa", "all"] });
-                    } else if (apiCategory === "summary") {
-                      await api.v1.deleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete(idNum);
-                      await qc.invalidateQueries({ queryKey: ["templates", "summary", "all"] });
-                    } else if (apiCategory === "doc_gen") {
-                      await api.v1.deleteDocGenPromptV1DocGenTemplateTemplateIdDelete(idNum);
-                      await qc.invalidateQueries({ queryKey: ["templates", "doc_gen", "all"] });
-                    }
-                  }
-                }
-              } finally {
-                setToDeleteId(null);
-              }
-            }}
-          >
-            삭제
-          </button>
-          {/* <button type="button" className={cx("cellDelete")} aria-label="삭제" onClick={async () => {
+            {itemsToRender.length === 0 ? (
+                <div className={cx('empty')}>등록된 프롬프트가 없습니다.</div>
+            ) : (
+                <ul className={cx('list')}>
+                    {itemsToRender.map((p: any) => {
+                        const preview = (p.systemPrompt || '').split('\n')[0];
+                        const clickable = Boolean(onSelect);
+                        return (
+                            <li key={p.id} className={cx('item')}>
+                                {clickable ? (
+                                    <button type="button" className={cx('item_btn')} onClick={() => onSelect && onSelect(p)}>
+                                        <div className={cx('meta')}>
+                                            <div className={cx('name')}>{p.title || p.name || `프롬프트 #${p.id}`}</div>
+                                            <div className={cx('sub')}>{preview}</div>
+                                        </div>
+                                    </button>
+                                ) : (
+                                    <div className={cx('meta')}>
+                                        <div className={cx('name')}>{p.title || p.name || `프롬프트 #${p.id}`}</div>
+                                        <div className={cx('sub')}>{preview}</div>
+                                    </div>
+                                )}
+                                <div className={cx('row_actions')}>
+                                    <button
+                                        type="button"
+                                        className={cx('cellDelete')}
+                                        aria-label="삭제"
+                                        onClick={() => setToDeleteId(p.id)}>
+                                        <span className={cx('deleteIcon')} />
+                                    </button>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+
+            <Modal isOpen={toDeleteId !== null} onClose={() => setToDeleteId(null)} title="삭제 확인" size="sm">
+                <div style={{ paddingTop: 8 }}>
+                    정말 <span style={{ color: '#e60a50', fontWeight: 'bold' }}>삭제</span>하시겠습니까?
+                </div>
+                <div className={cx('modalBtn')} style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+                    <button type="button" className={cx('small_btn')} onClick={() => setToDeleteId(null)}>
+                        취소
+                    </button>
+                    <button
+                        type="button"
+                        className={cx('small_btn', 'danger')}
+                        onClick={async () => {
+                            if (toDeleteId === null) return;
+                            try {
+                                if (String(toDeleteId).startsWith('dummy-')) {
+                                    setDummy(prev => (prev ? prev.filter(x => String(x.id) !== String(toDeleteId)) : prev));
+                                } else {
+                                    const idNum = Number(toDeleteId);
+                                    if (Number.isFinite(idNum)) {
+                                        if (apiCategory === 'qa') {
+                                            await api.v1.deleteQaTemplateRouteV1QaTemplateTemplateIdDelete(idNum);
+                                            await qc.invalidateQueries({ queryKey: ['templates', 'qa', 'all'] });
+                                        } else if (apiCategory === 'summary') {
+                                            await api.v1.deleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete(idNum);
+                                            await qc.invalidateQueries({ queryKey: ['templates', 'summary', 'all'] });
+                                        } else if (apiCategory === 'doc_gen') {
+                                            await api.v1.deleteDocGenPromptV1DocGenTemplateTemplateIdDelete(idNum);
+                                            await qc.invalidateQueries({ queryKey: ['templates', 'doc_gen', 'all'] });
+                                        }
+                                    }
+                                }
+                            } finally {
+                                setToDeleteId(null);
+                            }
+                        }}>
+                        삭제
+                    </button>
+                    {/* <button type="button" className={cx("cellDelete")} aria-label="삭제" onClick={async () => {
             if (toDeleteId === null) return;
             try {
               if (String(toDeleteId).startsWith("dummy-")) {
@@ -163,11 +161,10 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
           }}>
             <span className={cx("deleteIcon")} />
           </button> */}
+                </div>
+            </Modal>
         </div>
-      </Modal>
-    </div>
-  );
+    );
 };
 
 export default PromptList;
-

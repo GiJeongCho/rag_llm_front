@@ -123,7 +123,6 @@
             -webkit-mask-image: url('/file-upload.svg');
             mask-image: url('/file-upload.svg');
         }
-
         &.send_icon {
             @include icon_mask(lg);
             -webkit-mask-image: url('/up-arrow.svg');

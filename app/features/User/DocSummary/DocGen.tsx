@@ -37,8 +37,9 @@ const DocGen = ({ leftHeader = '문서 생성', className, workspaceSlug, onSubm
         handleTaskChange,
         handleVariableChange,
         setSystemPrompt,
-        setuserPrompt,
+        setUserPrompt,
     } = useTemplateManager({ templates });
+    console.log('selectedModel', selectedModel);
 
     return (
         <section className={cx('wrap', className)}>
@@ -51,7 +52,7 @@ const DocGen = ({ leftHeader = '문서 생성', className, workspaceSlug, onSubm
                             value={selectedModel || models[0]}
                             onChange={setSelectedModel}
                             getLabel={m => m?.name || ''}
-                            getKey={m => m?.name || ''}
+                            getKey={m => m?.id || ''}
                             size="sm"
                             ariaLabel="Model"
                         />
@@ -66,6 +67,7 @@ const DocGen = ({ leftHeader = '문서 생성', className, workspaceSlug, onSubm
                             label="시스템 프롬프트"
                             placeholder="시스템 프롬프트를 입력하세요"
                         />
+
                         <TemplateVariables
                             template={selectedTemplate}
                             variableValues={variableValues}

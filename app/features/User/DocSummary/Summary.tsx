@@ -41,8 +41,8 @@ const DocSummary = ({
     const [selectedModel, setSelectedModel] = useState<ModelListItem | null>(models[0] || null);
     const wrapClass = cx('wrap', className);
 
-    const systemPrompt = templates?.[0].system_prompt;
-    const promptLabel = templates?.[0].name;
+    const systemPrompt = templates?.[0]?.systemPrompt;
+    console.log('selectedModel', selectedModel);
 
     return (
         <section className={wrapClass}>
@@ -53,11 +53,11 @@ const DocSummary = ({
                         <SelectModel<ModelListItem>
                             options={models}
                             value={selectedModel || models[0]}
-                            onChange={v => setSelectedModel(v)}
-                            getLabel={m => m?.name || ''}
-                            getKey={m => m?.name || ''}
-                            size="sm"
-                            ariaLabel="Model"
+                            onChange={setSelectedModel}
+                            getLabel={m => m.name}
+                            getKey={m => m.id}
+                            size="md"
+                            ariaLabel="모델 선택"
                         />
                     </div>
                 </div>
