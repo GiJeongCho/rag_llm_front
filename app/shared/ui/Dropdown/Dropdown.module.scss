@@ -52,6 +52,7 @@
     border-radius: var(--radius-md);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.06);
     overflow: hidden;
+    width: 11rem;
 }
 
 :global(.dropdown_item) {
@@ -69,7 +70,7 @@
     font-size: 0.75rem;
 
     &:hover {
-        background-color: var(--color-muted);
+        background-color: var(--color-btn-hover);
     }
     &:focus {
         outline: none;
