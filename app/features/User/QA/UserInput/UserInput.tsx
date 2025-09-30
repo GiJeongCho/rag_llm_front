@@ -1,9 +1,10 @@
 import { Textarea } from '@headlessui/react';
 import classNames from 'classnames/bind';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { StreamChatRequestType } from '~/api/api';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
 import Dropdown from '~/shared/ui/Dropdown/Dropdown';
+import Loading from '~/shared/ui/Loading/Loading';
 import useFileUploadMutation from '../hooks/useFileUploadMutation';
 import useStreamChatStream from '../hooks/useStreamChatStream';
 import FileUpload from './UploadTempFiles/FileUpload';
@@ -18,6 +19,7 @@ type UserInputProps = {
     slug: string;
     threadSlug: string;
     models: ModelListItem[];
+    isLoadingModels?: boolean; // 모델 로딩 상태 추가
     onStart?: () => void;
     onSend?: (msg: string) => void;
     onChunk?: (t: string) => void;
@@ -25,7 +27,7 @@ type UserInputProps = {
     onError?: (e: unknown) => void;
 };
 
-const UserInput = ({ slug, threadSlug, models, onStart, onSend, onChunk, onDone, onError }: UserInputProps) => {
+const UserInput = ({ slug, threadSlug, models, isLoadingModels = false, onStart, onSend, onChunk, onDone, onError }: UserInputProps) => {
     const [selectedModel, setSelectedModel] = useState<ModelListItem | null>(models[0] || null);
     const [message, setMessage] = useState<string>('');
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -115,17 +117,46 @@ const UserInput = ({ slug, threadSlug, models, onStart, onSend, onChunk, onDone,
         }
     };
 
-    // 모델 드롭다운 메뉴
-    const modelMenu = (
-        <div>
-            {models.map(model => (
-                <button key={model.name} className="dropdown_item" onClick={() => setSelectedModel(model)} type="button">
-                    <span className="dropdown_item_icon">{selectedModel?.name === model.name ? '✓' : ''}</span>
-                    {model.name}
-                </button>
-            ))}
-        </div>
-    );
+    // 모델 목록이 변경될 때마다 첫 번째 모델을 기본값으로 설정
+    useEffect(() => {
+        if (models.length > 0) {
+            setSelectedModel(models[0]);
+        } else {
+            setSelectedModel(null);
+        }
+    }, [models]);
+
+    // 모델 버튼 텍스트 결정
+    const getModelButtonText = () => {
+        if (isLoadingModels) return '모델 로딩 중...';
+        return selectedModel?.name || '모델 없음';
+    };
+
+    // 모델 드롭다운 메뉴 내용
+    const getModelMenuContent = () => {
+        if (isLoadingModels) {
+            return (
+                <div className="dropdown_item" style={{ opacity: 0.6, cursor: 'default' }}>
+                    모델 로딩 중...
+                </div>
+            );
+        }
+
+        if (models.length === 0) {
+            return (
+                <div className="dropdown_item" style={{ opacity: 0.6, cursor: 'default' }}>
+                    모델이 없습니다
+                </div>
+            );
+        }
+
+        return models.map(model => (
+            <button key={model.name} className="dropdown_item" onClick={() => setSelectedModel(model)} type="button">
+                <span className="dropdown_item_icon">{selectedModel?.name === model.name ? '✓' : ''}</span>
+                {model.name}
+            </button>
+        ));
+    };
 
     return (
         <>
@@ -133,13 +164,19 @@ const UserInput = ({ slug, threadSlug, models, onStart, onSend, onChunk, onDone,
                 <div className={cx('header')}>
                     <Dropdown
                         trigger={
-                            <button type="button" className={cx('model_button')} disabled={stream.isPending}>
-                                <div className={cx('model_button_text')}>{selectedModel?.name || '모델 선택'}</div>
+                            <button
+                                type="button"
+                                className={cx('model_button')}
+                                disabled={stream.isPending || isLoadingModels || models.length === 0}>
+                                <div className={cx('model_button_text')}>
+                                    {isLoadingModels && <Loading size="sm" variant="default" />}
+                                    <span>{getModelButtonText()}</span>
+                                </div>
                                 <span className={cx('caret')}>▾</span>
                             </button>
                         }
                         position="bottom-left">
-                        {modelMenu}
+                        <div>{getModelMenuContent()}</div>
                     </Dropdown>
                 </div>
                 <div className={cx('input_box')}>
