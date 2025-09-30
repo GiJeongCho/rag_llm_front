@@ -8,8 +8,8 @@ const SummaryPage = () => {
     const { slug } = useParams();
     const { data: templatesData, isLoading, isError } = useSummaryTemplatesQuery();
     const { data: modelsData, isLoading: modelsLoading, isError: modelsError } = useModelListQuery('summary');
-    // const loadedModels = modelsData?.filter(model => model.loaded) || []; // 로드된 모델만 필터링
-    const loadedModels = modelsData || []; //summary 전체 모델 필터링 / TODO: 백엔드 수정 필요
+    const loadedModels = modelsData?.filter(model => model.loaded) || []; // 로드된 모델만 필터링
+    // const loadedModels = modelsData || []; //summary 전체 모델 필터링 / TODO: 백엔드 수정 필요
 
     if (isLoading)
         return (
