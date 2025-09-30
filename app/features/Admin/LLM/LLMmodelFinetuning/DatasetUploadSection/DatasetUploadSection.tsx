@@ -26,17 +26,17 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
         const name = file.name.toLowerCase();
         // 가벼운 확장자 검증: 텍스트/스프레드시트/오디오/CSV 등 허용
         const allowed = [
-            ".txt",
+            // ".txt",
             ".csv",
-            ".tsv",
-            ".xlsx",
-            ".xls",
-            ".json",
-            ".md",
-            ".docx",
-            ".wav",
-            ".mp3",
-            ".m4a",
+            // ".tsv",
+            // ".xlsx",
+            // ".xls",
+            // ".json",
+            // ".md",
+            // ".docx",
+            // ".wav",
+            // ".mp3",
+            // ".m4a",
         ];
         const hasKnownExt = allowed.some((ext) => name.endsWith(ext));
         // 확장자가 없어도 이름만 있는 데이터셋을 허용 (스크린샷 케이스 대응)
@@ -82,14 +82,16 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
                     }}
                     multiple={false}
                     activeClassName={cx("drag_active")}
+                    accept={{ "text/csv": [".csv"] }}
+                    subText="Only CSV files are supported"
                 />
             </div>
 
             {hasItems && (
-                <div className={cx("file_list_wrap")}> 
+                <div className={cx("file_list_wrap")}>
                     <ul className={cx("file_list")}>
                         {items.map((it) => (
-                            <li key={it.id} className={cx("file_item")}> 
+                            <li key={it.id} className={cx("file_item")}>
                                 <span className={cx("file_name")}>{it.name}</span>
                                 <span className={cx("status", { ok: it.valid, error: !it.valid })} aria-label={it.valid ? "valid" : "invalid"} />
                                 <button type="button" className={cx("remove_btn")} aria-label="remove" onClick={() => handleRemove(it.id)}>×</button>

@@ -4,7 +4,7 @@ import classNames from "classnames/bind";
 const cx = classNames.bind(styles);
 
 const UserManagement = () => {
-    return <div className={cx("user_management")}>UserManagement</div>;
+    return <div className={cx("container")}>UserManagement</div>;
 };
 
 export default UserManagement;

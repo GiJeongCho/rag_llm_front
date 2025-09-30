@@ -8,12 +8,14 @@ type Props = {
     models: string[];
     onApply?: (params: { task: string; subTask: string; model: string }) => void;
     onSystemPromptChange?: (promptKey: string) => void;
+    defaultModel?: string;
+    currentModel?: string;
 };
 
-const ServiceModelSettings = ({ models, onApply, onSystemPromptChange }: Props) => {
+const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, defaultModel, currentModel }: Props) => {
     const [task, setTask] = useState("문서생성");
     const [subTask, setSubTask] = useState("출장계획서");
-    const [model, setModel] = useState(models[0] || "");
+    const [model, setModel] = useState("");
     const [sysPrompt, setSysPrompt] = useState<string>("basic");
     const sysPromptLabels: Record<string, string> = {
         none: "프롬프트 없음",
@@ -56,20 +58,33 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange }: Props) 
         if (onSystemPromptChange) onSystemPromptChange(sysPromptLabels[key] ?? key);
     };
 
-    // 모델 목록이 로드되면 기본값을 상위로 즉시 반영
-    useEffect(() => {
-        const first = models[0] || "";
-        if (!model && first) {
-            setModel(first);
-            if (onApply) onApply({ task, subTask, model: first });
-        }
-    }, [models]);
+    // 모델 목록 또는 기본 모델이 바뀌면 선호 기본값으로 동기화
+    // useEffect(() => {
+    //     let preferred = "";
+    //     if (defaultModel) {
+    //         const exists = models.includes(defaultModel);
+    //         if (exists) preferred = defaultModel;
+    //     }
+    //     if (!preferred && models.length > 0) preferred = models[0];
+    //     const shouldUpdate = preferred && preferred !== model;
+    //     if (shouldUpdate) {
+    //         setModel(preferred);
+    //         if (onApply) onApply({ task, subTask, model: preferred });
+    //     }
+    // }, [models, defaultModel]);
 
     // 시스템 프롬프트 초기값을 상위로 동기화
     useEffect(() => {
         if (onSystemPromptChange) onSystemPromptChange(sysPromptLabels[sysPrompt] ?? sysPrompt);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // useEffect(() => {
+    //     if (currentModel) {
+    //         setModel(currentModel);
+    //     }
+    // }, [currentModel]);
+
 
     return (
         <section className={cx("section")} aria-labelledby="service-model-settings-title">
@@ -97,8 +112,8 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange }: Props) 
                 <div className={cx("field")}>
                     <label className={cx("label")}>모델 선택</label>
                     <select className={cx("select")} value={model} onChange={(e) => handleModelChange(e.target.value)}>
-                        <option value="gpt-oss-20b">gpt-oss-20b</option>
                         <option value="Qwen2.5-7B-Instruct-1M">Qwen2.5-7B-Instruct-1M</option>
+                        <option value="gpt-oss-20b">gpt-oss-20b</option>
                     </select>
                 </div>
             </div>

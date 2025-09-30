@@ -9,7 +9,7 @@ const cx = classNames.bind(styles);
 
 const LLMmodelMemoryUpload = () => {
     const [category, setCategory] = useState<'all' | 'base' | 'qa' | 'doc_gen' | 'summary'>('all');
-    const [subcategory, setSubcategory] = useState<'business_trip' | 'meeting' | 'report' | undefined>(undefined);
+    const [subCategory, setSubcategory] = useState<'business_trip' | 'meeting' | 'report' | undefined>(undefined);
     const { data, isLoading, isError } = useModelListQuery(category, subcategory);
     const modelLoadMutation = useModelLoadMutation();
     const modelUnloadMutation = useModelUnloadMutation();
@@ -72,9 +72,16 @@ const LLMmodelMemoryUpload = () => {
                     <option value="doc_gen">문서생성</option>
                     <option value="summary">문서요약</option>
                     <option value="base">base</option>
-                    <option value="Business_Trip_Plan">출장계획서</option>
-                    <option value="Business_Trip_Report">출장보고서</option>
-                    <option value="Meeting_Minutes">회의록</option>
+                </select>
+                <select
+                    className={cx("select")}
+                    value={subCategory ?? ""}
+                    onChange={handleChangeSubCategory}
+                >
+                    <option value="">서브카테고리(선택)</option>
+                    <option value="business_trip">출장 관련</option>
+                    <option value="meeting">회의록</option>
+                    <option value="report">보고서</option>
                 </select>
             </div>
 

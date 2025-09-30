@@ -19,10 +19,10 @@ type Props = {
 const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel, systemPrompt: systemPromptProp }: Props) => {
     const [localSystemPrompt, setLocalSystemPrompt] = useState(systemPromptProp ?? '');
     const [files, setFiles] = useState<UploadedFile[]>([]);
-    const { data: modelList } = useModelListQuery('all');
-    const modelNames = (modelList ?? []).map(m => m.name);
-    const pickerModels = modelNames.length > 0 ? modelNames : ['gpt-oss-20b', 'qwen3_0_6b'];
-    const selectedModels = { m1: serviceModel ?? pickerModels[0] };
+    const { data: modelList } = useModelListQuery("all", "business_trip");
+    const modelNames = (modelList ?? []).map((m) => m.name);
+    const pickerModels = ["Qwen2.5-7B-Instruct-1M", "gpt-oss-20b"];
+    // const selectedModels = { m1: serviceModel ?? pickerModels[0] };
 
     const handleFiles = (incoming: File[]) => {
         const mapped = incoming.map(f => ({ id: `${f.name}-${f.size}-${f.lastModified}`, name: f.name, size: f.size }));
@@ -42,11 +42,17 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
         if (systemPromptProp !== undefined) setLocalSystemPrompt(systemPromptProp);
     }, [systemPromptProp]);
 
+    const [selectedModels, setSelectedModels] = useState<{ m1?: string; m2?: string; m3?: string }>({ m1: serviceModel ?? pickerModels[0] });
+
+    useEffect(() => {
+        if (serviceModel) {
+            setSelectedModels((prev) => ({ ...prev, m1: serviceModel }));
+        }
+    }, [serviceModel]);
+
     return (
-        <section className={cx('section')} aria-labelledby="sys-prompt-title">
-            <h2 id="sys-prompt-title" className={cx('section_title')}>
-                출장 계획서 모델평가
-            </h2>
+        <section className={cx("section")} aria-labelledby="sys-prompt-title">
+            <h2 id="sys-prompt-title" className={cx("section_title")}><span>출장 계획서 </span>모델평가</h2>
 
             <div className={cx('card')} aria-labelledby="sys-select-title">
                 <div className={cx('sysprompt_wrap')}>
@@ -59,10 +65,9 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                     </div>
                 </div>
 
-                <div className={cx('prompt_input_wrap')}>
-                    <label className={cx('label')} htmlFor="prompt-input">
-                        프롬프트 입력
-                    </label>
+
+                <div className={cx("prompt_input_wrap")}>
+                    <label className={cx("label")} htmlFor="prompt-input">프롬프트 입력</label>
                     <textarea
                         id="prompt-input"
                         className={cx('prompt_textarea')}
