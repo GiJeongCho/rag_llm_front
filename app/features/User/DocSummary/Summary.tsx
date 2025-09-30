@@ -27,17 +27,7 @@ type DocSummaryProps = {
     models?: ModelListItem[];
 };
 
-const DocSummary = ({
-    leftHeader,
-    rightHeader,
-    className,
-    workspaceSlug,
-    category,
-    templates,
-    onSubmit,
-    onCancel,
-    models = [],
-}: DocSummaryProps) => {
+const DocSummary = ({ leftHeader, rightHeader, className, workspaceSlug, category, templates, onSubmit, onCancel, models = [] }: DocSummaryProps) => {
     const [selectedModel, setSelectedModel] = useState<ModelListItem | null>(models[0] || null);
     const wrapClass = cx('wrap', className);
 
