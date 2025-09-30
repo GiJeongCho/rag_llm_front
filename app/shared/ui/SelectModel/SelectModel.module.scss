@@ -39,14 +39,13 @@
     border: none;
     padding: 0;
     cursor: pointer;
+    background-color: transparent;
 }
 
 /* heroicons size/color */
 .chevron {
     width: var(--icon-lg);
-    height: var(--icon-lg);
     color: var(--color-muted-foreground);
-    background: transparent;
 }
 
 .options {
