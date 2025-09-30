@@ -2,22 +2,24 @@ import { useQuery } from '@tanstack/react-query';
 import api from '~/api';
 
 export type ModelListItem = {
-    name: string;
     // kind: 'base' | 'finetuned' | 'lora' | 'qlora';
+    id: number;
+    provider: string;
+    name: string;
     loaded: boolean;
     createdAt?: string;
 };
 
 export const useModelListQuery = (
-    category: 'all' | 'qa' | 'doc_gen' | 'summary',
-    sub_category?: 'business_trip' | 'meeting' | 'report'
+    category: 'all' | 'base' | 'qa' | 'doc_gen' | 'summary',
+    subcategory?: 'business_trip' | 'meeting' | 'report'
 ) => {
     return useQuery({
-        queryKey: ['admin-llm', 'model-list', category],
+        queryKey: ['admin-llm', 'model-list', category, subcategory],
         queryFn: async () => {
             // 서버는 base | qa | doc_gen | summary | all 만 허용할 수 있어 세부 카테고리는 doc_gen으로 매핑
             const normalizedCategory =
-                sub_category === 'business_trip' || sub_category === 'meeting' || sub_category === 'report' ? 'doc_gen' : category;
+                subcategory === 'business_trip' || subcategory === 'meeting' || subcategory === 'report' ? 'doc_gen' : category;
 
             const res = await api.v1.modelListV1AdminLlmSettingsModelListGet({ category: normalizedCategory });
             const data = res.data as any;
@@ -32,7 +34,10 @@ export const useModelListQuery = (
             }
 
             const mapped: ModelListItem[] = items.map((x: any) => {
-                const name = x.modelName || x.name || x.id || '';
+                const id = x.id || 0;
+                const provider = x.provider || '';
+                const name = x.name || '';
+
                 let loaded = false;
                 if (typeof x.loaded === 'boolean') {
                     loaded = x.loaded;
@@ -65,7 +70,7 @@ export const useModelListQuery = (
                 const createdAt = x.createdAt || x.created_at || x.date || undefined;
 
                 // return { name, kind, loaded, createdAt };
-                return { name, loaded, createdAt };
+                return { id, provider, name, loaded, createdAt };
             });
 
             return mapped;

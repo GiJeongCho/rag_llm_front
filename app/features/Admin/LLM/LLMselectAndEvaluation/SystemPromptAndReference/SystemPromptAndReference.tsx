@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
-import classNames from "classnames/bind";
-import Dropzone from "~/shared/ui/Dropzone/Dropzone";
-import styles from "./SystemPromptAndReference.module.scss";
-import ModelPickersAndTest from "../ModelPickersAndTest/ModelPickersAndTest";
-import { useModelListQuery } from "../../hooks/useModelListQuery";
+import classNames from 'classnames/bind';
+import { useEffect, useMemo, useState } from 'react';
+import { useModelListQuery } from '~/shared/hooks/useModelListQuery';
+import Dropzone from '~/shared/ui/Dropzone/Dropzone';
+import ModelPickersAndTest from '../ModelPickersAndTest/ModelPickersAndTest';
+import styles from './SystemPromptAndReference.module.scss';
 
 const cx = classNames.bind(styles);
 
@@ -17,16 +17,16 @@ type Props = {
 };
 
 const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel, systemPrompt: systemPromptProp }: Props) => {
-    const [localSystemPrompt, setLocalSystemPrompt] = useState(systemPromptProp ?? "");
+    const [localSystemPrompt, setLocalSystemPrompt] = useState(systemPromptProp ?? '');
     const [files, setFiles] = useState<UploadedFile[]>([]);
-    const { data: modelList } = useModelListQuery("all");
-    const modelNames = (modelList ?? []).map((m) => m.name);
-    const pickerModels = modelNames.length > 0 ? modelNames : ["gpt-oss-20b", "qwen3_0_6b"];
+    const { data: modelList } = useModelListQuery('all');
+    const modelNames = (modelList ?? []).map(m => m.name);
+    const pickerModels = modelNames.length > 0 ? modelNames : ['gpt-oss-20b', 'qwen3_0_6b'];
     const selectedModels = { m1: serviceModel ?? pickerModels[0] };
 
     const handleFiles = (incoming: File[]) => {
-        const mapped = incoming.map((f) => ({ id: `${f.name}-${f.size}-${f.lastModified}`, name: f.name, size: f.size }));
-        setFiles((prev) => [...prev, ...mapped]);
+        const mapped = incoming.map(f => ({ id: `${f.name}-${f.size}-${f.lastModified}`, name: f.name, size: f.size }));
+        setFiles(prev => [...prev, ...mapped]);
         if (onUploadFiles) onUploadFiles(incoming);
     };
 
@@ -43,30 +43,32 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
     }, [systemPromptProp]);
 
     return (
-        <section className={cx("section")} aria-labelledby="sys-prompt-title">
-            <h2 id="sys-prompt-title" className={cx("section_title")}>출장 계획서 모델평가</h2>
+        <section className={cx('section')} aria-labelledby="sys-prompt-title">
+            <h2 id="sys-prompt-title" className={cx('section_title')}>
+                출장 계획서 모델평가
+            </h2>
 
-            <div className={cx("card")} aria-labelledby="sys-select-title">
-
-
-
-                <div className={cx("sysprompt_wrap")}>
-                    <div className={cx("upload_title")} id="sysprompt-title">시스템 프롬프트</div>
-                    <div className={cx("sysprompt")}>
+            <div className={cx('card')} aria-labelledby="sys-select-title">
+                <div className={cx('sysprompt_wrap')}>
+                    <div className={cx('upload_title')} id="sysprompt-title">
+                        시스템 프롬프트
+                    </div>
+                    <div className={cx('sysprompt')}>
                         {/* 옵션에 있는 텍스트를 그대로 표시 */}
-                        {(systemPromptProp || localSystemPrompt || "기본 프롬프트")}
+                        {systemPromptProp || localSystemPrompt || '기본 프롬프트'}
                     </div>
                 </div>
 
-                
-                <div className={cx("prompt_input_wrap")}>
-                    <label className={cx("label")} htmlFor="prompt-input">프롬프트 입력</label>
+                <div className={cx('prompt_input_wrap')}>
+                    <label className={cx('label')} htmlFor="prompt-input">
+                        프롬프트 입력
+                    </label>
                     <textarea
                         id="prompt-input"
-                        className={cx("prompt_textarea")}
+                        className={cx('prompt_textarea')}
                         placeholder="[출장계획서 내용...] 이하, 이것을 틀에 맞게 작성해줘."
                         value={localSystemPrompt}
-                        onChange={(e) => {
+                        onChange={e => {
                             setLocalSystemPrompt(e.target.value);
                             if (onChangePrompt) onChangePrompt(e.target.value);
                         }}
@@ -74,49 +76,41 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                     />
                 </div>
 
-                <div className={cx("upload_wrap")} aria-labelledby="upload-title">
-                    <div className={cx("upload_header")}>
-                        <div className={cx("upload_title")} id="upload-title">참조 파일 업로드</div>
-                        <div className={cx("upload_meta")}>
+                <div className={cx('upload_wrap')} aria-labelledby="upload-title">
+                    <div className={cx('upload_header')}>
+                        <div className={cx('upload_title')} id="upload-title">
+                            참조 파일 업로드
+                        </div>
+                        <div className={cx('upload_meta')}>
                             <span>총 {totalCount}개</span>
-                            <span className={cx("divider")} />
+                            <span className={cx('divider')} />
                             <span>{humanReadableSize}</span>
                         </div>
                     </div>
 
-                    <div className={cx("drop_flex")}>
-                        <div className={cx("dropzone_container")}>
-                            <Dropzone
-                                onFiles={handleFiles}
-                                multiple={true}
-                                activeClassName={cx("drag_active")}
-
-                            />
+                    <div className={cx('drop_flex')}>
+                        <div className={cx('dropzone_container')}>
+                            <Dropzone onFiles={handleFiles} multiple={true} activeClassName={cx('drag_active')} />
                         </div>
 
                         {files.length > 0 && (
-                            <ul className={cx("file_list")} aria-label="업로드된 파일 목록">
-                                {files.map((f) => (
-                                    <li key={f.id} className={cx("file_item")}>
-                                        <span className={cx("file_dot")} />
-                                        <span className={cx("file_name")}>{f.name}</span>
+                            <ul className={cx('file_list')} aria-label="업로드된 파일 목록">
+                                {files.map(f => (
+                                    <li key={f.id} className={cx('file_item')}>
+                                        <span className={cx('file_dot')} />
+                                        <span className={cx('file_name')}>{f.name}</span>
                                     </li>
                                 ))}
                             </ul>
                         )}
-
                     </div>
-
                 </div>
-                <div className={cx("model_pickers_wrap")}>
+                <div className={cx('model_pickers_wrap')}>
                     <ModelPickersAndTest modelOptions={pickerModels} selectedModels={selectedModels} />
                 </div>
             </div>
         </section>
-
     );
 };
 
 export default SystemPromptAndReference;
-
-
