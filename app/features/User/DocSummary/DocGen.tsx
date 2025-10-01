@@ -61,13 +61,7 @@ const DocGen = ({ leftHeader = '문서 생성', className, workspaceSlug, onSubm
                 <div className={cx('panel_body')}>
                     <form className={cx('form')} onSubmit={e => e.preventDefault()}>
                         <TemplateSelector.Component selectedTask={selectedTask} onTaskChange={handleTaskChange} templates={templates} />
-                        <CustomTextArea
-                            value={systemPrompt}
-                            onChange={setSystemPrompt}
-                            label="시스템 프롬프트"
-                            placeholder="시스템 프롬프트를 입력하세요"
-                        />
-
+                        <CustomTextArea value={userPrompt} onChange={setUserPrompt} label="프롬프트" />
                         <TemplateVariables
                             template={selectedTemplate}
                             variableValues={variableValues}
