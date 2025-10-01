@@ -64,6 +64,9 @@ const ScheduleSection = ({ startNow, startAt, onStartNowChange, onStartAtChange,
             <label className={cx("label")}>날짜</label>
             <input className={cx("input")} type="date" value={date} onChange={(e) => handleDateChange(e.target.value)} />
           </div>
+          <div>
+            
+          </div>
           <div className={cx("field")}>
             <label className={cx("label")}>시간</label>
             <select className={cx("select")} value={time} onChange={(e) => handleTimeChange(e.target.value)}>

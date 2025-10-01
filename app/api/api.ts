@@ -56,53 +56,39 @@ export interface BodyEnsureRunIfEmptyUploadRouteV1TestLlmRunsEnsureUploadPostTyp
   category: string;
   /**
    * Subcategory
-   * 세부 테스크(=template.name)
+   * 세부 테스크(= template.name)
    */
   subcategory?: string | null;
-  /** Modelname */
-  modelName?: string | null;
-  /** Userprompt */
-  userPrompt?: string | null;
   /**
    * Promptid
-   * system_prompt_template.id
+   * doc_gen일 때 필수 권장
    */
-  promptId: number;
+  promptId?: number | null;
+  /**
+   * Modelname
+   * 명시 모델명(없으면 디폴트 선택 로직)
+   */
+  modelName?: string | null;
+  /**
+   * Userprompt
+   * 사용자 추가 프롬프트
+   */
+  userPrompt?: string | null;
   /**
    * Files
-   * 테스트에 사용할 PDF 파일들(이 파일명 리스트가 pdf_list로 저장/비교됨)
+   * 평가에 사용할 PDF들(이름으로 동일성 판단)
    */
   files: File[];
   /**
-   * Max Tokens
-   * @default 512
+   * Top K
+   * @default 5
    */
-  max_tokens?: number;
+  top_k?: number;
   /**
-   * Temperature
-   * @default 0.7
+   * User Level
+   * @default 1
    */
-  temperature?: number;
-  /**
-   * Cleanup
-   * 실행 후 세션 정리 여부
-   * @default true
-   */
-  cleanup?: boolean;
-}
-
-/** Body_ingest_test_session_files_route_v1_test_llm_rag__sid__ingest_post */
-export interface BodyIngestTestSessionFilesRouteV1TestLlmRagSidIngestPostType {
-  /**
-   * Files
-   * 테스트용 PDF 파일들
-   */
-  files: File[];
-  /**
-   * Task Types
-   * 콤마로 구분된 작업유형(doc_gen,summary,qna). 기본: 전부
-   */
-  task_types?: string | null;
+  user_level?: number;
 }
 
 /** Body_launch_fine_tuning_v1_admin_llm_fine_tuning_post */
@@ -179,6 +165,36 @@ export interface BodyUploadRawFileV1AdminVectorUploadFilePostType {
   files: File[];
 }
 
+/** BulkDeleteIn */
+export interface BulkDeleteInType {
+  /**
+   * Ids
+   * @minItems 1
+   */
+  ids: number[];
+  /** Retired At */
+  retired_at?: string | null;
+}
+
+/** BulkUpdateIn */
+export interface BulkUpdateInType {
+  /**
+   * Ids
+   * @minItems 1
+   */
+  ids: number[];
+  /** Department */
+  department?: string | null;
+  /** Position */
+  position?: string | null;
+  /** Role */
+  role?: "user" | "admin" | null;
+  /** Security Level */
+  security_level?: number | null;
+  /** Suspended */
+  suspended?: number | null;
+}
+
 /** CompanyUserInfo */
 export interface CompanyUserInfoType {
   /** Username */
@@ -202,16 +218,6 @@ export interface CreatePromptBodyType {
   variables?: PromptVariableType[];
 }
 
-/** DefaultModelBody */
-export interface DefaultModelBodyType {
-  /** Category */
-  category: string;
-  /** Subcategory */
-  subcategory?: string | null;
-  /** Modelname */
-  modelName: string;
-}
-
 /**
  * DeleteFilesBody
  * @example {"filesToDelete":["81._부정청탁및금품등수수의신고사무처리에관한내규_20191128.pdf"],"taskType":"qna"}
@@ -231,14 +237,18 @@ export interface DeleteFilesBodyType {
 
 /** DocGenRequest */
 export interface DocGenRequestType {
+  /** Provider */
+  provider?: string | null;
+  /** Model */
+  model?: string | null;
+  /** Templateid */
+  templateId: number;
   /** Systemprompt */
   systemPrompt?: string | null;
   /** Userprompt */
   userPrompt?: string | null;
-  /** Templateid */
-  templateId: number;
   /** Variables */
-  variables?: Record<string, string>;
+  variables?: RoutersUsersWorkspaceChatVariableItemType[];
   /** Attachments */
   attachments?: AttachmentType[];
 }
@@ -341,6 +351,18 @@ export interface HTTPValidationErrorType {
   detail?: ValidationErrorType[];
 }
 
+/** ListResponse */
+export interface ListResponseType {
+  /** Items */
+  items: UserOutType[];
+  /** Total */
+  total: number;
+  /** Page */
+  page: number;
+  /** Page Size */
+  page_size: number;
+}
+
 /** ModelLoadBody */
 export interface ModelLoadBodyType {
   /**
@@ -408,50 +430,6 @@ export interface PromptVariableType {
   type: string;
 }
 
-/** RunEvalBody */
-export interface RunEvalBodyType {
-  /**
-   * Category
-   * qa | qna | doc_gen | summary
-   */
-  category: string;
-  /**
-   * Subcategory
-   * 세부테스크(= template.name)
-   */
-  subcategory?: string | null;
-  /**
-   * Promptid
-   * system_prompt_template.id
-   */
-  promptId: number;
-  /**
-   * Modelname
-   * 명시 모델명(없으면 테스크 기본 선정)
-   */
-  modelName?: string | null;
-  /**
-   * Userprompt
-   * 사용자 추가 프롬프트
-   */
-  userPrompt?: string | null;
-  /**
-   * Ragrefs
-   * ['milvus://collection/id', 'file://...']
-   */
-  ragRefs?: string[] | null;
-  /**
-   * Max Tokens
-   * @default 512
-   */
-  max_tokens?: number;
-  /**
-   * Temperature
-   * @default 0.7
-   */
-  temperature?: number;
-}
-
 /** SecurityLevelSingleBody */
 export interface SecurityLevelSingleBodyType {
   /**
@@ -476,6 +454,10 @@ export interface SingleIngestBodyType {
 
 /** StreamChatRequest */
 export interface StreamChatRequestType {
+  /** Provider */
+  provider?: string | null;
+  /** Model */
+  model?: string | null;
   /** Message */
   message: string;
   /** Mode */
@@ -489,22 +471,26 @@ export interface StreamChatRequestType {
    * @default false
    */
   reset?: boolean | null;
-  /** Templateid */
-  templateId?: number | null;
-  /** Templatevariables */
-  templateVariables?: Record<string, string>;
-  /** Templatetext */
-  templateText?: string | null;
-  /** Systemprompt */
-  systemPrompt?: string | null;
 }
 
 /** SummaryRequest */
 export interface SummaryRequestType {
+  /** Provider */
+  provider?: string | null;
+  /** Model */
+  model?: string | null;
   /** Systemprompt */
   systemPrompt?: string | null;
-  /** Userprompt */
-  userPrompt: string;
+  /**
+   * Originaltext
+   * @default "텍스트원문"
+   */
+  originalText?: string | null;
+  /**
+   * Userprompt
+   * @default "요청사항"
+   */
+  userPrompt?: string | null;
   /** Attachments */
   attachments?: AttachmentType[];
 }
@@ -517,6 +503,27 @@ export interface TempCleanupBodyType {
   docIds: string[] | null;
 }
 
+/** TemplateContentResponse */
+export interface TemplateContentResponseInputType {
+  /**
+   * Name
+   * @default "'business_trip' | 'report' | 'meeting'"
+   */
+  name?: string;
+  /**
+   * Systemprompt
+   * @default "시스템 프롬프트"
+   */
+  systemPrompt?: string;
+  /**
+   * Userprompt
+   * @default "유저 프롬프트"
+   */
+  userPrompt?: string | null;
+  /** Variables */
+  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
+}
+
 /** TemplatePayload */
 export interface TemplatePayloadType {
   /**
@@ -525,17 +532,17 @@ export interface TemplatePayloadType {
    */
   name?: string;
   /**
-   * System Prompt
+   * Systemprompt
    * @default "시스템프롬프트"
    */
-  system_prompt?: string;
+  systemPrompt?: string;
   /**
-   * User Prompt
+   * Userprompt
    * @default "유저 프롬프트트"
    */
-  user_prompt?: string | null;
+  userPrompt?: string | null;
   /** Variables */
-  variables: VariableItemType[];
+  variables: VariableItemRequestType[];
 }
 
 /** ThreadUpdateRequest */
@@ -560,6 +567,120 @@ export interface UpdatePromptBodyType {
   variables?: PromptVariableType[] | null;
 }
 
+/** UserCreateIn */
+export interface UserCreateInType {
+  /**
+   * Role
+   * @default "user"
+   */
+  role?: "user" | "admin";
+  /**
+   * Username
+   * @minLength 3
+   */
+  username: string;
+  /**
+   * Name
+   * @minLength 1
+   */
+  name: string;
+  /**
+   * Password
+   * 평문 또는 이미 해시된 값
+   * @minLength 4
+   */
+  password: string;
+  /** Department */
+  department: string;
+  /** Position */
+  position: string;
+  /** Daily Message Limit */
+  daily_message_limit?: number | null;
+  /**
+   * Security Level
+   * @default 3
+   */
+  security_level?: number;
+  /**
+   * Suspended
+   * @default 0
+   */
+  suspended?: number;
+  /** Pfp Filename */
+  pfp_filename?: string | null;
+  /**
+   * Bio
+   * @default ""
+   */
+  bio?: string;
+}
+
+/** UserOut */
+export interface UserOutType {
+  /** Id */
+  id: number;
+  /** Role */
+  role: string;
+  /** Username */
+  username: string;
+  /** Name */
+  name: string;
+  /** Department */
+  department: string;
+  /** Position */
+  position: string;
+  /** Security Level */
+  security_level: number;
+  /** Daily Message Limit */
+  daily_message_limit?: number | null;
+  /** Suspended */
+  suspended: number;
+  /**
+   * Created At
+   * @format date-time
+   */
+  created_at: string;
+  /**
+   * Updated At
+   * @format date-time
+   */
+  updated_at: string;
+  /** Expires At */
+  expires_at?: string | null;
+}
+
+/** UserUpdateIn */
+export interface UserUpdateInType {
+  /** Name */
+  name?: string | null;
+  /** Department */
+  department?: string | null;
+  /** Position */
+  position?: string | null;
+  /**
+   * Password
+   * 변경 시에만 전달
+   */
+  password?: string | null;
+  /** Role */
+  role?: "user" | "admin" | null;
+  /** Daily Message Limit */
+  daily_message_limit?: number | null;
+  /** Suspended */
+  suspended?: number | null;
+  /** Security Level */
+  security_level?: number | null;
+  /** Pfp Filename */
+  pfp_filename?: string | null;
+  /** Bio */
+  bio?: string | null;
+  /**
+   * Expires At
+   * NULL로 보내면 복구 효과
+   */
+  expires_at?: string | null;
+}
+
 /** ValidationError */
 export interface ValidationErrorType {
   /** Location */
@@ -571,7 +692,9 @@ export interface ValidationErrorType {
 }
 
 /** VariableItem */
-export interface VariableItemType {
+export interface VariableItemOutputType {
+  /** Id */
+  id: number;
   /**
    * Type
    * @default "'start_date'| 'end_date' | 'date' | 'text' | 'textarea' | 'number'"
@@ -579,7 +702,7 @@ export interface VariableItemType {
   type?: string;
   /**
    * Key
-   * @default "'시작일' | '종료일' | '"
+   * @default "'시작일' | '종료일' | '날짜' | '작성자' | '요청사항' 등 사용자에게 표시될 부분 "
    */
   key?: string;
   /**
@@ -589,7 +712,36 @@ export interface VariableItemType {
   value?: string | null;
   /**
    * Description
-   * @default "사용자측에 보여줄 설명"
+   * @default "사용자에게 보여줄 설명"
+   */
+  description?: string;
+  /**
+   * Required
+   * @default false
+   */
+  required?: boolean | null;
+}
+
+/** VariableItemRequest */
+export interface VariableItemRequestType {
+  /**
+   * Type
+   * @default "'start_date'| 'end_date' | 'date' | 'text' | 'textarea' | 'number'"
+   */
+  type?: string;
+  /**
+   * Key
+   * @default "'시작일' | '종료일' | '날짜' | '작성자' | '요청사항' 등 사용자에게 표시될 부분 "
+   */
+  key?: string;
+  /**
+   * Value
+   * @default "관리자 테스트 시 쓰일 예시 답안"
+   */
+  value?: string | null;
+  /**
+   * Description
+   * @default "사용자에게 보여줄 설명"
    */
   description?: string;
   /**
@@ -739,26 +891,24 @@ export interface WorkspaceUpdateResponseType {
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
-  /** Id */
-  id: number;
+export interface RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType {
   /**
    * Name
    * @default "'business_trip' | 'report' | 'meeting'"
    */
   name?: string;
   /**
-   * System Prompt
+   * Systemprompt
    * @default "시스템 프롬프트"
    */
-  system_prompt?: string;
+  systemPrompt?: string;
   /**
-   * User Prompt
+   * Userprompt
    * @default "유저 프롬프트"
    */
-  user_prompt?: string | null;
+  userPrompt?: string | null;
   /** Variables */
-  variables: VariableItemType[];
+  variables: VariableItemOutputType[];
 }
 
 /** TemplateListItem */
@@ -771,17 +921,17 @@ export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
    */
   name?: string;
   /**
-   * System Prompt
+   * Systemprompt
    * @default "시스템 프롬프트"
    */
-  system_prompt?: string;
+  systemPrompt?: string;
   /**
-   * User Prompt
+   * Userprompt
    * @default "유저 프롬프트"
    */
-  user_prompt?: string | null;
+  userPrompt?: string | null;
   /** Variables */
-  variables: VariableItemType[];
+  variables: VariableItemOutputType[];
 }
 
 /** TemplateListResponse */
@@ -790,18 +940,49 @@ export interface RoutersCommonsDocGenTemplatesTemplateListResponseType {
   templates: RoutersCommonsDocGenTemplatesTemplateListItemType[];
 }
 
+/** VariableItem */
+export interface RoutersCommonsDocGenTemplatesVariableItemType {
+  /** Id */
+  id: number;
+  /**
+   * Type
+   * @default "'start_date'| 'end_date' | 'date' | 'text' | 'textarea' | 'number'"
+   */
+  type?: string;
+  /**
+   * Key
+   * @default "'시작일' | '종료일' | '날짜' | '작성자' | '요청사항' 등 사용자에게 표시될 부분 "
+   */
+  key?: string;
+  /**
+   * Value
+   * @default "관리자 테스트 시 쓰일 예시 답안"
+   */
+  value?: string | null;
+  /**
+   * Description
+   * @default "사용자에게 보여줄 설명"
+   */
+  description?: string;
+  /**
+   * Required
+   * @default false
+   */
+  required?: boolean | null;
+}
+
 /** CreateTemplateRequest */
 export interface RoutersCommonsQaTemplatesCreateTemplateRequestType {
   /**
-   * System Prompt
+   * Systemprompt
    * @default "시스템 프롬프트"
    */
-  system_prompt?: string;
+  systemPrompt?: string;
   /**
-   * User Prompt
+   * Userprompt
    * @default "유저 프롬프트"
    */
-  user_prompt?: string | null;
+  userPrompt?: string | null;
 }
 
 /** TemplateContentResponse */
@@ -814,15 +995,15 @@ export interface RoutersCommonsQaTemplatesTemplateContentResponseType {
    */
   name?: string;
   /**
-   * System Prompt
+   * Systemprompt
    * @default "시스템 프롬프트"
    */
-  system_prompt?: string;
+  systemPrompt?: string;
   /**
-   * User Prompt
+   * Userprompt
    * @default "유저 프롬프트"
    */
-  user_prompt?: string | null;
+  userPrompt?: string | null;
 }
 
 /** TemplateListResponse */
@@ -834,15 +1015,15 @@ export interface RoutersCommonsQaTemplatesTemplateListResponseType {
 /** CreateTemplateRequest */
 export interface RoutersCommonsSummaryTemplatesCreateTemplateRequestType {
   /**
-   * System Prompt
+   * Systemprompt
    * @default "(require)시스템 프롬프트"
    */
-  system_prompt?: string;
+  systemPrompt?: string;
   /**
-   * User Prompt
+   * Userprompt
    * @default "(require)유저 프롬프트"
    */
-  user_prompt?: string;
+  userPrompt?: string;
 }
 
 /** TemplateContentResponse */
@@ -855,15 +1036,15 @@ export interface RoutersCommonsSummaryTemplatesTemplateContentResponseType {
    */
   name?: string;
   /**
-   * System Prompt
+   * Systemprompt
    * @default "시스템 프롬프트"
    */
-  system_prompt?: string;
+  systemPrompt?: string;
   /**
-   * User Prompt
+   * Userprompt
    * @default "유저 프롬프트"
    */
-  user_prompt?: string;
+  userPrompt?: string;
 }
 
 /** TemplateListItem */
@@ -876,21 +1057,29 @@ export interface RoutersCommonsSummaryTemplatesTemplateListItemType {
    */
   name?: string;
   /**
-   * System Prompt
+   * Systemprompt
    * @default "시스템 프롬프트"
    */
-  system_prompt?: string;
+  systemPrompt?: string;
   /**
-   * User Prompt
+   * Userprompt
    * @default "유저 프롬프트"
    */
-  user_prompt?: string;
+  userPrompt?: string;
 }
 
 /** TemplateListResponse */
 export interface RoutersCommonsSummaryTemplatesTemplateListResponseType {
   /** Templates */
   templates: RoutersCommonsSummaryTemplatesTemplateListItemType[];
+}
+
+/** VariableItem */
+export interface RoutersUsersWorkspaceChatVariableItemType {
+  /** Key */
+  key: string;
+  /** Value */
+  value: string;
 }
 
 import type {
@@ -1261,36 +1450,6 @@ export class Api<
      * No description
      *
      * @tags workspace_chat
-     * @name StreamChatEndpointV1WorkspaceSlugStreamChatPost
-     * @summary 워크스페이스에서 스트리밍 채팅 실행
-     * @request POST:/v1/workspace/{slug}/stream-chat
-     */
-    streamChatEndpointV1WorkspaceSlugStreamChatPost: (
-      slug: string,
-      query: {
-        /**
-         * Category
-         * doc_gen | summary
-         */
-        category: string;
-      },
-      data: StreamChatRequestType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/workspace/${slug}/stream-chat`,
-        method: "POST",
-        query: query,
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags workspace_chat
      * @name StreamChatQaEndpointV1WorkspaceSlugThreadThreadSlugStreamChatPost
      * @summary QnA 스트리밍 채팅 실행
      * @request POST:/v1/workspace/{slug}/thread/{thread_slug}/stream-chat
@@ -1312,50 +1471,6 @@ export class Api<
         path: `/v1/workspace/${slug}/thread/${threadSlug}/stream-chat`,
         method: "POST",
         query: query,
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags workspace_chat
-     * @name SummaryEndpointV1WorkspaceSlugSummaryPost
-     * @summary 문서 요약 실행
-     * @request POST:/v1/workspace/{slug}/summary
-     */
-    summaryEndpointV1WorkspaceSlugSummaryPost: (
-      slug: string,
-      data: SummaryRequestType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/workspace/${slug}/summary`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags workspace_chat
-     * @name DocGenEndpointV1WorkspaceSlugDocGenPost
-     * @summary 문서 생성 실행
-     * @request POST:/v1/workspace/{slug}/doc-gen
-     */
-    docGenEndpointV1WorkspaceSlugDocGenPost: (
-      slug: string,
-      data: DocGenRequestType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/workspace/${slug}/doc-gen`,
-        method: "POST",
         body: data,
         type: ContentType.Json,
         format: "json",
@@ -2089,290 +2204,8 @@ export class Api<
      * No description
      *
      * @tags Test LLM
-     * @name RunEvalRouteV1TestLlmRunPost
-     * @summary 선택된 템플릿/모델/사용자프롬프트(+RAG)로 단발 평가 실행 및 저장
-     * @request POST:/v1/test/llm/run
-     */
-    runEvalRouteV1TestLlmRunPost: (
-      data: RunEvalBodyType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/run`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Test LLM
-     * @name ListEvalRunsRouteV1TestLlmRunsGet
-     * @summary 평가 결과 조회(카테고리/서브테스크/모델/유저프롬프트/프롬프트ID/pdfList 완전일치)
-     * @request GET:/v1/test/llm/runs
-     */
-    listEvalRunsRouteV1TestLlmRunsGet: (
-      query: {
-        /**
-         * Category
-         * qa | qna | doc_gen | summary
-         */
-        category: string;
-        /**
-         * Subcategory
-         * 세부 테스크(=template.name)
-         */
-        subcategory?: string | null;
-        /**
-         * Modelname
-         * llm_models.name
-         */
-        modelName?: string | null;
-        /**
-         * Userprompt
-         * 사용자 입력 프롬프트(완전일치)
-         */
-        userPrompt?: string | null;
-        /**
-         * Promptid
-         * system_prompt_template.id
-         */
-        promptId?: number | null;
-        /**
-         * Pdflist
-         * 업로드 원본 PDF 파일명 목록(완전일치)
-         */
-        pdfList?: string[] | null;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/runs`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Test LLM
-     * @name GetDefaultModelRouteV1TestLlmSettingsDefaultModelGet
-     * @summary (카테고리/서브테스크) 기본 모델 조회
-     * @request GET:/v1/test/llm/settings/default-model
-     */
-    getDefaultModelRouteV1TestLlmSettingsDefaultModelGet: (
-      query: {
-        /**
-         * Category
-         * qa | qna | doc_gen | summary
-         */
-        category: string;
-        /**
-         * Subcategory
-         * doc_gen 서브테스크
-         */
-        subcategory?: string | null;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/settings/default-model`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Test LLM
-     * @name SetDefaultModelRouteV1TestLlmSettingsDefaultModelPost
-     * @summary (카테고리/서브테스크) 기본 모델 지정(단일 보장)
-     * @request POST:/v1/test/llm/settings/default-model
-     */
-    setDefaultModelRouteV1TestLlmSettingsDefaultModelPost: (
-      data: DefaultModelBodyType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/settings/default-model`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Test LLM
-     * @name SelectModelRouteV1TestLlmSettingsSelectModelGet
-     * @summary 테스크별 디폴트 모델 확인(프롬프트 테이블 기반)
-     * @request GET:/v1/test/llm/settings/select-model
-     */
-    selectModelRouteV1TestLlmSettingsSelectModelGet: (
-      query: {
-        /**
-         * Category
-         * qa | qna | doc_gen | summary
-         */
-        category: string;
-        /**
-         * Subcategory
-         * doc_gen 서브테스크
-         */
-        subcategory?: string | null;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/settings/select-model`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Test LLM
-     * @name CreateTestSessionRouteV1TestLlmRagSessionPost
-     * @summary 1. 테스트 세션 생성(임시 컬렉션 + 세션 폴더)
-     * @request POST:/v1/test/llm/rag/session
-     */
-    createTestSessionRouteV1TestLlmRagSessionPost: (
-      params: RequestParams = {},
-    ) =>
-      this.request<any, any>({
-        path: `/v1/test/llm/rag/session`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Test LLM
-     * @name IngestTestSessionFilesRouteV1TestLlmRagSidIngestPost
-     * @summary 세션 컬렉션으로 PDF 업로드+인제스트
-     * @request POST:/v1/test/llm/rag/{sid}/ingest
-     */
-    ingestTestSessionFilesRouteV1TestLlmRagSidIngestPost: (
-      sid: string,
-      data: BodyIngestTestSessionFilesRouteV1TestLlmRagSidIngestPostType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/rag/${sid}/ingest`,
-        method: "POST",
-        body: data,
-        type: ContentType.FormData,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Test LLM
-     * @name SearchTestSessionRouteV1TestLlmRagSidSearchGet
-     * @summary 세션 컬렉션에서만 검색(RAG)
-     * @request GET:/v1/test/llm/rag/{sid}/search
-     */
-    searchTestSessionRouteV1TestLlmRagSidSearchGet: (
-      sid: string,
-      query: {
-        /** Query */
-        query: string;
-        /**
-         * Top K
-         * @min 1
-         * @max 50
-         * @default 5
-         */
-        top_k?: number;
-        /**
-         * User Level
-         * @min 1
-         * @default 1
-         */
-        user_level?: number;
-        /**
-         * Task Type
-         * doc_gen | summary | qna
-         */
-        task_type: string;
-        /** Model */
-        model?: string | null;
-        /** Search Type */
-        search_type?: string | null;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/rag/${sid}/search`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Test LLM
-     * @name DeleteTestFilesSessionRouteV1TestLlmRagSidDeleteFilesPost
-     * @summary 세션 컬렉션에서 특정 파일만 삭제
-     * @request POST:/v1/test/llm/rag/{sid}/delete-files
-     */
-    deleteTestFilesSessionRouteV1TestLlmRagSidDeleteFilesPost: (
-      sid: string,
-      data: string[],
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/rag/${sid}/delete-files`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Test LLM
-     * @name DropTestSessionRouteV1TestLlmRagSessionSidDelete
-     * @summary 세션 정리(컬렉션 드롭 + 폴더 삭제)
-     * @request DELETE:/v1/test/llm/rag/session/{sid}
-     */
-    dropTestSessionRouteV1TestLlmRagSessionSidDelete: (
-      sid: string,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/rag/session/${sid}`,
-        method: "DELETE",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Test LLM
      * @name EnsureRunIfEmptyUploadRouteV1TestLlmRunsEnsureUploadPost
-     * @summary 마지막. PDF 업로드 포함: 동일 조건 run 없으면 테스트 세션에 인제스트→RAG+LLM 실행 후 저장
+     * @summary 업로드한 PDF로 RAG+LLM 실행 후 llm_eval_runs에 저장(동일키가 있으면 기존 결과 반환)
      * @request POST:/v1/test/llm/runs/ensure-upload
      */
     ensureRunIfEmptyUploadRouteV1TestLlmRunsEnsureUploadPost: (
@@ -2632,7 +2465,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseType,
+        RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template/${templateId}`,
@@ -2651,11 +2484,11 @@ export class Api<
      */
     updateDocGenPromptV1DocGenTemplateTemplateIdPut: (
       templateId: number,
-      data: TemplatePayloadType,
+      data: TemplateContentResponseInputType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseType,
+        RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template/${templateId}`,
@@ -2697,7 +2530,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseType,
+        RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template`,
@@ -2705,6 +2538,54 @@ export class Api<
         body: data,
         type: ContentType.Json,
         format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags doc_gen
+     * @name CreateDocGenPromptVariableV1DocGenTemplateTemplateIdVariablePost
+     * @summary 관리자용 | 문서생성용 프롬프트 템플릿 레이블 추가
+     * @request POST:/v1/doc-gen/template/{template_id}/variable
+     */
+    createDocGenPromptVariableV1DocGenTemplateTemplateIdVariablePost: (
+      templateId: number,
+      data: VariableItemRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<VariableItemOutputType, HTTPValidationErrorType>({
+        path: `/v1/doc-gen/template/${templateId}/variable`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags doc_gen
+     * @name DeleteDocGenPromptVariableV1DocGenTemplateTemplateIdVariableDelete
+     * @summary 관리자용 | 문서생성용 프롬프트 템플릿 레이블 삭제
+     * @request DELETE:/v1/doc-gen/template/{template_id}/variable
+     */
+    deleteDocGenPromptVariableV1DocGenTemplateTemplateIdVariableDelete: (
+      templateId: number,
+      query: {
+        /**
+         * Variable Id
+         * 레이블 id
+         */
+        variable_id: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HTTPValidationErrorType>({
+        path: `/v1/doc-gen/template/${templateId}/variable`,
+        method: "DELETE",
+        query: query,
         ...params,
       }),
 
@@ -2788,6 +2669,218 @@ export class Api<
       this.request<void, HTTPValidationErrorType>({
         path: `/v1/qa/template/${templateId}`,
         method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * @description 관리자 화면의 사용자 테이블 데이터를 조회합니다. ### 기능 - 부서/직급/검색어(q) 필터 - 재직자만 보기(`active_only=True` → `expires_at IS NULL`) - 페이지네이션(page, page_size) 및 정렬(sort) ### 정렬 키 `created_at`, `name`, `username`, `department`, `position`, `security_level`, `expires_at`, `id` - 내림차순: `-created_at` (기본) - 오름차순: `name` ### 비고 - `q`는 `username`/`name`에 부분 일치로 검색합니다. - `expires_at`가 NULL이면 재직, 값이 있으면 퇴사일로 표시하세요.
+     *
+     * @tags Admin Users
+     * @name ApiListUsersV1AdminUsersListGet
+     * @summary 사용자 목록 조회
+     * @request GET:/v1/admin/users/list
+     */
+    apiListUsersV1AdminUsersListGet: (
+      query?: {
+        /**
+         * Department
+         * 부서명 정확일치 필터
+         */
+        department?: string | null;
+        /**
+         * Position
+         * 직급 정확일치 필터
+         */
+        position?: string | null;
+        /**
+         * Q
+         * 아이디(username) 또는 이름(name) 부분 검색
+         */
+        q?: string | null;
+        /**
+         * Active Only
+         * 재직자만 보기(True면 퇴사자 제외)
+         * @default false
+         */
+        active_only?: boolean;
+        /**
+         * Page
+         * 페이지(1부터)
+         * @min 1
+         * @default 1
+         */
+        page?: number;
+        /**
+         * Page Size
+         * 페이지 크기(1~200)
+         * @min 1
+         * @max 200
+         * @default 20
+         */
+        page_size?: number;
+        /**
+         * Sort
+         * 예: -created_at, name, security_level
+         * @default "-created_at"
+         */
+        sort?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<ListResponseType, HTTPValidationErrorType>({
+        path: `/v1/admin/users/list`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 특정 사용자의 상세 정보를 조회합니다. ### 비고 - `expires_at`가 NULL이면 재직, 값이 있으면 퇴사 처리된 사용자입니다.
+     *
+     * @tags Admin Users
+     * @name ApiGetUserV1AdminUsersUserIdGet
+     * @summary 사용자 단건 조회
+     * @request GET:/v1/admin/users/{user_id}
+     */
+    apiGetUserV1AdminUsersUserIdGet: (
+      userId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<UserOutType, void | HTTPValidationErrorType>({
+        path: `/v1/admin/users/${userId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 특정 사용자의 정보를 부분 업데이트합니다. ### 수정 가능 항목 - 기본 프로필: `name`, `department`, `position`, `pfp_filename`, `bio` - 권한/제한: `role`, `security_level`, `daily_message_limit`, `suspended` - 비밀번호: `password` (평문 전달 시 SHA-256 해시 저장) - 상태: `expires_at` (NULL로 보내면 **복구** 효과) ### 비고 - 변경된 값만 전달하세요(패치 방식).
+     *
+     * @tags Admin Users
+     * @name ApiUpdateUserV1AdminUsersUserIdPatch
+     * @summary 사용자 정보 수정(부분 업데이트)
+     * @request PATCH:/v1/admin/users/{user_id}
+     */
+    apiUpdateUserV1AdminUsersUserIdPatch: (
+      userId: number,
+      data: UserUpdateInType,
+      params: RequestParams = {},
+    ) =>
+      this.request<UserOutType, void | HTTPValidationErrorType>({
+        path: `/v1/admin/users/${userId}`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 실제 삭제 대신 **퇴사일(`expires_at`)을 기록**하고 `suspended=1`로 설정합니다. ### 동작 - `retired_at`가 쿼리로 주어지면 해당 시각으로, 없으면 서버 현재 시각을 기록 - 이후 목록에서 `active_only=True`로 조회 시 제외됨 ### 복구 - `POST /v1/admin/users/{user_id}/restore`로 복구할 수 있습니다.
+     *
+     * @tags Admin Users
+     * @name ApiSoftDeleteUserV1AdminUsersUserIdDelete
+     * @summary 사용자 퇴사 처리(소프트 삭제)
+     * @request DELETE:/v1/admin/users/{user_id}
+     */
+    apiSoftDeleteUserV1AdminUsersUserIdDelete: (
+      userId: number,
+      query?: {
+        /**
+         * Retired At
+         * 퇴사일(미지정 시 서버 현재시각)
+         */
+        retired_at?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<UserOutType, void | HTTPValidationErrorType>({
+        path: `/v1/admin/users/${userId}`,
+        method: "DELETE",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 신규 사용자를 생성합니다. ### 비고 - `username`은 유니크입니다. - `password`가 짧은 평문(길이<50)으로 전달되면 서비스 레이어에서 **SHA-256**으로 해시 저장합니다. - 생성 시 `expires_at`는 기본적으로 NULL(재직)입니다.
+     *
+     * @tags Admin Users
+     * @name ApiCreateUserV1AdminUsersPost
+     * @summary 사용자 생성
+     * @request POST:/v1/admin/users
+     */
+    apiCreateUserV1AdminUsersPost: (
+      data: UserCreateInType,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, void | HTTPValidationErrorType>({
+        path: `/v1/admin/users`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * @description 퇴사 처리된 사용자를 **재직 상태로 복구**합니다. ### 동작 - `expires_at`를 NULL로 되돌리고, `suspended=0`으로 변경
+     *
+     * @tags Admin Users
+     * @name ApiRestoreUserV1AdminUsersUserIdRestorePost
+     * @summary 사용자 복구
+     * @request POST:/v1/admin/users/{user_id}/restore
+     */
+    apiRestoreUserV1AdminUsersUserIdRestorePost: (
+      userId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<UserOutType, void | HTTPValidationErrorType>({
+        path: `/v1/admin/users/${userId}/restore`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 체크된 여러 사용자의 속성을 **일괄 업데이트**합니다. ### 변경 가능 항목 `department`, `position`, `role`, `security_level`, `suspended` ### 비고 - `ids` 배열에 대상 사용자 ID를 전달하세요.
+     *
+     * @tags Admin Users
+     * @name ApiBulkUpdateV1AdminUsersBulkUpdatePost
+     * @summary 사용자 일괄 변경
+     * @request POST:/v1/admin/users/bulk/update
+     */
+    apiBulkUpdateV1AdminUsersBulkUpdatePost: (
+      data: BulkUpdateInType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/users/bulk/update`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 체크된 여러 사용자를 **한 번에 퇴사 처리**합니다. ### 동작 - 각 사용자에 대해 `expires_at` 기록 및 `suspended=1`로 설정 - `retired_at`를 지정하지 않으면 서버 현재 시각으로 처리 ### 복구 - 개별 복구는 `POST /v1/admin/users/{user_id}/restore`를 이용하세요.
+     *
+     * @tags Admin Users
+     * @name ApiBulkDeleteV1AdminUsersBulkDeletePost
+     * @summary 사용자 일괄 퇴사 처리(소프트 삭제)
+     * @request POST:/v1/admin/users/bulk/delete
+     */
+    apiBulkDeleteV1AdminUsersBulkDeletePost: (
+      data: BulkDeleteInType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/users/bulk/delete`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
         ...params,
       }),
   };

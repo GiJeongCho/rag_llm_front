@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./ModelPickersAndTest.module.scss";
 
@@ -13,15 +14,23 @@ type Props = {
 };
 
 const ModelPickersAndTest = ({ modelOptions, onRunTest, selectedModels, onModelChange }: Props) => {
-    // local fallback state if parent doesn't control
-    const local = {
+    const initialLocal = useMemo(() => ({
         m1: (selectedModels?.m1 && selectedModels.m1.trim()) ? selectedModels.m1 : (modelOptions[0] ?? ""),
         m2: selectedModels?.m2 ?? modelOptions[1] ?? "",
         m3: selectedModels?.m3 ?? modelOptions[2] ?? "",
-    };
+    }), [modelOptions, selectedModels?.m1, selectedModels?.m2, selectedModels?.m3]);
+
+    const [local, setLocal] = useState<Models>(initialLocal);
+
+    // selectedModels 또는 modelOptions가 바뀌면 로컬 상태를 동기화
+    useEffect(() => {
+        setLocal(initialLocal);
+    }, [initialLocal]);
 
     const handleModelChange = (key: keyof Models, value: string) => {
-        const next: Models = { ...(selectedModels ?? local), [key]: value };
+        const base: Models = selectedModels ?? local;
+        const next: Models = { ...base, [key]: value };
+        setLocal(next);
         if (onModelChange) onModelChange(next);
     };
 

@@ -16,6 +16,9 @@
   font-size: 18px;
   font-weight: var(--font-weight-semibold);
   @include spacing(padding-bottom, md);
+  span{
+     font-weight: var(--font-weight-semibold);
+  }
 }
 .card {
   border: 1px solid var(--color-border);
