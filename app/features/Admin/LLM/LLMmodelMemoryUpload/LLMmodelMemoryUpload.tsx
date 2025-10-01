@@ -99,7 +99,7 @@ const LLMmodelMemoryUpload = () => {
                             //else if (item.kind === 'finetuned') typeLabel = '미세 조정 모델';
 
                             // 버튼 라벨은 현재 상태 표시
-                            const statusLabel = item.loaded ? '로드' : '언로드';
+                            const statusLabel = item.loaded ? '언로드' : '로드';
 
                             return (
                                 <li key={`${item.name}-${idx}`} className={cx('li_flex', { even: isEven })}>
