@@ -1,0 +1,19 @@
+.load_more {
+  padding: 8px 0 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+}
+
+

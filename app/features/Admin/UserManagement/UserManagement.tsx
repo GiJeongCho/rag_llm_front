@@ -1,10 +1,285 @@
 import styles from "./UserManagement.module.scss";
 import classNames from "classnames/bind";
+import { useMemo, useState } from "react";
+import SearchForm from "./SearchForm/SearchForm";
+import Toolbar from "./Toolbar/Toolbar";
+import UsersTable from "./UsersTable/UsersTable";
+import LoadMore from "./LoadMore/LoadMore";
+import Modal from "~/shared/ui/Modal/Modal";
+import { useBulkDeleteUsersMutation } from "./hooks/useBulkDeleteUsersMutation";
+import { useCreateUserMutation } from "./hooks/useCreateUserMutation";
+import { useCheckUsernameAvailability } from "./hooks/useCheckUsernameAvailability";
+import { useAdminUsersListQuery } from "./hooks/useAdminUsersListQuery";
 
 const cx = classNames.bind(styles);
 
+const DEFAULT_PAGE_SIZE = 20;
+
 const UserManagement = () => {
-    return <div className={cx("container")}>UserManagement</div>;
+    const [filters, setFilters] = useState<{ department?: string; position?: string; q?: string } | undefined>();
+    const [page, setPage] = useState<number>(1);
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+    const [isDeleteOpen, setIsDeleteOpen] = useState<boolean>(false);
+    const [isWarningOpen, setIsWarningOpen] = useState<boolean>(false);
+    const [retiredAtInput, setRetiredAtInput] = useState<string>("");
+    const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
+    const [createRole, setCreateRole] = useState<"user" | "admin">("user");
+    const [createUsername, setCreateUsername] = useState<string>("");
+    const [createName, setCreateName] = useState<string>("");
+    const [createDept, setCreateDept] = useState<string>("");
+    const [createPosition, setCreatePosition] = useState<string>("");
+    const [createPassword, setCreatePassword] = useState<string>("");
+    const [createPassword2, setCreatePassword2] = useState<string>("");
+    const [createSecurityLevel, setCreateSecurityLevel] = useState<number>(1);
+    const [usernameCheck, setUsernameCheck] = useState<"idle" | "checking" | "ok" | "duplicated">("idle");
+
+    const queryParams = useMemo(() => ({
+        // 서버는 department/position을 "정확일치"로 처리하므로 부분일치는 클라이언트에서 필터링
+        department: undefined,
+        position: undefined,
+        q: filters?.q || undefined,
+        active_only: false,
+        page,
+        page_size: DEFAULT_PAGE_SIZE,
+        sort: "-created_at",
+    }), [filters?.q, page]);
+
+    const { data, isLoading, isError } = useAdminUsersListQuery(queryParams);
+    const bulkDelete = useBulkDeleteUsersMutation();
+    const createUser = useCreateUserMutation();
+    const checkUsername = useCheckUsernameAvailability();
+
+    const items = data?.items || [];
+    const displayItems = useMemo(() => {
+        const dep = (filters?.department || "").trim().toLowerCase();
+        const pos = (filters?.position || "").trim().toLowerCase();
+        if (!dep && !pos) return items;
+        return items.filter((u) => {
+            const depOk = dep ? (u.department || "").toLowerCase().includes(dep) : true;
+            const posOk = pos ? (u.position || "").toLowerCase().includes(pos) : true;
+            return depOk && posOk;
+        });
+    }, [items, filters?.department, filters?.position]);
+    const total = data?.total || 0;
+
+    const allSelected = displayItems.length > 0 && displayItems.every((u) => selectedIds.has(u.id));
+
+    const handleSubmitSearch = (v: { department: string; position: string; q: string }) => {
+        setFilters(v);
+        setPage(1);
+        setSelectedIds(new Set());
+    };
+
+    const handleToggleSelect = (id: number, checked: boolean) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (checked) next.add(id);
+            else next.delete(id);
+            return next;
+        });
+    };
+
+    const handleSelectAll = (checked: boolean) => {
+        if (!checked) {
+            setSelectedIds(new Set());
+            return;
+        }
+        const next = new Set(selectedIds);
+        displayItems.forEach((u) => next.add(u.id));
+        setSelectedIds(next);
+    };
+
+    const handleLoadMore = () => setPage((p) => p + 1);
+
+    const handleOpenDelete = () => {
+        if (selectedIds.size === 0) return;
+        const selectedUsers = items.filter((u) => selectedIds.has(u.id));
+        const hasAlreadyRetired = selectedUsers.some((u) => Boolean(u.expires_at));
+        if (hasAlreadyRetired) {
+            setIsWarningOpen(true);
+            return;
+        }
+        setIsDeleteOpen(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        const ids = Array.from(selectedIds);
+        if (ids.length === 0) return;
+        await bulkDelete.mutateAsync({ ids, retiredAt: retiredAtInput || undefined });
+        setIsDeleteOpen(false);
+        setRetiredAtInput("");
+        setSelectedIds(new Set());
+    };
+
+    const handleOpenCreate = () => {
+        setIsCreateOpen(true);
+    };
+
+    const resetCreateForm = () => {
+        setCreateRole("user");
+        setCreateUsername("");
+        setCreateName("");
+        setCreateDept("");
+        setCreatePosition("");
+        setCreatePassword("");
+        setCreatePassword2("");
+        setCreateSecurityLevel(1);
+        setUsernameCheck("idle");
+    };
+
+    const handleSubmitCreate = async () => {
+        if (!createUsername || !createName || !createDept || !createPosition || !createPassword) return;
+        if (usernameCheck === "duplicated") return;
+        if (createPassword !== createPassword2) return;
+        await createUser.mutateAsync({
+            role: createRole,
+            username: createUsername,
+            name: createName,
+            password: createPassword,
+            department: createDept,
+            position: createPosition,
+            security_level: createSecurityLevel,
+            suspended: 0,
+            daily_message_limit: null,
+            pfp_filename: undefined,
+            bio: "",
+        });
+        setIsCreateOpen(false);
+        resetCreateForm();
+    };
+
+    return (
+        <div className={cx("container")}>
+            <h1 className={cx("title")}>
+                사용자 관리
+            </h1>
+
+            <SearchForm onSubmit={handleSubmitSearch} />
+
+            <div className={cx("spacer")} />
+
+            <Toolbar
+                selectedCount={selectedIds.size}
+                allSelected={allSelected}
+                onSelectAllChange={handleSelectAll}
+                onDeleteSelected={handleOpenDelete}
+                onAddUser={handleOpenCreate}
+            />
+
+            <div className={cx("spacer_sm")} />
+
+            {isLoading && <div className={cx("status")} style={{ padding: 16 }}>로딩 중...</div>}
+            {isError && <div className={cx("status")} style={{ padding: 16 }}>목록을 불러오지 못했습니다.</div>}
+
+            {!isLoading && !isError && (
+                <>
+                    <UsersTable items={displayItems} selectedIds={selectedIds} onToggleSelect={handleToggleSelect} />
+                    <LoadMore page={page} total={total} pageSize={DEFAULT_PAGE_SIZE} onLoadMore={handleLoadMore} />
+                </>
+            )}
+
+            <Modal isOpen={isWarningOpen} onClose={() => setIsWarningOpen(false)} title="이미 퇴사 처리된 사용자">
+                <div style={{ padding: 12 }}>
+                    이미 퇴사 처리된 사용자가 선택되어 있어요. 재직자만 선택한 뒤 다시 시도해 주세요.
+                </div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("okBtn")} onClick={() => setIsWarningOpen(false)}>확인</button>
+                </div>
+            </Modal>
+
+            <Modal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} title="퇴사 처리">
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>퇴사일(미입력 시 서버 현재시각 적용):</span>
+                        <input
+                            type="datetime-local"
+                            value={retiredAtInput}
+                            onChange={(e) => setRetiredAtInput(e.target.value)}
+                            style={{ padding: 8 }}
+                        />
+                    </label>
+                    <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                        <button onClick={() => setIsDeleteOpen(false)} className={cx("status")} style={{ padding: 8 }}>취소</button>
+                        <button onClick={handleConfirmDelete} className={cx("status")} style={{ padding: 8 }} disabled={bulkDelete.isPending}>퇴사 처리</button>
+                    </div>
+                </div>
+            </Modal>
+
+            <Modal isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} title="사용자 추가" size="md">
+                <div style={{ display: "flex", flexDirection: "column", gap: 14 }} className={cx("userCreateModal")}>
+                    <div style={{ display: "flex", gap: 8, justifyContent: "space-between" }} className={cx("userOrAdminBtn")}>
+                        <button onClick={() => setCreateRole("user")} className={cx("status")} style={{ background: createRole === "user" ? "var(--color-primary)" : undefined, color: createRole === "user" ? "#fff" : undefined }}>사용자</button>
+                        <button onClick={() => setCreateRole("admin")} className={cx("status")} style={{ background: createRole === "admin" ? "var(--color-primary)" : undefined, color: createRole === "admin" ? "#fff" : undefined }}>관리자</button>
+                    </div>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>ID</span>
+                        <div>
+                            <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
+                                <input value={createUsername} className={cx("idInput")} onChange={(e) => { setCreateUsername(e.target.value); setUsernameCheck("idle"); }} placeholder="아이디를 입력하세요." />
+                                <button
+                                    onClick={async () => {
+                                        if (!createUsername) return;
+                                        setUsernameCheck("checking");
+                                        const result = await checkUsername.mutateAsync(createUsername);
+                                        setUsernameCheck(result.exists ? "duplicated" : "ok");
+                                    }}
+                                    className={cx("status", "idBtn")}
+                                    style={{ padding: 6 }}
+                                    disabled={!createUsername || checkUsername.isPending}
+                                >중복 확인</button>
+                            </div>
+                            <p className={cx("desc")}>6자 이상의 영문 혹은 영문과 숫자를 조합</p>
+                        </div>
+                        {usernameCheck === "ok" && <span style={{ color: "#2e7d32", fontSize: 12 }}>사용 가능한 아이디입니다.</span>}
+                        {usernameCheck === "duplicated" && <span style={{ color: "#d32f2f", fontSize: 12 }}>이미 사용 중인 아이디입니다.</span>}
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>이름</span>
+                        <input value={createName} onChange={(e) => setCreateName(e.target.value)} placeholder="이름을 입력하세요." />
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>부서</span>
+                        <input value={createDept} onChange={(e) => setCreateDept(e.target.value)} placeholder="부서를 입력하세요." />
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>직급</span>
+                        <input value={createPosition} onChange={(e) => setCreatePosition(e.target.value)} placeholder="직급을 입력하세요." />
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>보안등급</span>
+                        <select value={createSecurityLevel} onChange={(e) => setCreateSecurityLevel(Number(e.target.value))}>
+                            <option value={1}>1</option>
+                            <option value={2}>2</option>
+                            <option value={3}>3</option>
+                            <option value={4}>4</option>
+                            <option value={5}>5</option>
+                        </select>
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>비밀번호</span>
+                        <input type="password" value={createPassword} onChange={(e) => setCreatePassword(e.target.value)} placeholder="비밀번호를 입력하세요." />
+                        <p className={cx("desc")}>10자 이상의 영문/숫자/특수 문자(공백제외)를 조합</p>
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>비밀번호 확인</span>
+                        <input type="password" value={createPassword2} onChange={(e) => setCreatePassword2(e.target.value)} placeholder="비밀번호 확인" />
+                        {createPassword2.length > 0 && (
+                            createPassword === createPassword2 ? (
+                                <span style={{ color: "#249c2aff", fontSize: 12 }}>비밀번호가 일치합니다.</span>
+                            ) : (
+                                <span style={{ color: "#e21c1cff", fontSize: 12 }}>비밀번호가 일치하지 않습니다.</span>
+                            )
+                        )}
+                    </label>
+                    <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 8 }} className={cx("okCancleBtn")}>
+                        <button onClick={handleSubmitCreate} className={cx("status")} style={{ padding: 8 }} disabled={createUser.isPending || usernameCheck === "duplicated"}>추가</button>
+                        <button onClick={() => { setIsCreateOpen(false); resetCreateForm(); }} className={cx("status")} style={{ padding: 8 }}>취소</button>
+
+                    </div>
+                </div>
+            </Modal>
+        </div>
+    );
 };
 
 export default UserManagement;
