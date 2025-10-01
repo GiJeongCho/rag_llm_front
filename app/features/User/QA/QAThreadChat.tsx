@@ -1,9 +1,9 @@
 import classNames from 'classnames/bind';
-import { useEffect, useRef, useState } from 'react';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
 import ChatList from './ChatList/ChatList';
 import styles from './QAThreadChat.module.scss';
 import UserInput from './UserInput/UserInput';
+import useChatStreamManager from './hooks/useChatStreamManager';
 
 const cx = classNames.bind(styles);
 
@@ -22,46 +22,19 @@ type ChatProps = {
 };
 
 const QAThreadChat = ({ chats, slug, threadSlug, models = [] }: ChatProps) => {
-    const [streaming, setStreaming] = useState<string>('');
-    const [pendingUser, setPendingUser] = useState<string>('');
-    const listRef = useRef<HTMLUListElement | null>(null);
-    const [isStreaming, setIsStreaming] = useState(false);
-
-    useEffect(() => {
-        const el = listRef.current; // 리스트 엘리먼트
-        if (el) el.scrollTop = el.scrollHeight;
-    }, [chats?.length, pendingUser, streaming]);
+    // 🎯 스트림 관련 모든 로직이 한 줄로!
+    const chatStream = useChatStreamManager({ slug, threadSlug });
 
     return (
         <div className={cx('thread_chats')}>
-            <ChatList chats={chats} pendingUser={pendingUser} streaming={streaming} isStreaming={isStreaming} />
+            <ChatList chats={chats} pendingUser={chatStream.pendingUser} streaming={chatStream.streaming} isStreaming={chatStream.isStreaming} />
             <UserInput
                 slug={slug}
                 threadSlug={threadSlug}
                 models={models}
-                onStart={() => setIsStreaming(true)}
-                // onChunk={(t) => setStreaming((p) => p + t)} // LLM 스트리밍 누적
-                onChunk={t => {
-                    const stitch = (prev: string, next: string) => {
-                        if (!prev) return next;
-                        const a = prev.slice(-1),
-                            b = next[0] ?? '';
-                        if (/\S/.test(a) && /\S/.test(b)) return prev + ' ' + next;
-                        return prev + next;
-                    };
-                    setStreaming(p => stitch(p, t));
-                }}
-                onSend={msg => setPendingUser(msg)} // 전송 즉시 유저 버블
-                onDone={() => {
-                    setStreaming('');
-                    setPendingUser('');
-                    setIsStreaming(false);
-                }} // 완료 시 임시 버블 정리
-                onError={() => {
-                    setStreaming('');
-                    setPendingUser('');
-                    setIsStreaming(false);
-                }} // 에러 시 정리
+                isStreaming={chatStream.isStreaming}
+                onSendMessage={chatStream.sendMessage}
+                onStopStreaming={chatStream.stopStreaming}
             />
         </div>
     );

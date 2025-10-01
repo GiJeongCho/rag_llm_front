@@ -72,7 +72,7 @@ export const useModelListQuery = (category: 'all' | 'base' | 'qa' | 'doc_gen' | 
             return mapped;
         },
         staleTime: 30_000,
-        refetchInterval: 5000, // 5초마다 모델 상태 폴링
+        refetchInterval: 60000, // 1분마다 모델 상태 폴링
         refetchIntervalInBackground: true, // 백그라운드에서도 폴링 유지
     });
 };

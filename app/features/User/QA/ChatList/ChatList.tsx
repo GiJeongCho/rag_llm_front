@@ -1,9 +1,8 @@
 import classNames from 'classnames/bind';
 import { useEffect, useRef } from 'react';
-import styles from './ChatList.module.scss';
-// import Markdown from "~/shared/ui/Markdown/Markdown";
-// import StreamingMarkdown from "~/shared/ui/Markdown/StreamingMarkdown";
+import Loading from '~/shared/ui/Loading/Loading';
 import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
+import styles from './ChatList.module.scss';
 
 const cx = classNames.bind(styles);
 
@@ -25,7 +24,7 @@ type Props = {
 const ChatList = ({ chats, pendingUser, streaming, isStreaming }: Props) => {
     const listRef = useRef<HTMLUListElement | null>(null);
 
-    console.log('🔵 ChatList rendering streaming:', streaming?.length);
+    //console.log('🔵 ChatList rendering streaming:', streaming?.length);
     useEffect(() => {
         const el = listRef.current;
         if (el) el.scrollTop = el.scrollHeight;
@@ -77,7 +76,10 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming }: Props) => {
 
                     {(isStreaming || !!streaming) && (
                         <li className={cx('item', 'assistant')}>
-                            <img src="/logo.png" style={{ width: '19px' }} />
+                            <div className={cx('avatar_wrapper')}>
+                                <img src="/logo.png" style={{ width: '19px' }} />
+                                <Loading size="sm" variant="default" message="" className={cx('streaming_indicator')} centered={false} />
+                            </div>
                             <div className={cx('bubble')}>
                                 <div className={cx('content')}>
                                     <ClientStreamdown>{streaming || ''}</ClientStreamdown>
