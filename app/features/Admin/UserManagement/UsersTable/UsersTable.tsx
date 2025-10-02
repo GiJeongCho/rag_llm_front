@@ -31,11 +31,16 @@ const UsersTable = ({ items, selectedIds, onToggleSelect }: UsersTableProps) => 
                     {items.map((u) => {
                         const isChecked = selectedIds.has(u.id);
                         return (
-                            <tr key={u.id} className={cx("row", { selected: isChecked })}>
+                            <tr
+                                key={u.id}
+                                className={cx("row", { selected: isChecked })}
+                                onClick={() => onToggleSelect(u.id, !isChecked)}
+                            >
                                 <td>
                                     <input
                                         type="checkbox"
                                         checked={isChecked}
+                                        onClick={(e) => e.stopPropagation()}
                                         onChange={(e) => onToggleSelect(u.id, e.target.checked)}
                                         className={cx("customCheckbox")}
                                     />

@@ -25,6 +25,12 @@
     padding: 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
+    outline: none;
+    transition: .3s;
+    &:focus{
+        border: 1px solid var(--color-primary);
+    }
+
 }
 .actions {
     display: flex;
@@ -114,4 +120,10 @@
     font-size: 13px;
     color: var(--color-primary);
     font-weight: var(--font-weight-semibold);
+}
+
+
+select, input{
+    outline: none;
+
 }
