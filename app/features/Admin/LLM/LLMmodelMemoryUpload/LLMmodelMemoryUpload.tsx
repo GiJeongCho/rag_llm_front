@@ -1,5 +1,5 @@
 import classNames from 'classnames/bind';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useModelListQuery, type ModelListItem } from '~/shared/hooks/useModelListQuery';
 import { useModelLoadMutation, useModelUnloadMutation } from '~/shared/hooks/useModelLoadMutation';
 import Loading from '~/shared/ui/Loading/Loading';
@@ -56,10 +56,19 @@ const LLMmodelMemoryUpload = () => {
         }
     };
 
-    if (isLoading) return <Loading message="모델 목록을 불러오는 중..." />;
-    if (isError) return <div style={{ padding: 16 }}>모델 목록을 불러오지 못했습니다.</div>;
-
     const list: ModelListItem[] = data || [];
+    const sortedList: ModelListItem[] = useMemo(() => {
+        // 이름 기준 알파벳 정렬로 순서 고정
+        return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    }, [list]);
+
+    if (isLoading)
+        return (
+            <div className={cx("loadingWrapper")}>
+                <Loading message="모델 목록을 불러오는 중..." />
+            </div>
+        );
+    if (isError) return <div style={{ padding: 16 }}>모델 목록을 불러오지 못했습니다.</div>;
 
     return (
         <div className={cx('container')}>
@@ -99,7 +108,7 @@ const LLMmodelMemoryUpload = () => {
 
                 <div className={cx('list_model')}>
                     <ul>
-                        {list.map((item: ModelListItem, idx: number) => {
+                        {sortedList.map((item: ModelListItem, idx: number) => {
                             const isEven = idx % 2 === 1;
                             let typeLabel = '-';
                             //if (item.kind === 'base') typeLabel = '기본모델';
@@ -109,7 +118,7 @@ const LLMmodelMemoryUpload = () => {
                             const statusLabel = item.loaded ? '언로드' : '로드';
 
                             return (
-                                <li key={`${item.name}-${idx}`} className={cx('li_flex', { even: isEven })}>
+                                <li key={String(item.id || item.name)} className={cx('li_flex', { even: isEven })}>
                                     <div>{item.name}</div>
                                     <div>{category === 'all' ? '기본모델' : '미세 조정 모델'}</div>
                                     <div>

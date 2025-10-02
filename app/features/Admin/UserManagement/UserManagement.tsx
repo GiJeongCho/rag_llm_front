@@ -1,4 +1,4 @@
-import styles from "./UserManagement.module.scss";
+ import styles from "./UserManagement.module.scss";
 import classNames from "classnames/bind";
 import { useMemo, useState } from "react";
 import SearchForm from "./SearchForm/SearchForm";
@@ -9,6 +9,7 @@ import Modal from "~/shared/ui/Modal/Modal";
 import { useBulkDeleteUsersMutation } from "./hooks/useBulkDeleteUsersMutation";
 import { useCreateUserMutation } from "./hooks/useCreateUserMutation";
 import { useCheckUsernameAvailability } from "./hooks/useCheckUsernameAvailability";
+import { useUpdateUserMutation } from "./hooks/useUpdateUserMutation";
 import { useAdminUsersListQuery } from "./hooks/useAdminUsersListQuery";
 
 const cx = classNames.bind(styles);
@@ -32,6 +33,9 @@ const UserManagement = () => {
     const [createPassword2, setCreatePassword2] = useState<string>("");
     const [createSecurityLevel, setCreateSecurityLevel] = useState<number>(1);
     const [usernameCheck, setUsernameCheck] = useState<"idle" | "checking" | "ok" | "duplicated">("idle");
+    const [isEditOpen, setIsEditOpen] = useState<boolean>(false);
+    const [editUserId, setEditUserId] = useState<number | null>(null);
+    const [isEditGuardOpen, setIsEditGuardOpen] = useState<boolean>(false);
 
     const queryParams = useMemo(() => ({
         // 서버는 department/position을 "정확일치"로 처리하므로 부분일치는 클라이언트에서 필터링
@@ -48,6 +52,7 @@ const UserManagement = () => {
     const bulkDelete = useBulkDeleteUsersMutation();
     const createUser = useCreateUserMutation();
     const checkUsername = useCheckUsernameAvailability();
+    const updateUser = useUpdateUserMutation();
 
     const items = data?.items || [];
     const displayItems = useMemo(() => {
@@ -112,6 +117,8 @@ const UserManagement = () => {
     };
 
     const handleOpenCreate = () => {
+        // 선택된 사용자가 있어도 '추가'는 항상 빈 폼으로 시작
+        resetCreateForm();
         setIsCreateOpen(true);
     };
 
@@ -148,6 +155,45 @@ const UserManagement = () => {
         resetCreateForm();
     };
 
+    const handleOpenEdit = () => {
+        if (selectedIds.size !== 1) {
+            if (selectedIds.size > 1) {
+                setIsEditGuardOpen(true);
+            }
+            return;
+        }
+        const id = Array.from(selectedIds)[0];
+        const target = displayItems.find((u) => u.id === id) || items.find((u) => u.id === id);
+        if (!target) return;
+        setEditUserId(id);
+        setCreateRole((target.role as "user" | "admin") || "user");
+        setCreateUsername(target.username);
+        setCreateName(target.name);
+        setCreateDept(target.department);
+        setCreatePosition(target.position);
+        setCreateSecurityLevel(target.security_level || 1);
+        setCreatePassword("");
+        setCreatePassword2("");
+        setUsernameCheck("idle");
+        setIsEditOpen(true);
+    };
+
+    const handleSubmitEdit = async () => {
+        if (!editUserId) return;
+        const payload: any = {
+            name: createName,
+            department: createDept,
+            position: createPosition,
+            role: createRole,
+            security_level: createSecurityLevel,
+        };
+        if (createPassword) payload.password = createPassword;
+        await updateUser.mutateAsync({ userId: editUserId, data: payload });
+        setIsEditOpen(false);
+        setSelectedIds(new Set());
+        resetCreateForm();
+    };
+
     return (
         <div className={cx("container")}>
             <h1 className={cx("title")}>
@@ -164,6 +210,7 @@ const UserManagement = () => {
                 onSelectAllChange={handleSelectAll}
                 onDeleteSelected={handleOpenDelete}
                 onAddUser={handleOpenCreate}
+                onEditUser={handleOpenEdit}
             />
 
             <div className={cx("spacer_sm")} />
@@ -228,7 +275,7 @@ const UserManagement = () => {
                                     disabled={!createUsername || checkUsername.isPending}
                                 >중복 확인</button>
                             </div>
-                            <p className={cx("desc")}>6자 이상의 영문 혹은 영문과 숫자를 조합</p>
+                            <p className={cx("desc")}>6자~20자의 영문 혹은 영문과 숫자를 조합</p>
                         </div>
                         {usernameCheck === "ok" && <span style={{ color: "#2e7d32", fontSize: 12 }}>사용 가능한 아이디입니다.</span>}
                         {usernameCheck === "duplicated" && <span style={{ color: "#d32f2f", fontSize: 12 }}>이미 사용 중인 아이디입니다.</span>}
@@ -251,14 +298,12 @@ const UserManagement = () => {
                             <option value={1}>1</option>
                             <option value={2}>2</option>
                             <option value={3}>3</option>
-                            <option value={4}>4</option>
-                            <option value={5}>5</option>
                         </select>
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <span>비밀번호</span>
                         <input type="password" value={createPassword} onChange={(e) => setCreatePassword(e.target.value)} placeholder="비밀번호를 입력하세요." />
-                        <p className={cx("desc")}>10자 이상의 영문/숫자/특수 문자(공백제외)를 조합</p>
+                        <p className={cx("desc")}>8자~20자의 영문/숫자/특수문자(공백제외)를 조합</p>
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <span>비밀번호 확인</span>
@@ -275,6 +320,73 @@ const UserManagement = () => {
                         <button onClick={handleSubmitCreate} className={cx("status")} style={{ padding: 8 }} disabled={createUser.isPending || usernameCheck === "duplicated"}>추가</button>
                         <button onClick={() => { setIsCreateOpen(false); resetCreateForm(); }} className={cx("status")} style={{ padding: 8 }}>취소</button>
 
+                    </div>
+                </div>
+            </Modal>
+
+            <Modal isOpen={isEditGuardOpen} onClose={() => setIsEditGuardOpen(false)} title="변경 안내">
+                <div style={{ padding: 12 }}>
+                    두 명 이상 선택되어 있습니다. 사용자 변경은 한 명씩만 가능합니다.
+                </div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("okBtn")} onClick={() => setIsEditGuardOpen(false)}>확인</button>
+                </div>
+            </Modal>
+
+            <Modal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} title="사용자 정보 변경" size="md">
+                <div style={{ display: "flex", flexDirection: "column", gap: 14 }} className={cx("userCreateModal")}>
+                    <div style={{ display: "flex", gap: 8, justifyContent: "space-between" }} className={cx("userOrAdminBtn")}>
+                        <button onClick={() => setCreateRole("user")} className={cx("status")} style={{ background: createRole === "user" ? "var(--color-primary)" : undefined, color: createRole === "user" ? "#fff" : undefined }}>사용자</button>
+                        <button onClick={() => setCreateRole("admin")} className={cx("status")} style={{ background: createRole === "admin" ? "var(--color-primary)" : undefined, color: createRole === "admin" ? "#fff" : undefined }}>관리자</button>
+                    </div>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>ID</span>
+                        <div>
+                            <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
+                                <input value={createUsername} className={cx("idInput")} onChange={(e) => setCreateUsername(e.target.value)} placeholder="아이디" disabled />
+                                <button className={cx("status", "idBtn")} style={{ padding: 6 }} disabled>중복 확인</button>
+                            </div>
+                            <p className={cx("desc")}>아이디는 변경할 수 없습니다.</p>
+                        </div>
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>이름</span>
+                        <input value={createName} onChange={(e) => setCreateName(e.target.value)} placeholder="이름을 입력하세요." />
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>부서</span>
+                        <input value={createDept} onChange={(e) => setCreateDept(e.target.value)} placeholder="부서를 입력하세요." />
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>직급</span>
+                        <input value={createPosition} onChange={(e) => setCreatePosition(e.target.value)} placeholder="직급을 입력하세요." />
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>보안등급</span>
+                        <select value={createSecurityLevel} onChange={(e) => setCreateSecurityLevel(Number(e.target.value))}>
+                            <option value={1}>1</option>
+                            <option value={2}>2</option>
+                            <option value={3}>3</option>
+                        </select>
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>비밀번호 (변경 시에만 입력)</span>
+                        <input type="password" value={createPassword} onChange={(e) => setCreatePassword(e.target.value)} placeholder="새 비밀번호" />
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <span>비밀번호 확인</span>
+                        <input type="password" value={createPassword2} onChange={(e) => setCreatePassword2(e.target.value)} placeholder="비밀번호 확인" />
+                        {createPassword2.length > 0 && (
+                            createPassword === createPassword2 ? (
+                                <span style={{ color: "#249c2aff", fontSize: 12 }}>비밀번호가 일치합니다.</span>
+                            ) : (
+                                <span style={{ color: "#e21c1cff", fontSize: 12 }}>비밀번호가 일치하지 않습니다.</span>
+                            )
+                        )}
+                    </label>
+                    <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 8 }} className={cx("okCancleBtn")}>
+                        <button onClick={handleSubmitEdit} className={cx("status")} style={{ padding: 8 }} disabled={updateUser.isPending || (createPassword2.length > 0 && createPassword !== createPassword2)}>변경</button>
+                        <button onClick={() => { setIsEditOpen(false); resetCreateForm(); }} className={cx("status")} style={{ padding: 8 }}>취소</button>
                     </div>
                 </div>
             </Modal>

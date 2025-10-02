@@ -32,6 +32,7 @@ tbody tr.selected {
 
 .row {
   transition: 0.3s;
+  cursor: pointer;
 }
 
 .row:hover {
