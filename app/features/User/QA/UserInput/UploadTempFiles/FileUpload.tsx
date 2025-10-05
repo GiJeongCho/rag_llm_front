@@ -11,78 +11,119 @@ const FileUpload = ({
     stream,
     fileInputRef,
     upload,
-    onNamesChange,
+    onFilesChange,
+    validateFiles,
 }: {
     stream?: any;
     fileInputRef: any;
     upload: any;
-    onNamesChange: (names: string[]) => void;
+    onFilesChange: (files: Array<{title: string; name: string; location: string; mime: string; size?: number }>) => void;
+    validateFiles: (files: File[]) => { valid: boolean; message?: string };
 }) => {
-    const [previewFiles, setPreviewFiles] = useState<Array<{ title: string; url?: string; name: string }>>([]);
+    const [previewFiles, setPreviewFiles] = useState<Array<{
+        title: string; url?: string; name: string; mime: string, location: string; size?: number;
+    }>>([]);
     const nameRefs = useRef<Array<HTMLDivElement | null>>([]);
     const textRefs = useRef<Array<HTMLSpanElement | null>>([]);
     const { mutate, isPending } = useDeleteUserDocumentsMutation();
 
     const setRef =
         <T extends HTMLElement>(r: React.RefObject<(T | null)[]>, i: number) =>
-        (el: T | null) => {
-            r.current[i] = el;
-        };
+            (el: T | null) => {
+                r.current[i] = el;
+            };
 
-    // 업로드 성공 → 미리보기 상태 추가
     useEffect(() => {
         if (!upload.isSuccess || !upload.data) return;
         const d = upload.data as any;
         const docs = Array.isArray(d?.documents) ? d.documents : [];
-
+        const uploadedMime = d?._uploadedMime || 'application/octet-stream';
+        const uploadedSize = d?._uploadedSize; // 🎯 크기 정보도 받을 수 있으면
+    
         if (docs.length === 0) return;
+        console.log('📥 [FileUpload] 업로드된 문서:', docs);
+
         setPreviewFiles(prev =>
             prev.concat(
                 docs.map((doc: any) => ({
                     title: doc?.title || doc?.chunkSource || doc?.name || '문서',
                     url: typeof doc?.url === 'string' ? doc.url : undefined,
-                    name: doc?.name,
+                    name: doc?.location || doc?.name,
+                    location: doc?.location || doc?.name,
+                    mime: uploadedMime,
+                    size: uploadedSize,
                 }))
             )
         );
     }, [upload.isSuccess, upload.data]);
 
+    // 🎯 previewFiles 변경 시 부모에게 알림
     useEffect(() => {
-        if (!onNamesChange) return;
-        onNamesChange(previewFiles.map(f => f.name));
-    }, [previewFiles, onNamesChange]);
+        if (!onFilesChange) return;
+        const files = previewFiles.map(f => ({ 
+            title: f.title,
+            name: f.name,
+            location: f.location,
+            mime: f.mime,
+            size: f.size,
+         }));
+        console.log('📤 [FileUpload] onFilesChange 호출:', files);
+        onFilesChange(files);
+    }, [previewFiles, onFilesChange]);
 
     const extractDocId = (name: string, title?: string): string | null => {
         const SUFFIX = '.json';
         if (typeof name !== 'string' || !name.endsWith(SUFFIX)) return null;
 
+        // 🎯 경로에서 파일명만 추출 (예: 'documents-info/file.json' -> 'file.json')
+        const fileName = name.split('/').pop() || name;
+
         if (typeof title === 'string') {
             const prefix = `${title}-`;
-            if (name.startsWith(prefix)) {
-                const id = name.slice(prefix.length, name.length - SUFFIX.length);
-                console.log('--- delete docId', id);
+            if (fileName.startsWith(prefix)) {
+                const id = fileName.slice(prefix.length, fileName.length - SUFFIX.length);
+                console.log('🔍 [FileUpload] 추출된 docId:', id, {
+                    originalName: name, fileName, title, prefix
+                });
                 return id;
             }
         }
+        
+        console.warn('⚠️ [FileUpload] docId 추출 실패 - 패턴 불일치:', {
+            name, fileName, title, expectedPrefix: title ? `${title}-` : 'undefined'
+        });
         return null;
     };
 
     const removePreview = (idx: number) => {
         const target = previewFiles[idx];
         if (!target) return;
+        
+        console.log('🗑️ [FileUpload] 파일 삭제 시도:', target.title);
 
         const docId = extractDocId(target.name, target.title);
-        if (!docId) return;
-
+        if (!docId) {
+            // extractDocId 함수에서 이미 상세 로그 출력
+            alert('파일 정보를 찾을 수 없어 삭제할 수 없습니다.');
+            return;
+        }
+        
+        console.log('🗑️ [FileUpload] 서버에 삭제 요청:', docId);
         mutate(
             { docIds: [docId] },
             {
-                onSuccess: () => setPreviewFiles(prev => prev.filter((_, i) => i !== idx)),
+                onSuccess: () => {
+                    console.log('✅ [FileUpload] 서버 삭제 성공');
+                    setPreviewFiles(prev => prev.filter((_, i) => i !== idx));
+                },
+                onError: (error) => {
+                    console.error('❌ [FileUpload] 서버 삭제 실패:', error);
+                    alert('파일 삭제에 실패했습니다.');
+                }
             }
         );
     };
 
-    // 미리보기 렌더 후 → 이동 거리 측정/적용
     useLayoutEffect(() => {
         if (previewFiles.length === 0) return;
         const apply = () => {
@@ -100,7 +141,12 @@ const FileUpload = ({
     return (
         <div className={cx('upload_container')}>
             <div className={cx('upload_button')}>
-                <FileUploadButton stream={stream} fileInputRef={fileInputRef} upload={upload} />
+                <FileUploadButton 
+                    stream={stream} 
+                    fileInputRef={fileInputRef} 
+                    upload={upload}
+                    validateFiles={validateFiles}
+                />
             </div>
             <div className={cx('loading_container')}>
                 {previewFiles.length > 0 && (
@@ -119,7 +165,12 @@ const FileUpload = ({
                                         </span>
                                     </div>
                                 </div>
-                                <button type="button" className={cx('preview_remove')} onClick={() => removePreview(idx)} aria-label="미리보기 제거">
+                                <button 
+                                    type="button" 
+                                    className={cx('preview_remove')} 
+                                    onClick={() => removePreview(idx)} 
+                                    aria-label="미리보기 제거"
+                                    disabled={isPending}>
                                     ✕
                                 </button>
                             </li>

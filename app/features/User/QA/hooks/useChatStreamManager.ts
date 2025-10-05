@@ -11,7 +11,7 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string; threadSlug: 
     const [isStreaming, setIsStreaming] = useState(false);
     const controllerRef = useRef<AbortController | null>(null);
 
-    const streamMutation = useStreamChatStream({
+    const stream = useStreamChatStream({
         slug,
         threadSlug,
         category: 'qa',
@@ -36,10 +36,13 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string; threadSlug: 
     });
 
     const sendMessage = (message: string, payload: StreamChatRequestType) => {
+        console.log('💬 메시지 전송:', message);
+        console.log('📦 Payload:', payload);
+        
         setPendingUser(message);
         setStreaming('');
         setIsStreaming(true);
-        streamMutation.mutate(payload);
+        stream.mutate(payload); // 🎯 함수처럼 호출!
     };
 
     const stopStreaming = () => {
@@ -56,7 +59,7 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string; threadSlug: 
         isStreaming,
         sendMessage,
         stopStreaming,
-        isPending: streamMutation.isPending,
+        isPending: stream.isPending,
     };
 };
 export default useChatStreamManager;

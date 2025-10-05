@@ -2,7 +2,17 @@ import classNames from 'classnames/bind';
 import styles from './FileUploadButton.module.scss';
 const cx = classNames.bind(styles);
 
-const FileUploadButton = ({ stream, fileInputRef, upload }: { stream?: any; fileInputRef: any; upload: any }) => {
+const FileUploadButton = ({ 
+    stream, 
+    fileInputRef, 
+    upload,
+    validateFiles,
+}: { 
+    stream?: any; 
+    fileInputRef: any; 
+    upload: any;
+    validateFiles: (files: File[]) => { valid: boolean; message?: string };
+}) => {
     // 파일 첨부 버튼 클릭
     const handleAttachClick = () => {
         if (upload.isPending || stream?.isPending) return;
@@ -18,8 +28,27 @@ const FileUploadButton = ({ stream, fileInputRef, upload }: { stream?: any; file
         const files = Array.from(list);
         inputEl.value = '';
 
+        // 🎯 전체 파일 검증 (개수, 총 크기)
+        const validation = validateFiles(files);
+        if (!validation.valid) {
+            alert(validation.message);
+            return;
+        }
+
+        // 🎯 개별 업로드 (mutation에서 개별 파일 크기 검증)
         for (const f of files) {
-            await upload.mutateAsync({ files: [f] });
+            try {
+                await upload.mutateAsync({ 
+                    files: [f],
+                    _fileMime: f.type,
+                });
+            } catch (error) {
+                // mutation에서 throw한 에러 처리
+                if (error instanceof Error) {
+                    alert(error.message);
+                }
+                break; // 에러 발생 시 나머지 파일 업로드 중단
+            }
         }
     };
 
