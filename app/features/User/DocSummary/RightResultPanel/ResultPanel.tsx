@@ -1,5 +1,6 @@
 import classNames from 'classnames/bind';
 import type { ReactNode } from 'react';
+import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
 import styles from './ResultPanel.module.scss';
 
 const cx = classNames.bind(styles);
@@ -31,7 +32,9 @@ const ResultPanel = ({ title = '제목', data }: ResultPanelProps) => {
                     </div>
                 </header>
                 <div className={cx('divider')} />
-                <article className={cx('result_view')}>{data ? <div>{data}</div> : <p className={cx('muted')}>요약 결과가 여기에 표시됩니다.</p>}</article>
+                <article className={cx('result_view')}>
+                    {data ? <ClientStreamdown>{data}</ClientStreamdown> : <p className={cx('muted')}>요약 결과가 여기에 표시됩니다.</p>}
+                </article>
                 <footer className={cx('result_pager')}>
                     <span>page</span>
                     <button className={cx('pager_btn')} aria-label="prev">
