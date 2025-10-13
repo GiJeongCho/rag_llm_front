@@ -64,7 +64,7 @@ const LLMmodelMemoryUpload = () => {
 
     if (isLoading)
         return (
-            <div className={cx("loadingWrapper")}>
+            <div className={cx('loadingWrapper')}>
                 <Loading message="모델 목록을 불러오는 중..." />
             </div>
         );
@@ -82,11 +82,7 @@ const LLMmodelMemoryUpload = () => {
                     <option value="summary">문서요약</option>
                     <option value="base">base</option>
                 </select>
-                <select
-                    className={cx("select")}
-                    value={subCategory ?? ""}
-                    onChange={handleChange}
-                >
+                <select className={cx('select')} value={subCategory ?? ''} onChange={handleChange}>
                     <option value="">서브카테고리(선택)</option>
                     <option value="business_trip">출장 관련</option>
                     <option value="meeting">회의록</option>

@@ -10,7 +10,10 @@ export type ModelListItem = {
     createdAt?: string;
 };
 
-export const useModelListQuery = (category: 'all' | 'base' | 'qa' | 'doc_gen' | 'summary', subcategory?: 'business_trip' | 'meeting' | 'report') => {
+export const useModelListQuery = (
+    category: 'all' | 'base' | 'qa' | 'doc_gen' | 'summary',
+    subcategory?: 'business_trip' | 'meeting' | 'report'
+) => {
     return useQuery({
         queryKey: ['admin-llm', 'model-list', category, subcategory ?? null],
         queryFn: async () => {

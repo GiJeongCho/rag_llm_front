@@ -1,8 +1,7 @@
-import classNames from "classnames/bind";
-import styles from "./DatasetUploadSection.module.scss";
-import Dropzone from "~/shared/ui/Dropzone/Dropzone";
-import { useMemo, useState } from "react";
-import { useTrainDirsQuery } from "../../hooks/useTrainDirsQuery";
+import classNames from 'classnames/bind';
+import { useMemo, useState } from 'react';
+import Dropzone from '~/shared/ui/Dropzone/Dropzone';
+import styles from './DatasetUploadSection.module.scss';
 
 const cx = classNames.bind(styles);
 
@@ -27,7 +26,7 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
         // 가벼운 확장자 검증: 텍스트/스프레드시트/오디오/CSV 등 허용
         const allowed = [
             // ".txt",
-            ".csv",
+            '.csv',
             // ".tsv",
             // ".xlsx",
             // ".xls",
@@ -38,23 +37,23 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
             // ".mp3",
             // ".m4a",
         ];
-        const hasKnownExt = allowed.some((ext) => name.endsWith(ext));
+        const hasKnownExt = allowed.some(ext => name.endsWith(ext));
         // 확장자가 없어도 이름만 있는 데이터셋을 허용 (스크린샷 케이스 대응)
-        const looksLikeNoExt = !name.includes(".");
+        const looksLikeNoExt = !name.includes('.');
         return hasKnownExt || looksLikeNoExt;
     };
 
     const handleFiles = (files: File[]) => {
-        const next: ListedItem[] = files.map((f) => ({
+        const next: ListedItem[] = files.map(f => ({
             id: `${f.name}-${f.size}-${f.lastModified}`,
             file: f,
             name: f.name,
             valid: validate(f),
         }));
-        setItems((prev) => {
+        setItems(prev => {
             // 이름 기준 중복 제거
             const map = new Map<string, ListedItem>();
-            [...prev, ...next].forEach((it) => {
+            [...prev, ...next].forEach(it => {
                 if (!map.has(it.id)) map.set(it.id, it);
             });
             return Array.from(map.values());
@@ -63,38 +62,47 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
     };
 
     const handleRemove = (id: string) => {
-        setItems((prev) => prev.filter((x) => x.id !== id));
+        setItems(prev => prev.filter(x => x.id !== id));
     };
 
     const hasItems = useMemo(() => items.length > 0, [items]);
 
     return (
-        <section className={cx("section")} aria-labelledby="dataset-upload-title">
-            <h2 id="dataset-upload-title" className={cx("title")}>Dataset 업로드</h2>
-            <p className={cx("desc")}>파인튜닝 시 더 많은 데이터를 사용할수록 일반화 성능이 높아집니다. 가능하다면 전체 데이터를 활용하세요.</p>
-            <div className={cx("dz_container")}>
+        <section className={cx('section')} aria-labelledby="dataset-upload-title">
+            <h2 id="dataset-upload-title" className={cx('title')}>
+                Dataset 업로드
+            </h2>
+            <p className={cx('desc')}>
+                파인튜닝 시 더 많은 데이터를 사용할수록 일반화 성능이 높아집니다. 가능하다면 전체 데이터를 활용하세요.
+            </p>
+            <div className={cx('dz_container')}>
                 <Dropzone
-                    onFiles={(files) => {
+                    onFiles={files => {
                         handleFiles(files);
                         const first = files && files[0] ? files[0] : null;
                         setSelectedFile(first);
                         if (onSelectTrainFile) onSelectTrainFile(first);
                     }}
                     multiple={false}
-                    activeClassName={cx("drag_active")}
-                    accept={{ "text/csv": [".csv"] }}
+                    activeClassName={cx('drag_active')}
+                    accept={{ 'text/csv': ['.csv'] }}
                     subText="Only CSV files are supported"
                 />
             </div>
 
             {hasItems && (
-                <div className={cx("file_list_wrap")}>
-                    <ul className={cx("file_list")}>
-                        {items.map((it) => (
-                            <li key={it.id} className={cx("file_item")}>
-                                <span className={cx("file_name")}>{it.name}</span>
-                                <span className={cx("status", { ok: it.valid, error: !it.valid })} aria-label={it.valid ? "valid" : "invalid"} />
-                                <button type="button" className={cx("remove_btn")} aria-label="remove" onClick={() => handleRemove(it.id)}>×</button>
+                <div className={cx('file_list_wrap')}>
+                    <ul className={cx('file_list')}>
+                        {items.map(it => (
+                            <li key={it.id} className={cx('file_item')}>
+                                <span className={cx('file_name')}>{it.name}</span>
+                                <span
+                                    className={cx('status', { ok: it.valid, error: !it.valid })}
+                                    aria-label={it.valid ? 'valid' : 'invalid'}
+                                />
+                                <button type="button" className={cx('remove_btn')} aria-label="remove" onClick={() => handleRemove(it.id)}>
+                                    ×
+                                </button>
                             </li>
                         ))}
                     </ul>
@@ -107,5 +115,3 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
 };
 
 export default DatasetUploadSection;
-
-

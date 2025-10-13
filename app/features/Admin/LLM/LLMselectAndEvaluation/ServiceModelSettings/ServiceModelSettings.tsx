@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import classNames from "classnames/bind";
-import styles from "./ServiceModelSettings.module.scss";
+import classNames from 'classnames/bind';
+import { useEffect, useState } from 'react';
+import styles from './ServiceModelSettings.module.scss';
 
 const cx = classNames.bind(styles);
 
@@ -13,14 +13,14 @@ type Props = {
 };
 
 const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, defaultModel, currentModel }: Props) => {
-    const [task, setTask] = useState("문서생성");
-    const [subTask, setSubTask] = useState("출장계획서");
-    const [model, setModel] = useState("");
-    const [sysPrompt, setSysPrompt] = useState<string>("basic");
+    const [task, setTask] = useState('문서생성');
+    const [subTask, setSubTask] = useState('출장계획서');
+    const [model, setModel] = useState('');
+    const [sysPrompt, setSysPrompt] = useState<string>('basic');
     const sysPromptLabels: Record<string, string> = {
-        none: "프롬프트 없음",
-        basic: "기본 프롬프트",
-        custom1: "커스텀 프롬프트 1",
+        none: '프롬프트 없음',
+        basic: '기본 프롬프트',
+        custom1: '커스텀 프롬프트 1',
     };
     const [selectedModels, setSelectedModels] = useState<{ m1?: string; m2?: string; m3?: string }>({ m1: undefined });
 
@@ -53,7 +53,7 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, defaultMo
     };
 
     const handleSysPromptChange = (key: string) => {
-        if (typeof key !== "string") return;
+        if (typeof key !== 'string') return;
         setSysPrompt(key);
         if (onSystemPromptChange) onSystemPromptChange(sysPromptLabels[key] ?? key);
     };
@@ -85,46 +85,45 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, defaultMo
     //     }
     // }, [currentModel]);
 
-
     return (
-        <section className={cx("section")} aria-labelledby="service-model-settings-title">
-            <h2 id="service-model-settings-title" className={cx("section_title")}>서비스별 모델 설정</h2>
-            <p className={cx("description")}>여러 모델의 응답을 비교하고, 학습 시 저장된 성능 점수(ROUGE)를 확인할 수 있습니다.</p>
-            <div className={cx("flex")}>
-                <div className={cx("field")}>
-                    <label className={cx("label")}>태스크 선택</label>
-                    <select className={cx("select")} value={task} onChange={(e) => handleTaskChange(e.target.value)}>
+        <section className={cx('section')} aria-labelledby="service-model-settings-title">
+            <h2 id="service-model-settings-title" className={cx('section_title')}>
+                서비스별 모델 설정
+            </h2>
+            <p className={cx('description')}>여러 모델의 응답을 비교하고, 학습 시 저장된 성능 점수(ROUGE)를 확인할 수 있습니다.</p>
+            <div className={cx('flex')}>
+                <div className={cx('field')}>
+                    <label className={cx('label')}>태스크 선택</label>
+                    <select className={cx('select')} value={task} onChange={e => handleTaskChange(e.target.value)}>
                         <option value="문서생성">문서생성</option>
                         <option value="문서요약">문서요약</option>
                         <option value="질의응답">질의응답</option>
                     </select>
                 </div>
 
-                <div className={cx("field")}>
-                    <label className={cx("label")}>세부 태스크</label>
-                    <select className={cx("select")} value={subTask} onChange={(e) => handleSubTaskChange(e.target.value)}>
+                <div className={cx('field')}>
+                    <label className={cx('label')}>세부 태스크</label>
+                    <select className={cx('select')} value={subTask} onChange={e => handleSubTaskChange(e.target.value)}>
                         <option value="출장계획서">출장계획서</option>
                         <option value="보고서">보고서</option>
                         <option value="요청서">요청서</option>
                     </select>
                 </div>
 
-                <div className={cx("field")}>
-                    <label className={cx("label")}>모델 선택</label>
-                    <select className={cx("select")} value={model} onChange={(e) => handleModelChange(e.target.value)}>
+                <div className={cx('field')}>
+                    <label className={cx('label')}>모델 선택</label>
+                    <select className={cx('select')} value={model} onChange={e => handleModelChange(e.target.value)}>
                         <option value="Qwen2.5-7B-Instruct-1M">Qwen2.5-7B-Instruct-1M</option>
                         <option value="gpt-oss-20b">gpt-oss-20b</option>
                     </select>
                 </div>
             </div>
-            <div className={cx("card_header")}>
+            <div className={cx('card_header')}>
                 <div>
-                    <div className={cx("card_title")} id="sys-select-title">시스템 프롬프트 선택</div>
-                    <select
-                        className={cx("prompt_select")}
-                        value={sysPrompt}
-                        onChange={(e) => handleSysPromptChange(e.target.value)}
-                    >
+                    <div className={cx('card_title')} id="sys-select-title">
+                        시스템 프롬프트 선택
+                    </div>
+                    <select className={cx('prompt_select')} value={sysPrompt} onChange={e => handleSysPromptChange(e.target.value)}>
                         <option value="none">프롬프트 없음</option>
                         <option value="basic">기본 프롬프트</option>
                         <option value="custom1">커스텀 프롬프트 1</option>

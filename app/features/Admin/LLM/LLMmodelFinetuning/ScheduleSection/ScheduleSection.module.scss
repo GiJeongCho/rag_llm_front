@@ -26,11 +26,10 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     outline: none;
-    transition: .3s;
-    &:focus{
+    transition: 0.3s;
+    &:focus {
         border: 1px solid var(--color-primary);
     }
-
 }
 .actions {
     display: flex;
@@ -91,13 +90,17 @@
     top: 0;
     height: 100%;
     width: 40%;
-    background: linear-gradient(90deg, rgba(180,0,255,0.2), rgba(0,123,255,0.45), rgba(180,0,255,0.2));
+    background: linear-gradient(90deg, rgba(180, 0, 255, 0.2), rgba(0, 123, 255, 0.45), rgba(180, 0, 255, 0.2));
     animation: shimmer 1.2s infinite linear;
 }
 
 @keyframes shimmer {
-    0% { transform: translateX(-40%); }
-    100% { transform: translateX(160%); }
+    0% {
+        transform: translateX(-40%);
+    }
+    100% {
+        transform: translateX(160%);
+    }
 }
 
 .progress-text {
@@ -122,8 +125,7 @@
     font-weight: var(--font-weight-semibold);
 }
 
-
-select, input{
+select,
+input {
     outline: none;
-
 }

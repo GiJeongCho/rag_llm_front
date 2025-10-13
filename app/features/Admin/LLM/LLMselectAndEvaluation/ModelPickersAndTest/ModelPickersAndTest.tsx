@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import classNames from "classnames/bind";
-import styles from "./ModelPickersAndTest.module.scss";
+import classNames from 'classnames/bind';
+import styles from './ModelPickersAndTest.module.scss';
 
 const cx = classNames.bind(styles);
 
@@ -14,23 +13,15 @@ type Props = {
 };
 
 const ModelPickersAndTest = ({ modelOptions, onRunTest, selectedModels, onModelChange }: Props) => {
-    const initialLocal = useMemo(() => ({
-        m1: (selectedModels?.m1 && selectedModels.m1.trim()) ? selectedModels.m1 : (modelOptions[0] ?? ""),
-        m2: selectedModels?.m2 ?? modelOptions[1] ?? "",
-        m3: selectedModels?.m3 ?? modelOptions[2] ?? "",
-    }), [modelOptions, selectedModels?.m1, selectedModels?.m2, selectedModels?.m3]);
-
-    const [local, setLocal] = useState<Models>(initialLocal);
-
-    // selectedModels 또는 modelOptions가 바뀌면 로컬 상태를 동기화
-    useEffect(() => {
-        setLocal(initialLocal);
-    }, [initialLocal]);
+    // local fallback state if parent doesn't control
+    const local = {
+        m1: selectedModels?.m1 && selectedModels.m1.trim() ? selectedModels.m1 : modelOptions[0] ?? '',
+        m2: selectedModels?.m2 ?? modelOptions[1] ?? '',
+        m3: selectedModels?.m3 ?? modelOptions[2] ?? '',
+    };
 
     const handleModelChange = (key: keyof Models, value: string) => {
-        const base: Models = selectedModels ?? local;
-        const next: Models = { ...base, [key]: value };
-        setLocal(next);
+        const next: Models = { ...(selectedModels ?? local), [key]: value };
         if (onModelChange) onModelChange(next);
     };
 
@@ -43,44 +34,59 @@ const ModelPickersAndTest = ({ modelOptions, onRunTest, selectedModels, onModelC
     };
 
     return (
-        <section className={cx("section")} aria-labelledby="model-pickers-title">
-            <h2 id="model-pickers-title" className={cx("section_title")}>모델 선택</h2>
-            <div className={cx("flex")}>
-                <div className={cx("field")}>
-                    <label className={cx("label")}>모델1</label>
+        <section className={cx('section')} aria-labelledby="model-pickers-title">
+            <h2 id="model-pickers-title" className={cx('section_title')}>
+                모델 선택
+            </h2>
+            <div className={cx('flex')}>
+                <div className={cx('field')}>
+                    <label className={cx('label')}>모델1</label>
                     {/* 모델1은 상위 설정과 동기화된 읽기 전용 값으로 표시 */}
-                    <div className={cx("readonly_value")} aria-live="polite">{(selectedModels?.m1 && selectedModels.m1.trim()) ? selectedModels.m1 : (modelOptions[0] ?? "")}</div>
+                    <div className={cx('readonly_value')} aria-live="polite">
+                        {selectedModels?.m1 && selectedModels.m1.trim() ? selectedModels.m1 : modelOptions[0] ?? ''}
+                    </div>
                 </div>
-                <div className={cx("field")}>
-                    <label className={cx("label")}>모델2</label>
+                <div className={cx('field')}>
+                    <label className={cx('label')}>모델2</label>
                     <select
-                        className={cx("select")}
+                        className={cx('select')}
                         value={selectedModels?.m2 ?? local.m2}
-                        onChange={(e) => handleModelChange("m2", e.target.value)}
-                    >
-                        {modelOptions.map((m) => (
-                            <option key={`m2-${m}`} value={m}>{m}</option>
+                        onChange={e => handleModelChange('m2', e.target.value)}>
+                        {modelOptions.map(m => (
+                            <option key={`m2-${m}`} value={m}>
+                                {m}
+                            </option>
                         ))}
-                        {modelOptions.length === 0 && <option value="" disabled>모델 없음</option>}
+                        {modelOptions.length === 0 && (
+                            <option value="" disabled>
+                                모델 없음
+                            </option>
+                        )}
                     </select>
                 </div>
-                <div className={cx("field")}>
-                    <label className={cx("label")}>모델3</label>
+                <div className={cx('field')}>
+                    <label className={cx('label')}>모델3</label>
                     <select
-                        className={cx("select")}
+                        className={cx('select')}
                         value={selectedModels?.m3 ?? local.m3}
-                        onChange={(e) => handleModelChange("m3", e.target.value)}
-                    >
-                        {modelOptions.map((m) => (
-                            <option key={`m3-${m}`} value={m}>{m}</option>
+                        onChange={e => handleModelChange('m3', e.target.value)}>
+                        {modelOptions.map(m => (
+                            <option key={`m3-${m}`} value={m}>
+                                {m}
+                            </option>
                         ))}
-                        {modelOptions.length === 0 && <option value="" disabled>모델 없음</option>}
+                        {modelOptions.length === 0 && (
+                            <option value="" disabled>
+                                모델 없음
+                            </option>
+                        )}
                     </select>
                 </div>
-
             </div>
-            <div className={cx("actions")}>
-                <button type="button" className={cx("run_btn")} onClick={handleClick}>성능 테스트</button>
+            <div className={cx('actions')}>
+                <button type="button" className={cx('run_btn')} onClick={handleClick}>
+                    성능 테스트
+                </button>
             </div>
         </section>
     );

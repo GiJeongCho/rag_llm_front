@@ -1,110 +1,110 @@
 .wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background-color: #fff;
 }
 
 .preview {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .preview_header {
-  display: flex;
-  justify-content: space-between;
+    display: flex;
+    justify-content: space-between;
 }
 
 .preview_label {
-  font-size: 15px;
-  color: var(--color-gray-900);
+    font-size: 15px;
+    color: var(--color-gray-900);
 }
 
 .preview_box {
-  border: 1px solid var(--color-gray-300);
-  border-radius: 6px;
-  padding: 8px 12px;
-  background: var(--color-gray-50);
-  color: var(--color-foreground);
-  white-space: pre-wrap;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 6px;
+    padding: 8px 12px;
+    background: var(--color-gray-50);
+    color: var(--color-foreground);
+    white-space: pre-wrap;
 }
 
 .badge {
-  color: var(--color-gray-800);
-  font-size: 12px;
+    color: var(--color-gray-800);
+    font-size: 12px;
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .title {
-  font-size: 15px;
-  color: var(--color-gray-900);
+    font-size: 15px;
+    color: var(--color-gray-900);
 }
 
 .actions {
-  display: inline-flex;
-  gap: 8px;
+    display: inline-flex;
+    gap: 8px;
 }
 
 .button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border-style: none;
-  background: var(--color-white);
-  color: var(--color-foreground);
-  cursor: pointer;
-  color: #777;
-  transition: 0.3s;
-  &:hover {
-    color: black;
-  }
-  img {
-    width: 16px;
-    height: 16px;
-    filter: invert(50%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(90%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border-style: none;
+    background: var(--color-white);
+    color: var(--color-foreground);
+    cursor: pointer;
+    color: #777;
     transition: 0.3s;
-  }
+    &:hover {
+        color: black;
+    }
+    img {
+        width: 16px;
+        height: 16px;
+        filter: invert(50%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(90%);
+        transition: 0.3s;
+    }
 
-  &:hover img {
-    filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
-  }
+    &:hover img {
+        filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
+    }
 }
 
 .icon {
-  width: 16px;
-  height: 16px;
-  background: var(--color-gray-700);
+    width: 16px;
+    height: 16px;
+    background: var(--color-gray-700);
 }
 
 .iconChange {
-  mask: url("/public/edit.svg") no-repeat center;
-  -webkit-mask: url("/public/edit.svg") no-repeat center;
+    mask: url('/public/edit.svg') no-repeat center;
+    -webkit-mask: url('/public/edit.svg') no-repeat center;
 }
 .iconAdd {
-  mask: url("/public/plus.svg") no-repeat center;
-  -webkit-mask: url("/public/plus.svg") no-repeat center;
+    mask: url('/public/plus.svg') no-repeat center;
+    -webkit-mask: url('/public/plus.svg') no-repeat center;
 }
 .iconDelete {
-  mask: url("/public/cancel.png") no-repeat center;
-  -webkit-mask: url("/public/cancel.png") no-repeat center;
+    mask: url('/public/cancel.png') no-repeat center;
+    -webkit-mask: url('/public/cancel.png') no-repeat center;
 }
 
 .textarea {
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid var(--color-gray-300);
-  border-radius: 6px;
-  resize: none;
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 6px;
+    resize: none;
 }
 
 .sys_textarea {
-  resize: none;
+    resize: none;
 }

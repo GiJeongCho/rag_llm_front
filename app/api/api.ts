@@ -195,6 +195,33 @@ export interface BulkUpdateInType {
   suspended?: number | null;
 }
 
+/**
+ * ChatFeedbackRequest
+ * 채팅 피드백 요청
+ */
+export interface ChatFeedbackRequestType {
+  /**
+   * Chatid
+   * @default "int"
+   */
+  chatId?: number;
+  /**
+   * Like
+   * @default "true/false"
+   */
+  like?: boolean;
+  /**
+   * Modelname
+   * @default "사용된 모델 이름"
+   */
+  modelName?: string;
+  /**
+   * Promptid
+   * @default "프롬프트 템플릿 ID"
+   */
+  promptId?: number | null;
+}
+
 /** CompanyUserInfo */
 export interface CompanyUserInfoType {
   /** Username */
@@ -1350,7 +1377,8 @@ export class Api<
       query: {
         /**
          * Category
-         * qa | doc_gen | summary
+         * 카테고리
+         * @pattern ^(qa|doc_gen|summary)$
          */
         category: string;
       },
@@ -1457,14 +1485,14 @@ export class Api<
     streamChatQaEndpointV1WorkspaceSlugThreadThreadSlugStreamChatPost: (
       slug: string,
       threadSlug: string,
-      query: {
+      data: StreamChatRequestType,
+      query?: {
         /**
          * Category
-         * only qa
+         * @default "qa"
          */
-        category: string;
+        category?: string;
       },
-      data: StreamChatRequestType,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
@@ -1877,6 +1905,93 @@ export class Api<
       this.request<any, void>({
         path: `/v1/admin/vector/delete-all`,
         method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 사용자가 채팅 응답에 좋아요/싫어요를 누를 때 호출됩니다. 피드백 데이터는 CSV 파일에 저장되며, 파인튜닝 학습 데이터로 사용됩니다.
+     *
+     * @tags chat_feedback
+     * @name SaveFeedbackEndpointV1WorkspaceSlugChatFeedbackPost
+     * @summary 채팅 피드백 저장 (좋아요/싫어요)
+     * @request POST:/v1/workspace/{slug}/chat/feedback
+     */
+    saveFeedbackEndpointV1WorkspaceSlugChatFeedbackPost: (
+      slug: string,
+      query: {
+        /**
+         * Category
+         * 카테고리
+         * @pattern ^(qa|doc_gen|summary)$
+         */
+        category: string;
+        /**
+         * Subcategory
+         * 서브카테고리 (doc_gen: meeting, business_trip, report)
+         */
+        subcategory?: string | null;
+      },
+      data: ChatFeedbackRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/chat/feedback`,
+        method: "POST",
+        query: query,
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 저장된 피드백 CSV 파일 목록을 조회합니다. 각 파일의 메타데이터와 누적된 피드백 개수를 확인할 수 있습니다.
+     *
+     * @tags chat_feedback
+     * @name ListFeedbacksEndpointV1WorkspaceChatFeedbackListGet
+     * @summary 저장된 피드백 파일 목록 조회
+     * @request GET:/v1/workspace/chat/feedback/list
+     */
+    listFeedbacksEndpointV1WorkspaceChatFeedbackListGet: (
+      query: {
+        /**
+         * Prompt Id
+         * 프롬프트 ID 필터
+         */
+        prompt_id?: number | null;
+        /**
+         * Category
+         * 카테고리
+         * @pattern ^(qa|doc_gen|summary)$
+         */
+        category: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/chat/feedback/list`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 저장된 피드백 CSV 파일을 다운로드합니다. 파인튜닝 학습에 사용할 수 있습니다.
+     *
+     * @tags chat_feedback
+     * @name DownloadFeedbackEndpointV1WorkspaceChatFeedbackFeedbackIdDownloadGet
+     * @summary 피드백 CSV 파일 다운로드
+     * @request GET:/v1/workspace/chat/feedback/{feedback_id}/download
+     */
+    downloadFeedbackEndpointV1WorkspaceChatFeedbackFeedbackIdDownloadGet: (
+      feedbackId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/chat/feedback/${feedbackId}/download`,
+        method: "GET",
         format: "json",
         ...params,
       }),
@@ -2880,6 +2995,113 @@ export class Api<
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description ValueError 테스트 - 일반 예외
+     *
+     * @tags test_error
+     * @name TestValueErrorV1TestErrorValueGet
+     * @summary Test Value Error
+     * @request GET:/v1/test/error/value
+     */
+    testValueErrorV1TestErrorValueGet: (params: RequestParams = {}) =>
+      this.request<any, any>({
+        path: `/v1/test/error/value`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description NotFoundError 테스트 - 커스텀 예외
+     *
+     * @tags test_error
+     * @name TestNotFoundV1TestErrorNotfoundGet
+     * @summary Test Not Found
+     * @request GET:/v1/test/error/notfound
+     */
+    testNotFoundV1TestErrorNotfoundGet: (params: RequestParams = {}) =>
+      this.request<any, any>({
+        path: `/v1/test/error/notfound`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description BadRequestError 테스트 - 커스텀 예외
+     *
+     * @tags test_error
+     * @name TestBadRequestV1TestErrorBadrequestGet
+     * @summary Test Bad Request
+     * @request GET:/v1/test/error/badrequest
+     */
+    testBadRequestV1TestErrorBadrequestGet: (params: RequestParams = {}) =>
+      this.request<any, any>({
+        path: `/v1/test/error/badrequest`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description InternalServerError 테스트 - 커스텀 예외
+     *
+     * @tags test_error
+     * @name TestInternalErrorV1TestErrorInternalGet
+     * @summary Test Internal Error
+     * @request GET:/v1/test/error/internal
+     */
+    testInternalErrorV1TestErrorInternalGet: (params: RequestParams = {}) =>
+      this.request<any, any>({
+        path: `/v1/test/error/internal`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description ZeroDivisionError 테스트 - 일반 예외
+     *
+     * @tags test_error
+     * @name TestZeroDivisionV1TestErrorZerodivisionGet
+     * @summary Test Zero Division
+     * @request GET:/v1/test/error/zerodivision
+     */
+    testZeroDivisionV1TestErrorZerodivisionGet: (params: RequestParams = {}) =>
+      this.request<any, any>({
+        path: `/v1/test/error/zerodivision`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 동적 에러 테스트
+     *
+     * @tags test_error
+     * @name TestCustomErrorV1TestErrorCustomGet
+     * @summary Test Custom Error
+     * @request GET:/v1/test/error/custom
+     */
+    testCustomErrorV1TestErrorCustomGet: (
+      query?: {
+        /**
+         * Error Type
+         * value|notfound|badrequest|internal|zero
+         * @default "value"
+         */
+        error_type?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/test/error/custom`,
+        method: "GET",
+        query: query,
         format: "json",
         ...params,
       }),
