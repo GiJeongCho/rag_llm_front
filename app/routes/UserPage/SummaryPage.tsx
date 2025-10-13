@@ -18,8 +18,8 @@ const SummaryPage = () => {
     const { data: templatesData, isLoading, isError } = useSummaryTemplatesQuery();
     const { data: modelsData, isLoading: modelsLoading, isError: modelsError } = useModelListQuery('summary');
     const loadedModels = modelsData?.filter(model => model.loaded) || [];
-    // 🎯 스트림 매니저 (비즈니스 로직)
-    const { streaming, isStreaming, startSummary, stopSummary, reset } = useSummaryStreamManager({ slug });
+    // 스트림 매니저 (비즈니스 로직)
+    const { displayText, isStreaming, startSummary, stopSummary, reset } = useSummaryStreamManager({ slug });
 
     // Form 상태
     const [selectedModel, setSelectedModel] = useState<ModelListItem | null>(null);
@@ -98,7 +98,7 @@ const SummaryPage = () => {
             systemPrompt={systemPrompt}
             originalText={originalText}
             userPrompt={userPrompt}
-            streamingText={streaming}
+            streamingText={displayText}
             isStreaming={isStreaming}
             // 핸들러 전달
             onModelChange={setSelectedModel}

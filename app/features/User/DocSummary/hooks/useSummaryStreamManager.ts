@@ -10,6 +10,7 @@ import useSummaryStreamMutation from './useSummaryStreamMutation';
  */
 const useSummaryStreamManager = ({ slug }: { slug: string }) => {
     const [streaming, setStreaming] = useState('');
+    const [completedText, setCompletedText] = useState('');
     const [pendingRequest, setPendingRequest] = useState<SummaryRequestType | null>(null);
     const [isStreaming, setIsStreaming] = useState(false);
     const controllerRef = useRef<AbortController | null>(null);
@@ -22,7 +23,8 @@ const useSummaryStreamManager = ({ slug }: { slug: string }) => {
         onChunk: text => {
             setStreaming(prev => prev + text);
         },
-        onDone: () => {
+        onDone: fullText => {
+            setCompletedText(fullText || streaming);
             setStreaming('');
             setPendingRequest(null);
             setIsStreaming(false);
@@ -39,6 +41,7 @@ const useSummaryStreamManager = ({ slug }: { slug: string }) => {
     const startSummary = (payload: SummaryRequestType) => {
         setPendingRequest(payload);
         setStreaming('');
+        setCompletedText('');
         setIsStreaming(true);
         streamMutation.mutate(payload);
     };
@@ -46,6 +49,7 @@ const useSummaryStreamManager = ({ slug }: { slug: string }) => {
     const stopSummary = () => {
         controllerRef.current?.abort();
         setStreaming('');
+        setCompletedText('');
         setPendingRequest(null);
         setIsStreaming(false);
         controllerRef.current = null;
@@ -59,7 +63,7 @@ const useSummaryStreamManager = ({ slug }: { slug: string }) => {
     };
 
     return {
-        streaming,
+        displayText: streaming || completedText,
         pendingRequest,
         isStreaming,
         startSummary,
