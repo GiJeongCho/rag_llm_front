@@ -9,10 +9,11 @@ type CustomTextAreaProps = {
     className?: string;
     label?: string;
     placeholder?: string | undefined;
+    disabled?: boolean;
 };
 
 // 2. 시스템 프롬프트 섹션 컴포넌트
-const CustomTextArea = ({ value, onChange, className, label, placeholder }: CustomTextAreaProps) => {
+const CustomTextArea = ({ value, onChange, className, label, placeholder, disabled }: CustomTextAreaProps) => {
     return (
         <Field className={cx('group', className)}>
             <Label className={cx('group_title')}>{label}</Label>
@@ -22,6 +23,7 @@ const CustomTextArea = ({ value, onChange, className, label, placeholder }: Cust
                 placeholder={placeholder}
                 value={value}
                 onChange={e => onChange?.(e.target.value)}
+                disabled={disabled}
             />
         </Field>
     );
