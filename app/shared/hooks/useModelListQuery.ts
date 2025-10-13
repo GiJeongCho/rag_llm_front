@@ -75,7 +75,7 @@ export const useModelListQuery = (
             return mapped;
         },
         staleTime: 30_000,
-        refetchInterval: 60000, // 1분마다 모델 상태 폴링
+        refetchInterval: 1200000, // 20분마다 모델 상태 폴링
         refetchIntervalInBackground: true, // 백그라운드에서도 폴링 유지
     });
 };
