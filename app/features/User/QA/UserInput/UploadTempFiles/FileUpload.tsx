@@ -1,6 +1,6 @@
 import classNames from 'classnames/bind';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import useDeleteUserDocumentsMutation from '~/features/User/QA/hooks/useDeleteUserDocumentsMutation';
+import useDeleteUserDocumentsMutation from '~/shared/hooks/hooksDocuments/useDeleteUserDocumentsMutation';
 import Loading from '~/shared/ui/Loading/Loading';
 import styles from './FileUpload.module.scss';
 import FileUploadButton from './FileUploadButton';
@@ -119,7 +119,11 @@ const FileUpload = ({
                                         </span>
                                     </div>
                                 </div>
-                                <button type="button" className={cx('preview_remove')} onClick={() => removePreview(idx)} aria-label="미리보기 제거">
+                                <button
+                                    type="button"
+                                    className={cx('preview_remove')}
+                                    onClick={() => removePreview(idx)}
+                                    aria-label="미리보기 제거">
                                     ✕
                                 </button>
                             </li>

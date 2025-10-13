@@ -4,6 +4,7 @@ import type { SummaryRequestType } from '~/api/api';
 import useSummaryStreamManager from '~/features/User/DocSummary/hooks/useSummaryStreamManager';
 import useSummaryTemplatesQuery from '~/features/User/DocSummary/hooks/useSummaryTemplatesQuery';
 import Summary from '~/features/User/DocSummary/Summary';
+import { useServerDocuments } from '~/shared/hooks/hooksDocuments/useServerDocuments';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
 import { useModelListQuery } from '~/shared/hooks/useModelListQuery';
 import Loading from '~/shared/ui/Loading/Loading';
@@ -27,19 +28,24 @@ const SummaryPage = () => {
     const [originalText, setOriginalText] = useState('');
     const [userPrompt, setUserPrompt] = useState('');
 
+    // 서버 문서 로직
+    const { documents } = useServerDocuments(slug, true);
+
     // 템플릿 데이터 로드 시 시스템 프롬프트 설정
     useEffect(() => {
         if (templatesData?.templates?.[0]?.systemPrompt) {
             setSystemPrompt(templatesData.templates[0].systemPrompt);
         }
-    });
+    }, [templatesData]);
 
     // 모델 로드 시 첫 번째 모델 선택
-    useState(() => {
+    useEffect(() => {
         if (loadedModels.length > 0 && !selectedModel) {
             setSelectedModel(loadedModels[0]);
         }
-    });
+    }, [loadedModels, selectedModel]);
+
+    // 3. 파일 업로드 로직 분리
 
     // 제출 핸들러
     const handleSubmit = () => {
@@ -54,8 +60,8 @@ const SummaryPage = () => {
             systemPrompt: systemPrompt || null,
             originalText: originalText || null,
             userPrompt: userPrompt || null,
-            attachments: [],
         };
+        console.log('requestData:', requestData.attachments);
 
         startSummary(requestData);
     };

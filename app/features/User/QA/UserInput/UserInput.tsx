@@ -5,7 +5,7 @@ import type { StreamChatRequestType } from '~/api/api';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
 import Loading from '~/shared/ui/Loading/Loading';
 import SelectModel from '~/shared/ui/SelectModel/SelectModel';
-import useFileUploadManager from '../hooks/useFileUploadManager';
+import useFileUploadManager from '../../../../shared/hooks/hooksDocuments/useFileUploadManager';
 import useModelSelector from '../hooks/useModelSelector';
 import FileUpload from './UploadTempFiles/FileUpload';
 import styles from './UserInput.module.scss';
@@ -24,7 +24,15 @@ type UserInputProps = {
     onStopStreaming: () => void;
 };
 
-const UserInput = ({ slug, threadSlug, models = [], isLoadingModels = false, isStreaming, onSendMessage, onStopStreaming }: UserInputProps) => {
+const UserInput = ({
+    slug,
+    threadSlug,
+    models = [],
+    isLoadingModels = false,
+    isStreaming,
+    onSendMessage,
+    onStopStreaming,
+}: UserInputProps) => {
     // 🎯 1. 텍스트 입력만 로컬 상태로 관리
     const [message, setMessage] = useState('');
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);

@@ -1,7 +1,7 @@
 // app/shared/ui/Sidebar/components/UserSidebar/SidebarQA/QAUploadDocumentsModal/hooks/useUploadProcessor.ts
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import useFileUploadMutation from '~/features/User/QA/hooks/useFileUploadMutation';
+import useFileUploadMutation from '~/shared/hooks/hooksDocuments/useFileUploadMutation';
 import type { UploadItem } from '~/shared/ui/DocumentUpload/UploadList/UploadList';
 
 export const useUploadProcessor = (workspaceSlug?: string, enabled?: boolean) => {

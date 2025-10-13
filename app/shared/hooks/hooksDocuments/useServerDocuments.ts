@@ -1,7 +1,7 @@
 // app/shared/ui/Sidebar/components/UserSidebar/SidebarQA/QAUploadDocumentsModal/hooks/useServerDocuments.ts
 import { useQueryClient } from '@tanstack/react-query';
-import useDeleteUserDocumentsMutation from '~/features/User/QA/hooks/useDeleteUserDocumentsMutation';
-import useWorkspaceDocumentsQuery from '~/shared/hooks/useUploadedDocumentsQuery';
+import useDeleteUserDocumentsMutation from '~/shared/hooks/hooksDocuments/useDeleteUserDocumentsMutation';
+import useWorkspaceDocumentsQuery from '~/shared/hooks/hooksDocuments/useUploadedDocumentsQuery';
 import type { ServerDocument } from '~/shared/ui/DocumentUpload/UploadList/UploadList';
 
 export const useServerDocuments = (workspaceSlug?: string, enabled?: boolean) => {
