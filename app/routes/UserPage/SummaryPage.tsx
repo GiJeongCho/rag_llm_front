@@ -18,7 +18,6 @@ const SummaryPage = () => {
     const { data: templatesData, isLoading, isError } = useSummaryTemplatesQuery();
     const { data: modelsData, isLoading: modelsLoading, isError: modelsError } = useModelListQuery('summary');
     const loadedModels = modelsData?.filter(model => model.loaded) || [];
-
     // 🎯 스트림 매니저 (비즈니스 로직)
     const { streaming, isStreaming, startSummary, stopSummary, reset } = useSummaryStreamManager({ slug });
 
@@ -29,7 +28,7 @@ const SummaryPage = () => {
     const [userPrompt, setUserPrompt] = useState('');
 
     // 서버 문서 로직
-    const { documents } = useServerDocuments(slug, true);
+    const { documents, removeServerDocument } = useServerDocuments(slug, true);
 
     // 템플릿 데이터 로드 시 시스템 프롬프트 설정
     useEffect(() => {
@@ -71,6 +70,12 @@ const SummaryPage = () => {
         setOriginalText('');
         setUserPrompt('');
         reset();
+        //workspace 문서 전체 삭제
+        documents.forEach(doc => {
+            if (doc.id) {
+                removeServerDocument(String(doc.id));
+            }
+        });
     };
 
     // 로딩/에러 처리
