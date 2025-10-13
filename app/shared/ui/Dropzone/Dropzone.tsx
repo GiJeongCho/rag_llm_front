@@ -25,6 +25,7 @@ type DropzoneProps = {
     className?: string;
     activeClassName?: string;
     children?: (state: DropzoneRenderState) => ReactNode; // 커스텀 UI
+  subText?: string;
 };
 
 const Dropzone = ({
@@ -35,6 +36,7 @@ const Dropzone = ({
     className,
     activeClassName,
     children,
+    subText = "supports text files, csvs, spreadsheets, audio files, and more",
 }: DropzoneProps) => {
     const dz = useDropzone({
         multiple,
@@ -65,7 +67,7 @@ const Dropzone = ({
                 </div>
 
                 <div className={cx('dropzone_title')}>Click to upload or drag and drop</div>
-                <div className={cx('dropzone_sub')}>supports text files, csvs, spreadsheets, audio files, and more</div>
+                <div className={cx("dropzone_sub")}>{subText}</div>
             </div>
         </div>
     );
@@ -95,28 +97,17 @@ const Dropzone = ({
 
 export default Dropzone;
 
-/*
- 사용법 예시
-// 1) 기본 사용: 클릭/드래그로 여러 파일 업로드
-<Dropzone
-  onFiles={(files) => console.log(files)}
-  multiple={true}
-  activeClassName={cx("drag_active")}
-/>
+/* 사용법 예시
+1) 기본 사용
+<Dropzone onFiles={(files) => console.log(files)} multiple={true} activeClassName={cx("drag_active")} />
 
-2) 확장자 제한: 이미지와 PDF만 허용
-<Dropzone
-  onFiles={handleFiles}
-  accept={{ "image/*": [], "application/pdf": [] }}
-/>
+2) 확장자 제한
+<Dropzone onFiles={handleFiles} accept={{ "image/*": [], "application/pdf": [] }} />
 
-3) 단일 파일만 허용
-<Dropzone
-  onFiles={handleFile}
-  multiple={false}
-/>
+3) 단일 파일
+<Dropzone onFiles={handleFile} multiple={false} />
 
-4) 커스텀 UI(Render Props): 상태/열기 제어 사용
+4) 커스텀 UI
 <Dropzone onFiles={handleFiles}>
   {({ isDragActive, open }) => (
     <div className={isDragActive ? cx("dropzone", "drag_active") : cx("dropzone")}>
@@ -126,16 +117,9 @@ export default Dropzone;
   )}
 </Dropzone>
 
-5) 비활성화 상태
-<Dropzone
-  onFiles={handleFiles}
-  disabled={true}
-/>
+5) 비활성화
+<Dropzone onFiles={handleFiles} disabled={true} />
 
-6) 스타일 커스터마이즈: 활성 시 클래스 부여
-<Dropzone
-  onFiles={handleFiles}
-  className={cx("my_dropzone")}
-  activeClassName={cx("drag_active")}
-/>
+6) 스타일 커스터마이즈
+<Dropzone onFiles={handleFiles} className={cx("my_dropzone")} activeClassName={cx("drag_active")} />
 */

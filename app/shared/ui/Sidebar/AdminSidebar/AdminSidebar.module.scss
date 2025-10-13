@@ -9,7 +9,8 @@
 .admin_item {
   @include sidebar.shared_sidebar_item;
   border-radius: var(--radius-md);
-  &:hover,
+  margin: 5px 0;
+  // &:hover,
   &:active,
   &.selected {
     background-color: var(--color-btn-hover);

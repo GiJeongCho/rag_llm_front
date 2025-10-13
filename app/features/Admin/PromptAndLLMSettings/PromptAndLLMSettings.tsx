@@ -11,7 +11,7 @@ import type { LabelItem } from "./Labels/Labels";
 import Model from "./Model/Model";
 import { useCreatePrompt, useListPrompts } from "./hooks/usePromptMutations";
 import { useDocGenTemplatesAll, useQaTemplatesAll, useSummaryTemplatesAll } from "./hooks/useTemplateQueries";
-import type { VariableItemType } from "~/api/api";
+import type { VariableItemOutputType } from "~/api/api";
 import PromptList from "./PromptList/PromptList";
 import Modal from "~/shared/ui/Modal/Modal";
 import api from "~/api";
@@ -50,9 +50,9 @@ const initialItemsFor = (subTask: string): LabelItem[] => {
 };
 
 const mapSubtaskToCode = (label: string): string | null => {
-    if (label === "business_trip" || label === "출장계획서") return "business_trip";
-    if (label === "report" || label === "보고서") return "report";
-    if (label === "meeting" || label === "회의록") return "meeting";
+    if (label === "business_trip" || label === "출장계획서" || label === "Business_Trip_Plan") return "business_trip";
+    if (label === "report" || label === "보고서" || label === "Business_Trip_Report") return "report";
+    if (label === "meeting" || label === "회의록" || label === "Meeting_Minutes") return "meeting";
     return null;
 };
 
@@ -73,11 +73,27 @@ const PromptAndLLMSettings = () => {
     const [isSubTaskRequiredOpen, setIsSubTaskRequiredOpen] = useState(false);
     const [isSaveSuccessOpen, setIsSaveSuccessOpen] = useState(false);
     const [isEmptyInputOpen, setIsEmptyInputOpen] = useState(false);
+    const [pendingSubTask, setPendingSubTask] = useState<string | null>(null);
 
     const handleChangeSubTask = (value: string) => {
+        // 목록 화면에서는 모달을 띄우지 않고 필터만 변경
+        if (showList) {
+            setSubTask(value);
+            setSelectedTemplate(null);
+            return;
+        }
+        // 시스템 프롬프트는 제외, 레이블/유저 프롬프트만 미저장 변경으로 판단
+        const hasUnsaved = (docPrompt && docPrompt.trim().length > 0) || items.some((it) => (it.value ?? "").trim().length > 0);
+        if (hasUnsaved) {
+            setPendingSubTask(value);
+            setIsUnsavedConfirmOpen(true);
+            return;
+        }
         setSubTask(value);
-        setItems(initialItemsFor(value));
         setSelectedTemplate(null);
+        setItems(initialItemsFor(value));
+        setIsFreshPrompt(true);
+        setDocPrompt("");
     };
 
     const onItemChange = (name: string, value: string) => {
@@ -111,7 +127,8 @@ const PromptAndLLMSettings = () => {
         category = "doc_gen";
     }
     const subtaskCode = mapSubtaskToCode(subTask) ?? null;
-    const { data: promptList } = useListPrompts("doc_gen", subtaskCode, showList && !!subtaskCode && isDocGen);
+    // doc_gen 카테고리는 백엔드 admin/llm/prompts 엔드포인트가 깨져 있어 호출 비활성화
+    const { data: promptList } = useListPrompts("doc_gen", subtaskCode, false);
     const docEnabled = isDocGen;
     const qaEnabled = category === "QnA" || category === "qa";
     const summaryEnabled = category === "summary";
@@ -139,20 +156,46 @@ const PromptAndLLMSettings = () => {
         return undefined;
     }, [isDocGen, subTask, docGenTemplates, category, qaTemplates, summaryTemplates]);
 
-    // 시스템 프리뷰 텍스트: 선택된 템플릿 우선
-    const systemPromptPreview = isFreshPrompt ? "" : (selectedTemplate?.system_prompt ?? activeTemplate?.system_prompt ?? "");
+    // 시스템/유저 프리뷰 텍스트: 선택된 템플릿 우선 (snake/camel 모두 수용)
+    const systemPromptPreview = isFreshPrompt
+        ? ""
+        : (
+            (selectedTemplate?.systemPrompt ?? (selectedTemplate as any)?.system_prompt)
+            ?? (activeTemplate?.systemPrompt ?? (activeTemplate as any)?.system_prompt)
+            ?? ""
+        );
+    const userPromptPreview = isFreshPrompt
+        ? ""
+        : (
+            (selectedTemplate?.userPrompt ?? (selectedTemplate as any)?.user_prompt)
+            ?? (activeTemplate?.userPrompt ?? (activeTemplate as any)?.user_prompt)
+            ?? ""
+        );
     const [docPrompt, setDocPrompt] = useState<string>("");
 
-    // Sync labels to docPrompt: 항상 라벨 변경 내용을 유저 프롬프트에 반영
+    // 유저 프롬프트 초기화: 템플릿에 userPrompt가 있고 현재 비어있다면 템플릿 값으로 초기화
     useEffect(() => {
         if (!isDocGen) return;
+        const preview = (userPromptPreview || "").trim();
+        const isEmpty = !docPrompt || docPrompt.trim().length === 0;
+        if (preview.length > 0 && isEmpty) {
+            setDocPrompt(preview);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [userPromptPreview, isDocGen]);
+
+    // 라벨 → 유저 프롬프트 자동 동기화: 템플릿에 userPrompt가 명시된 경우에는 덮어쓰지 않음
+    useEffect(() => {
+        if (!isDocGen) return;
+        const hasTemplateUserPrompt = Boolean((userPromptPreview || "").trim());
+        if (hasTemplateUserPrompt && !isFreshPrompt) return;
         const lines = items
             .filter(it => it.value !== undefined && String(it.value).trim().length > 0)
             .map(it => `${it.name}: ${it.value}`);
         setDocPrompt(lines.join("\n"));
-    }, [items, isDocGen]);
+    }, [items, isDocGen, userPromptPreview, isFreshPrompt]);
 
-    const mapVariablesToLabels = (vars: VariableItemType[] | undefined): LabelItem[] => {
+    const mapVariablesToLabels = (vars: VariableItemOutputType[] | undefined): LabelItem[] => {
         if (!vars || !Array.isArray(vars)) return [];
         const typeMap: Record<string, LabelItem["type"]> = {
             text: "text",
@@ -190,7 +233,7 @@ const PromptAndLLMSettings = () => {
         if (isFreshPrompt) return; // 새 프롬프트 모드에서는 자동 채우기 방지
         const doc = activeTemplate as any;
         if (!doc || !("variables" in (doc as any))) return;
-        const vars = (doc as any).variables as VariableItemType[];
+        const vars = (doc as any).variables as VariableItemOutputType[];
         if (!Array.isArray(vars)) return;
         const typeMap: Record<string, LabelItem["type"]> = {
             text: "text",
@@ -237,7 +280,7 @@ const PromptAndLLMSettings = () => {
         return templatesToPass.filter((t: any) => t?.name === name || t?.name === code);
     }, [templatesToPass, isDocGen, subTask]);
 
-    // Normalize templates so required fields (name, system_prompt) are non-undefined for PromptList
+    // Normalize templates so required fields (name, systemPrompt) are non-undefined for PromptList
     const normalizedTemplates = filteredTemplates?.map((t: any) => {
         const vars = Array.isArray(t?.variables)
             ? t.variables.map((v: any) => ({
@@ -250,15 +293,15 @@ const PromptAndLLMSettings = () => {
         return {
             id: t?.id ?? `tpl_${Math.random().toString(36).slice(2, 8)}`,
             name: t?.name ?? `템플릿 ${t?.id ?? "?"}`,
-            system_prompt: t?.system_prompt ?? "",
-            user_prompt: t?.user_prompt ?? null,
+            systemPrompt: (t?.systemPrompt ?? (t as any)?.system_prompt ?? ""),
+            userPrompt: (t?.userPrompt ?? (t as any)?.user_prompt ?? null),
             variables: vars,
         };
     }) as undefined | Array<{
         id: string | number;
         name: string;
-        system_prompt: string;
-        user_prompt?: string | null;
+        systemPrompt: string;
+        userPrompt?: string | null;
         variables?: Array<{ type: string; key: string; description: string; value?: string | null }>;
     }>;
 
@@ -320,17 +363,17 @@ const PromptAndLLMSettings = () => {
                     <PromptList
                         category={category}
                         templates={normalizedTemplates}
-                        enabled={showList}
+                        enabled={false}
                         onSelect={(tpl) => {
                             // 시스템 프롬프트 프리뷰는 자동 갱신됨(activeTemplate 의존)
                             // 라벨은 선택된 템플릿 변수로 교체
                             setSelectedTemplate(tpl);
                             setIsFreshPrompt(false);
-                            // 선택한 템플릿의 시스템/유저 프롬프트를 즉시 에디터 상태에 반영
-                            setSystemPromptDraft(String((tpl as any)?.system_prompt || ""));
-                            setDocPrompt(String((tpl as any)?.user_prompt || ""));
+                            // 선택한 템플릿의 시스템/유저 프롬프트를 즉시 에디터 상태에 반영 (snake/camel 모두 수용)
+                            setSystemPromptDraft(String(((tpl as any)?.systemPrompt ?? (tpl as any)?.system_prompt ?? "")));
+                            setDocPrompt(String(((tpl as any)?.userPrompt ?? (tpl as any)?.user_prompt ?? "")));
                             if ((tpl as any).variables && Array.isArray((tpl as any).variables)) {
-                                const vars = (tpl as any).variables as VariableItemType[];
+                                const vars = (tpl as any).variables as VariableItemOutputType[];
                                 const typeMap: Record<string, LabelItem["type"]> = {
                                     text: "text",
                                     textarea: "textarea",
@@ -354,6 +397,7 @@ const PromptAndLLMSettings = () => {
                     />
                 )}
 
+                {!showList && (
                 <div style={{ display: "flex", justifyContent: "flex-end" }}>
                     <button className={cx("newPrompt")} onClick={() => {
                         const draftOrEmpty = systemPromptDraft || "";
@@ -367,7 +411,7 @@ const PromptAndLLMSettings = () => {
                         if (isDocGen) {
                             const src: any = activeTemplate;
                             if (src && Array.isArray(src?.variables)) {
-                                const base = mapVariablesToLabels(src.variables as VariableItemType[]);
+                                const base = mapVariablesToLabels(src.variables as VariableItemOutputType[]);
                                 const cleared = base.map((it) => ({ ...it, value: "" }));
                                 setItems(cleared);
                             } else {
@@ -411,9 +455,9 @@ const PromptAndLLMSettings = () => {
 
                                 if (isQa) {
                                     if (hasSelected) {
-                                        await api.v1.updateQaTemplateRouteV1QaTemplateTemplateIdPut(selectedId, { system_prompt: systemPrompt, user_prompt: userPrompt || null });
+                                        await api.v1.updateQaTemplateRouteV1QaTemplateTemplateIdPut(selectedId, { systemPrompt: systemPrompt, userPrompt: userPrompt || null });
                                     } else {
-                                        await api.v1.createQaSystemPromptV1QaTemplatePost({ system_prompt: systemPrompt, user_prompt: userPrompt || null });
+                                        await api.v1.createQaSystemPromptV1QaTemplatePost({ systemPrompt: systemPrompt, userPrompt: userPrompt || null });
                                     }
                                     await queryClient.invalidateQueries({ queryKey: ["templates", "qa", "all"] });
                                     saved = true;
@@ -421,9 +465,9 @@ const PromptAndLLMSettings = () => {
 
                                 if (isSummary) {
                                     if (hasSelected) {
-                                        await api.v1.updateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut(selectedId, { system_prompt: systemPrompt, user_prompt: userPrompt });
+                                        await api.v1.updateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut(selectedId, { systemPrompt: systemPrompt, userPrompt: userPrompt });
                                     } else {
-                                        await api.v1.createQaSystemPromptV1SummaryTemplatePost({ system_prompt: systemPrompt, user_prompt: userPrompt });
+                                        await api.v1.createQaSystemPromptV1SummaryTemplatePost({ systemPrompt: systemPrompt, userPrompt: userPrompt });
                                     }
                                     await queryClient.invalidateQueries({ queryKey: ["templates", "summary", "all"] });
                                     saved = true;
@@ -441,39 +485,158 @@ const PromptAndLLMSettings = () => {
                                         setIsEmptyInputOpen(true);
                                         return;
                                     }
-                                    const uiTypeToApiType = (t?: LabelItem["type"]): string => {
-                                        if (!t) return "text";
-                                        if (t === "date-range") return "daterange";
-                                        if (t === "date") return "date";
-                                        if (t === "textarea") return "textarea";
-                                        if (t === "number") return "number";
+                                    const uiTypeToApiType = (t?: LabelItem["type"] | string): string => {
+                                        const val = String(t ?? "text").toLowerCase();
+                                        if (val === "date-range" || val === "daterange") return "daterange";
+                                        if (val === "date" || val === "datetime") return "date";
+                                        if (val === "textarea") return "textarea";
+                                        if (val === "number") return "number";
                                         return "text";
                                     };
-                                    const uiVariables = Array.isArray(items) && items.length > 0
-                                        ? items.map(v => ({
-                                            key: v.name,
-                                            value: (v.value ?? "") as string,
-                                            description: v.description ?? "",
-                                            type: uiTypeToApiType(v.type),
-                                        }))
-                                        : Array.isArray((selectedTemplate as any)?.variables)
+                                    const normalizeVariables = (vars: any[]): Array<{ id: number; variable_id?: number; key?: string; value?: string | null; description?: string; type?: string; required?: boolean | null }> => {
+                                        if (!Array.isArray(vars)) return [];
+                                        return vars.map((v: any, i: number) => {
+                                            // 지원: items(LabelItem) | API 변수 출력 형식 | 임의 객체
+                                            const rawId = (v?.id ?? v?.variableId);
+                                            const parsedId = Number(rawId);
+                                            const id = Number.isFinite(parsedId) && parsedId > 0 ? parsedId : (i + 1);
+                                            const key = (v?.key ?? v?.name ?? `var_${i}`) as string;
+                                            const value = (v?.value ?? v?.default ?? "") as string | null;
+                                            const description = (v?.description ?? "") as string;
+                                            const type = uiTypeToApiType(v?.type);
+                                            const required = typeof v?.required === "boolean" ? v.required : null;
+                                            return { id, variable_id: id, key, value, description, type, required };
+                                        });
+                                    };
+
+                                    const sourceVars = Array.isArray(items) && items.length > 0
+                                        ? items
+                                        : (Array.isArray((selectedTemplate as any)?.variables)
                                             ? (selectedTemplate as any).variables
-                                            : Array.isArray((activeTemplate as any)?.variables)
+                                            : (Array.isArray((activeTemplate as any)?.variables)
                                                 ? (activeTemplate as any).variables
-                                                : [];
+                                                : []));
+                                    const uiVariables = normalizeVariables(sourceVars);
                                     const payload = {
                                         name: (selectedTemplate as any)?.name ?? mapSubtaskToCode(subTask) ?? undefined,
-                                        system_prompt: systemPrompt,
-                                        user_prompt: userPrompt || null,
+                                        systemPrompt: systemPrompt,
+                                        userPrompt: userPrompt || null,
                                         variables: uiVariables,
-                                    };
+                                    } as any;
                                     if (hasSelected) {
-                                        await api.v1.updateDocGenPromptV1DocGenTemplateTemplateIdPut(selectedId, payload as any);
+                                        // 업데이트: 먼저 템플릿의 기본 필드만 갱신(variables 는 서버 병합 로직 회피 위해 빈 배열)
+                                        await api.v1.updateDocGenPromptV1DocGenTemplateTemplateIdPut(selectedId, {
+                                            name: (selectedTemplate as any)?.name ?? mapSubtaskToCode(subTask) ?? undefined,
+                                            systemPrompt: systemPrompt,
+                                            userPrompt: userPrompt || null,
+                                            variables: [],
+                                        } as any);
+
+                                        // 현재 서버 변수 목록 조회
+                                        const detail = await api.v1.getDocGenTemplateRouteV1DocGenTemplateTemplateIdGet(selectedId);
+                                        const serverVarsRaw = (detail as any)?.data?.variables ?? [];
+                                        const serverVars = Array.isArray(serverVarsRaw) ? serverVarsRaw : [];
+
+                                        const serverByKey: Record<string, any> = {};
+                                        for (const sv of serverVars) {
+                                            const k = String(sv?.key ?? "");
+                                            if (k.length > 0) serverByKey[k] = sv;
+                                        }
+
+                                        const uiByKey: Record<string, any> = {};
+                                        for (const v of uiVariables) {
+                                            const k = String((v as any)?.key ?? "");
+                                            if (k.length > 0) uiByKey[k] = v;
+                                        }
+
+                                        // 삭제 대상: 서버에 있고 UI에는 없는 키
+                                        const toDelete: Array<number> = [];
+                                        for (const k in serverByKey) {
+                                            if (!uiByKey[k]) {
+                                                const idNum = Number(serverByKey[k]?.id);
+                                                if (Number.isFinite(idNum)) toDelete.push(idNum);
+                                            }
+                                        }
+                                        for (const delId of toDelete) {
+                                            await api.v1.deleteDocGenPromptVariableV1DocGenTemplateTemplateIdVariableDelete(selectedId, { variable_id: delId } as any);
+                                        }
+
+                                        // 생성/갱신 대상: UI에 있고, 서버에 없거나 내용이 달라진 키
+                                        for (const k in uiByKey) {
+                                            const u = uiByKey[k];
+                                            const s = serverByKey[k];
+                                            const uType = (u as any)?.type;
+                                            const uDesc = (u as any)?.description ?? "";
+                                            const uVal = (u as any)?.value ?? "";
+                                            const uReq = (u as any)?.required ?? null;
+                                            if (!s) {
+                                                await api.v1.createDocGenPromptVariableV1DocGenTemplateTemplateIdVariablePost(selectedId, {
+                                                    key: k,
+                                                    value: uVal,
+                                                    description: uDesc,
+                                                    type: uType,
+                                                    required: uReq,
+                                                } as any);
+                                            } else {
+                                                const sType = (s as any)?.type;
+                                                const sDesc = (s as any)?.description ?? "";
+                                                const sVal = (s as any)?.value ?? "";
+                                                const sReq = (s as any)?.required ?? null;
+                                                const changed = String(uType) !== String(sType) || String(uDesc) !== String(sDesc) || String(uVal) !== String(sVal) || ((uReq ?? null) !== (sReq ?? null));
+                                                if (changed) {
+                                                    const sid = Number((s as any)?.id);
+                                                    if (Number.isFinite(sid)) {
+                                                        await api.v1.deleteDocGenPromptVariableV1DocGenTemplateTemplateIdVariableDelete(selectedId, { variable_id: sid } as any);
+                                                    }
+                                                    await api.v1.createDocGenPromptVariableV1DocGenTemplateTemplateIdVariablePost(selectedId, {
+                                                        key: k,
+                                                        value: uVal,
+                                                        description: uDesc,
+                                                        type: uType,
+                                                        required: uReq,
+                                                    } as any);
+                                                }
+                                            }
+                                        }
                                     } else {
-                                        if (!mapSubtaskToCode(subTask)) {
+                                        const codeName = mapSubtaskToCode(subTask);
+                                        if (!codeName) {
                                             return;
                                         }
-                                        await api.v1.createDocGenPromptV1DocGenTemplatePost(payload as any);
+                                        // 1) 템플릿을 variables 없이 먼저 생성하여 서버가 id를 부여하게 함
+                                        const created = await api.v1.createDocGenPromptV1DocGenTemplatePost({
+                                            name: codeName,
+                                            systemPrompt: systemPrompt,
+                                            userPrompt: userPrompt || null,
+                                            variables: [],
+                                        } as any);
+                                        let newId = Number((created as any)?.data?.id ?? (created as any)?.id);
+                                        if (!Number.isFinite(newId)) {
+                                            // 생성 응답에 id가 없으므로 목록에서 방금 생성한 템플릿을 찾아 id를 확보
+                                            const list = await api.v1.listDocGenTemplatesAllRouteV1DocGenTemplatesAllGet();
+                                            const templates = Array.isArray((list as any)?.data?.templates) ? (list as any).data.templates : [];
+                                            const found = templates.find((t: any) => {
+                                                const nameOk = String(t?.name ?? "") === codeName;
+                                                const sysOk = String(t?.systemPrompt ?? (t as any)?.system_prompt ?? "") === String(systemPrompt);
+                                                const userOk = String(t?.userPrompt ?? (t as any)?.user_prompt ?? "") === String(userPrompt || "");
+                                                return nameOk && sysOk && userOk;
+                                            }) || templates.find((t: any) => String(t?.name ?? "") === codeName);
+                                            const fid = Number((found as any)?.id);
+                                            if (Number.isFinite(fid)) newId = fid;
+                                        }
+                                        if (Number.isFinite(newId)) {
+                                            // 2) 변수들을 하나씩 추가 (서버에서 id 생성)
+                                            for (const v of uiVariables) {
+                                                const { key, value, description, type, required } = v as any;
+                                                await api.v1.createDocGenPromptVariableV1DocGenTemplateTemplateIdVariablePost(newId, {
+                                                    key,
+                                                    value,
+                                                    description,
+                                                    type,
+                                                    required,
+                                                } as any);
+                                            }
+                                        }
                                     }
                                     await queryClient.invalidateQueries({ queryKey: ["templates", "doc_gen", "all"] });
                                     saved = true;
@@ -489,6 +652,7 @@ const PromptAndLLMSettings = () => {
                         저장
                     </button>
                 </div>
+                )}
             </div>
 
             <Modal
@@ -504,11 +668,21 @@ const PromptAndLLMSettings = () => {
                         className={cx("unSaveOkBtn")}
                         onClick={() => {
                             setIsUnsavedConfirmOpen(false);
+                            const nextSub = pendingSubTask;
+                            if (nextSub !== null) {
+                                setSubTask(nextSub);
+                                setSelectedTemplate(null);
+                                setItems(initialItemsFor(nextSub));
+                                setIsFreshPrompt(true);
+                                setDocPrompt("");
+                                setPendingSubTask(null);
+                                return;
+                            }
                             setSelectedTemplate(null);
                             if (isDocGen) {
                                 const src: any = activeTemplate;
                                 if (src && Array.isArray(src?.variables)) {
-                                    const base = mapVariablesToLabels(src.variables as VariableItemType[]);
+                                    const base = mapVariablesToLabels(src.variables as VariableItemOutputType[]);
                                     const cleared = base.map((it) => ({ ...it, value: "" }));
                                     setItems(cleared);
                                 } else {

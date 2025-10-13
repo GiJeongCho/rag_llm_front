@@ -36,14 +36,13 @@
         padding: var(--spacing-xxl);
         margin-top: var(--spacing-xl);
         overflow: auto;
-        
+
         .li_flex {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr 1fr;
-            align-items: center; 
-            text-align: center; 
+            align-items: center;
+            text-align: center;
             padding: 10px;
-            
 
             div {
                 display: flex;
@@ -89,4 +88,10 @@
             }
         }
     }
+}
+
+.loadingWrapper {
+    display: flex;
+    align-items: center;
+    height: 100vh;
 }

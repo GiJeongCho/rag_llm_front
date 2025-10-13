@@ -18,7 +18,7 @@ type ScheduleSectionProps = {
 
 const ScheduleSection = ({ startNow, startAt, onStartNowChange, onStartAtChange, onLaunchNow, onLaunchSchedule, progressPercent, statusText, active }: ScheduleSectionProps) => {
   const [date, setDate] = useState("");
-  const [time, setTime] = useState("오후 8:00");
+  const [time, setTime] = useState("20시");
   const [minute, setMinute] = useState("00");
 
   // 데모 타이머 제거: API 진행률만 반영
@@ -31,18 +31,32 @@ const ScheduleSection = ({ startNow, startAt, onStartNowChange, onStartAtChange,
     }
   }, [startNow, onStartAtChange]);
 
+  const toIsoString = (d: string, t: string, m: string) => {
+    if (!d) return "";
+    const hourDigits = t.replace(/[^0-9]/g, "");
+    let hh = parseInt(hourDigits || "0", 10);
+    if (hh === 24) hh = 0;
+    let mm = parseInt(m.replace(/[^0-9]/g, ""), 10);
+    if (isNaN(mm) || mm < 0) mm = 0;
+    if (mm > 59) mm = 59;
+    const hhStr = String(hh).padStart(2, "0");
+    const mmStr = String(mm).padStart(2, "0");
+    return `${d}T${hhStr}:${mmStr}:00`;
+  };
+
   const handleDateChange = (value: string) => {
     setDate(value);
     if (!startNow) {
-      onStartAtChange(value);
+      const iso = toIsoString(value, time, minute);
+      onStartAtChange(iso);
     }
   };
 
   const handleTimeChange = (value: string) => {
     setTime(value);
     if (!startNow) {
-      // 필요 시 날짜+시간을 조합하도록 확장 가능
-      onStartAtChange(date);
+      const iso = toIsoString(date, value, minute);
+      onStartAtChange(iso);
     }
   };
 
@@ -63,6 +77,9 @@ const ScheduleSection = ({ startNow, startAt, onStartNowChange, onStartAtChange,
           <div className={cx("field")}>
             <label className={cx("label")}>날짜</label>
             <input className={cx("input")} type="date" value={date} onChange={(e) => handleDateChange(e.target.value)} />
+          </div>
+          <div>
+            
           </div>
           <div className={cx("field")}>
             <label className={cx("label")}>시간</label>
@@ -95,14 +112,22 @@ const ScheduleSection = ({ startNow, startAt, onStartNowChange, onStartAtChange,
           </div>
           <div className={cx("field")}>
             <label className={cx("label")}>분</label>
-            <select className={cx("select")} value={minute} onChange={(e) => setMinute(e.target.value)}>
-              <option>00분</option>
-              <option>10분</option>
-              <option>20분</option>
-              <option>30분</option>
-              <option>40분</option>
-              <option>50분</option>
-            </select>
+            <input
+              className={cx("input")}
+              type="number"
+              min={0}
+              max={59}
+              value={minute}
+              placeholder="0~59"
+              onChange={(e) => {
+                const v = e.target.value;
+                setMinute(v);
+                if (!startNow) {
+                  const iso = toIsoString(date, time, v);
+                  onStartAtChange(iso);
+                }
+              }}
+            />
           </div>
         </div>
         <div className={cx("actions")}>
@@ -112,7 +137,8 @@ const ScheduleSection = ({ startNow, startAt, onStartNowChange, onStartAtChange,
                         disabled={!!active}
                         onClick={() => {
                             onStartNowChange(false);
-                            onStartAtChange(date);
+                            const iso = toIsoString(date, time, minute);
+                            onStartAtChange(iso);
                             if (onLaunchSchedule) onLaunchSchedule();
                         }}
                     >
