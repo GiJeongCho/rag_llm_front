@@ -3,6 +3,7 @@
 @use './mixins' as *;
 @use './reset' as *;
 @use './empty.css';
+@import 'katex/dist/katex.min.css';
 
 .loading-bar {
     position: fixed;
