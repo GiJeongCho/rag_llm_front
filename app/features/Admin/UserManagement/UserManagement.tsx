@@ -62,7 +62,7 @@ const UserManagement = () => {
         const dep = (filters?.department || '').trim().toLowerCase();
         const pos = (filters?.position || '').trim().toLowerCase();
         if (!dep && !pos) return items;
-        return items.filter(u => {
+        return items.filter((u: any) => {
             const depOk = dep ? (u.department || '').toLowerCase().includes(dep) : true;
             const posOk = pos ? (u.position || '').toLowerCase().includes(pos) : true;
             return depOk && posOk;
@@ -70,7 +70,7 @@ const UserManagement = () => {
     }, [items, filters?.department, filters?.position]);
     const total = data?.total || 0;
 
-    const allSelected = displayItems.length > 0 && displayItems.every(u => selectedIds.has(u.id));
+    const allSelected = displayItems.length > 0 && displayItems.every((u: any) => selectedIds.has(u.id));
 
     const handleSubmitSearch = (v: { department: string; position: string; q: string }) => {
         setFilters(v);
@@ -93,7 +93,7 @@ const UserManagement = () => {
             return;
         }
         const next = new Set(selectedIds);
-        displayItems.forEach(u => next.add(u.id));
+        displayItems.forEach((u: any) => next.add(u.id));
         setSelectedIds(next);
     };
 
@@ -101,8 +101,8 @@ const UserManagement = () => {
 
     const handleOpenDelete = () => {
         if (selectedIds.size === 0) return;
-        const selectedUsers = items.filter(u => selectedIds.has(u.id));
-        const hasAlreadyRetired = selectedUsers.some(u => Boolean(u.expires_at));
+        const selectedUsers = items.filter((u: any) => selectedIds.has(u.id));
+        const hasAlreadyRetired = selectedUsers.some((u: any) => Boolean(u.expires_at));
         if (hasAlreadyRetired) {
             setIsWarningOpen(true);
             return;
@@ -166,7 +166,7 @@ const UserManagement = () => {
             return;
         }
         const id = Array.from(selectedIds)[0];
-        const target = displayItems.find(u => u.id === id) || items.find(u => u.id === id);
+        const target = displayItems.find((u: any) => u.id === id) || items.find((u: any) => u.id === id);
         if (!target) return;
         setEditUserId(id);
         setCreateRole((target.role as 'user' | 'admin') || 'user');
