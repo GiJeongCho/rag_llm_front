@@ -28,6 +28,8 @@ const useSummaryStreamMutation = ({ slug, onController, onChunk, onMessage, onDo
             const controller = new AbortController();
             onController?.(controller);
 
+            let fullResult = ''; // 전체 텍스트 누적적
+
             await postStream(url, data, {
                 signal: controller.signal,
                 onChunk: text => {
@@ -39,14 +41,13 @@ const useSummaryStreamMutation = ({ slug, onController, onChunk, onMessage, onDo
                 },
                 onError,
             });
+            return fullResult;
         },
         onSuccess: async (result, variables) => {
             // ✅ 캐시에 결과 저장 (10분 유지)
-            qc.setQueryData(['summary-result', slug, variables.userPrompt], {
-                result,
-                timestamp: Date.now(),
-            });
+            qc.setQueryData(['summary-result', slug, variables.userPrompt], { content: result, timestamp: Date.now() });
         },
+        gcTime: 10 * 60 * 1000,
     });
 };
 

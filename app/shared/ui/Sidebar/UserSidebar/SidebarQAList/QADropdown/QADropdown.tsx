@@ -55,6 +55,7 @@ const QADropdown = ({
             deleteWorkspaceMutation.mutate(workspaceSlug, {
                 onSuccess: () => {
                     console.log('[QADropdown] delete success', { workspaceSlug });
+                    navigate('/');
                     onDelete();
                 },
                 onError: e => {
@@ -84,7 +85,11 @@ const QADropdown = ({
                                 문서 업로드
                             </button>
                         )}
-                        <QAUploadDocumentsModal isOpen={isUploadModalOpen} onClose={() => setIsUploadModalOpen(false)} workspaceSlug={workspaceSlug} />
+                        <QAUploadDocumentsModal
+                            isOpen={isUploadModalOpen}
+                            onClose={() => setIsUploadModalOpen(false)}
+                            workspaceSlug={workspaceSlug}
+                        />
                         <button
                             className="dropdown_item"
                             onClick={e => {
