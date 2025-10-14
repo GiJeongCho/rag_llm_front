@@ -21,6 +21,17 @@ export default defineConfig({
             },
         },
         devSourcemap: true,
+        postcss: {
+            plugins: [
+                require('tailwindcss')({
+                    content: [
+                        './app/**/*.{js,jsx,ts,tsx}',
+                        './node_modules/streamdown/dist/**/*.{js,mjs}', // ← 추가
+                    ],
+                }),
+                require('autoprefixer'),
+            ],
+        },
     },
     optimizeDeps: {
         include: ['@heroicons/react/20/solid', '@headlessui/react', 'streamdown', 'react-markdown', 'rehype-highlight', 'remark-gfm'],
