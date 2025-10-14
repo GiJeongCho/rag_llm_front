@@ -26,7 +26,7 @@ type Props = {
     selectedModelName?: string;
 };
 
-const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelName }: Props) => {
+const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelName = 'unknown' }: Props) => {
     const listRef = useRef<HTMLUListElement | null>(null);
     const { slug } = useParams();
 

@@ -68,6 +68,7 @@ const ResponseActions = ({ content, messageId, onLike, onDislike, className, dis
                 disabled={disabled}>
                 <img src="/icon-copy.svg" alt="" />
             </button>
+
             <button className={cx('icon_btn', 'like_btn')} onClick={handleLike} aria-label="좋아요" disabled={disabled}>
                 <img src="/icon-like.svg" alt="" />
             </button>

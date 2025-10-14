@@ -1,113 +1,121 @@
-import { useEffect, useState } from 'react';
+import classNames from 'classnames/bind';
 import { useParams } from 'react-router';
-import type { SummaryRequestType } from '~/api/api';
-import useSummaryStreamManager from '~/features/User/DocSummary/hooks/useSummaryStreamManager';
-import useSummaryTemplatesQuery from '~/features/User/DocSummary/hooks/useSummaryTemplatesQuery';
-import Summary from '~/features/User/DocSummary/Summary';
-import { useServerDocuments } from '~/shared/hooks/hooksDocuments/useServerDocuments';
-import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
+import useSummaryForm from '~/features/User/DocSummary/hooks/useSummaryForm';
+import { FileUploadSection } from '~/features/User/DocSummary/LeftFormPanel/UploadDocs';
+import ResultPanel from '~/features/User/DocSummary/RightResultPanel/ResultPanel';
 import { useModelListQuery } from '~/shared/hooks/useModelListQuery';
+import ActionButtons from '~/shared/ui/Button/ActionButtons';
+import CustomInput from '~/shared/ui/FormField/CustomInput';
+import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
 import Loading from '~/shared/ui/Loading/Loading';
+import SelectModel from '~/shared/ui/SelectModel/SelectModel';
+import styles from './DocSummary.module.scss';
 
+const cx = classNames.bind(styles);
+
+/**
+ * 🎯 텍스트 요약 페이지
+ * - Hook으로 비즈니스 로직 관리
+ * - 마크업 직접 포함 (중간 컴포넌트 제거)
+ */
 const SummaryPage = () => {
     const { slug } = useParams();
+
     // 가드: slug 없으면 종료
     if (!slug) return null;
 
-    // 데이터 패칭
-    const { data: templatesData, isLoading, isError } = useSummaryTemplatesQuery();
+    // 모델 데이터 패칭
     const { data: modelsData, isLoading: modelsLoading, isError: modelsError } = useModelListQuery('summary');
     const loadedModels = modelsData?.filter(model => model.loaded) || [];
-    // 스트림 매니저 (비즈니스 로직)
-    const { displayText, isStreaming, startSummary, stopSummary, reset } = useSummaryStreamManager({ slug });
 
-    // Form 상태
-    const [selectedModel, setSelectedModel] = useState<ModelListItem | null>(null);
-    const [systemPrompt, setSystemPrompt] = useState('');
-    const [originalText, setOriginalText] = useState('');
-    const [userPrompt, setUserPrompt] = useState('');
-
-    // 서버 문서 로직
-    const { documents, removeServerDocument } = useServerDocuments(slug, true);
-
-    // 템플릿 데이터 로드 시 시스템 프롬프트 설정
-    useEffect(() => {
-        if (templatesData?.templates?.[0]?.systemPrompt) {
-            setSystemPrompt(templatesData.templates[0].systemPrompt);
-        }
-    }, [templatesData]);
-
-    // 모델 로드 시 첫 번째 모델 선택
-    useEffect(() => {
-        if (loadedModels.length > 0 && !selectedModel) {
-            setSelectedModel(loadedModels[0]);
-        }
-    }, [loadedModels, selectedModel]);
-
-    // 3. 파일 업로드 로직 분리
-
-    // 제출 핸들러
-    const handleSubmit = () => {
-        if (!selectedModel) {
-            alert('모델을 선택해주세요');
-            return;
-        }
-
-        const requestData: SummaryRequestType = {
-            provider: selectedModel.provider,
-            model: selectedModel.name,
-            systemPrompt: systemPrompt || null,
-            originalText: originalText || null,
-            userPrompt: userPrompt || null,
-        };
-        console.log('requestData:', requestData.attachments);
-
-        startSummary(requestData);
-    };
-
-    // 초기화 핸들러
-    const handleReset = () => {
-        setOriginalText('');
-        setUserPrompt('');
-        reset();
-        //workspace 문서 전체 삭제
-        documents.forEach(doc => {
-            if (doc.id) {
-                removeServerDocument(String(doc.id));
-            }
-        });
-    };
+    // 폼 상태 및 로직 (Hook 직접 호출)
+    const {
+        selectedModel,
+        systemPrompt,
+        originalText,
+        userPrompt,
+        promptId,
+        displayText,
+        chatId,
+        isStreaming,
+        setSelectedModel,
+        setSystemPrompt,
+        setOriginalText,
+        setUserPrompt,
+        handleSubmit,
+        handleReset,
+        stopSummary,
+    } = useSummaryForm({ slug, loadedModels });
 
     // 로딩/에러 처리
-    if (isLoading || modelsLoading) {
-        return <Loading size="lg" variant="gradient_circle" className="fullpage" />;
+    if (modelsLoading) {
+        return <Loading size="md" variant="gradient_circle" className="fullpage" />;
     }
 
-    if (isError) return <div>템플릿을 불러올 수 없습니다.</div>;
     if (modelsError) return <div>모델을 불러올 수 없습니다.</div>;
 
     return (
-        <Summary
-            workspaceSlug={slug}
-            category="summary"
-            leftHeader="텍스트 요약"
-            templates={templatesData?.templates}
-            models={loadedModels}
-            // 상태 전달
-            selectedModel={selectedModel}
-            systemPrompt={systemPrompt}
-            originalText={originalText}
-            userPrompt={userPrompt}
-            streamingText={displayText}
-            isStreaming={isStreaming}
-            // 핸들러 전달
-            onModelChange={setSelectedModel}
-            onSystemPromptChange={setSystemPrompt}
-            onOriginalTextChange={setOriginalText}
-            onUserPromptChange={setUserPrompt}
-            onSubmit={isStreaming ? stopSummary : handleSubmit}
-            onCancel={handleReset}
-        />
+        <section className={cx('wrap')}>
+            <div className={cx('left')}>
+                <div className={cx('header')}>
+                    <h2 className={cx('panel_header')}>텍스트 요약</h2>
+                    <div className={cx('combobox_primary')}>
+                        <SelectModel
+                            options={loadedModels}
+                            value={selectedModel || loadedModels[0]}
+                            onChange={setSelectedModel}
+                            getLabel={m => m.name}
+                            getKey={m => m.id}
+                            size="md"
+                            ariaLabel="모델 선택"
+                            disabled={isStreaming}
+                        />
+                    </div>
+                </div>
+                <form className={cx('form')} onSubmit={e => e.preventDefault()}>
+                    <div className={cx('panel_body')}>
+                        <CustomTextArea value={systemPrompt} onChange={setSystemPrompt} label="시스템 프롬프트" disabled={isStreaming} />
+                        <CustomTextArea
+                            value={originalText}
+                            onChange={setOriginalText}
+                            label="텍스트 원문"
+                            placeholder="텍스트를 입력하거나 문서를 업로드하세요."
+                            disabled={isStreaming}
+                        />
+                        <CustomInput
+                            name="userPrompt"
+                            value={userPrompt}
+                            onChange={setUserPrompt}
+                            layout="column"
+                            label="요약 요청사항"
+                            placeholder="요약 요청사항을 입력해주세요."
+                            disabled={isStreaming}
+                        />
+                        <FileUploadSection.Component workspaceSlug={slug} />
+                        <ActionButtons
+                            primaryLabel={isStreaming ? '중단' : '실행하기 →'}
+                            onPrimary={isStreaming ? stopSummary : handleSubmit}
+                            onCancel={handleReset}
+                            cancelLabel="초기화"
+                        />
+                    </div>
+                </form>
+            </div>
+            <div className={cx('right')}>
+                <div className={cx('panel_body')}>
+                    <ResultPanel
+                        title="요약 결과"
+                        data={displayText}
+                        slug={slug}
+                        category="summary"
+                        chatId={chatId}
+                        promptId={promptId}
+                        modelName={selectedModel?.name}
+                        isStreaming={isStreaming}
+                    />
+                </div>
+            </div>
+        </section>
     );
 };
 

@@ -3,7 +3,7 @@
 .duration {
     @include flex-between-start;
     @include spacing(gap, md);
-    @include spacing(padding-bottom, sm);
+    @include spacing(padding-bottom, lg);
 
     .duration_label {
         font-weight: 700;

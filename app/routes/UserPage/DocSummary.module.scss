@@ -18,12 +18,8 @@
     }
 }
 
-.panel_header {
-    font-weight: 600;
-    padding: 0.5rem 0;
-}
-
 .panel_body {
+    padding-top: 1rem;
     @include flex-column;
     display: flex;
     flex: 1;
