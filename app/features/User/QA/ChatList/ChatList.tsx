@@ -1,13 +1,17 @@
 import classNames from 'classnames/bind';
 import { useEffect, useRef } from 'react';
+import { useParams } from 'react-router';
+import useChatFeedbackMutation from '~/shared/hooks/useChatFeedbackMutation';
 import Loading from '~/shared/ui/Loading/Loading';
 import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
+import ResponseActions from '~/shared/ui/ResponseAction/ResponseActions';
 import styles from './ChatList.module.scss';
 
 const cx = classNames.bind(styles);
 
 type Msg = {
     id?: string | number;
+    chatId?: number;
     content?: string;
     role?: 'user' | 'assistant' | string;
     sentAt?: string;
@@ -19,16 +23,67 @@ type Props = {
     pendingUser?: string;
     streaming?: string;
     isStreaming?: boolean;
+    selectedModelName?: string;
 };
 
-const ChatList = ({ chats, pendingUser, streaming, isStreaming }: Props) => {
+const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelName }: Props) => {
     const listRef = useRef<HTMLUListElement | null>(null);
+    const { slug } = useParams();
+
+    console.log('📌 slug:', slug);
 
     //console.log('🔵 ChatList rendering streaming:', streaming?.length);
     useEffect(() => {
         const el = listRef.current;
         if (el) el.scrollTop = el.scrollHeight;
     }, [chats?.length, pendingUser, streaming]);
+
+    const feedbackMutation = useChatFeedbackMutation({
+        slug: slug!,
+        category: 'qa',
+        onSuccess: () => {
+            console.log('피드백 저장 성공');
+        },
+        onError: error => {
+            console.log('피드백 저장 오류 :', error);
+        },
+    });
+
+    const handleLikeMessage = (chatId: string | number | undefined) => {
+        console.log('👍 handleLikeMessage 호출됨, chatId:', chatId);
+        console.log('slug:', slug, 'modelName:', selectedModelName);
+
+        if (!chatId) {
+            console.log('❌ chatId가 없어서 리턴');
+            return;
+        }
+
+        console.log('✅ feedbackMutation.mutate 호출 시도');
+        feedbackMutation.mutate({
+            chatId: Number(chatId),
+            like: true,
+            modelName: selectedModelName,
+            promptId: null,
+        });
+    };
+
+    const handleDislikeMessage = (chatId: string | number | undefined) => {
+        console.log('👎 handleDislikeMessage 호출됨, chatId:', chatId);
+        console.log('slug:', slug, 'modelName:', selectedModelName);
+
+        if (!chatId) {
+            console.log('❌ chatId가 없어서 리턴');
+            return;
+        }
+
+        console.log('✅ feedbackMutation.mutate 호출 시도');
+        feedbackMutation.mutate({
+            chatId: Number(chatId),
+            like: false,
+            modelName: selectedModelName,
+            promptId: null,
+        });
+    };
 
     const renderContent = (msg: Msg) => {
         const text = msg.content ?? '';
@@ -60,7 +115,17 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming }: Props) => {
                                 {!isUser && <img src="/logo.png" style={{ width: '19px' }} />}
                                 <div className={cx('bubble')}>
                                     <div className={cx('content')}>{renderContent(msg)}</div>
-                                    {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
+                                    <div className={cx('bubble_footer')}>
+                                        {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
+                                        {!isUser && (
+                                            <ResponseActions
+                                                content={msg.content ?? ''}
+                                                messageId={msg.chatId}
+                                                onLike={handleLikeMessage}
+                                                onDislike={handleDislikeMessage}
+                                            />
+                                        )}
+                                    </div>
                                 </div>
                             </li>
                         );

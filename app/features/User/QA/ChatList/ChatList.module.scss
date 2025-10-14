@@ -60,6 +60,17 @@
     .content {
         color: var(--text-primary);
     }
+    .bubble_footer {
+        @include flex-between-start;
+        width: 100%;
+    }
+}
+
+.bubble_footer {
+    @include flex-row;
+    @include spacing(gap, md);
+    @include spacing(margin-top, xs);
+    align-items: center;
 }
 
 .time {
