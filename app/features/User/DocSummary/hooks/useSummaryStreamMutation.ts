@@ -8,7 +8,7 @@ type Params = {
     onController?: (controller: AbortController) => void;
     onChunk?: (text: string) => void;
     onMessage?: (data: unknown) => void;
-    onDone?: (fullText: string) => void;
+    onDone?: (fullText: string, chatId: number) => void;
     onError?: (error: unknown) => void;
 };
 
@@ -29,19 +29,25 @@ const useSummaryStreamMutation = ({ slug, onController, onChunk, onMessage, onDo
             onController?.(controller);
 
             let fullResult = ''; // 전체 텍스트 누적적
-
+            let capturedChatId: number | undefined;
             await postStream(url, data, {
                 signal: controller.signal,
                 onChunk: text => {
                     if (onChunk) onChunk(text);
                 },
-                onMessage,
+                onMessage: (msg: any) => {
+                    //done 메세지에서 chat_id 추출
+                    if (msg.done && msg?.chat_id) {
+                        capturedChatId = typeof msg.chat_id === 'string' ? parseInt(msg.chat_id.trim(), 10) : msg.chat_id;
+                    }
+                    onMessage?.(msg);
+                },
                 onDone: fullText => {
-                    onDone?.(fullText);
+                    onDone?.(fullText, capturedChatId ?? 0);
                 },
                 onError,
             });
-            return fullResult;
+            return { fullResult, chatId: capturedChatId };
         },
         onSuccess: async (result, variables) => {
             // ✅ 캐시에 결과 저장 (10분 유지)

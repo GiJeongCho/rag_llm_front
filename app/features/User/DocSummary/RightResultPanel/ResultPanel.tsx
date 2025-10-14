@@ -1,5 +1,6 @@
 import classNames from 'classnames/bind';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import useChatFeedbackMutation from '~/shared/hooks/useChatFeedbackMutation';
 import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
 import ResponseActions from '~/shared/ui/ResponseAction/ResponseActions';
 import styles from './ResultPanel.module.scss';
@@ -12,14 +13,49 @@ type ResultPanelProps = {
     className?: string;
     maxPageHeight?: number; // 픽셀 단위 페이지 최대 높이
     isStreaming?: boolean;
+    slug?: string;
+    category?: 'summary' | 'doc_gen';
+    chatId?: number; //피드백용
+    modelName?: string;
+    promptId?: number;
 };
 
 const MAX_PAGE_HEIGHT = 300; // 기본 페이지 높이 (px)
 
-const ResultPanel = ({ title = '제목', data, maxPageHeight = MAX_PAGE_HEIGHT, isStreaming }: ResultPanelProps) => {
+const ResultPanel = ({
+    title = '제목',
+    data,
+    maxPageHeight = MAX_PAGE_HEIGHT,
+    isStreaming,
+    slug,
+    category,
+    chatId,
+    modelName,
+    promptId,
+}: ResultPanelProps) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [autoFollow, setAutoFollow] = useState(true);
     const prevTotalPagesRef = useRef(1);
+    const [feedbackSubmitted, setFeedbackSubmitted] = useState(false); // 추가
+    // 피드백 mutation
+    const feedbackMutation = useChatFeedbackMutation({
+        slug: slug || '',
+        category,
+        onSuccess: () => {
+            console.log('피드백 저장 성공');
+            setFeedbackSubmitted(true); // 추가
+        },
+        onError: (error: any) => {
+            console.error('피드백 저장 실패:', error);
+            const errorMessage = error?.response?.data?.detail || '';
+            if (error?.response?.status === 400 && errorMessage.includes('이미 피드백이 제출된')) {
+                setFeedbackSubmitted(true);
+                alert('이미 피드백을 제출하셨습니다.');
+            } else {
+                alert('피드백 저장에 실패했습니다. 다시 시도해주세요.');
+            }
+        },
+    });
 
     // 마크다운 블록 단위로 분할하여 높이 기반 페이지네이션
     const pages = useMemo(() => {
@@ -136,13 +172,6 @@ const ResultPanel = ({ title = '제목', data, maxPageHeight = MAX_PAGE_HEIGHT, 
     const totalPages = Math.max(pages.length, 1);
     const currentPageData = pages[currentPage - 1] || '';
 
-    console.log('🔍 ResultPanel State:', {
-        hasData: !!data,
-        totalPages,
-        currentPage,
-        dataLength: data?.length,
-    });
-
     // 페이지 수가 증가하면 자동으로 마지막 페이지로
     useEffect(() => {
         if (autoFollow && totalPages > prevTotalPagesRef.current) {
@@ -174,11 +203,45 @@ const ResultPanel = ({ title = '제목', data, maxPageHeight = MAX_PAGE_HEIGHT, 
         }
     };
 
+    const handleLike = () => {
+        if (!chatId || !slug) {
+            console.warn('chatId 또는 slug가 없습니다');
+            return;
+        }
+
+        feedbackMutation.mutate({
+            chatId,
+            like: true,
+            modelName: modelName || '', // 필요하면 prop으로 전달
+            promptId: promptId,
+        });
+    };
+
+    const handleDislike = () => {
+        if (!chatId || !slug) {
+            console.warn('chatId 또는 slug가 없습니다');
+            return;
+        }
+
+        feedbackMutation.mutate({
+            chatId,
+            like: false,
+            modelName: modelName || '',
+            promptId: promptId,
+        });
+    };
+
     return (
         <section className={cx('result')}>
             <header className={cx('result_bar')}>
                 <h3 className={cx('result_title')}>{title}</h3>
-                <ResponseActions content={data} messageId={data} onLike={() => {}} onDislike={() => {}} disabled={!data} />
+                <ResponseActions
+                    content={data}
+                    messageId={data}
+                    onLike={handleLike}
+                    onDislike={handleDislike}
+                    disabled={!data || !chatId || !modelName}
+                />
             </header>
             <div className={cx('divider')} />
             <article className={cx('result_view')}>
