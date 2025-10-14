@@ -269,8 +269,20 @@
   gap: 6px;
   cursor: pointer;
   font-size: 12px;
+  transition: 0.3s;
 
   &:hover {
-    color: var(--color-primary);
+    color: #000;
+  }
+
+  img {
+    width: 14px;
+    height: 14px;
+    filter: invert(50%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(90%);
+    transition: 0.3s;
+  }
+
+  &:hover img {
+    filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
   }
 }

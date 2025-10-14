@@ -1,27 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./ServiceModelSettings.module.scss";
+import { useDocGenTemplatesAll, useQaTemplatesAll, useSummaryTemplatesAll } from "../../../PromptAndLLMSettings/hooks/useTemplateQueries";
+import { useModelListQuery } from "~/shared/hooks/useModelListQuery";
 
 const cx = classNames.bind(styles);
 
 type Props = {
     models: string[];
     onApply?: (params: { task: string; subTask: string; model: string }) => void;
-    onSystemPromptChange?: (promptKey: string) => void;
+    onSystemPromptChange?: (payload: {id: number | null ; systemPrompt: string}) => void;
+    onAvailableModels?: (models: string[]) => void;
     defaultModel?: string;
     currentModel?: string;
 };
 
-const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, defaultModel, currentModel }: Props) => {
+const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, onAvailableModels, defaultModel, currentModel }: Props) => {
     const [task, setTask] = useState("문서생성");
     const [subTask, setSubTask] = useState("출장계획서");
     const [model, setModel] = useState("");
-    const [sysPrompt, setSysPrompt] = useState<string>("basic");
-    const sysPromptLabels: Record<string, string> = {
-        none: "프롬프트 없음",
-        basic: "기본 프롬프트",
-        custom1: "커스텀 프롬프트 1",
-    };
+    const [sysPromptKey, setSysPromptKey] = useState<string>("none");
     const [selectedModels, setSelectedModels] = useState<{ m1?: string; m2?: string; m3?: string }>({ m1: undefined });
 
     const handleApply = () => {
@@ -52,10 +50,81 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, defaultMo
         }
     };
 
+    const mapSubtaskToCode = (label: string): string | null => {
+        if (label === "business_trip" || label === "출장계획서" || label === "Business_Trip_Plan") return "business_trip";
+        if (label === "report" || label === "보고서" || label === "Business_Trip_Report") return "report";
+        if (label === "meeting" || label === "회의록" || label === "Meeting_Minutes") return "meeting";
+        return null;
+    };
+
+    // 카테고리 정규화
+    const category = useMemo(() => {
+        if (task === "문서생성" || task === "doc_gen") return "doc_gen";
+        if (task === "문서요약" || task === "summary") return "summary";
+        if (task === "질의응답" || task === "QnA" || task === "qa") return "qa";
+        return "doc_gen";
+    }, [task]);
+
+    // 템플릿 조회 (PromptAndLLMSettings와 동일 훅 재사용)
+    const docEnabled = category === "doc_gen";
+    const qaEnabled = category === "qa";
+    const summaryEnabled = category === "summary";
+    const { data: docGenTemplates } = useDocGenTemplatesAll(docEnabled);
+    const { data: qaTemplates } = useQaTemplatesAll(qaEnabled);
+    const { data: summaryTemplates } = useSummaryTemplatesAll(summaryEnabled);
+
+    // 현재 선택에 따른 템플릿 목록 필터링
+    const activeTemplates = useMemo(() => {
+        if (category === "doc_gen") {
+            const list = Array.isArray(docGenTemplates?.templates) ? docGenTemplates?.templates : [];
+            const sub = subTask || "";
+            const isUnset = sub.trim().length === 0;
+            if (isUnset) return list;
+            const code = mapSubtaskToCode(sub);
+            return list.filter((t: any) => String(t?.name ?? "") === sub || String(t?.name ?? "") === code);
+        }
+        if (category === "qa") {
+            const list = Array.isArray(qaTemplates?.templates) ? qaTemplates?.templates : [];
+            return list;
+        }
+        if (category === "summary") {
+            const list = Array.isArray(summaryTemplates?.templates) ? summaryTemplates?.templates : [];
+            return list;
+        }
+        return [] as any[];
+    }, [category, subTask, docGenTemplates, qaTemplates, summaryTemplates]);
+
+    // 드롭다운 옵션 생성: id를 value로 사용, 라벨은 템플릿명
+    const sysPromptOptions = useMemo(() => {
+        const options: Array<{ value: string; label: string; systemPrompt: string }> = [];
+        // 기본 옵션
+        options.push({ value: "none", label: "프롬프트 없음", systemPrompt: "" });
+        const list = Array.isArray(activeTemplates) ? activeTemplates : [];
+        const truncate = (s: string, n: number) => (s && s.length > n ? s.slice(0, n) + "..." : (s || ""));
+        for (const t of list) {
+            const val = String(t?.id ?? t?.name ?? Math.random().toString(36).slice(2));
+            const name = String(t?.name ?? `템플릿 ${val}`);
+            const sys = String((t?.systemPrompt ?? (t as any)?.system_prompt ?? ""));
+            const label = sys ? `${name} — ${truncate(sys, 80)}` : name;
+            options.push({ value: val, label, systemPrompt: sys });
+        }
+        return options;
+    }, [activeTemplates]);
+
     const handleSysPromptChange = (key: string) => {
         if (typeof key !== "string") return;
-        setSysPrompt(key);
-        if (onSystemPromptChange) onSystemPromptChange(sysPromptLabels[key] ?? key);
+        setSysPromptKey(key);
+        if (!onSystemPromptChange) return;
+        if (key === "none") {
+            onSystemPromptChange({ id: null, systemPrompt: "" });
+            return;
+        }
+        const found = sysPromptOptions.find((opt) => opt.value === key);
+        if (found){
+            const parsed = Number(key);
+            const id = Number.isFinite(parsed) ? parsed : null;
+            onSystemPromptChange({ id, systemPrompt: found.systemPrompt });
+        }
     };
 
     // 모델 목록 또는 기본 모델이 바뀌면 선호 기본값으로 동기화
@@ -73,11 +142,21 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, defaultMo
     //     }
     // }, [models, defaultModel]);
 
-    // 시스템 프롬프트 초기값을 상위로 동기화
+    // 시스템 프롬프트 초기/변경 동기화: 로드된 옵션 중 첫 실제 템플릿을 자동 선택
     useEffect(() => {
-        if (onSystemPromptChange) onSystemPromptChange(sysPromptLabels[sysPrompt] ?? sysPrompt);
+        if (!onSystemPromptChange) return;
+        const firstReal = sysPromptOptions.find((opt) => opt.value !== "none");
+        if (firstReal) {
+            setSysPromptKey(firstReal.value);
+            const parsed = Number(firstReal.value);
+            const id = Number.isFinite(parsed) ? parsed : null;
+            onSystemPromptChange({ id, systemPrompt: firstReal.systemPrompt });
+            return;
+        }
+        setSysPromptKey("none");
+        onSystemPromptChange({ id: null, systemPrompt: "" });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [sysPromptOptions]);
 
     // useEffect(() => {
     //     if (currentModel) {
@@ -85,6 +164,45 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, defaultMo
     //     }
     // }, [currentModel]);
 
+
+    // 태스크/세부 태스크에 맞는 로드된 모델 목록 불러오기
+    const subCode = useMemo(() => {
+        if (category === 'doc_gen') {
+            return mapSubtaskToCode(subTask) as 'business_trip' | 'meeting' | 'report' | undefined;
+        }
+        return undefined;
+    }, [category, subTask]);
+    const { data: modelList } = useModelListQuery(category as any, subCode as any);
+    const loadedModelOptions = useMemo(() => {
+        const items = Array.isArray(modelList) ? modelList : [];
+        const names = items.filter((m: any) => m && m.loaded).map((m: any) => String(m.name || ""));
+        return names; // 빈 배열이면 드롭다운 비움
+    }, [modelList]);
+
+    // 상단에서 계산한 로드된 모델 목록을 부모(페이지)로 전달하여 하위 섹션과 동일 목록 사용
+    useEffect(() => {
+        if (onAvailableModels) onAvailableModels(loadedModelOptions);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loadedModelOptions]);
+
+    // 모델 옵션이 갱신되면 기본 선택값 동기화
+    useEffect(() => {
+        // 로드된 모델이 없으면 선택값을 비운다
+        if (loadedModelOptions.length === 0) {
+            if (model !== "") {
+                setModel("");
+                if (onApply) onApply({ task, subTask, model: "" });
+            }
+            return;
+        }
+        // 첫 항목을 기본값으로 세팅
+        if (!model || model.trim().length === 0 || !loadedModelOptions.includes(model)) {
+            const preferred = loadedModelOptions[0];
+            setModel(preferred);
+            if (onApply) onApply({ task, subTask, model: preferred });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loadedModelOptions]);
 
     return (
         <section className={cx("section")} aria-labelledby="service-model-settings-title">
@@ -100,20 +218,26 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, defaultMo
                     </select>
                 </div>
 
-                <div className={cx("field")}>
-                    <label className={cx("label")}>세부 태스크</label>
-                    <select className={cx("select")} value={subTask} onChange={(e) => handleSubTaskChange(e.target.value)}>
-                        <option value="출장계획서">출장계획서</option>
-                        <option value="보고서">보고서</option>
-                        <option value="요청서">요청서</option>
-                    </select>
-                </div>
+                {task === "문서생성" && (
+                    <div className={cx("field")}>
+                        <label className={cx("label")}>세부 태스크</label>
+                        <select className={cx("select")} value={subTask} onChange={(e) => handleSubTaskChange(e.target.value)}>
+                            <option value="출장계획서">출장계획서</option>
+                            <option value="회의록">회의록</option>
+                            <option value="보고서">보고서</option>
+                        </select>
+                    </div>
+                )}
 
                 <div className={cx("field")}>
                     <label className={cx("label")}>모델 선택</label>
                     <select className={cx("select")} value={model} onChange={(e) => handleModelChange(e.target.value)}>
-                        <option value="Qwen2.5-7B-Instruct-1M">Qwen2.5-7B-Instruct-1M</option>
-                        <option value="gpt-oss-20b">gpt-oss-20b</option>
+                        {loadedModelOptions.map((m) => (
+                            <option key={`svc-model-${m}`} value={m}>{m}</option>
+                        ))}
+                        {loadedModelOptions.length === 0 && (
+                            <option value="" disabled>로드된 모델 없음</option>
+                        )}
                     </select>
                 </div>
             </div>
@@ -122,12 +246,12 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, defaultMo
                     <div className={cx("card_title")} id="sys-select-title">시스템 프롬프트 선택</div>
                     <select
                         className={cx("prompt_select")}
-                        value={sysPrompt}
+                        value={sysPromptKey}
                         onChange={(e) => handleSysPromptChange(e.target.value)}
                     >
-                        <option value="none">프롬프트 없음</option>
-                        <option value="basic">기본 프롬프트</option>
-                        <option value="custom1">커스텀 프롬프트 1</option>
+                        {sysPromptOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
                     </select>
                 </div>
             </div>

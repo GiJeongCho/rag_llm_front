@@ -23,11 +23,66 @@ const LLMselectAndEvaluation = () => {
         subTask: "출장계획서",
         model: ""
     });
-    const [systemPrompt, setSystemPrompt] = useState<string>('basic');
+    const [systemPrompt, setSystemPrompt] = useState<{ id: number | null; systemPrompt: string }>({ id: null, systemPrompt: "" });
+    const [runItems, setRunItems] = useState<Array<{ slot: 'm1' | 'm2' | 'm3'; title: string; rouge?: number; acc?: number; body: string }>>([
+        { slot: 'm1', title: '모델1', body: '' },
+        { slot: 'm2', title: '모델2', body: '' },
+        { slot: 'm3', title: '모델3', body: '' },
+    ]);
+    const [availableModels, setAvailableModels] = useState<string[]>([]);
 
+    const safeNum = (v: unknown): number | undefined => {
+        if (typeof v === 'number' && Number.isFinite(v)) return v;
+        if (typeof v === 'string') {
+            const n = Number(v);
+            if (Number.isFinite(n)) return n;
+        }
+        return undefined;
+    };
+
+    const extractRouge = (data: any): number | undefined => {
+        const cand = safeNum(
+            data?.rouge ?? data?.metrics?.rouge ?? data?.score?.rouge ?? data?.eval?.rouge
+        );
+        if (typeof cand === 'number') {
+            // 0~1 범위면 %로 변환
+            if (cand <= 1) return cand * 100;
+            return cand;
+        }
+        return undefined;
+    };
+
+    const extractAcc = (data: any): number | undefined => {
+        return safeNum(
+            data?.acc ?? data?.accuracy ?? data?.metrics?.acc ?? data?.metrics?.accuracy ?? data?.score?.acc
+        );
+    };
+
+    const extractBody = (data: any): string => {
+        const tryPaths: Array<any> = [
+            data?.output,
+            data?.answer,
+            data?.text,
+            data?.result,
+            data?.generated,
+            data?.completion,
+            data?.choices?.[0]?.message?.content,
+            data?.run?.output,
+            data?.run?.answer,
+            data?.run?.text,
+        ];
+        for (const v of tryPaths) {
+            if (typeof v === 'string' && v.trim().length > 0) return v;
+        }
+        try {
+            return JSON.stringify(data);
+        } catch {
+            return String(data ?? '');
+        }
+    };
     const handleApplySettings = (values: { task: string; subTask: string; model: string }) => {
         setSelectedValues(values);
-    };
+    };;
 
     const handleSetDefaultModel = (modelName: string) => {
         setSelectedValues(prev => ({ ...prev, model: modelName }));
@@ -70,9 +125,31 @@ const LLMselectAndEvaluation = () => {
                 currentModel={selectedValues.model || DEFAULT_MODEL}
                 onApply={handleApplySettings}
                 onSystemPromptChange={setSystemPrompt}
+                onAvailableModels={setAvailableModels}
             />
-            <SystemPromptAndReference serviceModel={selectedValues.model || (filteredModels[0] ?? "")} systemPrompt={systemPrompt} />
-            <PerformanceCards onSetDefaultModel={handleSetDefaultModel} />
+            <SystemPromptAndReference
+                serviceModel={selectedValues.model}
+                systemPrompt={systemPrompt.systemPrompt}
+                promptId={systemPrompt.id ?? undefined}
+                task={selectedValues.task}
+                subTask={selectedValues.subTask}
+                availableModels={availableModels}
+                onRunStart={(runs) => {
+                    // 카드 3개는 유지, 제목만 실행 전 갱신
+                    setRunItems(prev => prev.map(item => {
+                        const found = runs.find(r => r.slot === item.slot);
+                        if (!found) return item;
+                        return { ...item, title: found.modelName, body: '', rouge: undefined, acc: undefined };
+                    }));
+                }}
+                onModelResult={(slot, modelName, data: any) => {
+                    const rouge = extractRouge(data);
+                    const acc = extractAcc(data);
+                    const body = extractBody(data);
+                    setRunItems(prev => prev.map(item => item.slot === slot ? { ...item, title: modelName, rouge, acc, body } : item));
+                }}
+            />
+            <PerformanceCards items={runItems.map(({ title, rouge, acc, body }) => ({ title, rouge, acc, body }))} onSetDefaultModel={handleSetDefaultModel} />
 
             <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="기본 모델 설정 완료" size="sm">
                 <div style={{ padding: '25px 0', fontSize: 16 }}>

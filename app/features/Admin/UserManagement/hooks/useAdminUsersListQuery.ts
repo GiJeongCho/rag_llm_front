@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "~/api";
-import type { ListResponseType } from "~/api/api";
+import type { RoutersAdminManageUserApiListResponseType } from "~/api/api";
 
 export interface AdminUsersListFilters {
     department?: string | null;
@@ -35,7 +35,7 @@ export function useAdminUsersListQuery(filters: AdminUsersListFilters) {
                 page,
                 page_size,
                 sort,
-            }).then((r) => r.data as ListResponseType),
+            }).then((r) => r.data as RoutersAdminManageUserApiListResponseType),
         enabled: true,
     });
 }

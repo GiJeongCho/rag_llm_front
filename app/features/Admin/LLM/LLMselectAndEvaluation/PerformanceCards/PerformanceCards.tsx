@@ -3,15 +3,32 @@ import classNames from "classnames/bind";
 import styles from "./PerformanceCards.module.scss";
 
 const cx = classNames.bind(styles);
+const TypewriterText = ({ text }: { text: string }) => {
+    const [display, setDisplay] = React.useState("");
+    const full = text || "";
+    React.useEffect(() => {
+        setDisplay("");
+        if (!full) return;
+        let i = 0;
+        const id = window.setInterval(() => {
+            i = i + 1;
+            setDisplay(full.slice(0, i));
+            if (i >= full.length) window.clearInterval(id);
+        }, 10); 
+        return () => window.clearInterval(id);
+    }, [full]);
+    return <p className={cx("desc")}>{display}</p>;
+};
 
-type CardProps = { 
-    title: string; 
-    rouge?: number; 
-    body: string; 
+type CardProps = {
+    title: string;
+    rouge?: number;
+    acc?: number;
+    body: string;
     onSetDefault?: (modelName: string) => void;
 };
 
-const Card = ({ title, rouge, body, onSetDefault, selected }: CardProps & { selected?: boolean }) => {
+const Card = ({ title, rouge, acc, body, onSetDefault, selected }: CardProps & { selected?: boolean }) => {
     const handleSetDefault = () => {
         if (onSetDefault) {
             onSetDefault(title);
@@ -26,15 +43,18 @@ const Card = ({ title, rouge, body, onSetDefault, selected }: CardProps & { sele
                             <div className={cx("card_title")}>{title}</div>
                             {selected && <div className={cx("badge")}>기본</div>}
                         </div>
-                    {typeof rouge === "number" && (
-                        <div className={cx("score")}>
+                    <div className={cx("score")}>
+                        {typeof rouge === "number" && (
                             <span>ROUGE Score: {Math.round(rouge)}%</span>
-                        </div>
-                    )}
+                        )}
+                        {typeof rouge === "number" && typeof acc === "number" && <span>&nbsp;|&nbsp;</span>}
+                        {typeof acc === "number" && (
+                            <span>ROUGE Score: {acc}</span>
+                        )}
+                    </div>
                 </div>
                 <div className={cx("card_body")}>
-                    <p className={cx("desc")}>{body}</p>
-                    
+                    <TypewriterText text={body} />
                 </div>
             </div>
             {/* <div className={cx("actions")}>
@@ -53,11 +73,7 @@ type Props = {
 const PerformanceCards = ({ items, onSetDefaultModel }: Props) => {
     const [selectedModel, setSelectedModel] = React.useState<string | null>(null);
 
-    const list: CardProps[] = items ?? [
-        { title: "모델1", rouge: 85, body: "샘플 본문 텍스트입니다.", onSetDefault: onSetDefaultModel },
-        { title: "모델2", rouge: 73, body: "샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플 본문 텍스트입니다.샘플", onSetDefault: onSetDefaultModel },
-                { title: "모델3", rouge: 92, body: "샘플 본문 텍스트입니다.", onSetDefault: onSetDefaultModel },
-    ];
+    const list: CardProps[] = items ?? [];
 
     const handleSetDefaultModel = (modelName: string) => {
         setSelectedModel(modelName);

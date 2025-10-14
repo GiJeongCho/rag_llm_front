@@ -16,8 +16,8 @@ type Props = {
 const ModelPickersAndTest = ({ modelOptions, onRunTest, selectedModels, onModelChange }: Props) => {
     const initialLocal = useMemo(() => ({
         m1: (selectedModels?.m1 && selectedModels.m1.trim()) ? selectedModels.m1 : (modelOptions[0] ?? ""),
-        m2: selectedModels?.m2 ?? modelOptions[1] ?? "",
-        m3: selectedModels?.m3 ?? modelOptions[2] ?? "",
+        m2: selectedModels?.m2 ?? modelOptions[1] ?? modelOptions[0] ?? "",
+        m3: selectedModels?.m3 ?? modelOptions[2] ?? modelOptions[0] ?? "",
     }), [modelOptions, selectedModels?.m1, selectedModels?.m2, selectedModels?.m3]);
 
     const [local, setLocal] = useState<Models>(initialLocal);
@@ -55,26 +55,26 @@ const ModelPickersAndTest = ({ modelOptions, onRunTest, selectedModels, onModelC
                     <label className={cx("label")}>모델2</label>
                     <select
                         className={cx("select")}
-                        value={selectedModels?.m2 ?? local.m2}
+                        value={(modelOptions.includes((selectedModels?.m2 ?? local.m2) || "")) ? (selectedModels?.m2 ?? local.m2) : (modelOptions[0] ?? "")}
                         onChange={(e) => handleModelChange("m2", e.target.value)}
                     >
                         {modelOptions.map((m) => (
                             <option key={`m2-${m}`} value={m}>{m}</option>
                         ))}
-                        {modelOptions.length === 0 && <option value="" disabled>모델 없음</option>}
+                        {modelOptions.length === 0 && <option value="" disabled>로드된 모델 없음</option>}
                     </select>
                 </div>
                 <div className={cx("field")}>
                     <label className={cx("label")}>모델3</label>
                     <select
                         className={cx("select")}
-                        value={selectedModels?.m3 ?? local.m3}
+                        value={(modelOptions.includes((selectedModels?.m3 ?? local.m3) || "")) ? (selectedModels?.m3 ?? local.m3) : (modelOptions[0] ?? "")}
                         onChange={(e) => handleModelChange("m3", e.target.value)}
                     >
                         {modelOptions.map((m) => (
                             <option key={`m3-${m}`} value={m}>{m}</option>
                         ))}
-                        {modelOptions.length === 0 && <option value="" disabled>모델 없음</option>}
+                        {modelOptions.length === 0 && <option value="" disabled>로드된 모델 없음</option>}
                     </select>
                 </div>
 
