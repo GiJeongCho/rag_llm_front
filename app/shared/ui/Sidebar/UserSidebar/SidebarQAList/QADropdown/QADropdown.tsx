@@ -1,7 +1,8 @@
 import classNames from 'classnames/bind';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import useDeleteWorkspaceMutation from '~/shared/hooks/useDeleteWorkspaceMutation';
+import useDeleteThreadMutation from '~/shared/hooks/hooksSidebar/useDeleteThreadMutation';
+import useDeleteWorkspaceMutation from '~/shared/hooks/hooksSidebar/useDeleteWorkspaceMutation';
 import Dropdown from '~/shared/ui/Dropdown/Dropdown';
 import QAUploadDocumentsModal from '../QADocUploadModal/QADocUploadModal';
 import styles from './QADropdown.module.scss';
@@ -13,7 +14,7 @@ type QADropdownProps = {
     variant: 'workspace' | 'thread';
     position?: 'right';
     workspaceSlug?: string; // workspace 메뉴에서 필요
-    threadId?: number; // thread 메뉴에서 필요 (미구현)
+    threadSlug?: string; // thread 메뉴에서 필요
     onUpload?: () => void; // workspace only
     onRename?: () => void;
     onSettings?: () => void; // workspace only
@@ -28,7 +29,7 @@ const QADropdown = ({
     variant,
     position = 'right',
     workspaceSlug,
-    threadId,
+    threadSlug,
     onUpload = noop,
     onRename = noop,
     onSettings = noop,
@@ -38,7 +39,7 @@ const QADropdown = ({
     const navigate = useNavigate();
     const deleteWorkspaceMutation = useDeleteWorkspaceMutation();
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-
+    const deleteThread = useDeleteThreadMutation();
     // console.log("variant", variant);
     // console.log("workspaceSlug", workspaceSlug);
     // console.log("threadId", threadId);
@@ -62,10 +63,20 @@ const QADropdown = ({
                     console.error('[QADropdown] delete error', e);
                 },
             });
+        } else if (variant === 'thread' && workspaceSlug && threadSlug) {
+            deleteThread.mutate(
+                { slug: workspaceSlug, threadSlug: threadSlug },
+                {
+                    onSuccess: () => {
+                        console.log('[QADropdown] delete success', { workspaceSlug, threadSlug });
+                        navigate(`/`);
+                        onDelete();
+                    },
+                }
+            );
         } else {
-            console.warn('[QADropdown] delete ignored: missing slug or wrong variant', { variant, workspaceSlug });
+            console.warn('[QADropdown] delete ignored: missing slug or wrong variant', { variant, workspaceSlug, threadSlug });
         }
-        // thread 삭제는 추후 API 준비되면 연결
     };
 
     return (

@@ -2,7 +2,7 @@ import classNames from 'classnames/bind';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import type { WorkspaceListItemType } from '~/api/api';
-import useInlineRename from '~/shared/hooks/useInlineRename';
+import useInlineRename from '~/shared/hooks/hooksSidebar/useInlineRename';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import Modal from '~/shared/ui/Modal/Modal';
 import QAUploadDocumentsModal from './QADocUploadModal/QADocUploadModal';
@@ -85,6 +85,7 @@ const SidebarQAList = ({ workspaces, isCollapsed = false, search }: QAListProps)
                             <QADropdown
                                 variant="workspace"
                                 workspaceSlug={workspace.slug}
+                                threadSlug={workspace.threads?.[0]?.thread_slug}
                                 trigger={
                                     <div className={cx('img_wrap')}>
                                         <img src="/workspace-setting.svg" alt="setting" />
@@ -140,7 +141,8 @@ const SidebarQAList = ({ workspaces, isCollapsed = false, search }: QAListProps)
                                             )}
                                             <QADropdown
                                                 variant="thread"
-                                                threadId={thread.id}
+                                                workspaceSlug={workspace.slug}
+                                                threadSlug={thread.thread_slug}
                                                 trigger={
                                                     <div className={cx('img_wrap')}>
                                                         <img src="/workspace-setting.svg" alt="setting" />
