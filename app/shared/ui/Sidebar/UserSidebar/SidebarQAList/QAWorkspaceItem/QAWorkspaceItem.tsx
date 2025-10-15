@@ -1,9 +1,9 @@
 import classNames from 'classnames/bind';
 import type { WorkspaceListItemType } from '~/api/api';
 import QADropdown from './QADropdown/QADropdown';
+import NewThreadItem from './QAThread/NewThreadItem';
+import ThreadItem from './QAThread/ThreadItem';
 import styles from './QAWorkspaceItem.module.scss';
-import ThreadItem from './ThreadItem/ThreadItem';
-
 const cx = classNames.bind(styles);
 
 type QAWorkspaceItemProps = {
@@ -30,6 +30,7 @@ const QAWorkspaceItem = ({
     isOpen,
     isActive,
     isEditing,
+    isCollapsed,
     onWorkspaceClick,
     onUpload,
     onRename,
@@ -43,7 +44,7 @@ const QAWorkspaceItem = ({
     onRenameBlur,
 }: QAWorkspaceItemProps) => {
     return (
-        <div>
+        <div className={cx({ collapsed: isCollapsed })}>
             <div className={cx('workspace')} onClick={onWorkspaceClick} title={workspace.name}>
                 <div className={cx({ workspace_item: true, selected: isActive || isOpen })}>
                     <span
@@ -96,10 +97,7 @@ const QAWorkspaceItem = ({
                             onRenameBlur={onRenameBlur}
                         />
                     ))}
-                    <div className={cx('threads_new')}>
-                        <img src="/thread-plus.svg" alt="" />
-                        <span className={cx('threads_new_label')}>New Thread</span>
-                    </div>
+                    <NewThreadItem workspaceSlug={workspace.slug} />
                 </div>
             )}
         </div>

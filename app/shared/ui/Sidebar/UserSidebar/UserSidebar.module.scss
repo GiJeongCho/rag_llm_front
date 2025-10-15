@@ -1,81 +1,81 @@
-@use "@styles/mixins" as mixin;
-@use "@/shared/ui/Sidebar/Sidebar.module.scss" as sidebar;
+@use '@styles/mixins' as mixin;
+@use '@/shared/ui/Sidebar/Sidebar.module.scss' as sidebar;
 
 .user_search {
-  @include mixin.flex-column;
-  flex-shrink: 0;
-  overflow: hidden;
-  @include mixin.collapse-max-height;
-  @include mixin.spacing(gap, sm);
-
-  opacity: 1;
-  overflow: visible;
-
-  &.collapsed {
-    max-height: 0;
-    opacity: 0;
+    @include mixin.flex-column;
+    flex-shrink: 0;
     overflow: hidden;
-  }
+    @include mixin.collapse-max-height;
+    @include mixin.spacing(gap, sm);
+
+    opacity: 1;
+    overflow: visible;
+
+    &.collapsed {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+    }
 }
 
 .user_workspaces {
-  flex: 1;
-  @include mixin.custom-scrollbar();
-  @include mixin.flex-column;
-  @include mixin.spacing(gap, md);
-  padding-bottom: 2rem;
-  overflow-x: hidden;
-  touch-action: pan-y;
+    flex: 1;
+    @include mixin.custom-scrollbar();
+    @include mixin.flex-column;
+    @include mixin.spacing(gap, lg);
+    padding-bottom: 2rem;
+    overflow-x: hidden;
+    touch-action: pan-y;
 }
 
 .user_nav {
-  @include sidebar.sidebar_nav;
-  gap: 0;
-  .user_item {
-    @include mixin.flex-row;
-    padding: 0.5rem 0.5rem;
-    background-color: transparent;
-    color: var(--color-muted-foreground);
-    transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
-    border: none;
-    align-items: center;
-    gap: 0.5rem;
-    > img {
-      @include mixin.icon-size(md);
+    @include sidebar.sidebar_nav;
+    gap: 0;
+    .user_item {
+        @include mixin.flex-row;
+        padding: 0.5rem 0.5rem;
+        background-color: transparent;
+        color: var(--color-muted-foreground);
+        transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+        border: none;
+        align-items: center;
+        gap: 0.5rem;
+        > img {
+            @include mixin.icon-size(md);
+        }
+        &.collapsed {
+            //사이드바 접힐 경우
+            gap: 0.5rem;
+            justify-content: center; // 중앙 정렬 추가
+        }
+        &:hover,
+        &:active,
+        &.selected {
+            background-color: var(--color-btn-hover);
+            border-radius: var(--radius-md);
+        }
     }
-    &.collapsed {
-      //사이드바 접힐 경우
-      gap: 0.5rem;
-      justify-content: center; // 중앙 정렬 추가
+    .user_label_wrap {
+        @include sidebar.sidebar_label_wrap;
     }
-    &:hover,
-    &:active,
-    &.selected {
-      background-color: var(--color-btn-hover);
-      border-radius: var(--radius-md);
-    }
-  }
-  .user_label_wrap {
-    @include sidebar.sidebar_label_wrap;
-  }
 }
 
 // 컴포넌트별 유틸리티 클래스
 .input_primary {
-  @include mixin.input-field(primary, compact);
+    @include mixin.input-field(primary, compact);
 }
 
 .btn_primary_border {
-  @include mixin.button-base(compact);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
-  border: 2px solid var(--color-primary);
-  background: var(--color-white);
-  font-size: 1rem;
-  height: 2.5rem;
+    @include mixin.button-base(compact);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    background: var(--color-white);
+    font-size: 1rem;
+    height: 2.5rem;
 
-  &:hover {
-    @include mixin.hover-elevate(-1px);
-    background-color: var(--color-primary-10);
-  }
+    &:hover {
+        @include mixin.hover-elevate(-1px);
+        background-color: var(--color-primary-10);
+    }
 }
