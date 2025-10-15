@@ -13,12 +13,12 @@
     @include spacing(padding-top, xl);
 }
 .section_title {
-    font-size: 18px;
+  font-size: 18px;
+  font-weight: var(--font-weight-semibold);
+  @include spacing(padding-bottom, md);
+  span {
     font-weight: var(--font-weight-semibold);
-    @include spacing(padding-bottom, md);
-    span {
-        font-weight: var(--font-weight-semibold);
-    }
+  }
 }
 .card {
     border: 1px solid var(--color-border);
@@ -78,7 +78,7 @@
     }
 }
 .sysprompt_wrap {
-    margin-top: 15px;
+  margin-top: 15px;
 }
 .upload_wrap,
 .sysprompt_wrap {
@@ -123,13 +123,13 @@
 }
 
 .dropzone_container {
-    width: 50%;
-    display: flex;
-    align-items: stretch; /* 자식이 세로로 늘어나게 */
-    min-height: 200px;
-    height: 200px;
-    /* CHANGED: 부모 너비 보장 */
-    box-sizing: border-box;
+  width: 50%;
+  display: flex;
+  align-items: stretch; /* 자식이 세로로 늘어나게 */
+  min-height: 200px;
+  height: 200px;
+  /* CHANGED: 부모 너비 보장 */
+  box-sizing: border-box;
 }
 
 .dz_title {
@@ -142,31 +142,93 @@
     @include spacing(padding-top, xs);
 }
 .file_list {
-    width: 48%;
-    list-style: none;
-    margin: 0;
-    padding: var(--spacing-md) var(--spacing-sm) 0;
-    height: 200px;
-    overflow: auto;
-    @include custom-scrollbar();
+  width: 48%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  height: 200px;
+  overflow: auto;
+  @include custom-scrollbar();
 }
 .file_item {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    @include spacing(padding, xs);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    @include spacing(margin-bottom, xs);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: 0px 15px;
+  height: 60px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  @include spacing(margin-bottom, xs);
 }
-.file_dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    display: inline-block;
+.file_info {
+  display: flex;
+  flex-direction: column;
+}
+.file_actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status_icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+}
+.status_icon.uploading {
+  background: #8b5cf6;
+  animation: pulseDot 1s ease-in-out infinite;
+}
+.status_icon.done {
+  background: #7a3cff;
+}
+.status_icon.done::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 3px;
+  width: 5px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.status_icon.error {
+  background: #dc3545;
 }
 .file_name {
     font-size: 13px;
+}
+.file_size {
+  font-size: 12px;
+  color: var(--color-muted-foreground);
+}
+
+.remove_btn {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--color-gray-600);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 6px;
+}
+
+@keyframes pulseDot {
+  0% {
+    transform: scale(0.9);
+  }
+  50% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(0.9);
+  }
 }
 
 .model_pickers_wrap {

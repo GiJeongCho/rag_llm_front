@@ -19,13 +19,14 @@
   align-items: stretch; /* 자식이 세로로 늘어나게 */
   min-height: 290px;
   height: 290px;
-  width: 100%;            /* CHANGED: 부모 너비 보장 */
+  width: 100%; /* CHANGED: 부모 너비 보장 */
   box-sizing: border-box;
 }
 
 /* Ensure Dropzone's module-scoped classes (.dropzone_root, .dropzone) expand to fill this container.
    Use :global because Dropzone styles are CSS modules and may not be reachable otherwise. */
-:global(.dropzone_root), :global(.dropzone) {
+:global(.dropzone_root),
+:global(.dropzone) {
   display: flex !important;
   flex: 1 1 0% !important;
   min-width: 0 !important;
@@ -60,10 +61,13 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: #fff;
+  span {
+  }
 }
 .file_name {
   font-size: 13px;
   color: var(--color-foreground);
+  line-height: 40px;
 }
 .status {
   width: 16px;
@@ -105,11 +109,12 @@
   background: transparent;
   border: 0;
   cursor: pointer;
-  color: #444;
+  color: #7e7e7e;
   font-size: 16px;
   padding: 6px;
   border-radius: 6px;
+  transition: 0.3s;
 }
 .remove_btn:hover {
-  background: var(--color-muted);
+  color: #000;
 }

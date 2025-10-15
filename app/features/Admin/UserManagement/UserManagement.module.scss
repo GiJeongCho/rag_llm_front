@@ -95,14 +95,24 @@
             width: 150px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--color-border);
-            transition: .3s;
-            &:nth-child(1){
+            transition: 0.3s;
+            &:nth-child(1) {
                 background-color: var(--color-primary);
                 color: #fff;
-                &:hover{
+                &:hover {
                     background-color: var(--color-primary-dark);
                 }
             }
         }
     }
+}
+
+.btn {
+    margin-top: 20px;
+    margin-right: 10px;
+    padding: 10px 0;
+    width: 50%;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
 }

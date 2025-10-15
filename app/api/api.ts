@@ -96,33 +96,8 @@ export interface BulkUpdateInType {
   role?: "user" | "admin" | null;
   /** Security Level */
   security_level?: number | null;
-}
-
-/**
- * ChatFeedbackRequest
- * 채팅 피드백 요청
- */
-export interface ChatFeedbackRequestType {
-  /**
-   * Chatid
-   * 채팅 ID
-   */
-  chatId: number;
-  /**
-   * Like
-   * 좋아요(true)/싫어요(false)
-   */
-  like: boolean;
-  /**
-   * Modelname
-   * 사용된 모델 이름
-   */
-  modelName: string;
-  /**
-   * Promptid
-   * 프롬프트 템플릿 ID (선택사항)
-   */
-  promptId?: number | null;
+  /** Suspended */
+  suspended?: number | null;
 }
 
 /** CompanyUserInfo */
@@ -176,6 +151,32 @@ export interface DocGenRequestType {
   userPrompt?: string | null;
   /** Variables */
   variables?: RoutersUsersWorkspaceChatVariableItemType[];
+}
+
+/** EnsureEvalBody */
+export interface EnsureEvalBodyType {
+  /** Category */
+  category: string;
+  /** Subcategory */
+  subcategory?: string | null;
+  /** Promptid */
+  promptId: number;
+  /** Modelname */
+  modelName?: string | null;
+  /** Userprompt */
+  userPrompt?: string | null;
+  /**
+   * Top K
+   * @default 5
+   */
+  top_k?: number;
+  /**
+   * User Level
+   * @default 1
+   */
+  user_level?: number;
+  /** Search Type */
+  search_type?: string | null;
 }
 
 /** EnsureEvalBody */
@@ -1877,93 +1878,6 @@ export class Api<
       }),
 
     /**
-     * @description 사용자가 채팅 응답에 좋아요/싫어요를 누를 때 호출됩니다. 피드백 데이터는 CSV 파일에 저장되며, 파인튜닝 학습 데이터로 사용됩니다.
-     *
-     * @tags chat_feedback
-     * @name SaveFeedbackEndpointV1WorkspaceSlugChatFeedbackPost
-     * @summary 채팅 피드백 저장 (좋아요/싫어요)
-     * @request POST:/v1/workspace/{slug}/chat/feedback
-     */
-    saveFeedbackEndpointV1WorkspaceSlugChatFeedbackPost: (
-      slug: string,
-      query: {
-        /**
-         * Category
-         * 카테고리
-         * @pattern ^(qa|doc_gen|summary)$
-         */
-        category: string;
-        /**
-         * Subcategory
-         * 서브카테고리 (doc_gen: meeting, business_trip, report)
-         */
-        subcategory?: string | null;
-      },
-      data: ChatFeedbackRequestType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/workspace/${slug}/chat/feedback`,
-        method: "POST",
-        query: query,
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description 저장된 피드백 CSV 파일 목록을 조회합니다. 각 파일의 메타데이터와 누적된 피드백 개수를 확인할 수 있습니다.
-     *
-     * @tags chat_feedback
-     * @name ListFeedbacksEndpointV1WorkspaceChatFeedbackListGet
-     * @summary 저장된 피드백 파일 목록 조회
-     * @request GET:/v1/workspace/chat/feedback/list
-     */
-    listFeedbacksEndpointV1WorkspaceChatFeedbackListGet: (
-      query: {
-        /**
-         * Prompt Id
-         * 프롬프트 ID 필터
-         */
-        prompt_id?: number | null;
-        /**
-         * Category
-         * 카테고리
-         * @pattern ^(qa|doc_gen|summary)$
-         */
-        category: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/workspace/chat/feedback/list`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description 저장된 피드백 CSV 파일을 다운로드합니다. 파인튜닝 학습에 사용할 수 있습니다.
-     *
-     * @tags chat_feedback
-     * @name DownloadFeedbackEndpointV1WorkspaceChatFeedbackFeedbackIdDownloadGet
-     * @summary 피드백 CSV 파일 다운로드
-     * @request GET:/v1/workspace/chat/feedback/{feedback_id}/download
-     */
-    downloadFeedbackEndpointV1WorkspaceChatFeedbackFeedbackIdDownloadGet: (
-      feedbackId: number,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/workspace/chat/feedback/${feedbackId}/download`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
      * @description 관리자 화면의 사용자 테이블 데이터를 조회합니다. ### 기능 - 부서/직급/검색어(q) 필터 - 재직자만 보기(`active_only=True` → `expires_at IS NULL`) - 페이지네이션(page, page_size) 및 정렬(sort) ### 정렬 키 `created_at`, `name`, `username`, `department`, `position`, `security_level`, `expires_at`, `id` - 내림차순: `-created_at` (기본) - 오름차순: `name` ### 비고 - `q`는 `username`/`name`에 부분 일치로 검색합니다. - `expires_at`가 NULL이면 재직, 값이 있으면 퇴사일로 표시하세요.
      *
      * @tags Admin Users
@@ -2052,24 +1966,20 @@ export class Api<
       }),
 
     /**
-     * No description
+     * @description 사용자가 채팅 응답에 좋아요/싫어요를 누를 때 호출됩니다. 피드백 데이터는 CSV 파일에 저장되며, 파인튜닝 학습 데이터로 사용됩니다.
      *
-     * @tags Admin Users
-     * @name ApiUpdateUserV1AdminUsersUserIdPatch
-     * @summary Api Update User
-     * @request PATCH:/v1/admin/users/{user_id}
+     * @tags Admin LLM - FineTuning
+     * @name LaunchFineTuningV1AdminLlmFineTuningPost
+     * @summary 파인튜닝 실행(텍스트 파라미터 + 학습 파일 업로드)
+     * @request POST:/v1/admin/llm/fine-tuning
      */
-    apiUpdateUserV1AdminUsersUserIdPatch: (
-      userId: number,
-      data: RoutersAdminManageUserApiUserUpdateInType,
+    launchFineTuningV1AdminLlmFineTuningPost: (
+      data: BodyLaunchFineTuningV1AdminLlmFineTuningPostType,
       params: RequestParams = {},
     ) =>
-      this.request<
-        RoutersAdminManageUserApiUserOutType,
-        HTTPValidationErrorType
-      >({
-        path: `/v1/admin/users/${userId}`,
-        method: "PATCH",
+      this.request<FineTuneLaunchResponseType, void | HTTPValidationErrorType>({
+        path: `/v1/admin/llm/fine-tuning`,
+        method: "POST",
         body: data,
         type: ContentType.Json,
         format: "json",
@@ -2077,115 +1987,27 @@ export class Api<
       }),
 
     /**
-     * @description 실제 삭제 대신 퇴사일(`expires_at`)을 기록합니다. 서비스 레이어에서 `suspended=1` 자동 처리. - `retired_at` 미지정 시 서버 현재시각(KST)
+     * No description
      *
-     * @tags Admin Users
-     * @name ApiSoftDeleteUserV1AdminUsersUserIdDelete
-     * @summary 사용자 퇴사 처리(소프트 삭제)
-     * @request DELETE:/v1/admin/users/{user_id}
+     * @tags Admin LLM - FineTuning
+     * @name ReadFineTuningStatusV1AdminLlmFineTuningGet
+     * @summary 파인튜닝 진행 상태 조회
+     * @request GET:/v1/admin/llm/fine-tuning
      */
-    apiSoftDeleteUserV1AdminUsersUserIdDelete: (
-      userId: number,
-      query?: {
+    readFineTuningStatusV1AdminLlmFineTuningGet: (
+      query: {
         /**
-         * Retired At
-         * 퇴사일(미지정 시 서버 현재시각)
+         * Jobid
+         * 조회할 작업 ID
          */
-        retired_at?: string | null;
+        jobId: string;
       },
       params: RequestParams = {},
     ) =>
-      this.request<
-        RoutersAdminManageUserApiUserOutType,
-        void | HTTPValidationErrorType
-      >({
-        path: `/v1/admin/users/${userId}`,
-        method: "DELETE",
+      this.request<FineTuneStatusResponseType, void | HTTPValidationErrorType>({
+        path: `/v1/admin/llm/fine-tuning`,
+        method: "GET",
         query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description 신규 사용자를 생성합니다. - `username`은 유니크 - `password`가 짧은 평문(길이<50)이면 서비스에서 **SHA-256 해시** 저장 - 기본 상태: 재직(`expires_at` = NULL, `suspended` = 0)
-     *
-     * @tags Admin Users
-     * @name ApiCreateUserV1AdminUsersPost
-     * @summary 사용자 생성
-     * @request POST:/v1/admin/users
-     */
-    apiCreateUserV1AdminUsersPost: (
-      data: RoutersAdminManageUserApiUserCreateInType,
-      params: RequestParams = {},
-    ) =>
-      this.request<void, void | HTTPValidationErrorType>({
-        path: `/v1/admin/users`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        ...params,
-      }),
-
-    /**
-     * @description `expires_at`를 NULL로, `suspended=0`으로 되돌립니다.
-     *
-     * @tags Admin Users
-     * @name ApiRestoreUserV1AdminUsersUserIdRestorePost
-     * @summary 사용자 복구
-     * @request POST:/v1/admin/users/{user_id}/restore
-     */
-    apiRestoreUserV1AdminUsersUserIdRestorePost: (
-      userId: number,
-      params: RequestParams = {},
-    ) =>
-      this.request<
-        RoutersAdminManageUserApiUserOutType,
-        void | HTTPValidationErrorType
-      >({
-        path: `/v1/admin/users/${userId}/restore`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description 여러 사용자에 대해 `department`, `position`, `role`, `security_level`을 일괄 업데이트.
-     *
-     * @tags Admin Users
-     * @name ApiBulkUpdateV1AdminUsersBulkUpdatePost
-     * @summary 사용자 일괄 변경
-     * @request POST:/v1/admin/users/bulk/update
-     */
-    apiBulkUpdateV1AdminUsersBulkUpdatePost: (
-      data: BulkUpdateInType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/users/bulk/update`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description 여러 사용자를 한 번에 퇴사 처리합니다. `retired_at` 미지정 시 서버 현재시각(KST).
-     *
-     * @tags Admin Users
-     * @name ApiBulkDeleteV1AdminUsersBulkDeletePost
-     * @summary 사용자 일괄 퇴사 처리(소프트 삭제)
-     * @request POST:/v1/admin/users/bulk/delete
-     */
-    apiBulkDeleteV1AdminUsersBulkDeletePost: (
-      data: BulkDeleteInType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/admin/users/bulk/delete`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
         format: "json",
         ...params,
       }),
@@ -3014,108 +2836,213 @@ export class Api<
       }),
 
     /**
-     * @description ValueError 테스트 - 일반 예외
+     * @description 관리자 화면의 사용자 테이블 데이터를 조회합니다. ### 기능 - 부서/직급/검색어(q) 필터 - 재직자만 보기(`active_only=True` → `expires_at IS NULL`) - 페이지네이션(page, page_size) 및 정렬(sort) ### 정렬 키 `created_at`, `name`, `username`, `department`, `position`, `security_level`, `expires_at`, `id` - 내림차순: `-created_at` (기본) - 오름차순: `name` ### 비고 - `q`는 `username`/`name`에 부분 일치로 검색합니다. - `expires_at`가 NULL이면 재직, 값이 있으면 퇴사일로 표시하세요.
      *
-     * @tags test_error
-     * @name TestValueErrorV1TestErrorValueGet
-     * @summary Test Value Error
-     * @request GET:/v1/test/error/value
+     * @tags Admin Users
+     * @name ApiListUsersV1AdminUsersListGet
+     * @summary 사용자 목록 조회
+     * @request GET:/v1/admin/users/list
      */
-    testValueErrorV1TestErrorValueGet: (params: RequestParams = {}) =>
-      this.request<any, any>({
-        path: `/v1/test/error/value`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description NotFoundError 테스트 - 커스텀 예외
-     *
-     * @tags test_error
-     * @name TestNotFoundV1TestErrorNotfoundGet
-     * @summary Test Not Found
-     * @request GET:/v1/test/error/notfound
-     */
-    testNotFoundV1TestErrorNotfoundGet: (params: RequestParams = {}) =>
-      this.request<any, any>({
-        path: `/v1/test/error/notfound`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description BadRequestError 테스트 - 커스텀 예외
-     *
-     * @tags test_error
-     * @name TestBadRequestV1TestErrorBadrequestGet
-     * @summary Test Bad Request
-     * @request GET:/v1/test/error/badrequest
-     */
-    testBadRequestV1TestErrorBadrequestGet: (params: RequestParams = {}) =>
-      this.request<any, any>({
-        path: `/v1/test/error/badrequest`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description InternalServerError 테스트 - 커스텀 예외
-     *
-     * @tags test_error
-     * @name TestInternalErrorV1TestErrorInternalGet
-     * @summary Test Internal Error
-     * @request GET:/v1/test/error/internal
-     */
-    testInternalErrorV1TestErrorInternalGet: (params: RequestParams = {}) =>
-      this.request<any, any>({
-        path: `/v1/test/error/internal`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description ZeroDivisionError 테스트 - 일반 예외
-     *
-     * @tags test_error
-     * @name TestZeroDivisionV1TestErrorZerodivisionGet
-     * @summary Test Zero Division
-     * @request GET:/v1/test/error/zerodivision
-     */
-    testZeroDivisionV1TestErrorZerodivisionGet: (params: RequestParams = {}) =>
-      this.request<any, any>({
-        path: `/v1/test/error/zerodivision`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description 동적 에러 테스트
-     *
-     * @tags test_error
-     * @name TestCustomErrorV1TestErrorCustomGet
-     * @summary Test Custom Error
-     * @request GET:/v1/test/error/custom
-     */
-    testCustomErrorV1TestErrorCustomGet: (
+    apiListUsersV1AdminUsersListGet: (
       query?: {
         /**
-         * Error Type
-         * value|notfound|badrequest|internal|zero
-         * @default "value"
+         * Department
+         * 부서명 정확일치 필터
          */
-        error_type?: string;
+        department?: string | null;
+        /**
+         * Position
+         * 직급 정확일치 필터
+         */
+        position?: string | null;
+        /**
+         * Q
+         * 아이디(username) 또는 이름(name) 부분 검색
+         */
+        q?: string | null;
+        /**
+         * Active Only
+         * 재직자만 보기(True면 퇴사자 제외)
+         * @default false
+         */
+        active_only?: boolean;
+        /**
+         * Page
+         * 페이지(1부터)
+         * @min 1
+         * @default 1
+         */
+        page?: number;
+        /**
+         * Page Size
+         * 페이지 크기(1~200)
+         * @min 1
+         * @max 200
+         * @default 20
+         */
+        page_size?: number;
+        /**
+         * Sort
+         * 예: -created_at, name, security_level
+         * @default "-created_at"
+         */
+        sort?: string;
       },
       params: RequestParams = {},
     ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/error/custom`,
+      this.request<ListResponseType, HTTPValidationErrorType>({
+        path: `/v1/admin/users/list`,
         method: "GET",
         query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 특정 사용자의 상세 정보를 조회합니다. ### 비고 - `expires_at`가 NULL이면 재직, 값이 있으면 퇴사 처리된 사용자입니다.
+     *
+     * @tags Admin Users
+     * @name ApiGetUserV1AdminUsersUserIdGet
+     * @summary 사용자 단건 조회
+     * @request GET:/v1/admin/users/{user_id}
+     */
+    apiGetUserV1AdminUsersUserIdGet: (
+      userId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<UserOutType, void | HTTPValidationErrorType>({
+        path: `/v1/admin/users/${userId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 특정 사용자의 정보를 부분 업데이트합니다. ### 수정 가능 항목 - 기본 프로필: `name`, `department`, `position`, `pfp_filename`, `bio` - 권한/제한: `role`, `security_level`, `daily_message_limit`, `suspended` - 비밀번호: `password` (평문 전달 시 SHA-256 해시 저장) - 상태: `expires_at` (NULL로 보내면 **복구** 효과) ### 비고 - 변경된 값만 전달하세요(패치 방식).
+     *
+     * @tags Admin Users
+     * @name ApiUpdateUserV1AdminUsersUserIdPatch
+     * @summary 사용자 정보 수정(부분 업데이트)
+     * @request PATCH:/v1/admin/users/{user_id}
+     */
+    apiUpdateUserV1AdminUsersUserIdPatch: (
+      userId: number,
+      data: UserUpdateInType,
+      params: RequestParams = {},
+    ) =>
+      this.request<UserOutType, void | HTTPValidationErrorType>({
+        path: `/v1/admin/users/${userId}`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 실제 삭제 대신 **퇴사일(`expires_at`)을 기록**하고 `suspended=1`로 설정합니다. ### 동작 - `retired_at`가 쿼리로 주어지면 해당 시각으로, 없으면 서버 현재 시각을 기록 - 이후 목록에서 `active_only=True`로 조회 시 제외됨 ### 복구 - `POST /v1/admin/users/{user_id}/restore`로 복구할 수 있습니다.
+     *
+     * @tags Admin Users
+     * @name ApiSoftDeleteUserV1AdminUsersUserIdDelete
+     * @summary 사용자 퇴사 처리(소프트 삭제)
+     * @request DELETE:/v1/admin/users/{user_id}
+     */
+    apiSoftDeleteUserV1AdminUsersUserIdDelete: (
+      userId: number,
+      query?: {
+        /**
+         * Retired At
+         * 퇴사일(미지정 시 서버 현재시각)
+         */
+        retired_at?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<UserOutType, void | HTTPValidationErrorType>({
+        path: `/v1/admin/users/${userId}`,
+        method: "DELETE",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 신규 사용자를 생성합니다. ### 비고 - `username`은 유니크입니다. - `password`가 짧은 평문(길이<50)으로 전달되면 서비스 레이어에서 **SHA-256**으로 해시 저장합니다. - 생성 시 `expires_at`는 기본적으로 NULL(재직)입니다.
+     *
+     * @tags Admin Users
+     * @name ApiCreateUserV1AdminUsersPost
+     * @summary 사용자 생성
+     * @request POST:/v1/admin/users
+     */
+    apiCreateUserV1AdminUsersPost: (
+      data: UserCreateInType,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, void | HTTPValidationErrorType>({
+        path: `/v1/admin/users`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * @description 퇴사 처리된 사용자를 **재직 상태로 복구**합니다. ### 동작 - `expires_at`를 NULL로 되돌리고, `suspended=0`으로 변경
+     *
+     * @tags Admin Users
+     * @name ApiRestoreUserV1AdminUsersUserIdRestorePost
+     * @summary 사용자 복구
+     * @request POST:/v1/admin/users/{user_id}/restore
+     */
+    apiRestoreUserV1AdminUsersUserIdRestorePost: (
+      userId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<UserOutType, void | HTTPValidationErrorType>({
+        path: `/v1/admin/users/${userId}/restore`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 체크된 여러 사용자의 속성을 **일괄 업데이트**합니다. ### 변경 가능 항목 `department`, `position`, `role`, `security_level`, `suspended` ### 비고 - `ids` 배열에 대상 사용자 ID를 전달하세요.
+     *
+     * @tags Admin Users
+     * @name ApiBulkUpdateV1AdminUsersBulkUpdatePost
+     * @summary 사용자 일괄 변경
+     * @request POST:/v1/admin/users/bulk/update
+     */
+    apiBulkUpdateV1AdminUsersBulkUpdatePost: (
+      data: BulkUpdateInType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/users/bulk/update`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 체크된 여러 사용자를 **한 번에 퇴사 처리**합니다. ### 동작 - 각 사용자에 대해 `expires_at` 기록 및 `suspended=1`로 설정 - `retired_at`를 지정하지 않으면 서버 현재 시각으로 처리 ### 복구 - 개별 복구는 `POST /v1/admin/users/{user_id}/restore`를 이용하세요.
+     *
+     * @tags Admin Users
+     * @name ApiBulkDeleteV1AdminUsersBulkDeletePost
+     * @summary 사용자 일괄 퇴사 처리(소프트 삭제)
+     * @request POST:/v1/admin/users/bulk/delete
+     */
+    apiBulkDeleteV1AdminUsersBulkDeletePost: (
+      data: BulkDeleteInType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/admin/users/bulk/delete`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

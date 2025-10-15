@@ -1,16 +1,16 @@
-import classNames from 'classnames/bind';
-import { useMemo, useState } from 'react';
-import Modal from '~/shared/ui/Modal/Modal';
-import { useAdminUsersListQuery } from './hooks/useAdminUsersListQuery';
-import { useBulkDeleteUsersMutation } from './hooks/useBulkDeleteUsersMutation';
-import { useCheckUsernameAvailability } from './hooks/useCheckUsernameAvailability';
-import { useCreateUserMutation } from './hooks/useCreateUserMutation';
-import { useUpdateUserMutation } from './hooks/useUpdateUserMutation';
-import LoadMore from './LoadMore/LoadMore';
-import SearchForm from './SearchForm/SearchForm';
-import Toolbar from './Toolbar/Toolbar';
-import styles from './UserManagement.module.scss';
-import UsersTable from './UsersTable/UsersTable';
+import styles from "./UserManagement.module.scss";
+import classNames from "classnames/bind";
+import { useMemo, useState } from "react";
+import SearchForm from "./SearchForm/SearchForm";
+import Toolbar from "./Toolbar/Toolbar";
+import UsersTable from "./UsersTable/UsersTable";
+import LoadMore from "./LoadMore/LoadMore";
+import Modal from "~/shared/ui/Modal/Modal";
+import { useBulkDeleteUsersMutation } from "./hooks/useBulkDeleteUsersMutation";
+import { useCreateUserMutation } from "./hooks/useCreateUserMutation";
+import { useCheckUsernameAvailability } from "./hooks/useCheckUsernameAvailability";
+import { useUpdateUserMutation } from "./hooks/useUpdateUserMutation";
+import { useAdminUsersListQuery } from "./hooks/useAdminUsersListQuery";
 
 const cx = classNames.bind(styles);
 
@@ -36,6 +36,17 @@ const UserManagement = () => {
     const [isEditOpen, setIsEditOpen] = useState<boolean>(false);
     const [editUserId, setEditUserId] = useState<number | null>(null);
     const [isEditGuardOpen, setIsEditGuardOpen] = useState<boolean>(false);
+    const [isEditSelectOpen, setIsEditSelectOpen] = useState<boolean>(false);
+    const [editExpiresAt, setEditExpiresAt] = useState<string | null>(null);
+
+    // 유효성 검사
+    const usernameRegex = /^[A-Za-z][A-Za-z0-9]{5,19}$/; // ✅ 6~20자 영문 또는 영문+숫자
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*()_\-+=])[A-Za-z\d!@#$%^&*()_\-+=]{8,20}$/; // ✅ 8~20자, 영문/숫자/특수문자 조합, 공백제외
+
+    const isValidUsername = (username: string) => usernameRegex.test(username);
+    const isValidPassword = (password: string) => passwordRegex.test(password);
+
+
 
     const queryParams = useMemo(
         () => ({
@@ -139,7 +150,20 @@ const UserManagement = () => {
 
     const handleSubmitCreate = async () => {
         if (!createUsername || !createName || !createDept || !createPosition || !createPassword) return;
-        if (usernameCheck === 'duplicated') return;
+
+        // --------------ID 유효성 검사------------------ 
+        if (!isValidUsername(createUsername)) {
+            alert("❌ 아이디는 6자~20자의 영문 혹은 영문과 숫자를 조합해야 합니다.");
+            return;
+        }
+
+        // ---------------비밀번호 유효성 검사------------------
+        if (!isValidPassword(createPassword)) {
+            alert("❌ 비밀번호는 8자~20자의 영문/숫자/특수문자(공백 제외)를 조합해야 합니다.");
+            return;
+        }
+
+        if (usernameCheck === "duplicated") return;
         if (createPassword !== createPassword2) return;
         await createUser.mutateAsync({
             role: createRole,
@@ -162,6 +186,8 @@ const UserManagement = () => {
         if (selectedIds.size !== 1) {
             if (selectedIds.size > 1) {
                 setIsEditGuardOpen(true);
+            } else {
+                setIsEditSelectOpen(true);
             }
             return;
         }
@@ -175,25 +201,35 @@ const UserManagement = () => {
         setCreateDept(target.department);
         setCreatePosition(target.position);
         setCreateSecurityLevel(target.security_level || 1);
-        setCreatePassword('');
-        setCreatePassword2('');
-        setUsernameCheck('idle');
+        setCreatePassword("");
+        setCreatePassword2("");
+        setUsernameCheck("idle");
+        setEditExpiresAt(target.expires_at ?? null);
         setIsEditOpen(true);
     };
 
     const handleSubmitEdit = async () => {
         if (!editUserId) return;
+
+        // 🔥 비밀번호 입력 시에만 유효성 검사 수행
+        if (createPassword && !isValidPassword(createPassword)) {
+            alert("❌ 비밀번호는 8자~20자의 영문/숫자/특수문자(공백 제외)를 조합해야 합니다.");
+            return;
+        }
+
         const payload: any = {
             name: createName,
             department: createDept,
             position: createPosition,
             role: createRole,
             security_level: createSecurityLevel,
+            expires_at: editExpiresAt,
         };
         if (createPassword) payload.password = createPassword;
         await updateUser.mutateAsync({ userId: editUserId, data: payload });
         setIsEditOpen(false);
         setSelectedIds(new Set());
+        setEditExpiresAt(null);
         resetCreateForm();
     };
 
@@ -230,22 +266,22 @@ const UserManagement = () => {
             {!isLoading && !isError && (
                 <>
                     <UsersTable items={displayItems} selectedIds={selectedIds} onToggleSelect={handleToggleSelect} />
-                    <LoadMore page={page} total={total} pageSize={DEFAULT_PAGE_SIZE} onLoadMore={handleLoadMore} />
+                    {/* <LoadMore page={page} total={total} pageSize={DEFAULT_PAGE_SIZE} onLoadMore={handleLoadMore} /> */}
                 </>
             )}
 
             <Modal isOpen={isWarningOpen} onClose={() => setIsWarningOpen(false)} title="이미 퇴사 처리된 사용자">
-                <div style={{ padding: 12 }}>이미 퇴사 처리된 사용자가 선택되어 있어요. 재직자만 선택한 뒤 다시 시도해 주세요.</div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-                    <button className={cx('okBtn')} onClick={() => setIsWarningOpen(false)}>
-                        확인
-                    </button>
+                <div style={{ padding: 12, fontSize: 16 }}>
+                    이미 퇴사 처리된 사용자가 선택되어 있어요. 재직자만 선택한 뒤 다시 시도해 주세요.
+                </div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("okBtn")} onClick={() => setIsWarningOpen(false)}>확인</button>
                 </div>
             </Modal>
 
             <Modal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} title="퇴사 처리">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 16 }}>
                         <span>퇴사일(미입력 시 서버 현재시각 적용):</span>
                         <input
                             type="datetime-local"
@@ -254,17 +290,9 @@ const UserManagement = () => {
                             style={{ padding: 8 }}
                         />
                     </label>
-                    <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                        <button onClick={() => setIsDeleteOpen(false)} className={cx('status')} style={{ padding: 8 }}>
-                            취소
-                        </button>
-                        <button
-                            onClick={handleConfirmDelete}
-                            className={cx('status')}
-                            style={{ padding: 8 }}
-                            disabled={bulkDelete.isPending}>
-                            퇴사 처리
-                        </button>
+                    <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                        <button onClick={() => setIsDeleteOpen(false)} className={cx("btn")}>취소</button>
+                        <button onClick={handleConfirmDelete} className={cx("btn","okBtn")} disabled={bulkDelete.isPending}>퇴사 처리</button>
                     </div>
                 </div>
             </Modal>
@@ -391,11 +419,20 @@ const UserManagement = () => {
             </Modal>
 
             <Modal isOpen={isEditGuardOpen} onClose={() => setIsEditGuardOpen(false)} title="변경 안내">
-                <div style={{ padding: 12 }}>두 명 이상 선택되어 있습니다. 사용자 변경은 한 명씩만 가능합니다.</div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-                    <button className={cx('okBtn')} onClick={() => setIsEditGuardOpen(false)}>
-                        확인
-                    </button>
+                <div style={{ padding: 12, fontSize: 16 }}>
+                    두 명 이상 선택되어 있습니다. 사용자 변경은 한 명씩만 가능합니다.
+                </div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("okBtn")} onClick={() => setIsEditGuardOpen(false)}>확인</button>
+                </div>
+            </Modal>
+
+            <Modal isOpen={isEditSelectOpen} onClose={() => setIsEditSelectOpen(false)} title="변경 안내">
+                <div style={{ padding: 12, fontSize: 16 }}>
+                    변경할 사용자를 선택해 주세요.
+                </div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("okBtn")} onClick={() => setIsEditSelectOpen(false)}>확인</button>
                 </div>
             </Modal>
 

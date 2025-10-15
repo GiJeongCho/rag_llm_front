@@ -705,12 +705,15 @@ const PromptAndLLMSettings = () => {
                 )}
             </div>
 
-            <Modal isOpen={isUnsavedConfirmOpen} onClose={() => setIsUnsavedConfirmOpen(false)} title="저장되지 않은 변경사항" size="sm">
-                <div>작성 중인 내용이 저장되지 않았습니다. 계속 진행하시겠습니까?</div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-                    <button className={cx('unSaveCancleBtn')} onClick={() => setIsUnsavedConfirmOpen(false)}>
-                        취소
-                    </button>
+            <Modal
+                isOpen={isUnsavedConfirmOpen}
+                onClose={() => setIsUnsavedConfirmOpen(false)}
+                title="저장되지 않은 변경사항"
+                size="sm"
+            >
+                <div style={{fontSize:16 }}>작성 중인 내용이 저장되지 않았습니다. 계속 진행하시겠습니까?</div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("unSaveCancleBtn")} onClick={() => setIsUnsavedConfirmOpen(false)}>취소</button>
                     <button
                         className={cx('unSaveOkBtn')}
                         onClick={() => {
@@ -747,30 +750,39 @@ const PromptAndLLMSettings = () => {
                 </div>
             </Modal>
 
-            <Modal isOpen={isSubTaskRequiredOpen} onClose={() => setIsSubTaskRequiredOpen(false)} title="세부 테스크 선택 필요" size="sm">
-                <div>문서생성 저장을 위해 세부 테스크를 선택해주세요.</div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-                    <button className={cx('unSaveOkBtn')} onClick={() => setIsSubTaskRequiredOpen(false)}>
-                        확인
-                    </button>
+            <Modal
+                isOpen={isSubTaskRequiredOpen}
+                onClose={() => setIsSubTaskRequiredOpen(false)}
+                title="세부 테스크 선택 필요"
+                size="sm"
+            >
+                <div style={{fontSize:16 }}>문서생성 저장을 위해 세부 테스크를 선택해주세요.</div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("unSaveOkBtn")} onClick={() => setIsSubTaskRequiredOpen(false)}>확인</button>
                 </div>
             </Modal>
 
-            <Modal isOpen={isEmptyInputOpen} onClose={() => setIsEmptyInputOpen(false)} title="입력 내용 없음" size="sm">
-                <div>저장할 내용이 없습니다. 항목을 입력하거나 템플릿을 선택해주세요.</div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-                    <button className={cx('unSaveOkBtn')} onClick={() => setIsEmptyInputOpen(false)}>
-                        확인
-                    </button>
+            <Modal
+                isOpen={isEmptyInputOpen}
+                onClose={() => setIsEmptyInputOpen(false)}
+                title="입력 내용 없음"
+                size="sm"
+            >
+                <div style={{fontSize:16 }}>저장할 내용이 없습니다. 항목을 입력하거나 템플릿을 선택해주세요.</div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("unSaveOkBtn")} onClick={() => setIsEmptyInputOpen(false)}>확인</button>
                 </div>
             </Modal>
 
-            <Modal isOpen={isSaveSuccessOpen} onClose={() => setIsSaveSuccessOpen(false)} title="저장 완료" size="sm">
-                <div>변경사항이 저장되었습니다.</div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-                    <button className={cx('unSaveOkBtn')} onClick={() => setIsSaveSuccessOpen(false)}>
-                        확인
-                    </button>
+            <Modal
+                isOpen={isSaveSuccessOpen}
+                onClose={() => setIsSaveSuccessOpen(false)}
+                title="저장 완료"
+                size="sm"
+            >
+                <div style={{fontSize:16 }}>변경사항이 저장되었습니다.</div>
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+                    <button className={cx("unSaveOkBtn")} onClick={() => setIsSaveSuccessOpen(false)}>확인</button>
                 </div>
             </Modal>
         </div>
