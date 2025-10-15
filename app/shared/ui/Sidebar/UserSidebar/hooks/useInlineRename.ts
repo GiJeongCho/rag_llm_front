@@ -19,7 +19,7 @@ const useInlineRename = () => {
     const [originalName, setOriginalName] = useState('');
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-    const inputRef = useRef<HTMLInputElement | null>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const renameWorkspaceMutation = useRenameWorkspaceMutation();
     const renameThreadMutation = useRenameThreadMutation();

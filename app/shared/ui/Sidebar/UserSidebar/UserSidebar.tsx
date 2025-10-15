@@ -2,8 +2,8 @@ import classNames from 'classnames/bind';
 import { debounce } from 'lodash-es'; // 이 줄 추가
 import { useCallback, useState, type ChangeEvent } from 'react';
 import { useLocation } from 'react-router';
-import useNewWorkspaceMutation from '~/shared/hooks/hooksSidebar/useNewWorkspaceMutation';
-import { useWorkspacesQAQuery } from '~/shared/hooks/hooksSidebar/useWorkspacesQuery';
+import useNewWorkspaceMutation from '~/shared/ui/Sidebar/UserSidebar/hooks/useNewWorkspaceMutation';
+import { useWorkspacesQAQuery } from '~/shared/ui/Sidebar/UserSidebar/hooks/useWorkspacesQuery';
 import NewWorkspaceModal from '~/shared/ui/Sidebar/UserSidebar/SidebarQAList/NewQAModal/NewQAModal';
 import SidebarDocGen from './SidebarDocGen/SidebarDocGen';
 import QAList from './SidebarQAList/SidebarQAList';

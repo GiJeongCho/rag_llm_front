@@ -1,12 +1,12 @@
 import classNames from 'classnames/bind';
+import { useServerDocuments } from '~/shared/hooks/hooksDocuments/useServerDocuments';
 import { useUploadProcessor } from '~/shared/hooks/hooksDocuments/useUploadProcessor';
+import { useDuplicateUploadResolver } from '~/shared/hooks/useDuplicateUploadResolver';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
+import { ServerDocumentsList } from '~/shared/ui/DocumentUpload/ServerDocumentsList/ServerDocumentsList';
 import { UploadList } from '~/shared/ui/DocumentUpload/UploadList/UploadList';
 import Dropzone from '~/shared/ui/Dropzone/Dropzone';
 import Modal from '~/shared/ui/Modal/Modal';
-import { useServerDocuments } from '../../../../../hooks/hooksDocuments/useServerDocuments';
-import { useDuplicateUploadResolver } from '../../../../../hooks/useDuplicateUploadResolver';
-import { ServerDocumentsList } from '../../../../DocumentUpload/ServerDocumentsList/ServerDocumentsList';
 import styles from './QADocUploadModal.module.scss';
 
 const cx = classNames.bind(styles);
