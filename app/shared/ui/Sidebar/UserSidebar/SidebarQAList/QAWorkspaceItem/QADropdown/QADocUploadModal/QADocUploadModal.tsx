@@ -1,12 +1,12 @@
 import classNames from 'classnames/bind';
-import { useUploadProcessor } from '~/shared/hooks/useUploadProcessor';
+import { useServerDocuments } from '~/shared/hooks/hooksDocuments/useServerDocuments';
+import { useUploadProcessor } from '~/shared/hooks/hooksDocuments/useUploadProcessor';
+import { useDuplicateUploadResolver } from '~/shared/hooks/useDuplicateUploadResolver';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
+import { ServerDocumentsList } from '~/shared/ui/DocumentUpload/ServerDocumentsList/ServerDocumentsList';
 import { UploadList } from '~/shared/ui/DocumentUpload/UploadList/UploadList';
 import Dropzone from '~/shared/ui/Dropzone/Dropzone';
 import Modal from '~/shared/ui/Modal/Modal';
-import { useDuplicateUploadResolver } from '../../../../../hooks/useDuplicateUploadResolver';
-import { useServerDocuments } from '../../../../../hooks/useServerDocuments';
-import { ServerDocumentsList } from '../../../../DocumentUpload/ServerDocumentsList/ServerDocumentsList';
 import styles from './QADocUploadModal.module.scss';
 
 const cx = classNames.bind(styles);
@@ -40,7 +40,9 @@ const QADocUploadModal = ({ isOpen, onClose, workspaceSlug }: UploadDocumentsMod
 
                 <div className={cx('file_list_container')}>
                     {hasPendingOrError && <UploadList items={items} onRemove={removeItem} disabled={isUploading} />}
-                    {documents.length > 0 && <ServerDocumentsList documents={documents} onRemove={removeServerDocument} disabled={isDeleting} />}
+                    {documents.length > 0 && (
+                        <ServerDocumentsList documents={documents} onRemove={removeServerDocument} disabled={isDeleting} />
+                    )}
                     {documents.length === 0 && !hasPendingOrError && (
                         <div className={cx('empty_documents')}>
                             <h3>아직 업로드 중인 파일이나 등록된 문서가 없습니다.</h3>

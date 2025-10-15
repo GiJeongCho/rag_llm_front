@@ -10,15 +10,18 @@ export type ModelListItem = {
     createdAt?: string;
 };
 
-export const useModelListQuery = (category: 'all' | 'base' | 'qa' | 'doc_gen' | 'summary', subcategory?: 'business_trip' | 'meeting' | 'report') => {
+export const useModelListQuery = (
+    category: 'all' | 'base' | 'qa' | 'doc_gen' | 'summary',
+    subcategory?: 'business_trip' | 'meeting' | 'report'
+) => {
     return useQuery({
-        queryKey: ['admin-llm', 'model-list', category, subcategory],
+        queryKey: ['admin-llm', 'model-list', category, subcategory ?? null],
         queryFn: async () => {
             // 서버는 base | qa | doc_gen | summary | all 만 허용할 수 있어 세부 카테고리는 doc_gen으로 매핑
             const normalizedCategory =
                 subcategory === 'business_trip' || subcategory === 'meeting' || subcategory === 'report' ? 'doc_gen' : category;
 
-            const res = await api.v1.modelListV1AdminLlmSettingsModelListGet({ category: normalizedCategory });
+            const res = await api.v1.modelListV1AdminLlmSettingsModelListGet({ category: normalizedCategory, subcategory });
             const data = res.data as any;
 
             let items: any[] = [];
@@ -30,8 +33,8 @@ export const useModelListQuery = (category: 'all' | 'base' | 'qa' | 'doc_gen' | 
                 items = data;
             }
 
-            const mapped: ModelListItem[] = items.map((x: any) => {
-                const id = x.id || 0;
+            const mapped: ModelListItem[] = items.map((x: any, index: number) => {
+                const id = x.id || index;
                 const provider = x.provider || '';
                 const name = x.name || '';
 
@@ -72,7 +75,7 @@ export const useModelListQuery = (category: 'all' | 'base' | 'qa' | 'doc_gen' | 
             return mapped;
         },
         staleTime: 30_000,
-        refetchInterval: 60000, // 1분마다 모델 상태 폴링
+        refetchInterval: 1200000, // 20분마다 모델 상태 폴링
         refetchIntervalInBackground: true, // 백그라운드에서도 폴링 유지
     });
 };

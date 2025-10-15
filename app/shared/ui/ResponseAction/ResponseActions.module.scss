@@ -1,0 +1,65 @@
+@use '@styles/mixins' as *;
+
+.message_actions {
+    @include flex-row;
+    @include spacing(gap, sm);
+    align-items: center;
+}
+
+.icon_btn {
+    @include flex-center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+
+    img {
+        width: var(--icon-md);
+        height: var(--icon-md);
+        opacity: 0.6;
+        transition: opacity 0.2s ease;
+    }
+
+    &:hover:not(:disabled) {
+        // ← :not(:disabled) 추가
+        background-color: var(--color-background);
+
+        img {
+            opacity: 1;
+        }
+    }
+
+    &:active:not(:disabled) {
+        // ← :not(:disabled) 추가
+        transform: scale(0.95);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    // disabled 스타일 추가
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+
+        img {
+            opacity: 0.6;
+        }
+    }
+}
+
+.copy_btn {
+    &.copied {
+        background-color: var(--color-primary-30);
+
+        img {
+            opacity: 1;
+        }
+    }
+}

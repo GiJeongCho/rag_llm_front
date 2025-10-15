@@ -25,7 +25,7 @@ type DropzoneProps = {
     className?: string;
     activeClassName?: string;
     children?: (state: DropzoneRenderState) => ReactNode; // 커스텀 UI
-  subText?: string;
+    subText?: string;
 };
 
 const Dropzone = ({
@@ -36,7 +36,7 @@ const Dropzone = ({
     className,
     activeClassName,
     children,
-    subText = "supports text files, csvs, spreadsheets, audio files, and more",
+    subText = 'supports text files, csvs, spreadsheets, audio files, and more',
 }: DropzoneProps) => {
     const dz = useDropzone({
         multiple,
@@ -67,7 +67,7 @@ const Dropzone = ({
                 </div>
 
                 <div className={cx('dropzone_title')}>Click to upload or drag and drop</div>
-                <div className={cx("dropzone_sub")}>{subText}</div>
+                <div className={cx('dropzone_sub')}>{subText}</div>
             </div>
         </div>
     );

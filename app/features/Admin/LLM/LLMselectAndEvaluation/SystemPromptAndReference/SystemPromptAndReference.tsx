@@ -2,32 +2,67 @@ import classNames from 'classnames/bind';
 import { useEffect, useMemo, useState } from 'react';
 import { useModelListQuery } from '~/shared/hooks/useModelListQuery';
 import Dropzone from '~/shared/ui/Dropzone/Dropzone';
+import Modal from '~/shared/ui/Modal/Modal';
+import api from "~/api";
 import ModelPickersAndTest from '../ModelPickersAndTest/ModelPickersAndTest';
 import styles from './SystemPromptAndReference.module.scss';
+import { useEnsureEvalMutation } from '../../hooks/useEnsureEvalMutation';
 
 const cx = classNames.bind(styles);
 
-type UploadedFile = { id: string; name: string; size: number };
+type UploadedFile = { id: string; name: string; size: number; status: "uploading" | "done" | "error" };
 
 type Props = {
     onChangePrompt?: (text: string) => void;
     onUploadFiles?: (files: File[]) => void;
     serviceModel?: string;
     systemPrompt?: string;
+    task?: string;
+    subTask?: string;
+    promptId?: number | null;
+    onRunStart?: (runs: Array<{ slot: 'm1' | 'm2' | 'm3'; modelName: string }>) => void;
+    onModelResult?: (slot: 'm1' | 'm2' | 'm3', modelName: string, result: unknown) => void;
+    availableModels?: string[];
 };
 
-const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel, systemPrompt: systemPromptProp }: Props) => {
-    const [localSystemPrompt, setLocalSystemPrompt] = useState(systemPromptProp ?? '');
+const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel, systemPrompt: systemPromptProp, task, subTask, promptId, onRunStart, onModelResult, availableModels }: Props) => {
+    const [userPrompt, setUserPrompt] = useState('');
     const [files, setFiles] = useState<UploadedFile[]>([]);
-    const { data: modelList } = useModelListQuery("all", "business_trip");
-    const modelNames = (modelList ?? []).map((m) => m.name);
-    const pickerModels = ["Qwen2.5-7B-Instruct-1M", "gpt-oss-20b"];
+    const [validationOpen, setValidationOpen] = useState(false);
+    const [validationMsg, setValidationMsg] = useState<string>("");
+    // 태스크/세부 태스크에 맞춘 동적 모델 목록 (LLM 메모리 업로드에서 로드된 모델만)
+    // normalizeCategory/mapSubtaskToCode 하단 정의를 사용하기 위해 목록 로딩은 아래에서 수행합니다.
     // const selectedModels = { m1: serviceModel ?? pickerModels[0] };
 
-    const handleFiles = (incoming: File[]) => {
-        const mapped = incoming.map(f => ({ id: `${f.name}-${f.size}-${f.lastModified}`, name: f.name, size: f.size }));
-        setFiles(prev => [...prev, ...mapped]);
+
+
+    const handleFiles = async (incoming: File[]) => {
+        const mapped: UploadedFile[] = incoming.map(f => ({ id: `${f.name}-${f.size}-${f.lastModified}`, name: f.name, size: f.size, status: "uploading" }));
+        setFiles(prev => {
+            const map = new Map(prev.map(v => [v.id, v]));
+            mapped.forEach(v => map.set(v.id, v));
+            return Array.from(map.values());
+        });
         if (onUploadFiles) onUploadFiles(incoming);
+
+        try {
+            await api.v1.uploadFilesRouteV1TestLlmFilesUploadPost({ files: incoming });
+            setFiles(prev => prev.map(v => mapped.some(m => m.id === v.id) ? { ...v, status: "done" } : v));
+        } catch (e) {
+            setFiles(prev => prev.map(v => mapped.some(m => m.id === v.id) ? { ...v, status: "error" } : v));
+        }
+    };
+
+    const handleRemove = async (file: UploadedFile) => {
+        setFiles(prev => prev.map(v => v.id === file.id ? { ...v, status: "uploading" } : v));
+        try {
+            await api.v1.deleteFilesRouteV1TestLlmFilesDelete({
+                fileNames: [file.name],
+            });
+            setFiles(prev => prev.filter(v => v.id !== file.id));
+        } catch (e) {
+            setFiles(prev => prev.map(v => v.id === file.id ? { ...v, status: "error" } : v));
+        }
     };
 
     const totalCount = files.length;
@@ -38,21 +73,105 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
         return `${(total / (1024 * 1024)).toFixed(1)} MB`;
     }, [files]);
 
-    useEffect(() => {
-        if (systemPromptProp !== undefined) setLocalSystemPrompt(systemPromptProp);
-    }, [systemPromptProp]);
+    // 시스템 프롬프트는 상단에만 표시하고, 사용자 입력 텍스트 영역은 독립적으로 유지합니다.
+    // 동적 모델 목록은 아래 helper 선언 이후에 계산
+    const [selectedModels, setSelectedModels] = useState<{ m1?: string; m2?: string; m3?: string }>({ m1: serviceModel ?? '' });
+    const [results, setResults] = useState<Record<string, { status: 'idle' | 'running' | 'success' | 'error'; data?: unknown; error?: unknown }>>({});
+    const ensureEval = useEnsureEvalMutation();
 
-    const [selectedModels, setSelectedModels] = useState<{ m1?: string; m2?: string; m3?: string }>({ m1: serviceModel ?? pickerModels[0] });
+    const normalizeCategory = (val?: string) => {
+        if (val === "문서생성" || val === "doc_gen") return "doc_gen";
+        if (val === "문서요약" || val === "summary") return "summary";
+        if (val === "질의응답" || val === "QnA" || val === "qa") return "qa";
+        return "doc_gen";
+    };
 
-    useEffect(() => {
-        if (serviceModel) {
-            setSelectedModels((prev) => ({ ...prev, m1: serviceModel }));
+    const mapSubtaskToCode = (label?: string): string | null => {
+        if (label === "business_trip" || label === "출장계획서" || label === "Business_Trip_Plan") return "business_trip";
+        if (label === "report" || label === "보고서" || label === "Business_Trip_Report") return "report";
+        if (label === "meeting" || label === "회의록" || label === "Meeting_Minutes") return "meeting";
+        return null;
+    }
+
+    const headingSubject = useMemo(() => {
+        if (task === "문서생성") {
+            if (subTask && subTask.trim().length > 0) return subTask;
+            return "문서생성";
         }
-    }, [serviceModel]);
+        if (task && task.trim().length > 0) return task;
+        return "문서생성";
+    }, [task, subTask]);
+
+    // 동적 모델 목록 로딩 (태스크/세부 태스크 기준, loaded=true만)
+    const pickerModels = useMemo(() => {
+        if (Array.isArray(availableModels) && availableModels.length > 0) return availableModels;
+        // fallback: serviceModel 단일
+        return serviceModel ? [serviceModel] : [];
+    }, [availableModels, serviceModel]);
+
+    // 모델 옵션이 바뀌면 선택값 기본 보정
+    useEffect(() => {
+        setSelectedModels(prev => ({
+            m1: (serviceModel && serviceModel.trim().length > 0)
+                ? serviceModel
+                : (pickerModels[0] ?? ''),
+            m2: (prev.m2 && pickerModels.includes(prev.m2)) ? prev.m2 : (pickerModels[1] ?? pickerModels[0] ?? ''),
+            m3: (prev.m3 && pickerModels.includes(prev.m3)) ? prev.m3 : (pickerModels[2] ?? pickerModels[0] ?? ''),
+        }));
+    }, [serviceModel, pickerModels]);
+
+    const handleRunTest = async (models: { m1?: string; m2?: string; m3?: string }) => {
+        const missing: string[] = [];
+        if (typeof promptId !== 'number') missing.push('시스템 프롬프트');
+        if (!task || task.trim().length === 0) missing.push('태스크');
+        if (normalizeCategory(task) === 'doc_gen' && (!subTask || subTask.trim().length === 0)) missing.push('세부 태스크');
+        if (missing.length > 0) {
+            setValidationMsg(`${missing.join(', ')}가(이) 선택되지 않았습니다.`);
+            setValidationOpen(true);
+            return;
+        }
+
+        const runs: Array<{ slot: 'm1' | 'm2' | 'm3'; modelName: string }> = [];
+        if (models.m1 && models.m1.trim().length > 0) runs.push({ slot: 'm1', modelName: models.m1 });
+        if (models.m2 && models.m2.trim().length > 0) runs.push({ slot: 'm2', modelName: models.m2 });
+        if (models.m3 && models.m3.trim().length > 0) runs.push({ slot: 'm3', modelName: models.m3 });
+
+        if (onRunStart) onRunStart(runs);
+
+        let i = 0;
+        while (i < runs.length) {
+            const { slot, modelName: name } = runs[i];
+            setResults(prev => ({ ...prev, [name]: { status: 'running' } }));
+
+            try {
+                const category = normalizeCategory(task);
+                const subcategory = mapSubtaskToCode(subTask) ?? undefined;
+
+                const payload = {
+                    category,
+                    subcategory,
+                    promptId: Number(promptId),
+                    modelName: name,
+                    userPrompt: userPrompt,
+                    top_k: 1,
+                    search_type: "none",
+                };
+
+                const data = await ensureEval.mutateAsync(payload);
+                setResults(prev => ({ ...prev, [name]: { status: 'success', data } }));
+                if (onModelResult) onModelResult(slot, name, data);
+            } catch (e) {
+                setResults(prev => ({ ...prev, [name]: { status: 'error', error: e } }));
+            }
+
+            i = i + 1;
+        }
+    };
 
     return (
+        <>
         <section className={cx("section")} aria-labelledby="sys-prompt-title">
-            <h2 id="sys-prompt-title" className={cx("section_title")}><span>출장 계획서 </span>모델평가</h2>
+            <h2 id="sys-prompt-title" className={cx("section_title")}><span>{headingSubject} </span>모델평가</h2>
 
             <div className={cx('card')} aria-labelledby="sys-select-title">
                 <div className={cx('sysprompt_wrap')}>
@@ -60,21 +179,21 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                         시스템 프롬프트
                     </div>
                     <div className={cx('sysprompt')}>
-                        {/* 옵션에 있는 텍스트를 그대로 표시 */}
-                        {systemPromptProp || localSystemPrompt || '기본 프롬프트'}
+                        {systemPromptProp || '기본 프롬프트'}
                     </div>
                 </div>
 
-
-                <div className={cx("prompt_input_wrap")}>
-                    <label className={cx("label")} htmlFor="prompt-input">프롬프트 입력</label>
+                <div className={cx('prompt_input_wrap')}>
+                    <label className={cx('label')} htmlFor="prompt-input">
+                        프롬프트 입력
+                    </label>
                     <textarea
                         id="prompt-input"
                         className={cx('prompt_textarea')}
                         placeholder="[출장계획서 내용...] 이하, 이것을 틀에 맞게 작성해줘."
-                        value={localSystemPrompt}
+                        value={userPrompt}
                         onChange={e => {
-                            setLocalSystemPrompt(e.target.value);
+                            setUserPrompt(e.target.value);
                             if (onChangePrompt) onChangePrompt(e.target.value);
                         }}
                         rows={4}
@@ -102,8 +221,21 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                             <ul className={cx('file_list')} aria-label="업로드된 파일 목록">
                                 {files.map(f => (
                                     <li key={f.id} className={cx('file_item')}>
-                                        <span className={cx('file_dot')} />
-                                        <span className={cx('file_name')}>{f.name}</span>
+                                        <div className={cx('file_info')}>
+                                            <span className={cx('file_name')} title={f.name}>{f.name}</span>
+                                            <span className={cx('file_size')}>{(f.size < 1024) ? `${f.size} B` : (f.size < 1024 * 1024) ? `${Math.round(f.size / 1024)} KB` : `${(f.size / (1024 * 1024)).toFixed(2)}MB`}</span>
+                                        </div>
+                                        <div className={cx('file_actions')}>
+                                            <span
+                                                className={cx('status_icon', {
+                                                    uploading: f.status === 'uploading',
+                                                    done: f.status === 'done',
+                                                    error: f.status === 'error',
+                                                })}
+                                                aria-label={f.status}
+                                            />
+                                            <button type="button" className={cx('remove_btn')} onClick={() => handleRemove(f)}>×</button>
+                                        </div>
                                     </li>
                                 ))}
                             </ul>
@@ -111,10 +243,36 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                     </div>
                 </div>
                 <div className={cx('model_pickers_wrap')}>
-                    <ModelPickersAndTest modelOptions={pickerModels} selectedModels={selectedModels} />
+                    <ModelPickersAndTest
+                        modelOptions={pickerModels}
+                        selectedModels={selectedModels}
+                        onModelChange={setSelectedModels}
+                        onRunTest={handleRunTest}
+                    />
+                </div>
+                <div className={cx('results_wrap')} aria-live="polite">
+                    <ul>
+                        {Object.entries(results).map(([model, r]) => {
+                            let label = '';
+                            if (r.status === 'running') label = '실행 중';
+                            if (r.status === 'success') label = '완료';
+                            if (r.status === 'error') label = '오류';
+                            return (
+                                <li key={model}>
+                                    <strong>{model}</strong>: {label}
+                                </li>
+                            );
+                        })}
+                    </ul>
                 </div>
             </div>
         </section>
+        <Modal isOpen={validationOpen} onClose={() => setValidationOpen(false)} title="입력 값 확인" size="sm">
+            <div style={{ padding: '12px 0', fontSize: 15 }}>
+                {validationMsg || '필수 입력 값을 확인하세요.'}
+            </div>
+        </Modal>
+        </>
     );
 };
 

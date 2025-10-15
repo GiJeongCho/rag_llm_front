@@ -111,7 +111,7 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
             )}
 
             <Modal isOpen={toDeleteId !== null} onClose={() => setToDeleteId(null)} title="삭제 확인" size="sm">
-                <div style={{ paddingTop: 8 }}>
+                <div style={{ paddingTop: 8, fontSize: 16 }}>
                     정말 <span style={{ color: '#e60a50', fontWeight: 'bold' }}>삭제</span>하시겠습니까?
                 </div>
                 <div className={cx('modalBtn')} style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>

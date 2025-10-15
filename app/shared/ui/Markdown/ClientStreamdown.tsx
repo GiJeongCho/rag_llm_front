@@ -1,7 +1,7 @@
 // app/shared/ui/Markdown/ClientStreamdown.tsx
 import classNames from 'classnames/bind';
 import { Streamdown } from 'streamdown';
-import styles from './Markdown.module.scss';
+import styles from './ClientStreamdown.module.scss';
 
 const cx = classNames.bind(styles);
 

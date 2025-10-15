@@ -1,0 +1,51 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import api from '~/api';
+import type { SummaryRequestType } from '~/api/api';
+import postStream from '~/shared/lib/stream';
+
+type Params = {
+    slug: string;
+    onController?: (controller: AbortController) => void;
+    onChunk?: (text: string) => void;
+    onMessage?: (data: unknown) => void;
+    onDone?: (fullText: string) => void;
+    onError?: (error: unknown) => void;
+};
+
+/**
+ * 문서 요약 스트리밍 Mutation
+ * Chat 스트리밍과 유사하지만 Summary 전용
+ */
+const useSummaryStreamMutation = ({ slug, onController, onChunk, onMessage, onDone, onError }: Params) => {
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationKey: ['doc-gen-stream', slug],
+        mutationFn: async (data: SummaryRequestType) => {
+            const base = api.instance.defaults.baseURL || '';
+            const url = `${base}/v1/workspace/${slug}/doc-gen/stream`;
+
+            const controller = new AbortController();
+            onController?.(controller);
+
+            await postStream(url, data, {
+                signal: controller.signal,
+                onChunk: text => {
+                    if (onChunk) onChunk(text);
+                },
+                onMessage,
+                onDone: fullText => {
+                    onDone?.(fullText);
+                },
+                onError,
+            });
+        },
+        onSuccess: async () => {
+            // 필요시 관련 쿼리 갱신
+            // 예: 요약 히스토리가 있다면
+            // await qc.refetchQueries({ queryKey: ['summary-history', slug] });
+        },
+    });
+};
+
+export default useSummaryStreamMutation;

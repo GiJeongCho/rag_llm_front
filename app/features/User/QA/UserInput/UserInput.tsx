@@ -5,8 +5,7 @@ import type { StreamChatRequestType } from '~/api/api';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
 import Loading from '~/shared/ui/Loading/Loading';
 import SelectModel from '~/shared/ui/SelectModel/SelectModel';
-import useFileUploadManager from '../hooks/useFileUploadManager';
-import useModelSelector from '../hooks/useModelSelector';
+import useFileUploadManager from '../../../../shared/hooks/hooksDocuments/useFileUploadManager';
 import FileUpload from './UploadTempFiles/FileUpload';
 import styles from './UserInput.module.scss';
 
@@ -20,18 +19,21 @@ type UserInputProps = {
     isStreaming: boolean;
     onSendMessage: (message: string, payload: StreamChatRequestType) => void;
     onStopStreaming: () => void;
+    modelSelector: ReturnType<typeof import('../hooks/useModelSelector').default>;
 };
 
-const UserInput = ({models = [], isLoadingModels = false, isStreaming, onSendMessage, onStopStreaming }: UserInputProps) => {
-    // 🎯 1. 텍스트 입력만 로컬 상태로 관리
-    const [message, setMessage] = useState('');
+const UserInput = ({
+    models = [],
+    isLoadingModels = false,
+    isStreaming,
+    onSendMessage,
+    onStopStreaming,
+    modelSelector,
+}: UserInputProps) => {
+    const [message, setMessage] = useState(''); //1. 텍스트 입력만 로컬 상태로 관리
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-
-    // 🎯 2. 모델 선택 로직 분리
-    const { selectedModel, setSelectedModel, modelError, validateModel } = useModelSelector(models);
-
-    // 🎯 3. 파일 업로드 로직 분리
-    const fileManager = useFileUploadManager();
+    const { selectedModel, setSelectedModel, modelError, validateModel } = modelSelector; //2. 모델 선택 로직 분리
+    const fileManager = useFileUploadManager(); // 3. 파일 업로드 로직 분리
 
     // 텍스트 자동 크기 조절
     const handleAutoResize = (el: HTMLTextAreaElement) => {
@@ -46,25 +48,18 @@ const UserInput = ({models = [], isLoadingModels = false, isStreaming, onSendMes
         handleAutoResize(e.currentTarget);
     };
 
-    // 4. 전송 로직 
+    // 4. 전송 로직
     const handleSend = async (msg: string) => {
         if (!msg.trim()) return;
         if (!validateModel()) return;
-    
         const payload: StreamChatRequestType = {
             message: msg,
             provider: selectedModel!.provider,
             model: selectedModel!.name,
             attachments: fileManager.getAttachments(),
         };
-    
-        console.log('📤 전송 Payload:', payload);
-        console.log('📎 Attachments:', payload.attachments);
-    
         onSendMessage(msg, payload);
-    
-        // UI 초기화
-        setMessage('');
+        setMessage(''); // input 초기화
         fileManager.resetFiles();
     };
 

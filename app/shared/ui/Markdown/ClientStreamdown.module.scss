@@ -1,0 +1,327 @@
+.markdown {
+    overflow-wrap: break-word; // 이것만 남기기
+
+    color: var(--color-foreground);
+    font-size: 0.85rem;
+    line-height: 1.8;
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        margin: 2rem 0 1rem;
+        font-weight: 700;
+        line-height: 1.5;
+    }
+    h1 {
+        font-size: 1.6rem;
+    }
+    h2 {
+        font-size: 1.4rem;
+    }
+    h3 {
+        font-size: 1.2rem;
+    }
+    h4 {
+        font-size: 1rem;
+    }
+    h5 {
+        font-size: 0.95rem;
+    }
+    h6 {
+        font-size: 0.9rem;
+    }
+
+    p {
+        margin: 0.5rem 0;
+        font-size: 0.85rem;
+    }
+
+    // Tailwind 클래스들 무력화 - 더 강력하게
+    li:global(.py-1),
+    li:global(.py-2),
+    li:global(.py-3),
+    li:global(.py-4) {
+        padding-top: 0.1rem !important;
+        padding-bottom: 0.1rem !important;
+    }
+
+    //     // Tailwind margin 클래스도 무력화
+    :global(.ml-4),
+    :global(.ml-5),
+    :global(.ml-6),
+    ol:global(.ml-4),
+    ul:global(.ml-4) {
+        margin-left: 1.25rem !important;
+    }
+
+    //     // list-outside, list-decimal 등 Tailwind list 스타일 재정의
+    ol:global(.list-outside),
+    ul:global(.list-outside) {
+        list-style-position: outside;
+        padding-left: 1.25rem !important;
+    }
+
+    ol:global(.list-decimal) {
+        list-style-type: decimal;
+    }
+
+    ul:global(.list-disc) {
+        list-style-type: disc;
+    }
+
+    // whitespace-normal도 제어
+    :global(.whitespace-normal) {
+        white-space: normal;
+    }
+
+    a {
+        color: #4f7cff;
+        text-decoration: none;
+        font-size: 0.85rem;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    span {
+        font-weight: 600 !important;
+        display: inline !important;
+    }
+    code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+        background: rgba(0, 0, 0, 0.04);
+        padding: 0.1rem 0.2rem;
+        border-radius: 4px;
+        font-size: 0.9em;
+    }
+
+    pre {
+        margin: 0.2rem 0;
+        overflow: auto;
+        padding: 0;
+        background: transparent;
+    }
+
+    blockquote {
+        margin: 0.5rem 0;
+        padding: 0 0.5rem;
+        border-left: 4px solid #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+    }
+
+    table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin: 0.75rem 0 !important;
+        background: #fff !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 8px;
+        overflow: hidden;
+        table-layout: fixed !important; // 테이블 레이아웃 고정
+    }
+
+    // Tailwind table 클래스 무력화
+    table:global(.w-full),
+    table:global(.border-collapse),
+    table:global([class*='border']) {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    thead {
+        background: #f3f4f6 !important;
+        width: 100% !important;
+    }
+
+    thead:global(.bg-muted),
+    thead:global([class*='bg-']) {
+        background: #f3f4f6 !important;
+    }
+
+    tbody {
+        background: #fff !important;
+        width: 100% !important;
+    }
+
+    tbody:global(.bg-muted),
+    tbody:global([class*='bg-']),
+    tbody:global(.divide-y) {
+        background: #fff !important;
+        border: none !important;
+    }
+
+    tr {
+        width: 100% !important;
+        display: table-row !important; // flex로 변경되지 않도록
+    }
+
+    tr:global([class*='border']),
+    tr:global(.border-b) {
+        border-bottom: 1px solid #e5e7eb !important;
+    }
+
+    thead th {
+        background: #f3f4f6 !important;
+        font-weight: 600 !important;
+        font-size: 0.8rem !important;
+        color: #111827 !important;
+        text-align: left !important;
+        padding: 10px 12px !important;
+        border-bottom: 2px solid #e5e7eb !important;
+        vertical-align: middle !important;
+        white-space: normal !important; // nowrap 무력화
+        word-wrap: break-word !important;
+        display: table-cell !important; // 테이블 셀로 유지
+    }
+
+    tbody th {
+        background: #fafafa !important;
+        font-weight: 500 !important;
+    }
+
+    th,
+    td {
+        padding: 10px 12px !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        text-align: left !important;
+        vertical-align: top !important;
+        font-size: 0.75rem !important;
+        line-height: 1.5 !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+        display: table-cell !important; // 테이블 셀로 유지
+        box-sizing: border-box !important;
+    }
+
+    // Tailwind의 모든 padding/spacing 클래스 무력화
+    th:global(.px-4),
+    td:global(.px-4),
+    th:global(.py-2),
+    td:global(.py-2),
+    th:global([class*='px-']),
+    td:global([class*='px-']),
+    th:global([class*='py-']),
+    td:global([class*='py-']),
+    th:global([class*='p-']),
+    td:global([class*='p-']) {
+        padding: 10px 12px !important;
+    }
+
+    // Tailwind의 text-sm, whitespace-nowrap 등 무력화
+    th:global(.text-sm),
+    td:global(.text-sm),
+    th:global([class*='text-']),
+    td:global([class*='text-']) {
+        font-size: 0.75rem !important;
+    }
+
+    thead th:global(.text-sm),
+    thead th:global([class*='text-']) {
+        font-size: 0.8rem !important;
+    }
+
+    th:global(.whitespace-nowrap),
+    td:global(.whitespace-nowrap),
+    th:global([class*='whitespace-']),
+    td:global([class*='whitespace-']) {
+        white-space: normal !important;
+    }
+
+    th:global(.font-semibold),
+    thead th:global([class*='font-']) {
+        font-weight: 600 !important;
+    }
+
+    tr:last-child td,
+    tr:last-child th {
+        border-bottom: none !important;
+    }
+
+    // 테이블 액션 버튼들 (복사, 다운로드)
+    :global(.flex.items-center.justify-end.gap-1) {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.1rem;
+        margin-bottom: 0;
+
+        button {
+            padding: 0.35rem;
+            color: var(--color-muted-foreground);
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            &:hover:not(:disabled) {
+                color: var(--color-foreground);
+                background: rgba(0, 0, 0, 0.04);
+                border-color: var(--color-border-hover, #d1d5db);
+            }
+
+            &:disabled {
+                cursor: not-allowed;
+                opacity: 0.5;
+            }
+
+            svg {
+                width: 14px;
+                height: 14px;
+            }
+        }
+    }
+
+    img,
+    video {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+    }
+    /* 복사 버튼: 코드블록 래퍼의 상위 .group.relative 바로 아래에 위치함 */
+    :global(.group.relative) {
+        position: relative;
+    }
+
+    /* 항상 보이게(Opacity-0 Tailwind 클래스를 무력화) */
+    :global(.group.relative) > button {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 2;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #e6edf3;
+        background: rgba(255, 255, 255, 0.06);
+        font-size: 12px;
+        cursor: pointer;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        display: inline-flex !important;
+        transition: opacity 0.2s ease;
+    }
+
+    :global(.group.relative) > button:hover {
+        background: rgba(255, 255, 255, 0.14);
+    }
+
+    :global(.group.relative) > button[aria-pressed='true'] {
+        background: rgba(76, 175, 80, 0.25);
+        border-color: rgba(76, 175, 80, 0.35);
+    }
+}
+
+/* 버블 내부에서 마크다운이 너무 조여 보이지 않도록 */
+:global(.thread_chats) :global(.bubble) .markdown {
+    word-break: break-word;
+    /* 긴 코드 줄 스크롤 */
+}

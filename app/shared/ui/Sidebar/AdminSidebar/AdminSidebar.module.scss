@@ -1,49 +1,49 @@
-@use "@/shared/ui/Sidebar/Sidebar.module.scss" as sidebar;
-@use "@styles/mixins" as mixin;
+@use '@/shared/ui/Sidebar/Sidebar.module.scss' as sidebar;
+@use '@styles/mixins' as mixin;
 
 .admin_nav {
-  padding-top: 1.8rem;
-  @include sidebar.sidebar_nav;
+    padding-top: 1.8rem;
+    @include sidebar.sidebar_nav;
 }
 
 .admin_item {
-  @include sidebar.shared_sidebar_item;
-  border-radius: var(--radius-md);
-  margin: 5px 0;
-  // &:hover,
-  &:active,
-  &.selected {
-    background-color: var(--color-btn-hover);
-  }
+    @include sidebar.shared_sidebar_item;
+    border-radius: var(--radius-md);
+    margin: 5px 0;
+    // &:hover,
+    &:active,
+    &.selected {
+        background-color: var(--color-btn-hover);
+    }
 }
 
 .admin_label_wrap {
-  @include sidebar.sidebar_label_wrap;
-  .collapsed & {
-    opacity: 0;
-  }
+    @include sidebar.sidebar_label_wrap;
+    .collapsed & {
+        opacity: 0;
+    }
 }
 
 .admin_label {
-  white-space: nowrap;
-  display: inline-block;
+    white-space: nowrap;
+    display: inline-block;
 }
 
 .sub_items {
-  @include mixin.flex-column;
-  @include mixin.spacing(gap, xs);
-  padding-left: 1.3rem;
-  padding-bottom: 0.5rem;
-  padding-top: 0.5rem;
+    @include mixin.flex-column;
+    @include mixin.spacing(gap, xs);
+    padding-left: 1.3rem;
+    padding-bottom: 0.5rem;
+    padding-top: 0.5rem;
 }
 .sub_item_wrap {
-  justify-content: flex-start;
-  @include sidebar.sidebar_list_wrap;
+    justify-content: flex-start;
+    @include sidebar.sidebar_list_wrap;
 }
 
 .sub_contents {
-  @include sidebar.sub_list_item;
-  @include mixin.flex-row;
-  @include mixin.spacing(gap, sm);
-  align-items: center;
+    @include sidebar.sub_list_item;
+    @include mixin.flex-row;
+    @include mixin.spacing(gap, sm);
+    align-items: center;
 }

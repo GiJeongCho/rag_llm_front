@@ -56,14 +56,14 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
     return allValid;
   }, [editing, levelInputs]);
 
-  
+
 
   const renderChips = (raw: string, key: string) => {
     const tokens = parseTokens(raw);
     if (tokens.length === 0) return <span className={cx("chipEmpty")}>없음</span>;
 
     return (
-      <div className={cx("chipsWrap")}> 
+      <div className={cx("chipsWrap")}>
         <div className={cx("chips")}>
           {tokens.map((t, i) => (
             <span key={`${t}-${i}`} className={cx("chip")}>{t}</span>
@@ -78,7 +78,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
       const value = levelInputs[key] ?? "";
       const invalid = !!value && !isValidTokens(value);
       const selectedFile = levelFiles[key];
-      
+
       return (
         <div className={cx("levelInput")}>
           <input
@@ -90,7 +90,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
           {invalid ? (
             <p className={cx("hint")}>모든 키워드는 @ 또는 #로 시작해야 합니다. 공백으로 구분하세요.</p>
           ) : null}
-          
+
           <div className={cx("fileSection")}>
             <div className={cx("fileInputGroup")}>
               <input
@@ -158,7 +158,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
           className={cx("securityEditBtn")}
           onClick={() => setEditing(true)}
         >
-          <img src="/edit.png" alt="edit" />
+          <img src="/edit.svg" alt="edit" />
           키워드 수정&추가
         </button>
       </div>
