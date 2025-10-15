@@ -15,6 +15,9 @@ type ResponseActionsProps = {
 
 const ResponseActions = ({ content, messageId, onLike, onDislike, className, disabled }: ResponseActionsProps) => {
     const [copied, setCopied] = useState(false);
+    const [downloaded, setDownloaded] = useState(false);
+    const [liked, setLiked] = useState(false);
+    const [disliked, setDisliked] = useState(false);
 
     const handleDownload = () => {
         if (disabled) return;
@@ -25,6 +28,9 @@ const ResponseActions = ({ content, messageId, onLike, onDislike, className, dis
         a.download = `message-${Date.now()}.txt`;
         a.click();
         URL.revokeObjectURL(url);
+
+        setDownloaded(true);
+        setTimeout(() => setDownloaded(false), 2000);
     };
 
     const handleCopy = async () => {
@@ -40,6 +46,15 @@ const ResponseActions = ({ content, messageId, onLike, onDislike, className, dis
 
     const handleLike = () => {
         if (disabled) return;
+
+        const newLiked = !liked;
+        setLiked(newLiked);
+
+        // dislike와 동시 선택 방지
+        if (newLiked && disliked) {
+            setDisliked(false);
+        }
+
         if (onLike) {
             onLike(messageId);
         } else {
@@ -49,6 +64,15 @@ const ResponseActions = ({ content, messageId, onLike, onDislike, className, dis
 
     const handleDislike = () => {
         if (disabled) return;
+
+        const newDisliked = !disliked;
+        setDisliked(newDisliked);
+
+        // like와 동시 선택 방지
+        if (newDisliked && liked) {
+            setLiked(false);
+        }
+
         if (onDislike) {
             onDislike(messageId);
         } else {
@@ -58,22 +82,30 @@ const ResponseActions = ({ content, messageId, onLike, onDislike, className, dis
 
     return (
         <div className={cx('message_actions', className)}>
-            <button className={cx('icon_btn', 'download_btn')} onClick={handleDownload} aria-label="다운로드" disabled={disabled}>
-                <img src="/icon-downloadsvg.svg" alt="" />
+            <button
+                className={cx('icon_btn', 'download_btn', { active: downloaded })}
+                onClick={handleDownload}
+                aria-label="다운로드"
+                disabled={disabled}>
+                <img src={downloaded ? '/choice.svg' : '/icon-downloadsvg.svg'} alt="" />
             </button>
             <button
-                className={cx('icon_btn', 'copy_btn', { copied })}
+                className={cx('icon_btn', 'copy_btn', { active: copied })}
                 onClick={handleCopy}
                 aria-label={copied ? '복사 완료' : '복사'}
                 disabled={disabled}>
-                <img src="/icon-copy.svg" alt="" />
+                <img src={copied ? '/choice.svg' : '/icon-copy.svg'} alt="" />
             </button>
 
-            <button className={cx('icon_btn', 'like_btn')} onClick={handleLike} aria-label="좋아요" disabled={disabled}>
-                <img src="/icon-like.svg" alt="" />
+            <button className={cx('icon_btn', 'like_btn', { active: liked })} onClick={handleLike} aria-label="좋아요" disabled={disabled}>
+                <img src={liked ? '/icon-like-true.svg' : '/icon-like.svg'} alt="" />
             </button>
-            <button className={cx('icon_btn', 'dislike_btn')} onClick={handleDislike} aria-label="싫어요" disabled={disabled}>
-                <img src="/icon-dislike.svg" alt="" />
+            <button
+                className={cx('icon_btn', 'dislike_btn', { active: disliked })}
+                onClick={handleDislike}
+                aria-label="싫어요"
+                disabled={disabled}>
+                <img src={disliked ? '/icon-dislike-true.svg' : '/icon-dislike.svg'} alt="" />
             </button>
         </div>
     );

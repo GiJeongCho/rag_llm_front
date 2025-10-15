@@ -3,7 +3,6 @@ import { CheckIcon, ChevronDownIcon } from '@heroicons/react/20/solid';
 import classNames from 'classnames/bind';
 import { type ReactNode } from 'react';
 import styles from './SelectModel.module.scss';
-
 const cx = classNames.bind(styles);
 
 export type SelectProps<T> = {

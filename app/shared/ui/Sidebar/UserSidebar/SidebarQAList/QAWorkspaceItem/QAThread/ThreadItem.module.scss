@@ -7,8 +7,7 @@
 .threads_item {
     @include mixins.sidebar_item;
     @include mixins.truncate;
-    @include mixins.spacing(padding, sm);
-    padding-right: 0;
+    padding: 0.4rem 0.5rem;
 
     .inline_input {
         @include sidebar.sub_list_item;

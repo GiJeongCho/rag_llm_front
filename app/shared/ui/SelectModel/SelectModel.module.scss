@@ -53,8 +53,8 @@
 .chevron {
     @include icon_mask(sm);
     flex-shrink: 0;
-    -webkit-mask-image: url('/model-choice.svg');
-    mask-image: url('/model-choice.svg');
+    -webkit-mask-image: url('/choice.svg');
+    mask-image: url('/choice.svg');
 }
 
 .options {
