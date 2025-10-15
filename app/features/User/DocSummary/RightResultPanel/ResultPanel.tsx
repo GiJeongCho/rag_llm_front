@@ -4,7 +4,8 @@ import useChatFeedbackMutation from '~/shared/hooks/useChatFeedbackMutation';
 import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
 import ResponseActions from '~/shared/ui/ResponseAction/ResponseActions';
 import styles from './ResultPanel.module.scss';
-
+import NextIcon from '/public/next.svg';
+import PrevIcon from '/public/prev.svg';
 const cx = classNames.bind(styles);
 
 type ResultPanelProps = {
@@ -256,13 +257,13 @@ const ResultPanel = ({
             <footer className={cx('result_pager')}>
                 <span>page</span>
                 <button className={cx('pager_btn')} aria-label="prev" onClick={handlePrevPage} disabled={currentPage === 1}>
-                    ‹
+                    <img src={PrevIcon} alt="Prev" />
                 </button>
                 <span>
                     {currentPage} / {totalPages}
                 </span>
                 <button className={cx('pager_btn')} aria-label="next" onClick={handleNextPage} disabled={currentPage === totalPages}>
-                    ›
+                    <img src={NextIcon} alt="Next" />
                 </button>
             </footer>
         </section>
