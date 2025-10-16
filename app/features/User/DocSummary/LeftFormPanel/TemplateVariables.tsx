@@ -10,12 +10,12 @@ const cx = classNames.bind(styles);
 
 type TemplateVariablesProps = {
     template?: RoutersCommonsDocGenTemplatesTemplateListItemType;
-    variableValues: Record<string, string>;
+    exampleValues: Record<string, string>;
     onVariableChange: (key: string, value: string) => void;
     className?: string;
 };
 
-const TemplateVariables = ({ template, variableValues, onVariableChange, className }: TemplateVariablesProps) => {
+const TemplateVariables = ({ template, exampleValues, onVariableChange, className }: TemplateVariablesProps) => {
     if (!template?.variables) return null;
 
     const renderVariableField = (
@@ -39,13 +39,12 @@ const TemplateVariables = ({ template, variableValues, onVariableChange, classNa
 
         processedIndexes.add(index);
 
-        if (variable.type === 'textarea' || variable.type === 'multiline') {
+        if (variable.type === 'textarea') {
             return (
                 <CustomTextArea
                     key={variable.key}
                     label={variable.key || ''}
-                    placeholder={variable.description || ''}
-                    value={variableValues[variable.key] || ''}
+                    placeholder={exampleValues[variable.key] || ''}
                     onChange={value => onVariableChange(variable.key!, value)}
                 />
             );
@@ -57,8 +56,7 @@ const TemplateVariables = ({ template, variableValues, onVariableChange, classNa
                 name={variable.key}
                 variableType={variable.type}
                 label={variable.key || ''}
-                placeholder={variable.description || ''}
-                defaultValue={variableValues[variable.key] || ''}
+                placeholder={exampleValues[variable.key] || ''}
                 onChange={value => onVariableChange(variable.key!, value)}
                 layout="row"
             />

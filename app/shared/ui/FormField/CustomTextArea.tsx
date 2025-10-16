@@ -21,7 +21,7 @@ const CustomTextArea = ({ value, onChange, className, label, placeholder, disabl
                 className={cx('textarea')}
                 rows={6}
                 placeholder={placeholder}
-                value={value}
+                value={value || ''}
                 onChange={e => onChange?.(e.target.value)}
                 disabled={disabled}
             />

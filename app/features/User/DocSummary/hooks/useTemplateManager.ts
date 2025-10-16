@@ -59,5 +59,6 @@ export const useTemplateManager = ({ templates }: UseTemplateManagerProps) => {
         handleVariableChange,
         setSystemPrompt,
         setUserPrompt,
+        setVariableValues,
     };
 };

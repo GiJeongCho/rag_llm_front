@@ -39,6 +39,10 @@ const DocGenPage = () => {
         systemPrompt,
         userPrompt,
         variableValues,
+        displayText,
+        promptId,
+        chatId,
+        isStreaming,
         setSelectedModel,
         handleTaskChange,
         handleVariableChange,
@@ -46,6 +50,7 @@ const DocGenPage = () => {
         setUserPrompt,
         handleSubmit,
         handleReset,
+        stopDocGen,
     } = useDocGenForm({ slug, loadedModels });
 
     // 로딩/에러 처리
@@ -56,7 +61,7 @@ const DocGenPage = () => {
     if (modelsError) return <div>모델을 불러올 수 없습니다.</div>;
 
     return (
-        <section className={cx('wrap')}>
+        <div className={cx('wrap')}>
             <div className={cx('left')}>
                 <div className={cx('header')}>
                     <h2 className={cx('panel_header')}>문서 생성</h2>
@@ -84,23 +89,38 @@ const DocGenPage = () => {
                             <CustomInput name="userPrompt" value={userPrompt} onChange={setUserPrompt} layout="row" label="유저 프롬프트" />
                             <TemplateVariables
                                 template={selectedTemplate}
-                                variableValues={variableValues}
+                                exampleValues={variableValues}
                                 onVariableChange={handleVariableChange}
                             />
                         </div>
                         <FileUploadSection.Component workspaceSlug={slug} />
 
-                        <ActionButtons primaryLabel="실행하기 →" onPrimary={handleSubmit} onCancel={handleReset} cancelLabel="초기화" />
+                        <ActionButtons
+                            primaryLabel={isStreaming ? '생성 중...' : '실행하기 →'}
+                            onPrimary={isStreaming ? stopDocGen : handleSubmit}
+                            onCancel={isStreaming ? stopDocGen : handleReset}
+                            cancelLabel={isStreaming ? '중지' : '초기화'}
+                            primaryDisabled={isStreaming}
+                        />
                     </form>
                 </div>
             </div>
 
             <div className={cx('right')}>
                 <div className={cx('panel_body')}>
-                    <ResultPanel />
+                    <ResultPanel
+                        title="문서 생성 결과"
+                        data={displayText}
+                        slug={slug}
+                        category="doc_gen"
+                        chatId={chatId}
+                        promptId={promptId}
+                        modelName={selectedModel?.name}
+                        isStreaming={isStreaming}
+                    />
                 </div>
             </div>
-        </section>
+        </div>
     );
 };
 

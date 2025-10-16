@@ -95,8 +95,9 @@ const SummaryPage = () => {
                         <ActionButtons
                             primaryLabel={isStreaming ? '중단' : '실행하기 →'}
                             onPrimary={isStreaming ? stopSummary : handleSubmit}
-                            onCancel={handleReset}
-                            cancelLabel="초기화"
+                            onCancel={isStreaming ? stopSummary : handleReset}
+                            cancelLabel={isStreaming ? '중지' : '초기화'}
+                            primaryDisabled={isStreaming}
                         />
                     </div>
                 </form>

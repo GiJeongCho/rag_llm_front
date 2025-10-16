@@ -50,10 +50,14 @@ const useSummaryStreamMutation = ({ slug, onController, onChunk, onMessage, onDo
             return { fullResult, chatId: capturedChatId };
         },
         onSuccess: async (result, variables) => {
-            // ✅ 캐시에 결과 저장 (10분 유지)
+            // 캐시에 결과 저장 (30분 유지)
             qc.setQueryData(['summary-result', slug, variables.userPrompt], { content: result, timestamp: Date.now() });
+            // await qc.refetchQueries({
+            //     queryKey: ['doc-gen-history', slug],  // 문서 생성 이력을 가져오는 쿼리가 있다면
+            //     type: 'active',
+            // });
         },
-        gcTime: 10 * 60 * 1000,
+        // gcTime: 30 * 60 * 1000, mutation에서 사용불가
     });
 };
 

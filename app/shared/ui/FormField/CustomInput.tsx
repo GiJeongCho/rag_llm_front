@@ -49,7 +49,7 @@ const CustomInput = ({
     // variableType이 있으면 우선 사용, 없으면 type을 variableType처럼 처리
     const finalInputProps = variableType ? getInputPropsFromVariableType(variableType) : { type };
 
-    console.log('label:', label, 'value:', type, 'defaultValue:', defaultValue);
+    // console.log('label:', label, 'value:', type, 'defaultValue:', defaultValue);
 
     return (
         <Field className={cx('field', layout)}>
