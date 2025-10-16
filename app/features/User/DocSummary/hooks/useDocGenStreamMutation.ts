@@ -34,7 +34,7 @@ const useDocGenStreamMutation = ({ slug, onController, onChunk, onMessage, onDon
                     if (onChunk) onChunk(text);
                 },
                 onMessage,
-                onDone: (fullText, chatId) => {
+                onDone: (fullText, chatId?: number) => {
                     onDone?.(fullText, chatId);
                 },
                 onError,

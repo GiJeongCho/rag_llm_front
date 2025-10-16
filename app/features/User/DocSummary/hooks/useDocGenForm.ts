@@ -3,8 +3,8 @@ import type { DocGenRequestType } from '~/api/api';
 import { useServerDocuments } from '~/shared/hooks/hooksDocuments/useServerDocuments';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
 import useDocGenStreamManager from './useDocGenStreamManager';
+import { useDocGenTemplateManager } from './useDocGenTemplateManager';
 import useDocGenTemplatesQuery from './useDocGenTemplatesQuery';
-import { useTemplateManager } from './useTemplateManager';
 
 type UseDocGenFormParams = {
     slug: string;
@@ -35,7 +35,7 @@ const useDocGenForm = ({ slug, loadedModels }: UseDocGenFormParams) => {
         setSystemPrompt,
         setUserPrompt,
         setVariableValues,
-    } = useTemplateManager({ templates: templatesData?.templates });
+    } = useDocGenTemplateManager({ templates: templatesData?.templates });
 
     const { documents, removeServerDocument } = useServerDocuments(slug, true); // 서버 문서 관리
     const [selectedModel, setSelectedModel] = useState<ModelListItem | null>(null);
@@ -70,13 +70,18 @@ const useDocGenForm = ({ slug, loadedModels }: UseDocGenFormParams) => {
                 key: v.key,
                 value: variableValues[v.key] || v.value || '',
             }));
+        console.log('variables:', variables);
+        console.log('userPrompt:', userPrompt);
+        console.log('systemPrompt:', systemPrompt);
+        console.log('selectedTemplate:', selectedTemplate);
+        console.log('selectedModel:', selectedModel);
 
         const payload: DocGenRequestType = {
             provider: selectedModel.provider,
             model: selectedModel.name,
             templateId: selectedTemplate.id,
             systemPrompt: systemPrompt || selectedTemplate.systemPrompt,
-            userPrompt: userPrompt || selectedTemplate.userPrompt,
+            userPrompt: userPrompt,
             variables,
         };
         startDocGen(payload);

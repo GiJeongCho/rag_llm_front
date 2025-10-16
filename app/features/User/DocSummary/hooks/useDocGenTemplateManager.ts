@@ -5,7 +5,7 @@ type UseTemplateManagerProps = {
     templates?: RoutersCommonsDocGenTemplatesTemplateListItemType[];
 };
 
-export const useTemplateManager = ({ templates }: UseTemplateManagerProps) => {
+export const useDocGenTemplateManager = ({ templates }: UseTemplateManagerProps) => {
     const [selectedTask, setSelectedTask] = useState<string>('');
     const [systemPrompt, setSystemPrompt] = useState<string>('');
     const [userPrompt, setUserPrompt] = useState<string>('');

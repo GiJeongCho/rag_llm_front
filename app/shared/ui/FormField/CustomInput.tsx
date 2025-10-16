@@ -11,7 +11,6 @@ type CustomInputProps = {
     placeholder?: string;
     variableType?: string;
     step?: string;
-    defaultValue?: string | number | readonly string[];
     value?: string;
     onChange?: (value: string) => void;
     layout?: 'row' | 'column';
@@ -41,7 +40,6 @@ const CustomInput = ({
     description,
     placeholder,
     value,
-    defaultValue,
     disabled,
     layout = 'row',
     onChange,
@@ -58,10 +56,9 @@ const CustomInput = ({
             </Label>
             {description && <Description className={cx('input_key')}>{description}</Description>}
             <Input
-                value={value}
-                defaultValue={defaultValue}
-                name={name}
                 className={cx('input')}
+                value={value}
+                name={name}
                 placeholder={placeholder}
                 onChange={onChange ? e => onChange(e.target.value) : undefined}
                 type={finalInputProps.type}

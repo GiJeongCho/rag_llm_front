@@ -43,6 +43,7 @@ const TemplateVariables = ({ template, exampleValues, onVariableChange, classNam
             return (
                 <CustomTextArea
                     key={variable.key}
+                    name={variable.key}
                     label={variable.key || ''}
                     placeholder={exampleValues[variable.key] || ''}
                     onChange={value => onVariableChange(variable.key!, value)}
