@@ -52,8 +52,8 @@
 
     .caret {
         @include icon_mask(sm);
-        -webkit-mask-image: url('/model-choice.svg');
-        mask-image: url('/model-choice.svg');
+        -webkit-mask-image: url('/choice.svg');
+        mask-image: url('/choice.svg');
     }
 
     .input_box {

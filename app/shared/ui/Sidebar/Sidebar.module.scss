@@ -114,14 +114,3 @@
         }
     }
 }
-
-.icon_mask_md {
-    @include icon_mask(md);
-}
-
-.icon_mask_sm {
-    @include icon_mask(sm);
-}
-.icon_mask_xs {
-    @include icon_mask(xs);
-}

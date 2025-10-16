@@ -21,11 +21,10 @@
         width: var(--icon-md);
         height: var(--icon-md);
         opacity: 0.6;
-        transition: opacity 0.2s ease;
+        transition: opacity 0.2s ease, filter 0.2s ease;
     }
 
     &:hover:not(:disabled) {
-        // ← :not(:disabled) 추가
         background-color: var(--color-background);
 
         img {
@@ -34,7 +33,6 @@
     }
 
     &:active:not(:disabled) {
-        // ← :not(:disabled) 추가
         transform: scale(0.95);
     }
 
@@ -43,7 +41,6 @@
         outline-offset: 2px;
     }
 
-    // disabled 스타일 추가
     &:disabled {
         cursor: not-allowed;
         opacity: 0.4;
@@ -54,12 +51,29 @@
     }
 }
 
-.copy_btn {
-    &.copied {
-        background-color: var(--color-primary-30);
+// 복사 버튼 active 상태
+.copy_btn.active {
+    background-color: var(--color-primary-30);
 
-        img {
-            opacity: 1;
-        }
+    img {
+        opacity: 1;
+    }
+}
+
+// 다운로드 버튼 active 상태
+.download_btn.active {
+    background-color: var(--color-primary-30);
+
+    img {
+        opacity: 1;
+    }
+}
+
+// Like 버튼 active 상태 - 색상 채우기
+.like_btn.active,
+.dislike_btn.active {
+    img {
+        opacity: 1;
+        filter: brightness(0) saturate(100%) invert(45%) sepia(40%) saturate(5996%) hue-rotate(241deg) brightness(98%) contrast(94%);
     }
 }
