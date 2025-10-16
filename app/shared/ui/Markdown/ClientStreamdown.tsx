@@ -11,9 +11,14 @@ const ClientStreamdown = ({ children }: { children: string }) => {
             <Streamdown
                 parseIncompleteMarkdown={true}
                 components={{ p: 'div' }}
-                shikiTheme={['github-dark', 'github-dark']}
-                allowedImagePrefixes={['*']}
-                allowedLinkPrefixes={['*']}>
+                shikiTheme={['github-light', 'github-dark']}
+                // allowedImagePrefixes={['*']}
+                // allowedLinkPrefixes={['*']}
+                controls={{
+                    table: true,
+                    code: true,
+                    mermaid: true,
+                }}>
                 {children}
             </Streamdown>
         </div>
