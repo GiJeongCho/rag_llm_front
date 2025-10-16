@@ -79,3 +79,14 @@
         background-color: var(--color-primary-10);
     }
 }
+.icon_mask_md {
+    @include mixin.icon_mask(md);
+}
+
+.icon_mask_sm {
+    @include mixin.icon_mask(sm);
+}
+
+.icon_mask_xs {
+    @include mixin.icon_mask(xs);
+}
