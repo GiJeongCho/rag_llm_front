@@ -28,87 +28,91 @@ const useFileUploadManager = () => {
     const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
     const [fileUploadKey, setFileUploadKey] = useState(0);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const upload = useFileUploadMutation({ defaultWorkspaces: null });
 
-    // 🎯 현재 업로드된 파일 통계
-    const getCurrentStats = () => {
-        const count = uploadedFiles.length;
-        const totalSize = uploadedFiles.reduce((sum, f) => sum + (f.size || 0), 0);
-        return { count, totalSize };
-    };
+    const upload = useFileUploadMutation(
+        { defaultWorkspaces: null },
+        {
+            // ✅ mutation 성공 시 바로 상태 업데이트
+            onSuccess: data => {
+                const docs = Array.isArray(data?.documents) ? data.documents : [];
+                const uploadedMime = data?._uploadedMime || 'application/octet-stream';
+                const uploadedSize = data?._uploadedSize;
 
-    // 🎯 파일 검증 (useCallback으로 메모이제이션)
+                const newFiles = docs.map((doc: any) => ({
+                    title: doc?.title || doc?.chunkSource || doc?.name || '문서',
+                    name: doc?.location || doc?.name,
+                    location: doc?.location || doc?.name,
+                    mime: uploadedMime,
+                    size: uploadedSize,
+                }));
+
+                console.log('✅ [FileManager] 파일 추가:', newFiles);
+                setUploadedFiles(prev => [...prev, ...newFiles]);
+            },
+        }
+    );
+
     const validateFiles = useCallback(
         (files: File[]): { valid: boolean; message?: string } => {
-            const { count: currentCount, totalSize: currentTotalSize } = getCurrentStats();
+            const currentCount = uploadedFiles.length;
+            const currentTotalSize = uploadedFiles.reduce((sum, f) => sum + (f.size || 0), 0);
 
             console.log('🔍 [Validation] 현재 상태:', {
                 currentCount,
                 currentTotalSize: formatFileSize(currentTotalSize),
                 newFilesCount: files.length,
-                newFilesSize: formatFileSize(files.reduce((sum, f) => sum + f.size, 0)),
             });
 
-            // 1. 파일 개수 체크
-            const totalCount = currentCount + files.length;
-            if (totalCount > MAX_FILE_COUNT) {
+            // 파일 개수 체크
+            if (currentCount + files.length > MAX_FILE_COUNT) {
                 return {
                     valid: false,
-                    message: `최대 ${MAX_FILE_COUNT}개의 파일만 업로드할 수 있습니다.\n(현재 ${currentCount}개, 선택 ${files.length}개)`,
+                    message: `최대 ${MAX_FILE_COUNT}개의 파일만 업로드할 수 있습니다.`,
                 };
             }
 
-            // 2. 전체 크기 체크
+            // 전체 크기 체크
             const newFilesSize = files.reduce((sum, f) => sum + f.size, 0);
-            const totalSize = currentTotalSize + newFilesSize;
-            if (totalSize > MAX_TOTAL_SIZE) {
+            if (currentTotalSize + newFilesSize > MAX_TOTAL_SIZE) {
                 return {
                     valid: false,
-                    message: `전체 파일 크기는 최대 ${formatFileSize(MAX_TOTAL_SIZE)}까지 업로드 가능합니다.\n(현재 ${formatFileSize(
-                        currentTotalSize
-                    )} + 선택 ${formatFileSize(newFilesSize)} = ${formatFileSize(totalSize)})`,
+                    message: `전체 파일 크기는 최대 ${formatFileSize(MAX_TOTAL_SIZE)}까지 가능합니다.`,
                 };
             }
 
-            console.log('✅ [Validation] 검증 통과');
             return { valid: true };
         },
         [uploadedFiles]
     );
 
-    // 🎯 파일 업데이트 wrapper 함수 (useCallback으로 메모이제이션)
-    const handleFilesChange = useCallback((files: UploadedFile[]) => {
-        console.log('📝 [FileManager] 파일 상태 업데이트:', files);
-        setUploadedFiles(files);
+    const removeFile = useCallback((location: string) => {
+        console.log('🗑️ [FileManager] 파일 제거:', location);
+        setUploadedFiles(prev => prev.filter(f => f.location !== location));
     }, []);
 
-    const resetFiles = () => {
-        console.log('🗑️ [FileManager] 파일 초기화');
+    const resetFiles = useCallback(() => {
+        console.log('🗑️ [FileManager] 전체 초기화');
         setUploadedFiles([]);
         setFileUploadKey(k => k + 1);
-    };
+    }, []);
 
-    const getAttachments = () => {
+    const getAttachments = useCallback(() => {
         if (uploadedFiles.length === 0) return undefined;
-
         return uploadedFiles.map(f => ({
             name: f.title,
             mime: f.mime,
             contentString: f.location,
         }));
-    };
+    }, [uploadedFiles]);
 
     return {
-        uploadedFiles,
+        uploadedFiles, // ✅ 읽기 전용으로 전달
         fileUploadKey,
         fileInputRef,
         upload,
+        validateFiles,
+        removeFile, // ✅ 삭제 함수
         resetFiles,
         getAttachments,
-        validateFiles,
-        getCurrentStats,
-        handleFilesChange, // 🎯 wrapper 함수 제공
     };
 };
-
-export default useFileUploadManager;

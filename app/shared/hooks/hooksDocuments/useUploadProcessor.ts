@@ -16,16 +16,7 @@ export const useUploadProcessor = (workspaceSlug?: string, enabled?: boolean) =>
         useMemo(() => {
             if (workspaceSlug) return { defaultWorkspaces: [workspaceSlug] };
             return { defaultWorkspaces: null };
-        }, [workspaceSlug]),
-        {
-            onSuccess: () => {
-                if (workspaceSlug) {
-                    queryClient.invalidateQueries({
-                        queryKey: ['get-workspace-documents', workspaceSlug],
-                    });
-                }
-            },
-        }
+        }, [workspaceSlug])
     );
 
     const processFiles = (files: File[]) => {

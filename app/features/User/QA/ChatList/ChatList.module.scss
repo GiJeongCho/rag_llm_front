@@ -92,5 +92,5 @@
 .chat_null_description {
     @include spacing(margin-top, md);
     font-size: 2rem;
-    color: var(--color-muted-foreground);
+    color: var(--color-gray-900);
 }
