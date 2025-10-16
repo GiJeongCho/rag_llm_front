@@ -1,251 +1,247 @@
 // 1. 반응형 브레이크포인트
 @mixin mobile {
-  @media (min-width: 768px) {
-    @content;
-  }
+    @media (min-width: 768px) {
+        @content;
+    }
 }
 
 @mixin tablet {
-  @media (min-width: 769px) and (max-width: 1024px) {
-    @content;
-  }
+    @media (min-width: 769px) and (max-width: 1024px) {
+        @content;
+    }
 }
 
 @mixin desktop {
-  @media (min-width: 1025px) {
-    @content; //
-  }
+    @media (min-width: 1025px) {
+        @content; //
+    }
 }
 
 // 2. 레이아웃 flex 믹스인들
 @mixin flex-column {
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }
 
 @mixin flex-column-start-center {
-  display: flex;
-  flex-direction: column;
-  justify-content: start;
-  align-items: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: center;
 }
 
 @mixin flex-start {
-  display: flex;
-  justify-content: center;
-  align-items: start;
+    display: flex;
+    justify-content: center;
+    align-items: start;
 }
 
 @mixin flex-end {
-  display: flex;
-  justify-content: center;
-  align-items: end;
+    display: flex;
+    justify-content: center;
+    align-items: end;
 }
 
 @mixin flex-row {
-  display: flex;
-  flex-direction: row;
+    display: flex;
+    flex-direction: row;
 }
 
 @mixin flex-column-start {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 @mixin flex-center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 @mixin flex-between-start {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 @mixin base-divider($margin: 0.5rem) {
-  width: 100%;
-  margin: $margin 0;
-  height: 1px;
-  background-color: var(--color-border);
-  border: none;
+    width: 100%;
+    margin: $margin 0;
+    height: 1px;
+    background-color: var(--color-border);
+    border: none;
 }
 
 // 3. 말줄임 처리
 @mixin text-ellipsis($lines: 1) {
-  @if $lines==1 {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  } @else {
-    display: -webkit-box;
-    -webkit-line-clamp: $lines;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
+    @if $lines==1 {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    } @else {
+        display: -webkit-box;
+        -webkit-line-clamp: $lines;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
 }
 
 // 4. 전환/애니메이션
-@mixin transition(
-  $properties: all,
-  $duration: 0.2s,
-  $timing: cubic-bezier(0.22, 0.61, 0.36, 1)
-) {
-  transition: $properties $duration $timing;
+@mixin transition($properties: all, $duration: 0.2s, $timing: cubic-bezier(0.22, 0.61, 0.36, 1)) {
+    transition: $properties $duration $timing;
 }
 
 @mixin will-change($props...) {
-  will-change: $props;
+    will-change: $props;
 }
 
 // 5. Collapsible helpers
 @mixin collapse-width {
-  overflow: hidden;
-  @include transition(width, 0.4s);
-  @include will-change(width);
+    overflow: hidden;
+    @include transition(width, 0.4s);
+    @include will-change(width);
 }
 
 @mixin collapse-max-width {
-  overflow: hidden;
-  @include transition(max-width, 0.4s);
-  @include will-change(max-width);
+    overflow: hidden;
+    @include transition(max-width, 0.4s);
+    @include will-change(max-width);
 }
 
 @mixin collapse-max-height {
-  overflow: hidden;
-  @include transition(max-height, 0.4s);
-  @include will-change(max-height);
+    overflow: hidden;
+    @include transition(max-height, 0.4s);
+    @include will-change(max-height);
 }
 
 // 6. 스크롤바
 @mixin custom-scrollbar() {
-  overflow-y: auto;
-  // Firefox
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-  background: transparent;
-
-  // Webkit 계열
-  &::-webkit-scrollbar {
-    width: 4px;
+    overflow-y: auto;
+    // Firefox
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
     background: transparent;
-  }
 
-  &::-webkit-scrollbar-track {
-    background: transparent;
-    border-radius: 0;
-  }
+    // Webkit 계열
+    &::-webkit-scrollbar {
+        width: 4px;
+        background: transparent;
+    }
 
-  &::-webkit-scrollbar-thumb {
-    background: transparent;
-    border-radius: 2px;
-    border: none;
-    transition: background-color 0.6s ease-in-out;
-  }
-
-  &:hover {
-    scrollbar-color: var(--color-border) transparent;
+    &::-webkit-scrollbar-track {
+        background: transparent;
+        border-radius: 0;
+    }
 
     &::-webkit-scrollbar-thumb {
-      background: var(--color-border);
+        background: transparent;
+        border-radius: 2px;
+        border: none;
+        transition: background-color 0.6s ease-in-out;
     }
-  }
-  // 스크롤바 코너와 버튼 제거
-  &::-webkit-scrollbar-corner,
-  &::-webkit-scrollbar-button {
-    display: none;
-    background: transparent;
-  }
+
+    &:hover {
+        scrollbar-color: var(--color-border) transparent;
+
+        &::-webkit-scrollbar-thumb {
+            background: var(--color-border);
+        }
+    }
+    // 스크롤바 코너와 버튼 제거
+    &::-webkit-scrollbar-corner,
+    &::-webkit-scrollbar-button {
+        display: none;
+        background: transparent;
+    }
 }
 
 // SVG 아이콘 색상 제어가능 함수수
 @mixin icon_mask($size: md) {
-  @include icon-size($size);
-  display: inline-block;
-  background-color: currentColor;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
+    @include icon-size($size);
+    display: inline-block;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
 }
 
 @mixin truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 // 7. 접근성/유틸
 @mixin sr-only {
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 @mixin absolute-center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 
 @mixin focus-ring($color: var(--color-primary), $width: 2px, $offset: 2px) {
-  outline: $width solid $color;
-  outline-offset: $offset;
+    outline: $width solid $color;
+    outline-offset: $offset;
 }
 
 // 8. 모서리 반경 토큰 사용
 @mixin radius($size: md) {
-  border-radius: var(--radius-#{$size});
+    border-radius: var(--radius-#{$size});
 }
 
 // 9. 반응형 헬퍼
 @mixin respond-up($min) {
-  @media (min-width: $min) {
-    @content;
-  }
+    @media (min-width: $min) {
+        @content;
+    }
 }
 
 @mixin respond-down($max) {
-  @media (max-width: $max) {
-    @content;
-  }
+    @media (max-width: $max) {
+        @content;
+    }
 }
 
 @mixin respond-between($min, $max) {
-  @media (min-width: $min) and (max-width: $max) {
-    @content;
-  }
+    @media (min-width: $min) and (max-width: $max) {
+        @content;
+    }
 }
 
 // 10. 호버 상승 효과
 @mixin hover-elevate($y: -1px) {
-  &:hover {
-    transform: translateY($y);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-  }
+    &:hover {
+        transform: translateY($y);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
 }
 
 // ===== 새로 추가된 믹스인들 =====
 
 // 11. 표준 간격 토큰 (CSS 변수 사용)
 @mixin spacing($type: padding, $size: md) {
-  #{$type}: var(--spacing-#{$size});
+    #{$type}: var(--spacing-#{$size});
 }
 
 // 11-1. 세로/가로 패딩 분리 제어
 @mixin spacing-xy($type: padding, $vertical: sm, $horizontal: lg) {
-  #{$type}: var(--spacing-#{$vertical}) var(--spacing-#{$horizontal});
+    #{$type}: var(--spacing-#{$vertical}) var(--spacing-#{$horizontal});
 }
 
 // 11-2. 폼 요소 전용 패딩 (버튼, 인풋 등에 최적화)
@@ -254,185 +250,181 @@
 // @include form-padding(compact)   - 컴팩트한 느낌
 // @include form-padding(spacious)  - 여유있는 느낌
 @mixin form-padding($style: balanced) {
-  @if $style==balanced {
-    // 세로는 작게, 가로는 넓게 (일반적인 UI 패턴)
-    padding: var(--spacing-xs) var(--spacing-lg); // 8px 16px
-  } @else if $style==compact {
-    // 좀 더 컴팩트한 느낌
-    padding: var(--spacing-sm) var(--spacing-lg); // 4px 12px
-  } @else if $style==spacious {
-    // 좀 더 여유있는 느낌
-    padding: var(--spacing-sm) var(--spacing-xxxl); // 10px 20px
-  }
+    @if $style==balanced {
+        // 세로는 작게, 가로는 넓게 (일반적인 UI 패턴)
+        padding: var(--spacing-xs) var(--spacing-lg); // 8px 16px
+    } @else if $style==compact {
+        // 좀 더 컴팩트한 느낌
+        padding: var(--spacing-sm) var(--spacing-lg); // 4px 12px
+    } @else if $style==spacious {
+        // 좀 더 여유있는 느낌
+        padding: var(--spacing-sm) var(--spacing-xxxl); // 10px 20px
+    }
 }
 
 // 12. 표준 아이콘 크기 (CSS 변수 사용)
 @mixin icon-size($size: md) {
-  width: var(--icon-#{$size});
-  height: var(--icon-#{$size});
-  flex: 0 0 auto;
+    width: var(--icon-#{$size});
+    height: var(--icon-#{$size});
+    flex: 0 0 auto;
 }
 
 // 13. 인터랙티브 아이템 (클릭 가능한 요소들)
 @mixin sidebar-item($padding-style: balanced) {
-  display: flex;
-  justify-content: start;
-  align-items: center;
-  @include form-padding($padding-style);
-  color: var(--color-muted-foreground);
-  @include transition(
-    color 0.2s ease,
-    background 0.2s ease,
-    font-weight 0.2s ease
-  );
-  text-decoration: none;
-  cursor: pointer;
-  gap: 0.5rem;
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    @include form-padding($padding-style);
+    color: var(--color-gray-900);
+    @include transition(color 0.2s ease, background 0.2s ease, font-weight 0.2s ease);
+    text-decoration: none;
+    cursor: pointer;
+    gap: 0.5rem;
 }
 
 // 14. 사이드바 라벨 접힘/펼침 스타일
 @mixin collapsible-label {
-  .label_wrap {
-    overflow: hidden;
-    @include transition(max-width 0.45s, margin 0.45s);
-    max-width: 10rem;
-    margin-left: 0.25rem;
-  }
-
-  .label {
-    white-space: nowrap;
-    display: inline-block;
-    @include transition(opacity 0.3s ease, transform 0.3s ease);
-    opacity: 1;
-    transform: none;
-  }
-
-  &.collapsed {
     .label_wrap {
-      max-width: 0;
-      margin-left: 0;
+        overflow: hidden;
+        @include transition(max-width 0.45s, margin 0.45s);
+        max-width: 10rem;
+        margin-left: 0.25rem;
     }
 
     .label {
-      opacity: 0;
-      transform: translateX(-4px);
+        white-space: nowrap;
+        display: inline-block;
+        @include transition(opacity 0.3s ease, transform 0.3s ease);
+        opacity: 1;
+        transform: none;
     }
-  }
+
+    &.collapsed {
+        .label_wrap {
+            max-width: 0;
+            margin-left: 0;
+        }
+
+        .label {
+            opacity: 0;
+            transform: translateX(-4px);
+        }
+    }
 }
 
 // 15. 표준 입력 필드
 @mixin input-field($variant: primary, $padding-style: balanced) {
-  @if $variant==primary {
-    border: 1px solid var(--color-border);
-    background-color: var(--color-white);
-    border-radius: var(--radius);
-    @include form-padding($padding-style);
-    color: var(--color-muted-foreground);
-    @include transition(border-color 0.2s ease, background-color 0.2s ease);
+    @if $variant==primary {
+        border: 1px solid var(--color-border);
+        background-color: var(--color-white);
+        border-radius: var(--radius);
+        @include form-padding($padding-style);
+        color: var(--color-gray-900);
+        @include transition(border-color 0.2s ease, background-color 0.2s ease);
 
-    &:focus {
-      outline: none;
-      border-color: var(--color-primary);
-      background-color: var(--color-white);
+        &:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background-color: var(--color-white);
+        }
     }
-  }
 }
 
 // 16. 버튼 variants
 @mixin button-base($padding-style: balanced) {
-  @include flex-center;
-  @include form-padding($padding-style);
-  @include transition(all 0.2s);
-  height: var(--button-height);
-  gap: 0.5rem;
-  border-radius: var(--radius);
-  cursor: pointer;
-  text-decoration: none;
-  border: none;
-  font-family: var(--font-sans-point);
+    @include flex-center;
+    @include form-padding($padding-style);
+    @include transition(all 0.2s);
+    height: var(--button-height);
+    gap: 0.5rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+    font-family: var(--font-sans-point);
 }
 
 // 추가: 버튼 프라이머리 (예: 저장버튼)
 @mixin button-primary($padding-style: balanced) {
-  @include button-base($padding-style);
-  color: var(--color-white);
-  background-color: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  height: var(--button-height);
-  &:hover {
-    @include hover-elevate;
+    @include button-base($padding-style);
+    color: var(--color-white);
     background-color: var(--color-primary);
-  }
-  &:active {
-    transform: translateY(0);
-    box-shadow: none;
-  }
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    box-shadow: none;
-  }
-  &:focus-visible {
-    @include focus-ring(var(--color-primary));
-  }
+    border: 1px solid var(--color-primary);
+    height: var(--button-height);
+    &:hover {
+        @include hover-elevate;
+        background-color: var(--color-primary);
+    }
+    &:active {
+        transform: translateY(0);
+        box-shadow: none;
+    }
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+    &:focus-visible {
+        @include focus-ring(var(--color-primary));
+    }
 }
 
 // 추가: 버튼 고스트 (예: 취소버튼)
 @mixin button-ghost($padding-style: balanced) {
-  @include button-base($padding-style);
-  color: var(--color-foreground);
-  background-color: var(--color-primary-hover);
-  border: 1px solid var(--color-primary);
-  height: var(--button-height);
-  &:hover {
-    @include hover-elevate;
-  }
+    @include button-base($padding-style);
+    color: var(--color-foreground);
+    background-color: var(--color-primary-hover);
+    border: 1px solid var(--color-primary);
+    height: var(--button-height);
+    &:hover {
+        @include hover-elevate;
+    }
 
-  &:active {
-    background-color: var(--color-input);
-  }
+    &:active {
+        background-color: var(--color-input);
+    }
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
 
-  &:focus-visible {
-    @include focus-ring(var(--color-primary));
-  }
+    &:focus-visible {
+        @include focus-ring(var(--color-primary));
+    }
 }
 
 // 18. 그라데이션 텍스트
 @mixin gradient-text($gradient: var(--gradient-brand)) {
-  background: $gradient;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+    background: $gradient;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 // 19. 카드 스타일
 @mixin card($elevation: md) {
-  background-color: var(--color-white);
-  border-radius: var(--radius-md);
+    background-color: var(--color-white);
+    border-radius: var(--radius-md);
 
-  @if $elevation==sm {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  } @else if $elevation==md {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  } @else if $elevation==lg {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  }
+    @if $elevation==sm {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    } @else if $elevation==md {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    } @else if $elevation==lg {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
 }
 
 // 20. 숨김/표시 애니메이션
 @mixin fade-in-out {
-  @include transition(opacity 0.3s ease, visibility 0.3s ease);
-  &.hidden {
-    opacity: 0;
-    visibility: hidden;
-  }
-  &.visible {
-    opacity: 1;
-    visibility: visible;
-  }
+    @include transition(opacity 0.3s ease, visibility 0.3s ease);
+    &.hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+    &.visible {
+        opacity: 1;
+        visibility: visible;
+    }
 }

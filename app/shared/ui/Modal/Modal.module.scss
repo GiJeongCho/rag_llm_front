@@ -66,7 +66,7 @@
     }
     .modal_subtitle {
         font-size: 0.8rem;
-        color: var(--color-muted-foreground);
+        color: var(--color-gray-900);
     }
 }
 
@@ -75,7 +75,7 @@
     border: none;
     background: none;
     font-size: 1.2rem;
-    color: var(--color-muted-foreground);
+    color: var(--color-gray-900);
     cursor: pointer;
     border-radius: var(--radius-md);
     transition: all 0.2s ease;

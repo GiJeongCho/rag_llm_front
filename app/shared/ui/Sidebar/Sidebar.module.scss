@@ -39,7 +39,7 @@
     @include sidebar-item(balanced);
     @include hover-effect;
     padding: 0.5rem 0.5rem;
-    color: var(--color-muted-foreground);
+    color: var(--color-gray-900);
     transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
     > img {
         @include icon-size(md);
@@ -88,7 +88,7 @@
     border-radius: 4px;
     transition: all 0.2s ease;
     cursor: pointer;
-    color: var(--color-muted-foreground);
+    color: var(--color-gray-900);
     &:hover,
     &:active,
     &.selected {

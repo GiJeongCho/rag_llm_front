@@ -1,105 +1,105 @@
-@use "@styles/mixins" as *;
+@use '@styles/mixins' as *;
 
 .section {
-  // @include spacing(padding, xl);
-  // border: 1px solid var(--color-border);
-  // border-radius: var(--radius-lg);
-  // background-color: rgb(255, 255, 255);
+    // @include spacing(padding, xl);
+    // border: 1px solid var(--color-border);
+    // border-radius: var(--radius-lg);
+    // background-color: rgb(255, 255, 255);
 }
 
 .section_title {
-  font-size: 20px;
-  @include spacing(padding-bottom, md);
+    font-size: 20px;
+    @include spacing(padding-bottom, md);
 }
 
 .description {
-  font-size: 13px;
-  color: var(--color-muted-foreground);
-  @include spacing(padding-bottom, lg);
+    font-size: 13px;
+    color: var(--color-gray-900);
+    @include spacing(padding-bottom, lg);
 }
 
 .flex {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--spacing-xxxl);
-  align-items: end;
-  > div {
-    flex: 1;
-  }
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-xxxl);
+    align-items: end;
+    > div {
+        flex: 1;
+    }
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }
 
 .label {
-  font-size: 14px;
-  color: var(--color-muted-foreground);
-  @include spacing(padding-bottom, xs);
+    font-size: 14px;
+    color: var(--color-gray-900);
+    @include spacing(padding-bottom, xs);
 }
 
 .select {
-  width: 100%;
-  height: 40px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 0 var(--spacing-md);
-  background-color: #fff;
-  transition: 0.3s;
-  &:focus {
-    outline: none;
-    border-color: var(--color-primary);
-  }
+    width: 100%;
+    height: 40px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0 var(--spacing-md);
+    background-color: #fff;
+    transition: 0.3s;
+    &:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
 }
 
 .actions {
-  margin-top: 10px;
-  display: flex;
-  justify-content: flex-end;
+    margin-top: 10px;
+    display: flex;
+    justify-content: flex-end;
 }
 
 .apply_btn {
-  margin-top: 20px;
-  padding: 10px 80px;
-  // background-color: var(--color-primary);
-  color: var(--color-primary);
-  background-color: transparent;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: 0.3s;
-  &:hover {
-    background-color: var(--color-primary-50);
+    margin-top: 20px;
+    padding: 10px 80px;
+    // background-color: var(--color-primary);
     color: var(--color-primary);
-    border: 1px solid var(--color-primary);
-  }
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+    &:hover {
+        background-color: var(--color-primary-50);
+        color: var(--color-primary);
+        border: 1px solid var(--color-primary);
+    }
 }
 
 .card_header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 20px 0;
-  // border-bottom: 1px solid var(--color-border);
-  > div {
-    width: 100%;
-  }
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+    // border-bottom: 1px solid var(--color-border);
+    > div {
+        width: 100%;
+    }
 }
 .card_title {
-  color: var(--color-muted-foreground);
+    color: var(--color-gray-900);
 }
 
 .prompt_select {
-  width: 100%;
-  border: 1px solid var(--color-gray-300);
-  border-radius: var(--radius-md);
-  padding: 10px;
-  margin-top: 8px;
-  transition: 0.3s;
-  background-color: #fff;
-  &:focus {
-    outline: none;
-    border-color: var(--color-primary);
-  }
+    width: 100%;
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    margin-top: 8px;
+    transition: 0.3s;
+    background-color: #fff;
+    &:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
 }

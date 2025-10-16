@@ -16,7 +16,7 @@
     .header {
         @include flex-between-start;
         @include spacing-xy(padding, xs, lg);
-        color: var(--color-muted-foreground);
+        color: var(--color-gray-900);
         display: flex;
         align-items: center;
         padding-right: 0;
@@ -77,7 +77,7 @@
         outline: none;
         margin: 0;
         cursor: pointer;
-        color: var(--color-muted-foreground);
+        color: var(--color-gray-900);
         display: flex;
 
         // 기본 스타일 (파일 첨부 버튼)
@@ -103,7 +103,7 @@
             &:hover {
                 @include transition(background 0.4s ease, color 0.2s ease);
                 background: var(--color-primary-30);
-                color: var(--color-muted-foreground);
+                color: var(--color-gray-900);
             }
             &:disabled {
                 opacity: 0.4;
@@ -150,15 +150,15 @@
         font-size: 0.85rem;
 
         &::placeholder {
-            color: var(--color-muted-foreground);
+            color: var(--color-gray-900);
         }
 
         &[data-hover] {
             background: transparent;
         }
         &:disabled {
-            color: var(--color-muted-foreground);
-            -webkit-text-fill-color: var(--color-muted-foreground); /* 사파리 */
+            color: var(--color-gray-900);
+            -webkit-text-fill-color: var(--color-gray-900); /* 사파리 */
             caret-color: transparent; /* 커서 비표시 */
             user-select: none; /* 드래그 금지 */
             pointer-events: none; /* 클릭/포커스 금지 */
@@ -166,7 +166,7 @@
         }
 
         &:disabled::placeholder {
-            color: var(--color-muted-foreground);
+            color: var(--color-gray-900);
             opacity: 0.7;
         }
     }
