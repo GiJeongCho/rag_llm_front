@@ -1,3 +1,5 @@
+@use '@styles/mixins' as *;
+
 .markdown {
     overflow-wrap: break-word; // 이것만 남기기
     color: var(--color-gray-900);
@@ -97,10 +99,13 @@
     }
     code {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-        background: rgba(0, 0, 0, 0.04);
+        // background: rgba(0, 0, 0, 0.04);
         padding: 0.1rem 0.2rem;
         border-radius: 4px;
         font-size: 0.9em;
+        span {
+            font-weight: normal !important;
+        }
     }
     pre {
         margin: 0.2rem 0;
@@ -277,40 +282,48 @@
     :global(.hidden.dark\:block) {
         display: none !important;
     }
+    .avatar_wrapper {
+        display: flex;
+        justify-content: start;
+        align-items: start;
+        flex-direction: row;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        img {
+            flex-shrink: 0;
+        }
+    }
+
+    .reasoning_section {
+        flex: 1;
+        border-radius: 0.25rem;
+    }
+
+    .reasoning_summary {
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: rgba(0, 0, 0, 0.5);
+        user-select: none;
+
+        &:hover {
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    .reasoning_content {
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+        font-size: 0.8125rem;
+        line-height: 1.6;
+        color: rgba(0, 0, 0, 0.45);
+        white-space: pre-wrap;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
 }
 
 // Reasoning Section
-
-.reasoning_section {
-    margin-bottom: 1rem;
-    padding: 0.5rem 0.75rem;
-    background-color: rgba(0, 0, 0, 0.02);
-    border-left: 3px solid rgba(0, 0, 0, 0.1);
-    border-radius: 0.25rem;
-}
-
-.reasoning_summary {
-    cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: rgba(0, 0, 0, 0.5);
-    user-select: none;
-
-    &:hover {
-        color: rgba(0, 0, 0, 0.7);
-    }
-
-    &::-webkit-details-marker {
-        display: none;
-    }
-}
-
-.reasoning_content {
-    margin-top: 0.5rem;
-    padding-top: 0.5rem;
-    font-size: 0.8125rem;
-    line-height: 1.6;
-    color: rgba(0, 0, 0, 0.45);
-    white-space: pre-wrap;
-    border-top: 1px solid rgba(0, 0, 0, 0.05);
-}

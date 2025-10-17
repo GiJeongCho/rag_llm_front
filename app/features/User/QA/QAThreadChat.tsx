@@ -38,8 +38,6 @@ const QAThreadChat = ({ chats, slug, threadSlug, models = [] }: ChatProps) => {
                 selectedModelName={modelSelector.selectedModel?.name} //모델명 전달
             />
             <UserInput
-                slug={slug}
-                threadSlug={threadSlug}
                 models={models}
                 isStreaming={chatStream.isStreaming}
                 onSendMessage={chatStream.sendMessage}

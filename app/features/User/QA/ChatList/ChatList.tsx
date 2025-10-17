@@ -2,7 +2,6 @@ import classNames from 'classnames/bind';
 import { useEffect, useRef } from 'react';
 import { useParams } from 'react-router';
 import useChatFeedbackMutation from '~/shared/hooks/useChatFeedbackMutation';
-import Loading from '~/shared/ui/Loading/Loading';
 import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
 import ResponseActions from '~/shared/ui/ResponseAction/ResponseActions';
 import styles from './ChatList.module.scss';
@@ -29,7 +28,6 @@ type Props = {
 const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelName = 'unknown' }: Props) => {
     const listRef = useRef<HTMLUListElement | null>(null);
     const { slug } = useParams();
-
     console.log('📌 slug:', slug);
 
     //console.log('🔵 ChatList rendering streaming:', streaming?.length);
@@ -88,8 +86,9 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
     const renderContent = (msg: Msg) => {
         const text = msg.content ?? '';
         if (msg.role === 'user') return text;
-        return <ClientStreamdown>{text}</ClientStreamdown>;
+        return <ClientStreamdown showAvatar={false}>{text}</ClientStreamdown>;
     };
+
     return (
         <>
             {!chats.length && !pendingUser && (
@@ -112,7 +111,6 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
 
                         return (
                             <li key={msg.id ?? idx} className={cx('item', isUser && 'user', !isUser && 'assistant')}>
-                                {!isUser && <img src="/logo.png" style={{ width: '19px' }} />}
                                 <div className={cx('bubble')}>
                                     <div className={cx('content')}>{renderContent(msg)}</div>
                                     <div className={cx('bubble_footer')}>
@@ -141,15 +139,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
 
                     {(isStreaming || !!streaming) && (
                         <li className={cx('item', 'assistant')}>
-                            <div className={cx('avatar_wrapper')}>
-                                <img src="/logo.png" style={{ width: '19px' }} />
-                                <Loading size="sm" variant="default" message="" className={cx('streaming_indicator')} centered={false} />
-                            </div>
-                            <div className={cx('bubble')}>
-                                <div className={cx('content')}>
-                                    <ClientStreamdown>{streaming || ''}</ClientStreamdown>
-                                </div>
-                            </div>
+                            <ClientStreamdown showAvatar={true}>{streaming || ''}</ClientStreamdown>
                         </li>
                     )}
                 </ul>

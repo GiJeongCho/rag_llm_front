@@ -29,16 +29,16 @@ const qwenParser: ReasoningParser = {
 
 // GPT-OSS-20B 파서: Assistantfinal 또는 助手final
 const gptOssParser: ReasoningParser = {
-    name: 'GPT-OSS-20B',
+    name: 'gpt-oss-20b',
     detect: content => /(Assistant|助手)final/i.test(content),
     parse: content => {
-        const finalRegex = /(Assistant|助手)final\s*/i;
+        // "final"을 기준으로 split하고, final이 포함된 줄 전체를 제거
+        const finalRegex = /(Assistant|助手)final[^\n]*/i;
         const parts = content.split(finalRegex);
 
-        if (parts.length > 2) {
-            // finalRegex가 매칭되면 parts는 [추론, 매칭텍스트, 답변] 형태
+        if (parts.length > 1) {
             const reasoning = parts[0].trim();
-            const answer = parts.slice(2).join('').trim();
+            const answer = parts.slice(1).join('').trim();
             return { reasoning: reasoning || null, answer };
         }
 

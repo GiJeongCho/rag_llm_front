@@ -106,8 +106,9 @@ const UserInput = ({
                             stream={{ isPending: isStreaming }}
                             fileInputRef={fileManager.fileInputRef}
                             upload={fileManager.upload}
-                            onFilesChange={fileManager.handleFilesChange}
-                            validateFiles = {fileManager.validateFiles}
+                            uploadedFiles={fileManager.uploadedFiles}
+                            onRemoveFile={fileManager.removeFile}
+                            validateFiles={fileManager.validateFiles}
                         />
                     </div>
                     {!isStreaming ? (

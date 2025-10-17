@@ -116,3 +116,5 @@ const useFileUploadManager = () => {
         getAttachments,
     };
 };
+
+export default useFileUploadManager;
