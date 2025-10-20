@@ -41,6 +41,7 @@ const DocGenPage = () => {
         variableValues,
         displayText,
         promptId,
+        subcategory,
         chatId,
         isStreaming,
         setSelectedModel,
@@ -117,6 +118,7 @@ const DocGenPage = () => {
                         promptId={promptId}
                         modelName={selectedModel?.name}
                         isStreaming={isStreaming}
+                        subcategory={subcategory}
                     />
                 </div>
             </div>

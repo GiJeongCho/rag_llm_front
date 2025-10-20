@@ -118,6 +118,7 @@ const useDocGenForm = ({ slug, loadedModels }: UseDocGenFormParams) => {
         userPrompt,
         variableValues,
         promptId,
+        subcategory: selectedTemplate?.name as 'report' | 'business_trip' | 'meeting' | undefined, // 하드코딩 대신 템플릿에서 가져오기,
         // 스트리밍 상태
         displayText,
         chatId,

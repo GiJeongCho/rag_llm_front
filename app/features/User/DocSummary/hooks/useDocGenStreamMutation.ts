@@ -28,17 +28,27 @@ const useDocGenStreamMutation = ({ slug, onController, onChunk, onMessage, onDon
             const controller = new AbortController();
             onController?.(controller);
 
+            let capturedFullText = ''; // 전체 텍스트 누적적
+            let capturedChatId: number | undefined;
+
             await postStream(url, data, {
                 signal: controller.signal,
                 onChunk: text => {
                     if (onChunk) onChunk(text);
                 },
-                onMessage,
-                onDone: (fullText, chatId?: number) => {
-                    onDone?.(fullText, chatId);
+                onMessage: (msg: any) => {
+                    if (msg.done && msg?.chat_id) {
+                        capturedChatId = msg.chat_id;
+                    }
+                    onMessage?.(msg);
+                },
+                onDone: fullText => {
+                    capturedFullText = fullText; // 여기서 캡처
+                    onDone?.(fullText, capturedChatId ?? 0);
                 },
                 onError,
             });
+            return { fullResult: capturedFullText, chatId: capturedChatId };
         },
         onSuccess: async (result, variables) => {
             // 캐시에 결과 저장 (30분 유지)
@@ -48,7 +58,6 @@ const useDocGenStreamMutation = ({ slug, onController, onChunk, onMessage, onDon
             //     type: 'active',
             // });
         },
-        // gcTime: 30 * 60 * 1000, mutation에서 사용불가
     });
 };
 
