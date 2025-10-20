@@ -68,5 +68,6 @@ export const useReasoningParser = (content: string) => {
         answer,
         isReasoning: isReasoning || reasoning !== null,
         elapsedTime,
+        isComplete,
     };
 };

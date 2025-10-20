@@ -2,10 +2,10 @@ import { Textarea } from '@headlessui/react';
 import classNames from 'classnames/bind';
 import { useRef, useState } from 'react';
 import type { StreamChatRequestType } from '~/api/api';
+import useFileUploadManager from '~/shared/hooks/useDocumentsHooks/useFileUploadManager';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
 import Loading from '~/shared/ui/Loading/Loading';
 import SelectModel from '~/shared/ui/SelectModel/SelectModel';
-import useFileUploadManager from '../../../../shared/hooks/hooksDocuments/useFileUploadManager';
 import FileUpload from './UploadTempFiles/FileUpload';
 import styles from './UserInput.module.scss';
 

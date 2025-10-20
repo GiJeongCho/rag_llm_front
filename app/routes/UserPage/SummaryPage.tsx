@@ -43,7 +43,6 @@ const SummaryPage = () => {
         setOriginalText,
         setUserPrompt,
         handleSubmit,
-        handleReset,
         stopSummary,
     } = useSummaryForm({ slug, loadedModels });
 
@@ -93,9 +92,9 @@ const SummaryPage = () => {
                         />
                         <FileUploadSection.Component workspaceSlug={slug} />
                         <ActionButtons
-                            primaryLabel={isStreaming ? '중단' : '실행하기 →'}
-                            onPrimary={isStreaming ? stopSummary : handleSubmit}
-                            onCancel={isStreaming ? stopSummary : handleReset}
+                            primaryLabel="실행하기 →"
+                            onPrimary={handleSubmit}
+                            onCancel={stopSummary}
                             cancelLabel={isStreaming ? '중지' : '초기화'}
                             primaryDisabled={isStreaming}
                         />
