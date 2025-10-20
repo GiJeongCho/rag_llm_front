@@ -1,6 +1,6 @@
 import classNames from 'classnames/bind';
 import { useLayoutEffect, useRef } from 'react';
-import useDeleteUserDocumentsMutation from '~/shared/hooks/hooksDocuments/useDeleteUserDocumentsMutation';
+import useDeleteUserDocumentsMutation from '~/shared/hooks/useDocumentsHooks/useDeleteUserDocumentsMutation';
 import Loading from '~/shared/ui/Loading/Loading';
 import styles from './FileUpload.module.scss';
 import FileUploadButton from './FileUploadButton';

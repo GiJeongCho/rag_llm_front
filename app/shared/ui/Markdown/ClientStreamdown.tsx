@@ -5,7 +5,9 @@ import { Streamdown } from 'streamdown';
 import formatThinkingDuration from '~/shared/hooks/useReasoningHooks/useFormatThinkingDuration';
 import { useReasoningParser } from '~/shared/hooks/useReasoningHooks/useReasoningParser';
 import styles from './ClientStreamdown.module.scss';
+
 const cx = classNames.bind(styles);
+
 type ClientStreamdownProps = {
     children: string;
     showAvatar?: boolean;
@@ -33,7 +35,11 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration }: C
                 {showAvatar && <img src="/logo.png" style={{ width: '19px' }} alt="AI" />}
                 {isReasoning && (
                     <details className={cx('reasoning_section')} open>
-                        <summary className={cx('reasoning_summary')}>{durationText}</summary>
+                        <summary className={cx('reasoning_summary')}>
+                            <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
+                            <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
+                            {durationText}
+                        </summary>
                         {reasoning && <div className={cx('reasoning_content')}>{reasoning}</div>}
                     </details>
                 )}
