@@ -16,6 +16,7 @@ type ResultPanelProps = {
     isStreaming?: boolean;
     slug?: string;
     category?: 'summary' | 'doc_gen';
+    subcategory?: 'report' | 'business_trip' | 'meeting' | null;
     chatId?: number; //피드백용
     modelName?: string;
     promptId?: number;
@@ -27,6 +28,7 @@ const ResultPanel = ({
     title = '제목',
     data,
     maxPageHeight = MAX_PAGE_HEIGHT,
+    subcategory = null,
     isStreaming,
     slug,
     category,
@@ -38,10 +40,12 @@ const ResultPanel = ({
     const [autoFollow, setAutoFollow] = useState(true);
     const prevTotalPagesRef = useRef(1);
     const [feedbackSubmitted, setFeedbackSubmitted] = useState(false); // 추가
+
     // 피드백 mutation
     const feedbackMutation = useChatFeedbackMutation({
         slug: slug || '',
         category,
+        subcategory,
         onSuccess: () => {
             console.log('피드백 저장 성공');
             setFeedbackSubmitted(true); // 추가
