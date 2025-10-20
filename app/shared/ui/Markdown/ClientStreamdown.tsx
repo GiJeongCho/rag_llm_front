@@ -2,16 +2,22 @@
 import classNames from 'classnames/bind';
 import type { MermaidConfig } from 'mermaid';
 import { Streamdown } from 'streamdown';
-import { parseReasoningResponse } from '~/shared/lib/reasoningParser';
+import formatThinkingDuration from '~/shared/hooks/useReasoningHooks/useFormatThinkingDuration';
+import { useReasoningParser } from '~/shared/hooks/useReasoningHooks/useReasoningParser';
 import styles from './ClientStreamdown.module.scss';
 const cx = classNames.bind(styles);
 type ClientStreamdownProps = {
     children: string;
     showAvatar?: boolean;
+    reasoningDuration?: number;
 };
 
-const ClientStreamdown = ({ children, showAvatar = false }: ClientStreamdownProps) => {
-    const { reasoning, answer } = parseReasoningResponse(children);
+const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration }: ClientStreamdownProps) => {
+    const { reasoning, answer, isReasoning, elapsedTime } = useReasoningParser(children);
+
+    const displayDuration = reasoningDuration ?? elapsedTime;
+    const durationText = `thought for ${formatThinkingDuration(displayDuration)}`;
+
     const mermaidConfig: MermaidConfig = {
         theme: 'dark',
         themeVariables: {
@@ -19,15 +25,16 @@ const ClientStreamdown = ({ children, showAvatar = false }: ClientStreamdownProp
             primaryTextColor: '#fff',
         },
     };
+
     return (
         <div className={cx('markdown')}>
             {/* 스트리밍 중이고 아바타 표시가 켜져 있을 때 */}
             <div className={cx('avatar_wrapper')}>
-                <img src="/logo.png" style={{ width: '19px' }} alt="AI" />
-                {reasoning && (
-                    <details className={cx('reasoning_section')}>
-                        <summary className={cx('reasoning_summary')}>thought for ..</summary>
-                        <div className={cx('reasoning_content')}>{reasoning}</div>
+                {showAvatar && <img src="/logo.png" style={{ width: '19px' }} alt="AI" />}
+                {isReasoning && (
+                    <details className={cx('reasoning_section')} open>
+                        <summary className={cx('reasoning_summary')}>{durationText}</summary>
+                        {reasoning && <div className={cx('reasoning_content')}>{reasoning}</div>}
                     </details>
                 )}
             </div>

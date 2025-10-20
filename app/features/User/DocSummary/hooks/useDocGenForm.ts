@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { DocGenRequestType } from '~/api/api';
-import { useServerDocuments } from '~/shared/hooks/hooksDocuments/useServerDocuments';
+import { useServerDocuments } from '~/shared/hooks/useDocumentsHooks/useServerDocuments';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
 import useDocGenStreamManager from './useDocGenStreamManager';
 import { useDocGenTemplateManager } from './useDocGenTemplateManager';

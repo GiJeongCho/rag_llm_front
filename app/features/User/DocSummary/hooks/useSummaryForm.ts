@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useServerDocuments } from '~/shared/hooks/hooksDocuments/useServerDocuments';
+import { useServerDocuments } from '~/shared/hooks/useDocumentsHooks/useServerDocuments';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
 import useSummaryStreamManager from './useSummaryStreamManager';
 import useSummaryTemplatesQuery from './useSummaryTemplatesQuery';
