@@ -1,7 +1,7 @@
 import { Field, Label } from '@headlessui/react';
 import classNames from 'classnames/bind';
-import { useServerDocuments } from '~/shared/hooks/hooksDocuments/useServerDocuments';
-import { useUploadProcessor } from '~/shared/hooks/hooksDocuments/useUploadProcessor';
+import { useServerDocuments } from '~/shared/hooks/useDocumentsHooks/useServerDocuments';
+import { useUploadProcessor } from '~/shared/hooks/useDocumentsHooks/useUploadProcessor';
 import { useDuplicateUploadResolver } from '~/shared/hooks/useDuplicateUploadResolver';
 import { ServerDocumentsList } from '~/shared/ui/DocumentUpload/ServerDocumentsList/ServerDocumentsList';
 import { UploadList } from '~/shared/ui/DocumentUpload/UploadList/UploadList';

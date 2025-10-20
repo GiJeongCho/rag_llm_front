@@ -1,6 +1,6 @@
 import classNames from 'classnames/bind';
-import { useServerDocuments } from '~/shared/hooks/hooksDocuments/useServerDocuments';
-import { useUploadProcessor } from '~/shared/hooks/hooksDocuments/useUploadProcessor';
+import { useServerDocuments } from '~/shared/hooks/useDocumentsHooks/useServerDocuments';
+import { useUploadProcessor } from '~/shared/hooks/useDocumentsHooks/useUploadProcessor';
 import { useDuplicateUploadResolver } from '~/shared/hooks/useDuplicateUploadResolver';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import { ServerDocumentsList } from '~/shared/ui/DocumentUpload/ServerDocumentsList/ServerDocumentsList';

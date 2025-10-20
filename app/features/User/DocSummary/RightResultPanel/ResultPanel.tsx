@@ -21,7 +21,7 @@ type ResultPanelProps = {
     promptId?: number;
 };
 
-const MAX_PAGE_HEIGHT = 300; // 기본 페이지 높이 (px)
+const MAX_PAGE_HEIGHT = 778; // 기본 페이지 높이 (px)
 
 const ResultPanel = ({
     title = '제목',
@@ -71,7 +71,6 @@ const ResultPanel = ({
 
         for (const line of lines) {
             const trimmedLine = line.trim();
-
             // 코드블록 시작/종료 감지
             if (trimmedLine.startsWith('```')) {
                 inCodeBlock = !inCodeBlock;
@@ -82,16 +81,13 @@ const ResultPanel = ({
                 }
                 continue;
             }
-
             // 코드블록 안에서는 계속 추가
             if (inCodeBlock) {
                 currentBlock += line + '\n';
                 continue;
             }
-
             // 표 라인 감지 (|로 시작하고 끝나거나 구분선)
             const isTableLine = /^\|.+\|$/.test(trimmedLine) || /^[-:|]+$/.test(trimmedLine);
-
             if (isTableLine) {
                 if (!inTable && currentBlock.trim()) {
                     // 이전 블록 저장 후 표 시작
@@ -102,7 +98,6 @@ const ResultPanel = ({
                 currentBlock += line + '\n';
                 continue;
             }
-
             // 표가 끝났을 때
             if (inTable && !isTableLine) {
                 if (currentBlock.trim()) {
@@ -111,7 +106,6 @@ const ResultPanel = ({
                 }
                 inTable = false;
             }
-
             // 헤딩 감지
             const isHeading = /^#{1,6}\s/.test(trimmedLine);
             if (isHeading && currentBlock.trim()) {
@@ -119,14 +113,12 @@ const ResultPanel = ({
                 currentBlock = line + '\n';
                 continue;
             }
-
             // 빈 줄로 블록 구분 (표 안이 아닐 때만)
             if (trimmedLine === '' && currentBlock.trim() && !inTable) {
                 blocks.push(currentBlock.trim());
                 currentBlock = '';
                 continue;
             }
-
             // 기본적으로 현재 블록에 추가
             currentBlock += line + '\n';
         }
@@ -232,6 +224,11 @@ const ResultPanel = ({
         });
     };
 
+    // console.log('data', data);
+    // console.log('chatId', chatId);
+    // console.log('slug', slug);
+    // console.log('modelName', modelName);
+    // console.log('promptId', promptId);
     return (
         <section className={cx('result')}>
             <header className={cx('result_bar')}>
@@ -246,8 +243,9 @@ const ResultPanel = ({
             </header>
             <div className={cx('divider')} />
             <article className={cx('result_view')}>
+                {/* {isStreaming && <Loading size="sm" centered={false} variant="default" />} */}
                 {data ? (
-                    <ClientStreamdown>{currentPageData}</ClientStreamdown>
+                    <ClientStreamdown showAvatar={false}>{currentPageData}</ClientStreamdown>
                 ) : (
                     <p className={cx('muted')}>요약 결과가 여기에 표시됩니다.</p>
                 )}
