@@ -99,7 +99,6 @@
     }
     code {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-        // background: rgba(0, 0, 0, 0.04);
         padding: 0.1rem 0.2rem;
         border-radius: 4px;
         font-size: 0.9em;
@@ -110,9 +109,9 @@
     pre {
         margin: 0.2rem 0;
         overflow: auto;
-        background: transparent;
         padding: 0.5rem;
         border-radius: 4px;
+        background: var(--color-tn-hover) !important;
     }
 
     blockquote {
@@ -235,8 +234,7 @@
     }
     :global(.flex.items-center.gap-2) {
         position: absolute; /* 버튼이 포함된 요소를 절대 위치로 설정 */
-        top: 0; /* 상단에 위치 */
-        right: 0; /* 오른쪽에 위치 */
+        right: 1rem; /* 오른쪽에 위치 */
         display: flex;
         align-items: center;
         justify-content: center;
@@ -285,7 +283,7 @@
     .avatar_wrapper {
         display: flex;
         justify-content: start;
-        align-items: start;
+        align-items: center;
         flex-direction: row;
         gap: 0.5rem;
         margin-bottom: 0.75rem;
@@ -301,11 +299,13 @@
 
     .reasoning_summary {
         cursor: pointer;
-        font-size: 0.875rem;
-        font-weight: 500;
+        font-size: 0.78rem;
         color: rgba(0, 0, 0, 0.5);
         user-select: none;
-
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 0.2rem;
         &:hover {
             color: rgba(0, 0, 0, 0.7);
         }
@@ -313,17 +313,45 @@
         &::-webkit-details-marker {
             display: none;
         }
+        &::marker {
+            display: none;
+        }
+    }
+    // open 상태일 때: up 아이콘만 표시
+    .reasoning_section[open] .icon_open {
+        display: inline-block;
+    }
+
+    .reasoning_section[open] .icon_closed {
+        display: none;
+    }
+
+    // closed 상태일 때: down 아이콘만 표시
+    .reasoning_section:not([open]) .icon_open {
+        display: none;
+    }
+
+    .reasoning_section:not([open]) .icon_closed {
+        display: inline-block;
     }
 
     .reasoning_content {
         margin-top: 0.5rem;
         padding-top: 0.5rem;
-        font-size: 0.8125rem;
+        font-size: 0.78rem;
+        line-height: 1.6;
+        color: rgba(0, 0, 0, 0.45);
+        white-space: pre-wrap;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .reasoning_content {
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+        font-size: 0.78rem;
         line-height: 1.6;
         color: rgba(0, 0, 0, 0.45);
         white-space: pre-wrap;
         border-top: 1px solid rgba(0, 0, 0, 0.05);
     }
 }
-
-// Reasoning Section

@@ -4,6 +4,7 @@ import type { MermaidConfig } from 'mermaid';
 import { Streamdown } from 'streamdown';
 import formatThinkingDuration from '~/shared/hooks/useReasoningHooks/useFormatThinkingDuration';
 import { useReasoningParser } from '~/shared/hooks/useReasoningHooks/useReasoningParser';
+import Loading from '../Loading/Loading';
 import styles from './ClientStreamdown.module.scss';
 
 const cx = classNames.bind(styles);
@@ -15,7 +16,7 @@ type ClientStreamdownProps = {
 };
 
 const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration }: ClientStreamdownProps) => {
-    const { reasoning, answer, isReasoning, elapsedTime } = useReasoningParser(children);
+    const { reasoning, answer, isReasoning, isComplete, elapsedTime } = useReasoningParser(children);
 
     const displayDuration = reasoningDuration ?? elapsedTime;
     const durationText = `thought for ${formatThinkingDuration(displayDuration)}`;
@@ -36,9 +37,10 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration }: C
                 {isReasoning && (
                     <details className={cx('reasoning_section')} open>
                         <summary className={cx('reasoning_summary')}>
+                            {!isComplete && <Loading size="sm" centered={false} message="" variant="default" />}
+                            {durationText}
                             <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
                             <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
-                            {durationText}
                         </summary>
                         {reasoning && <div className={cx('reasoning_content')}>{reasoning}</div>}
                     </details>
