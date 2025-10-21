@@ -39,12 +39,6 @@
     }
 }
 
-.avatar_wrapper {
-    @include flex-row;
-    @include spacing(gap, sm);
-    gap: 0.5rem;
-}
-
 .streaming_indicator {
     // Loading 컴포넌트 오버라이드
     min-height: unset;
