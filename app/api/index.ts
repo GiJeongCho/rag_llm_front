@@ -63,5 +63,3 @@ api.instance.interceptors.response.use(
 export default api;
 // 타입 재노출: 훅 등에서 "~/api" 경로로 타입을 가져올 수 있게 함
 export type { ModelLoadBodyType } from "./api";
-// Fine-tuning 요청 타입이 변경됨에 따라, 기존 코드 호환을 위해 별칭으로 재노출
-export type { BodyLaunchFineTuningV1AdminLlmFineTuningPostType as FineTuneRequestType } from "./api";

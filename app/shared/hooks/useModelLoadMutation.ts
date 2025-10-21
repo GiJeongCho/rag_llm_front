@@ -40,3 +40,25 @@ export const useModelUnloadMutation = () => {
         }
     });
 };
+
+// 로컬 타입 정의(생성된 클라이언트에 타입/메서드가 없을 때 대응)
+type DeleteModelBody = { modelName: string };
+
+export const useModelDeleteMutation = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationKey: ["admin-llm", "model-delete"],
+        mutationFn: async (data: DeleteModelBody) => {
+            // 생성된 메서드가 없는 경우 직접 엔드포인트 호출
+            const res = await api.instance.post(`/v1/admin/llm/settings/model-delete`, data);
+            return res.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["admin-llm", "model-list"] });
+        },
+        onError: (error) => {
+            console.error("모델 삭제 실패:", error);
+        }
+    });
+};

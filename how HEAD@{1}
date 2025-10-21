@@ -1,0 +1,93 @@
+[33m744264c[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32madmin4[m[33m, [m[1;31morigin/admin4[m[33m)[m HEAD@{0}: reset: moving to HEAD
+[33m744264c[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32madmin4[m[33m, [m[1;31morigin/admin4[m[33m)[m HEAD@{1}: checkout: moving from develop to admin4
+[33md2ad345[m[33m ([m[1;32mdevelop[m[33m)[m HEAD@{2}: commit: 작업 내용 저장
+[33m6db235e[m HEAD@{3}: commit: 머지 충돌 해결...
+[33m564b4ce[m HEAD@{4}: commit (merge): Merge branch 'admin4' into develop
+[33me72a7de[m HEAD@{5}: pull origin develop: Fast-forward
+[33me358ece[m HEAD@{6}: reset: moving to HEAD
+[33me358ece[m HEAD@{7}: pull origin develop: Fast-forward
+[33ma16cb73[m HEAD@{8}: reset: moving to HEAD
+[33ma16cb73[m HEAD@{9}: pull origin develop: Fast-forward
+[33m02d05ed[m HEAD@{10}: checkout: moving from admin4 to develop
+[33m744264c[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32madmin4[m[33m, [m[1;31morigin/admin4[m[33m)[m HEAD@{11}: commit: 사용자 관리, 서비스별 llm 선택 및 평가 파일 업로드 삭제, 결과 보기
+[33m1bdf113[m HEAD@{12}: checkout: moving from develop to admin4
+[33m02d05ed[m HEAD@{13}: merge admin4: Merge made by the 'ort' strategy.
+[33m6246dd1[m HEAD@{14}: checkout: moving from admin4 to develop
+[33m1bdf113[m HEAD@{15}: commit: 사용자 관리 수정(patch)기능 연결, 퍼블리싱 수정
+[33m0e4aaae[m HEAD@{16}: checkout: moving from develop to admin4
+[33m6246dd1[m HEAD@{17}: merge admin4: Merge made by the 'ort' strategy.
+[33m969a185[m HEAD@{18}: pull origin develop: Fast-forward
+[33m44da848[m HEAD@{19}: checkout: moving from admin4 to develop
+[33m0e4aaae[m HEAD@{20}: commit: 사용자 관리 퍼블리싱, get, delete, post 기능 연결!!!!!
+[33md3af89c[m HEAD@{21}: commit: merge
+[33m7fc8f66[m HEAD@{22}: merge origin/develop: Fast-forward
+[33m291efd6[m HEAD@{23}: reset: moving to HEAD
+[33m291efd6[m HEAD@{24}: checkout: moving from develop to admin4
+[33m44da848[m HEAD@{25}: reset: moving to HEAD
+[33m44da848[m HEAD@{26}: merge admin4: Merge made by the 'ort' strategy.
+[33ma897acd[m HEAD@{27}: pull origin develop: Merge made by the 'ort' strategy.
+[33mc2add09[m HEAD@{28}: checkout: moving from admin4 to develop
+[33m291efd6[m HEAD@{29}: commit: 문서 생성 post,put,delete기능 연결
+[33ma352e5a[m HEAD@{30}: commit: 문서요약,QnA 추가, 수정, 삭제 기능 연결, 세부테스크 선택시 목록 변경
+[33m9dd227a[m HEAD@{31}: commit (merge): Merge branch 'develop' into admin4
+[33m2720d63[m HEAD@{32}: reset: moving to HEAD
+[33m2720d63[m HEAD@{33}: checkout: moving from develop to admin4
+[33mc2add09[m HEAD@{34}: commit: 작업 중인 내용 임시 커밋
+[33m31e4a53[m HEAD@{35}: rebase (finish): returning to refs/heads/develop
+[33m31e4a53[m HEAD@{36}: rebase (continue): 레이블 get, 레이블 추가 수정, 레이블 타이틀에 타입 추가
+[33mc5e84d1[m[33m ([m[1;31morigin/feature/RA/DocGenPage[m[33m)[m HEAD@{37}: pull origin develop --rebase (start): checkout c5e84d12849228152829aaa260bc3f3ce769ac31
+[33mc8e41e4[m HEAD@{38}: commit (merge): 충돌해결
+[33md21eb9c[m HEAD@{39}: pull origin develop: Fast-forward
+[33m544f435[m HEAD@{40}: checkout: moving from admin4 to develop
+[33m2720d63[m HEAD@{41}: commit: 레이블 get, 레이블 추가 수정, 레이블 타이틀에 타입 추가
+[33mcbb8486[m HEAD@{42}: checkout: moving from develop to admin4
+[33m544f435[m HEAD@{43}: merge admin4: Merge made by the 'ort' strategy.
+[33m32efbfb[m HEAD@{44}: pull origin develop: Fast-forward
+[33mdbff710[m HEAD@{45}: checkout: moving from admin4 to develop
+[33mcbb8486[m HEAD@{46}: commit: 파인튜닝 기능 연결(progress bar), 프롬프트, LLM선택/평가p 화면 수정
+[33mdbff710[m HEAD@{47}: checkout: moving from develop to admin4
+[33mdbff710[m HEAD@{48}: merge admin4: Fast-forward
+[33mc362d91[m[33m ([m[1;31morigin/features/RA/QAListSearch[m[33m)[m HEAD@{49}: checkout: moving from admin4 to develop
+[33mdbff710[m HEAD@{50}: commit: 충돌 해결 후 파일 재커밋
+[33mb86cb48[m HEAD@{51}: commit (merge): 머지 했습니당
+[33me376b09[m HEAD@{52}: checkout: moving from develop to admin4
+[33mc362d91[m[33m ([m[1;31morigin/features/RA/QAListSearch[m[33m)[m HEAD@{53}: pull origin develop: Fast-forward
+[33mf427bc9[m HEAD@{54}: checkout: moving from admin4 to develop
+[33me376b09[m HEAD@{55}: commit: 퍼블리싱 어느정도 완료!!!!!!!! 컨펌 필요
+[33m8aff0cb[m HEAD@{56}: checkout: moving from develop to admin4
+[33mf427bc9[m HEAD@{57}: reset: moving to HEAD
+[33mf427bc9[m HEAD@{58}: merge admin4: Merge made by the 'ort' strategy.
+[33md5b4174[m HEAD@{59}: checkout: moving from admin4 to develop
+[33m8aff0cb[m HEAD@{60}: commit: LLM모델별 세부설정
+[33mb5125c2[m HEAD@{61}: checkout: moving from develop to admin4
+[33md5b4174[m HEAD@{62}: commit (merge): result dipaly 충돌해결
+[33md143f68[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{63}: checkout: moving from admin4 to develop
+[33mb5125c2[m HEAD@{64}: checkout: moving from admin4 to admin4
+[33mb5125c2[m HEAD@{65}: commit: LLM모델관리, LLM선택 및 평가하는중
+[33m7b3bdab[m[33m ([m[1;32mmain[m[33m)[m HEAD@{66}: merge main: Fast-forward
+[33mde8bcb3[m HEAD@{67}: checkout: moving from main to admin4
+[33m7b3bdab[m[33m ([m[1;32mmain[m[33m)[m HEAD@{68}: commit: 프롬프트 및 llm설정
+[33mc7be282[m HEAD@{69}: commit (merge): 머지완
+[33ma36bfcf[m HEAD@{70}: pull origin main: Fast-forward
+[33m1e6b34a[m HEAD@{71}: checkout: moving from admin4 to main
+[33mde8bcb3[m HEAD@{72}: commit: 0915백터DB설정 페이지 수정
+[33m270d150[m HEAD@{73}: checkout: moving from 270d15011959bf2e2d3cb45b47757e4ef5a5a59a to admin4
+[33m270d150[m HEAD@{74}: checkout: moving from 206b75715167f4c123e37f535329bbec1ed34761 to 270d15011959bf2e2d3cb45b47757e4ef5a5a59a
+[33m206b757[m HEAD@{75}: checkout: moving from 270d15011959bf2e2d3cb45b47757e4ef5a5a59a to 206b75715167f4c123e37f535329bbec1ed34761
+[33m270d150[m HEAD@{76}: merge 270d15011959bf2e2d3cb45b47757e4ef5a5a59a: Fast-forward
+[33m206b757[m HEAD@{77}: checkout: moving from 270d15011959bf2e2d3cb45b47757e4ef5a5a59a to 206b75715167f4c123e37f535329bbec1ed34761
+[33m270d150[m HEAD@{78}: merge 270d15011959bf2e2d3cb45b47757e4ef5a5a59a: Fast-forward
+[33m206b757[m HEAD@{79}: checkout: moving from admin4 to 206b75715167f4c123e37f535329bbec1ed34761
+[33m270d150[m HEAD@{80}: commit: 오류수정
+[33maa9ba02[m HEAD@{81}: commit: main merge.
+[33m4177a89[m HEAD@{82}: commit (merge): Merge branch 'main' of https://github.com/PPS-RAG-LLM/frontend into admin4
+[33med14d4a[m HEAD@{83}: reset: moving to HEAD
+[33med14d4a[m HEAD@{84}: reset: moving to HEAD
+[33med14d4a[m HEAD@{85}: pull origin admin3: Merge made by the 'ort' strategy.
+[33m1378d83[m HEAD@{86}: commit: 삭제 추가하는중
+[33m342470e[m HEAD@{87}: commit: ✅ 백터 DB 서치 추가
+[33m1e6b34a[m HEAD@{88}: checkout: moving from main to admin4
+[33m1e6b34a[m HEAD@{89}: reset: moving to origin/main
+[33m6052547[m HEAD@{90}: checkout: moving from admin2 to main
+[33m2662e90[m[33m ([m[1;32madmin2[m[33m)[m HEAD@{91}: checkout: moving from main to admin2
+[33m6052547[m HEAD@{92}: clone: from https://github.com/PPS-RAG-LLM/frontend.git

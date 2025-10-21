@@ -1,7 +1,8 @@
 import classNames from 'classnames/bind';
 import { useMemo, useState } from 'react';
 import { useModelListQuery, type ModelListItem } from '~/shared/hooks/useModelListQuery';
-import { useModelLoadMutation, useModelUnloadMutation } from '~/shared/hooks/useModelLoadMutation';
+import { useModelLoadMutation, useModelUnloadMutation, useModelDeleteMutation } from '~/shared/hooks/useModelLoadMutation';
+import Modal from '~/shared/ui/Modal/Modal';
 import Loading from '~/shared/ui/Loading/Loading';
 import styles from './LLMmodelMemoryUpload.module.scss';
 
@@ -13,6 +14,29 @@ const LLMmodelMemoryUpload = () => {
     const { data, isLoading, isError } = useModelListQuery(category, subCategory);
     const modelLoadMutation = useModelLoadMutation();
     const modelUnloadMutation = useModelUnloadMutation();
+    const modelDeleteMutation = useModelDeleteMutation();
+
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [deleteTargetName, setDeleteTargetName] = useState<string | null>(null);
+    const openDeleteConfirm = (modelName: string) => {
+        setDeleteTargetName(modelName);
+        setIsDeleteOpen(true);
+    };
+
+    const closeDeleteConfirm = () => {
+        setIsDeleteOpen(false);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!deleteTargetName) return;
+        try {
+            await modelDeleteMutation.mutateAsync({ modelName: deleteTargetName });
+            setIsDeleteOpen(false);
+            setDeleteTargetName(null);
+        } catch (error) {
+            // 훅에서 로깅 처리
+        }
+    };
 
     const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const v = e.target.value;
@@ -102,6 +126,7 @@ const LLMmodelMemoryUpload = () => {
                             <div>종류</div>
                             <div>로드/언로드</div>
                             <div>생성일</div>
+                            <div>모델 삭제</div>
                         </li>
                     </ul>
                 </div>
@@ -130,6 +155,11 @@ const LLMmodelMemoryUpload = () => {
                                         </button>
                                     </div>
                                     <div>{item.createdAt || '-'}</div>
+                                    <div className={cx('cancleBtn')} onClick={() => openDeleteConfirm(item.name)}>
+                                        <figure>
+                                            <img src="/cancel.png" alt="삭제" />
+                                        </figure>
+                                    </div>
                                 </li>
                             );
                         })}
@@ -144,6 +174,36 @@ const LLMmodelMemoryUpload = () => {
                     </ul>
                 </div>
             </div>
+
+            <Modal
+                isOpen={isDeleteOpen}
+                onClose={closeDeleteConfirm}
+                title="모델 삭제"
+                size="sm"
+            >
+                <div style={{ padding: 8 }}>
+                    <p style={{ marginBottom: 16, fontSize: 16 }}>
+                        {deleteTargetName ? `"${deleteTargetName}" 모델을 정말 삭제하시겠습니까?` : '이 모델을 정말 삭제하시겠습니까?'}
+                    </p>
+                    <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                        <button
+                            type="button"
+                            className={cx('modalBtn', 'deleteBtn')}
+                            onClick={handleConfirmDelete}
+                            disabled={modelDeleteMutation.isPending}
+                        >
+                            {modelDeleteMutation.isPending ? '삭제 중...' : '삭제'}
+                        </button>
+                        <button
+                            type="button"
+                            className={cx('modalBtn')}
+                            onClick={closeDeleteConfirm}
+                        >
+                            취소
+                        </button>
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 };
