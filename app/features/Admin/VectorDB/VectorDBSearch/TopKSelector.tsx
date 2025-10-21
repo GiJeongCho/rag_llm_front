@@ -14,6 +14,7 @@ const TopKSelector = ({ value, onChange }: TopKSelectorProps) => (
             id="topk" 
             type="number" 
             min={1}   
+            max={10}
             value={value}
             onChange={(e) => onChange(Number(e.target.value))}
             className={cx("input")} 

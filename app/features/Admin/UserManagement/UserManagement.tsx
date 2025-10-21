@@ -1,6 +1,7 @@
 import styles from "./UserManagement.module.scss";
 import classNames from "classnames/bind";
 import { useMemo, useState } from "react";
+import type { UserOutType, UserCreateInType } from "~/api/api";
 import SearchForm from "./SearchForm/SearchForm";
 import Toolbar from "./Toolbar/Toolbar";
 import UsersTable from "./UsersTable/UsersTable";
@@ -36,17 +37,10 @@ const UserManagement = () => {
     const [isEditOpen, setIsEditOpen] = useState<boolean>(false);
     const [editUserId, setEditUserId] = useState<number | null>(null);
     const [isEditGuardOpen, setIsEditGuardOpen] = useState<boolean>(false);
-    const [isEditSelectOpen, setIsEditSelectOpen] = useState<boolean>(false);
-    const [editExpiresAt, setEditExpiresAt] = useState<string | null>(null);
-
-    // 유효성 검사
-    const usernameRegex = /^[A-Za-z][A-Za-z0-9]{5,19}$/; // ✅ 6~20자 영문 또는 영문+숫자
-    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*()_\-+=])[A-Za-z\d!@#$%^&*()_\-+=]{8,20}$/; // ✅ 8~20자, 영문/숫자/특수문자 조합, 공백제외
-
-    const isValidUsername = (username: string) => usernameRegex.test(username);
-    const isValidPassword = (password: string) => passwordRegex.test(password);
-
-
+    // 이름/부서 유효성
+    const NAME_DEPT_REGEX = /^[A-Za-z가-힣 ]+$/;
+    const [nameError, setNameError] = useState<string | null>(null);
+    const [deptError, setDeptError] = useState<string | null>(null);
 
     const queryParams = useMemo(() => ({
         // 서버는 department/position을 "정확일치"로 처리하므로 부분일치는 클라이언트에서 필터링
@@ -65,12 +59,12 @@ const UserManagement = () => {
     const checkUsername = useCheckUsernameAvailability();
     const updateUser = useUpdateUserMutation();
 
-    const items = data?.items || [];
-    const displayItems = useMemo(() => {
+    const items = (data?.items ?? []) as UserOutType[];
+    const displayItems: UserOutType[] = useMemo(() => {
         const dep = (filters?.department || "").trim().toLowerCase();
         const pos = (filters?.position || "").trim().toLowerCase();
         if (!dep && !pos) return items;
-        return items.filter((u) => {
+        return items.filter((u: UserOutType) => {
             const depOk = dep ? (u.department || "").toLowerCase().includes(dep) : true;
             const posOk = pos ? (u.position || "").toLowerCase().includes(pos) : true;
             return depOk && posOk;
@@ -101,7 +95,7 @@ const UserManagement = () => {
             return;
         }
         const next = new Set(selectedIds);
-        displayItems.forEach((u) => next.add(u.id));
+        displayItems.forEach((u: UserOutType) => next.add(u.id));
         setSelectedIds(next);
     };
 
@@ -109,8 +103,8 @@ const UserManagement = () => {
 
     const handleOpenDelete = () => {
         if (selectedIds.size === 0) return;
-        const selectedUsers = items.filter((u) => selectedIds.has(u.id));
-        const hasAlreadyRetired = selectedUsers.some((u) => Boolean(u.expires_at));
+        const selectedUsers: UserOutType[] = items.filter((u: UserOutType) => selectedIds.has(u.id));
+        const hasAlreadyRetired = selectedUsers.some((u: UserOutType) => Boolean(u.expires_at));
         if (hasAlreadyRetired) {
             setIsWarningOpen(true);
             return;
@@ -143,26 +137,15 @@ const UserManagement = () => {
         setCreatePassword2("");
         setCreateSecurityLevel(1);
         setUsernameCheck("idle");
+        setNameError(null);
+        setDeptError(null);
     };
 
     const handleSubmitCreate = async () => {
         if (!createUsername || !createName || !createDept || !createPosition || !createPassword) return;
-
-        // --------------ID 유효성 검사------------------ 
-        if (!isValidUsername(createUsername)) {
-            alert("❌ 아이디는 6자~20자의 영문 혹은 영문과 숫자를 조합해야 합니다.");
-            return;
-        }
-
-        // ---------------비밀번호 유효성 검사------------------
-        if (!isValidPassword(createPassword)) {
-            alert("❌ 비밀번호는 8자~20자의 영문/숫자/특수문자(공백 제외)를 조합해야 합니다.");
-            return;
-        }
-
         if (usernameCheck === "duplicated") return;
         if (createPassword !== createPassword2) return;
-        await createUser.mutateAsync({
+        const payload: UserCreateInType = {
             role: createRole,
             username: createUsername,
             name: createName,
@@ -170,11 +153,8 @@ const UserManagement = () => {
             department: createDept,
             position: createPosition,
             security_level: createSecurityLevel,
-            suspended: 0,
-            daily_message_limit: null,
-            pfp_filename: undefined,
-            bio: "",
-        });
+        };
+        await createUser.mutateAsync(payload as any);
         setIsCreateOpen(false);
         resetCreateForm();
     };
@@ -183,13 +163,11 @@ const UserManagement = () => {
         if (selectedIds.size !== 1) {
             if (selectedIds.size > 1) {
                 setIsEditGuardOpen(true);
-            } else {
-                setIsEditSelectOpen(true);
             }
             return;
         }
         const id = Array.from(selectedIds)[0];
-        const target = displayItems.find((u) => u.id === id) || items.find((u) => u.id === id);
+        const target = displayItems.find((u: UserOutType) => u.id === id) || items.find((u: UserOutType) => u.id === id);
         if (!target) return;
         setEditUserId(id);
         setCreateRole((target.role as "user" | "admin") || "user");
@@ -201,32 +179,22 @@ const UserManagement = () => {
         setCreatePassword("");
         setCreatePassword2("");
         setUsernameCheck("idle");
-        setEditExpiresAt(target.expires_at ?? null);
         setIsEditOpen(true);
     };
 
     const handleSubmitEdit = async () => {
         if (!editUserId) return;
-
-        // 🔥 비밀번호 입력 시에만 유효성 검사 수행
-        if (createPassword && !isValidPassword(createPassword)) {
-            alert("❌ 비밀번호는 8자~20자의 영문/숫자/특수문자(공백 제외)를 조합해야 합니다.");
-            return;
-        }
-
         const payload: any = {
             name: createName,
             department: createDept,
             position: createPosition,
             role: createRole,
             security_level: createSecurityLevel,
-            expires_at: editExpiresAt,
         };
         if (createPassword) payload.password = createPassword;
         await updateUser.mutateAsync({ userId: editUserId, data: payload });
         setIsEditOpen(false);
         setSelectedIds(new Set());
-        setEditExpiresAt(null);
         resetCreateForm();
     };
 
@@ -257,12 +225,12 @@ const UserManagement = () => {
             {!isLoading && !isError && (
                 <>
                     <UsersTable items={displayItems} selectedIds={selectedIds} onToggleSelect={handleToggleSelect} />
-                    {/* <LoadMore page={page} total={total} pageSize={DEFAULT_PAGE_SIZE} onLoadMore={handleLoadMore} /> */}
+                    <LoadMore page={page} total={total} pageSize={DEFAULT_PAGE_SIZE} onLoadMore={handleLoadMore} />
                 </>
             )}
 
             <Modal isOpen={isWarningOpen} onClose={() => setIsWarningOpen(false)} title="이미 퇴사 처리된 사용자">
-                <div style={{ padding: 12, fontSize: 16 }}>
+                <div style={{ padding: 12 }}>
                     이미 퇴사 처리된 사용자가 선택되어 있어요. 재직자만 선택한 뒤 다시 시도해 주세요.
                 </div>
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
@@ -272,18 +240,19 @@ const UserManagement = () => {
 
             <Modal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} title="퇴사 처리">
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                    <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 16 }}>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <span>퇴사일(미입력 시 서버 현재시각 적용):</span>
                         <input
                             type="datetime-local"
                             value={retiredAtInput}
                             onChange={(e) => setRetiredAtInput(e.target.value)}
                             style={{ padding: 8 }}
+                            className={cx("quitInput")} 
                         />
                     </label>
                     <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-                        <button onClick={() => setIsDeleteOpen(false)} className={cx("btn")}>취소</button>
-                        <button onClick={handleConfirmDelete} className={cx("btn","okBtn")} disabled={bulkDelete.isPending}>퇴사 처리</button>
+                        <button onClick={handleConfirmDelete} className={cx("quitBtn", "okQuitBtn")} style={{ padding: 8 }} disabled={bulkDelete.isPending}>퇴사 처리</button>
+                        <button onClick={() => setIsDeleteOpen(false)} className={cx("quitBtn")} style={{ padding: 8 }}>취소</button>
                     </div>
                 </div>
             </Modal>
@@ -318,11 +287,31 @@ const UserManagement = () => {
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <span>이름</span>
-                        <input value={createName} onChange={(e) => setCreateName(e.target.value)} placeholder="이름을 입력하세요." />
+                        <input
+                            value={createName}
+                            onChange={(e) => {
+                                const v = e.target.value;
+                                setCreateName(v);
+                                if (!v.trim()) { setNameError(null); return; }
+                                setNameError(NAME_DEPT_REGEX.test(v) ? null : "이름은 영문/한글(공백 포함)만 입력할 수 있습니다.");
+                            }}
+                            placeholder="이름을 입력하세요."
+                        />
+                        {nameError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{nameError}</small>}
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <span>부서</span>
-                        <input value={createDept} onChange={(e) => setCreateDept(e.target.value)} placeholder="부서를 입력하세요." />
+                        <input
+                            value={createDept}
+                            onChange={(e) => {
+                                const v = e.target.value;
+                                setCreateDept(v);
+                                if (!v.trim()) { setDeptError(null); return; }
+                                setDeptError(NAME_DEPT_REGEX.test(v) ? null : "부서는 영문/한글(공백 포함)만 입력할 수 있습니다.");
+                            }}
+                            placeholder="부서를 입력하세요."
+                        />
+                        {deptError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{deptError}</small>}
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <span>직급</span>
@@ -353,7 +342,7 @@ const UserManagement = () => {
                         )}
                     </label>
                     <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 8 }} className={cx("okCancleBtn")}>
-                        <button onClick={handleSubmitCreate} className={cx("status")} style={{ padding: 8 }} disabled={createUser.isPending || usernameCheck === "duplicated"}>추가</button>
+                        <button onClick={handleSubmitCreate} className={cx("status")} style={{ padding: 8 }} disabled={createUser.isPending || usernameCheck === "duplicated" || !!nameError || !!deptError}>추가</button>
                         <button onClick={() => { setIsCreateOpen(false); resetCreateForm(); }} className={cx("status")} style={{ padding: 8 }}>취소</button>
 
                     </div>
@@ -361,20 +350,11 @@ const UserManagement = () => {
             </Modal>
 
             <Modal isOpen={isEditGuardOpen} onClose={() => setIsEditGuardOpen(false)} title="변경 안내">
-                <div style={{ padding: 12, fontSize: 16 }}>
+                <div style={{ padding: 12 }}>
                     두 명 이상 선택되어 있습니다. 사용자 변경은 한 명씩만 가능합니다.
                 </div>
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
                     <button className={cx("okBtn")} onClick={() => setIsEditGuardOpen(false)}>확인</button>
-                </div>
-            </Modal>
-
-            <Modal isOpen={isEditSelectOpen} onClose={() => setIsEditSelectOpen(false)} title="변경 안내">
-                <div style={{ padding: 12, fontSize: 16 }}>
-                    변경할 사용자를 선택해 주세요.
-                </div>
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
-                    <button className={cx("okBtn")} onClick={() => setIsEditSelectOpen(false)}>확인</button>
                 </div>
             </Modal>
 
@@ -396,11 +376,31 @@ const UserManagement = () => {
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <span>이름</span>
-                        <input value={createName} onChange={(e) => setCreateName(e.target.value)} placeholder="이름을 입력하세요." />
+                        <input
+                            value={createName}
+                            onChange={(e) => {
+                                const v = e.target.value;
+                                setCreateName(v);
+                                if (!v.trim()) { setNameError(null); return; }
+                                setNameError(NAME_DEPT_REGEX.test(v) ? null : "이름은 영문/한글(공백 포함)만 입력할 수 있습니다.");
+                            }}
+                            placeholder="이름을 입력하세요."
+                        />
+                        {nameError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{nameError}</small>}
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <span>부서</span>
-                        <input value={createDept} onChange={(e) => setCreateDept(e.target.value)} placeholder="부서를 입력하세요." />
+                        <input
+                            value={createDept}
+                            onChange={(e) => {
+                                const v = e.target.value;
+                                setCreateDept(v);
+                                if (!v.trim()) { setDeptError(null); return; }
+                                setDeptError(NAME_DEPT_REGEX.test(v) ? null : "부서는 영문/한글(공백 포함)만 입력할 수 있습니다.");
+                            }}
+                            placeholder="부서를 입력하세요."
+                        />
+                        {deptError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{deptError}</small>}
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <span>직급</span>

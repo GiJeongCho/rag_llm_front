@@ -74,7 +74,7 @@ const VectorSettings: React.FC<VectorSettingsProps> = ({
             chunkSize:&nbsp; </label>
           <input
             type="number"
-            min={1}
+            min={128}
             value={chunkSize}
             onChange={(e) => onChunkSizeChange(Number(e.target.value))}
             className={cx("input", "small")}
@@ -87,7 +87,7 @@ const VectorSettings: React.FC<VectorSettingsProps> = ({
             overlap:&nbsp;</label>
           <input
             type="number"
-            min={0}
+            min={64}
             value={overlap}
             onChange={(e) => onOverlapChange(Number(e.target.value))}
             className={cx("input", "small")}

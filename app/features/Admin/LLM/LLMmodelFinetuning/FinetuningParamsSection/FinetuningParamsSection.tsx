@@ -19,6 +19,13 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
     const [batchSize, setBatchSize] = useState(4);
     const [epochs, setEpochs] = useState(3);
     const [learningRate, setLearningRate] = useState(0.0002);
+    // 입력 필드(텍스트) & 에러 상태
+    const [batchSizeInput, setBatchSizeInput] = useState<string>(String(4));
+    const [epochsInput, setEpochsInput] = useState<string>(String(3));
+    const [learningRateInput, setLearningRateInput] = useState<string>(String(0.0002));
+    const [batchError, setBatchError] = useState<string | null>(null);
+    const [epochsError, setEpochsError] = useState<string | null>(null);
+    const [lrError, setLrError] = useState<string | null>(null);
     const [tuningType, setTuningType] = useState("QLORA");
     const [nbits, setNbits] = useState("8");
     const [overfitGuard, setOverfitGuard] = useState(true);
@@ -41,21 +48,84 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
                     <label className={cx("label")}>Batch size</label>
                     <p>한 번에 학습에 넣는 데이터 묶음 크기</p>
                 </div>
-                <input className={cx("input")} type="number" value={batchSize} onChange={(e) => setBatchSize(Number(e.target.value))} />
+                <input
+                    className={cx("input")}
+                    type="text"
+                    value={batchSizeInput}
+                    onChange={(e) => {
+                        const raw = e.target.value;
+                        const onlyDigits = raw.replace(/[^0-9]/g, "");
+                        setBatchSizeInput(onlyDigits);
+                        if (onlyDigits.length === 0) { setBatchError(null); return; }
+                        const n = Number(onlyDigits);
+                        setBatchSize(n);
+                        if (Number.isNaN(n) || n < 4 || n > 5000) {
+                            setBatchError("배치 사이즈를 올리면 사용할 메모리 양은 늘어나지만 데이터가 모델에 한번에 학습되는 양이 늘어서 성능이 향상됩니다.");
+                        } else {
+                            setBatchError(null);
+                        }
+                    }}
+                    placeholder="4 ~ 5000"
+                />
+                {batchError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{batchError}</small>}
             </div>
             <div className={cx("field")}>
                 <div>
                     <label className={cx("label")}>Epochs</label>
                     <p>데이터 전체를 반복 학습하는 횟수</p>
                 </div>
-                <input className={cx("input")} type="number" value={epochs} onChange={(e) => setEpochs(Number(e.target.value))} />
+                <input
+                    className={cx("input")}
+                    type="text"
+                    value={epochsInput}
+                    onChange={(e) => {
+                        const raw = e.target.value;
+                        const onlyDigits = raw.replace(/[^0-9]/g, "");
+                        setEpochsInput(onlyDigits);
+                        if (onlyDigits.length === 0) { setEpochsError(null); return; }
+                        const n = Number(onlyDigits);
+                        setEpochs(n);
+                        if (Number.isNaN(n) || n < 1 || n > 1000) {
+                            setEpochsError("학습횟수입니다. 학습횟수가 많으면 학습시간이 늘어납니다. (얼리스타핑 키고 에포크 많이 줘도 됩니다. 아니라면 3정도를 추천합니다.");
+                        } else {
+                            setEpochsError(null);
+                        }
+                    }}
+                    placeholder="1 ~ 1000"
+                />
+                {epochsError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{epochsError}</small>}
             </div>
             <div className={cx("field")}>
                 <div>
                     <label className={cx("label")}>Learning rate</label>
                     <p>모델의 학습 세밀도를 조절하는 값.</p>
                 </div>
-                <input className={cx("input")} type="number" step="0.0001" value={learningRate} onChange={(e) => setLearningRate(Number(e.target.value))} />
+                <input
+                    className={cx("input")}
+                    type="text"
+                    value={learningRateInput}
+                    onChange={(e) => {
+                        const raw = e.target.value;
+                        // 숫자와 점만 허용, 점은 하나만
+                        let filtered = raw.replace(/[^0-9.]/g, "");
+                        const firstDot = filtered.indexOf(".");
+                        if (firstDot !== -1) {
+                            filtered = filtered.slice(0, firstDot + 1) + filtered.slice(firstDot + 1).replace(/\./g, "");
+                        }
+                        setLearningRateInput(filtered);
+                        if (!filtered || filtered === ".") { setLrError(null); return; }
+                        const n = Number(filtered);
+                        if (Number.isNaN(n)) { setLrError("너무 크면 제대로 된 학습을 하지 못합니다. 너무 작으면 최적점을 찾아가는데 속도가 느립니다. (0.0002~0.00001 사이 추천)"); return; }
+                        setLearningRate(n);
+                        if (n > 0.01 || n < 0.00000001) {
+                            setLrError("너무 크면 제대로 된 학습을 하지 못합니다. 너무 작으면 최적점을 찾아가는데 속도가 느립니다. (0.0002~0.00001 사이 추천)");
+                        } else {
+                            setLrError(null);
+                        }
+                    }}
+                    placeholder="0.01 ~ 0.00000001 (기본 0.0002)"
+                />
+                {lrError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{lrError}</small>}
             </div>
             <div className={cx("field")}>
                 <div>

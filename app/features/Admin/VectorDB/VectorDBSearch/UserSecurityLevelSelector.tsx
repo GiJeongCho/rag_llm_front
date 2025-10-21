@@ -13,7 +13,8 @@ const UserSecurityLevelSelector = ({ value, onChange }: UserSecurityLevelSelecto
         <input 
             id="security-level" 
             type="number" 
-            min={1}   
+            min={0}   
+            max={3}
             value={value}
             onChange={(e) => onChange(Number(e.target.value))}
             className={cx("input")} 
