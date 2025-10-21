@@ -28,6 +28,12 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string | undefined; 
         slug: slug ?? '',
         onSuccess: async () => {
             console.log('✅ Reasoning duration 업데이트 완료');
+            console.log('🔄 History refetch 시작');
+            await qc.refetchQueries({
+                queryKey: ['chat-history', slug, threadSlug],
+                type: 'active',
+            });
+            console.log('✅ History refetch 완료');
         },
         onError: error => {
             console.error('❌ Reasoning duration 업데이트 실패:', error);
