@@ -14,11 +14,10 @@ const cx = classNames.bind(styles);
 type QAWorkspaceItemProps = {
     workspace: WorkspaceListItemType;
     isActive: boolean;
-    isCollapsed: boolean;
     onWorkspaceClick: () => void;
 };
 
-const QAWorkspaceItem = ({ workspace, isActive, isCollapsed, onWorkspaceClick }: QAWorkspaceItemProps) => {
+const QAWorkspaceItem = ({ workspace, isActive, onWorkspaceClick }: QAWorkspaceItemProps) => {
     const rename = useInlineRename();
     const deleteManager = useDeleteManager();
     const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -79,7 +78,7 @@ const QAWorkspaceItem = ({ workspace, isActive, isCollapsed, onWorkspaceClick }:
             <Modal
                 isOpen={deleteManager.isDeleteModalOpen}
                 onClose={deleteManager.cancelDelete}
-                title={deleteManager.deleteTarget?.type === 'workspace' ? '워크스페이스 삭제' : '스레드 삭제'}
+                title="워크스페이스 삭제"
                 subtitle="정말 삭제하시겠습니까?"
                 size="sm">
                 <ActionButtons
