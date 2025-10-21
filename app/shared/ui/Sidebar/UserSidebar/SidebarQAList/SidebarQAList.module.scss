@@ -12,6 +12,9 @@
 .workspace_list {
     @include flex-column;
     @include spacing(gap, sm);
+    &.collapsed {
+        display: none;
+    }
 }
 .threads {
     @include flex-column;

@@ -30,20 +30,3 @@
 .img_wrap {
     @include sidebar.sidebar_icon_button;
 }
-
-// 사이드바가 닫혔을 때의 스타일 (부모에서 전달받는 prop으로 제어)
-.collapsed {
-    .workspace_item {
-        justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
-        display: none;
-    }
-
-    .threads_item,
-    .threads,
-    .threads_new,
-    .workspace {
-        display: none;
-    }
-}
