@@ -73,7 +73,6 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
 
     const handleLikeMessage = (chatId: string | number | undefined) => {
         console.log('👍 handleLikeMessage 호출됨, chatId:', chatId);
-        console.log('slug:', slug, 'modelName:', selectedModelName);
 
         if (!chatId) {
             console.log('❌ chatId가 없어서 리턴');
@@ -84,14 +83,12 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         feedbackMutation.mutate({
             chatId: Number(chatId),
             like: true,
-            modelName: selectedModelName,
             promptId: null,
         });
     };
 
     const handleDislikeMessage = (chatId: string | number | undefined) => {
         console.log('👎 handleDislikeMessage 호출됨, chatId:', chatId);
-        console.log('slug:', slug, 'modelName:', selectedModelName);
 
         if (!chatId) {
             console.log('❌ chatId가 없어서 리턴');
@@ -102,7 +99,6 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         feedbackMutation.mutate({
             chatId: Number(chatId),
             like: false,
-            modelName: selectedModelName,
             promptId: null,
         });
     };
