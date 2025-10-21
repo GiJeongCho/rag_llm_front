@@ -37,7 +37,6 @@ const SidebarQAList = ({ workspaces, isCollapsed = false, search }: QAListProps)
                             <QAWorkspaceItem
                                 workspace={workspace}
                                 isActive={isActive || isOpen}
-                                isCollapsed={isCollapsed}
                                 onWorkspaceClick={() =>
                                     setSelectedWorkspaceSlug(workspace.slug === selectedWorkspaceSlug ? null : workspace.slug)
                                 }

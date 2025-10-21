@@ -3,9 +3,10 @@ import classNames from 'classnames/bind';
 import { useRef, useState } from 'react';
 import type { StreamChatRequestType } from '~/api/api';
 import useFileUploadManager from '~/shared/hooks/useDocumentsHooks/useFileUploadManager';
-import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
+import { useModelListQuery } from '~/shared/hooks/useModelListQuery';
 import Loading from '~/shared/ui/Loading/Loading';
 import SelectModel from '~/shared/ui/SelectModel/SelectModel';
+import useModelSelector from '../hooks/useModelSelector';
 import FileUpload from './UploadTempFiles/FileUpload';
 import styles from './UserInput.module.scss';
 
@@ -14,25 +15,17 @@ const cx = classNames.bind(styles);
 const MAX_TEXTAREA_HEIGHT = 112;
 
 type UserInputProps = {
-    models: ModelListItem[];
-    isLoadingModels?: boolean;
     isStreaming: boolean;
     onSendMessage: (message: string, payload: StreamChatRequestType) => void;
     onStopStreaming: () => void;
-    modelSelector: ReturnType<typeof import('../hooks/useModelSelector').default>;
 };
 
-const UserInput = ({
-    models = [],
-    isLoadingModels = false,
-    isStreaming,
-    onSendMessage,
-    onStopStreaming,
-    modelSelector,
-}: UserInputProps) => {
+const UserInput = ({ isStreaming, onSendMessage, onStopStreaming }: UserInputProps) => {
     const [message, setMessage] = useState(''); //1. 텍스트 입력만 로컬 상태로 관리
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-    const { selectedModel, setSelectedModel, modelError, validateModel } = modelSelector; //2. 모델 선택 로직 분리
+    const { data: modelsData, isLoading: isLoadingModels, isError: isErrorModels } = useModelListQuery('qa');
+    const loadedModels = modelsData?.filter(model => model.loaded) || []; // 로드된 모델만 필터링
+    const { selectedModel, setSelectedModel, modelError, validateModel } = useModelSelector(loadedModels); //2. 모델 선택 로직 분리
     const fileManager = useFileUploadManager(); // 3. 파일 업로드 로직 분리
 
     // 텍스트 자동 크기 조절
@@ -74,13 +67,13 @@ const UserInput = ({
         <>
             <div className={cx('user_input')} aria-busy={isStreaming || fileManager.upload.isPending}>
                 <div className={cx('header')}>
-                    <SelectModel<ModelListItem>
-                        options={models}
-                        value={selectedModel ?? models[0] ?? null}
-                        onChange={model => model && setSelectedModel(model)}
+                    <SelectModel
+                        options={loadedModels}
+                        value={selectedModel || loadedModels[0]}
+                        onChange={setSelectedModel}
                         getLabel={m => m.name}
                         getKey={m => m.id}
-                        disabled={isStreaming || isLoadingModels || models.length === 0}
+                        disabled={isStreaming || isLoadingModels}
                         loading={isLoadingModels}
                         loadingElement={<Loading size="sm" variant="default" />}
                         buttonClassName={cx('model_button_custom')}

@@ -1,5 +1,5 @@
 import classNames from 'classnames/bind';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useParams } from 'react-router';
 import useChatFeedbackMutation from '~/shared/hooks/useChatFeedbackMutation';
 import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
@@ -14,6 +14,8 @@ type Msg = {
     content?: string;
     role?: 'user' | 'assistant' | string;
     sentAt?: string;
+    reasoningDuration?: number;
+    source?: [];
 };
 
 //스트리밍 버블 표시 조건
@@ -22,7 +24,7 @@ type Props = {
     pendingUser?: string;
     streaming?: string;
     isStreaming?: boolean;
-    selectedModelName?: string;
+    selectedModelName?: string; // 추후 제거
 };
 
 const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelName = 'unknown' }: Props) => {
@@ -30,11 +32,32 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
     const { slug } = useParams();
     console.log('📌 slug:', slug);
 
-    //console.log('🔵 ChatList rendering streaming:', streaming?.length);
+    const allMessages = useMemo(() => {
+        const messages = [...chats];
+
+        // pendingUser 추가
+        if (pendingUser) {
+            messages.push({
+                id: 'pending-user',
+                content: pendingUser,
+                role: 'user',
+            });
+        }
+        // 스트리밍 중인 assistant 메시지 추가
+        if ((isStreaming || !!streaming) && streaming) {
+            messages.push({
+                id: 'streaming-assistant',
+                content: streaming,
+                role: 'assistant',
+            });
+        }
+        return messages;
+    }, [chats, pendingUser, streaming, isStreaming]);
+
     useEffect(() => {
         const el = listRef.current;
         if (el) el.scrollTop = el.scrollHeight;
-    }, [chats?.length, pendingUser, streaming]);
+    }, [allMessages.length]);
 
     const feedbackMutation = useChatFeedbackMutation({
         slug: slug!,
@@ -86,7 +109,13 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
     const renderContent = (msg: Msg) => {
         const text = msg.content ?? '';
         if (msg.role === 'user') return text;
-        return <ClientStreamdown showAvatar={false}>{text}</ClientStreamdown>;
+        const isStreamingMsg = msg.id === 'streaming-assistant';
+        const duration = !isStreamingMsg ? msg.reasoningDuration : undefined;
+        return (
+            <ClientStreamdown showAvatar={true} reasoningDuration={duration}>
+                {text}
+            </ClientStreamdown>
+        );
     };
 
     return (
@@ -97,10 +126,11 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                     <p className={cx('chat_null_description')}>준비되면 메시지를 입력해주세요.</p>
                 </div>
             )}
-            {(chats.length > 0 || pendingUser || isStreaming || !!streaming) && (
+            {allMessages.length > 0 && (
                 <ul className={cx('chat_list')} ref={listRef}>
-                    {chats.map((msg, idx) => {
+                    {allMessages.map((msg, idx) => {
                         const isUser = msg.role === 'user';
+                        const isStreamingMsg = msg.id === 'streaming-assistant' || msg.id === 'pending-user';
                         const timeDisplay =
                             msg.sentAt &&
                             new Date(msg.sentAt).toLocaleTimeString('ko-KR', {
@@ -115,7 +145,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                                     <div className={cx('content')}>{renderContent(msg)}</div>
                                     <div className={cx('bubble_footer')}>
                                         {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
-                                        {!isUser && (
+                                        {!isUser && !isStreamingMsg && (
                                             <ResponseActions
                                                 content={msg.content ?? ''}
                                                 messageId={msg.chatId}
@@ -128,20 +158,6 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                             </li>
                         );
                     })}
-
-                    {pendingUser && (
-                        <li className={cx('item', 'user')}>
-                            <div className={cx('bubble')}>
-                                <div className={cx('content')}>{pendingUser}</div>
-                            </div>
-                        </li>
-                    )}
-
-                    {(isStreaming || !!streaming) && (
-                        <li className={cx('item', 'assistant')}>
-                            <ClientStreamdown showAvatar={true}>{streaming || ''}</ClientStreamdown>
-                        </li>
-                    )}
                 </ul>
             )}
         </>

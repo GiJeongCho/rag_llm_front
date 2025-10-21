@@ -16,7 +16,8 @@ type ClientStreamdownProps = {
 };
 
 const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration }: ClientStreamdownProps) => {
-    const { reasoning, answer, isReasoning, isComplete, elapsedTime } = useReasoningParser(children);
+    const skipTimer = reasoningDuration !== undefined && reasoningDuration !== null;
+    const { reasoning, answer, isReasoning, isComplete, elapsedTime } = useReasoningParser(children, skipTimer);
 
     const displayDuration = reasoningDuration ?? elapsedTime;
     const durationText = `thought for ${formatThinkingDuration(displayDuration)}`;
@@ -37,7 +38,7 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration }: C
                 {isReasoning && (
                     <details className={cx('reasoning_section')} open>
                         <summary className={cx('reasoning_summary')}>
-                            {!isComplete && <Loading size="sm" centered={false} message="" variant="default" />}
+                            {!showAvatar && !isComplete && <Loading size="sm" centered={false} message="" variant="default" />}
                             {durationText}
                             <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
                             <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
