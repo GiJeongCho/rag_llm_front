@@ -44,10 +44,6 @@
     > img {
         @include icon-size(md);
     }
-    &.collapsed {
-        gap: 0;
-        justify-content: center; // 중앙 정렬 추가
-    }
 }
 
 @mixin sidebar_label_wrap {
