@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import api from '~/api';
 import type { StreamChatRequestType } from '~/api/api';
 import postStream from '~/shared/lib/stream';
@@ -16,9 +16,6 @@ type Params = {
 };
 
 const useStreamChatStream = ({ slug, threadSlug, category = 'qa', onController, onChunk, onMessage, onDone, onError }: Params) => {
-    const qc = useQueryClient();
-    const key = ['chat-history', slug, threadSlug] as const;
-
     return useMutation({
         mutationKey: ['stream-chat', slug, threadSlug, category],
         mutationFn: async (data: StreamChatRequestType) => {
@@ -54,15 +51,7 @@ const useStreamChatStream = ({ slug, threadSlug, category = 'qa', onController, 
             });
             return capturedChatId;
         },
-        onSuccess: async () => {
-            // 3️⃣ History refetch
-            console.log('🔄 History refetch 시작');
-            await qc.refetchQueries({
-                queryKey: key,
-                type: 'active',
-            });
-            console.log('✅ History refetch 완료');
-        },
+        onSuccess: async () => {},
     });
 };
 

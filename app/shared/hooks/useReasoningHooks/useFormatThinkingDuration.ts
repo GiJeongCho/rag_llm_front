@@ -29,13 +29,20 @@ const formatThinkingDuration = (seconds: number): string => {
 export const useReasoningTimer = (content: string, reasoning: string | null) => {
     const [elapsedTime, setElapsedTime] = useState<number>(0);
     const [hasStarted, setHasStarted] = useState<boolean>(false);
+    const [isCompleted, setIsCompleted] = useState<boolean>(false);
     const startTimeRef = useRef<number>(0);
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
+    const cachedTimeRef = useRef<number>(0);
 
     // ReasoningParser의 detect 로직 사용
     const isReasoning = isReasoningMode(content);
 
     useEffect(() => {
+        // 이미 완료된 reasoning이면 캐싱된 시간 유지
+        if (isCompleted) {
+            return;
+        }
+
         // reasoning 모드가 감지되고 아직 시작하지 않았으면 타이머 시작
         if (isReasoning && !hasStarted) {
             setHasStarted(true);
@@ -48,13 +55,15 @@ export const useReasoningTimer = (content: string, reasoning: string | null) => 
             }, 100);
         }
 
-        // reasoning이 완전히 파싱되면 타이머 정지
+        // reasoning이 완전히 파싱되면 타이머 정지 및 캐싱
         if (reasoning !== null && hasStarted && intervalRef.current) {
             clearInterval(intervalRef.current);
             intervalRef.current = null;
-            // 최종 시간 고정
+            // 최종 시간 고정 및 캐싱
             const finalTime = (Date.now() - startTimeRef.current) / 1000;
             setElapsedTime(finalTime);
+            cachedTimeRef.current = finalTime;
+            setIsCompleted(true);
         }
 
         return () => {
@@ -62,20 +71,26 @@ export const useReasoningTimer = (content: string, reasoning: string | null) => 
                 clearInterval(intervalRef.current);
             }
         };
-    }, [content, reasoning, isReasoning, hasStarted]);
+    }, [content, reasoning, isReasoning, hasStarted, isCompleted]);
 
-    // 컴포넌트 언마운트 시 리셋
+    // 컴포넌트 언마운트 시에도 완료된 경우 캐싱된 시간 유지
     useEffect(() => {
         return () => {
             if (intervalRef.current) {
                 clearInterval(intervalRef.current);
             }
-            setHasStarted(false);
-            setElapsedTime(0);
+            // 완료되지 않은 경우에만 리셋
+            if (!isCompleted) {
+                setHasStarted(false);
+                setElapsedTime(0);
+            }
         };
-    }, []);
+    }, [isCompleted]);
 
-    return { elapsedTime, isReasoning: isReasoning || reasoning !== null };
+    // 캐싱된 시간이 있으면 그것을 반환, 없으면 현재 경과 시간 반환
+    const displayTime = isCompleted ? cachedTimeRef.current : elapsedTime;
+
+    return { elapsedTime: displayTime, isReasoning: isReasoning || reasoning !== null };
 };
 
 export default formatThinkingDuration;

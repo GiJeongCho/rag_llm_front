@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import type { StreamChatRequestType } from '~/api/api';
 import { useReasoningParser } from '~/shared/hooks/useReasoningHooks/useReasoningParser';
-import useUpdateReasoningDurationMutation from '~/shared/hooks/useUpdateREasoningDurationMutation';
+import useUpdateReasoningDurationMutation from '~/shared/hooks/useUpdateReasoningDurationMutation';
 import useStreamChatStream from './useStreamChatStream';
 /**
  * 🎯 스트림 요청/상태를 한 곳에서 관리
@@ -28,13 +28,6 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string | undefined; 
         slug: slug ?? '',
         onSuccess: async () => {
             console.log('✅ Reasoning duration 업데이트 완료');
-            // 2️⃣ duration 저장 후 refetch
-            console.log('🔄 History refetch 시작');
-            await qc.refetchQueries({
-                queryKey: ['chat-history', slug, threadSlug],
-                type: 'active',
-            });
-            console.log('✅ History refetch 완료');
         },
         onError: error => {
             console.error('❌ Reasoning duration 업데이트 실패:', error);
