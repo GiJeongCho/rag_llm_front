@@ -1,10 +1,9 @@
+import classNamesBind from 'classnames/bind';
 import { useParams } from 'react-router';
 import ChatList from '~/features/User/QA/ChatList/ChatList';
 import UserInput from '~/features/User/QA/UserInput/UserInput';
-import useWorkspaceChatQuery from '~/features/User/QA/hooks/useWorkspaceChatQuery';
-
-import classNamesBind from 'classnames/bind';
 import useChatStreamManager from '~/features/User/QA/hooks/useChatStreamManager';
+import useWorkspaceChatQuery from '~/features/User/QA/hooks/useWorkspaceChatQuery';
 import Loading from '~/shared/ui/Loading/Loading';
 import styles from './QAPage.module.scss';
 

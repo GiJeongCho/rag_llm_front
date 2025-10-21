@@ -16,6 +16,7 @@ type Msg = {
     sentAt?: string;
     reasoningDuration?: number;
     source?: [];
+    feedback?: boolean | null;
 };
 
 //스트리밍 버블 표시 조건
@@ -149,6 +150,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                                             <ResponseActions
                                                 content={msg.content ?? ''}
                                                 messageId={msg.chatId}
+                                                feedback={msg.feedback}
                                                 onLike={handleLikeMessage}
                                                 onDislike={handleDislikeMessage}
                                             />

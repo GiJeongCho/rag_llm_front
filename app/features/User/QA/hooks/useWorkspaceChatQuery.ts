@@ -3,7 +3,7 @@ import api from '~/api';
 
 const useWorkspaceChatQuery = (slug: string | undefined, threadSlug: string | undefined) => {
     //console.log("\nslug :", slug, "\nthreadSlug :", threadSlug);
-
+    // 워크 스레드 채팅 히스토리 조회
     return useQuery({
         queryKey: ['chat-history', slug, threadSlug], // ! 이렇게 queryKey 관리하는거 잘했어요
         queryFn: async () => api.v1.getWorkspaceThreadChatsV1WorkspaceSlugThreadThreadSlugChatsGet(slug!, threadSlug!).then(r => r.data),

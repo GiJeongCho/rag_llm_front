@@ -1,5 +1,5 @@
 import classNames from 'classnames/bind';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './ResponseActions.module.scss';
 
 const cx = classNames.bind(styles);
@@ -7,17 +7,33 @@ const cx = classNames.bind(styles);
 type ResponseActionsProps = {
     content: string;
     messageId?: string | number;
+    feedback?: boolean | null;
     onLike?: (id?: string | number) => void;
     onDislike?: (id?: string | number) => void;
     className?: string;
     disabled?: boolean;
 };
 
-const ResponseActions = ({ content, messageId, onLike, onDislike, className, disabled }: ResponseActionsProps) => {
+const ResponseActions = ({ content, messageId, feedback, onLike, onDislike, className, disabled }: ResponseActionsProps) => {
     const [copied, setCopied] = useState(false);
     const [downloaded, setDownloaded] = useState(false);
-    const [liked, setLiked] = useState(false);
-    const [disliked, setDisliked] = useState(false);
+    const [liked, setLiked] = useState(feedback === true);
+    const [disliked, setDisliked] = useState(feedback === false);
+
+    useEffect(() => {
+        if (feedback === true) {
+            setLiked(true);
+            setDisliked(false);
+        }
+        if (feedback === false) {
+            setLiked(false);
+            setDisliked(true);
+        }
+        if (feedback === null) {
+            setLiked(false);
+            setDisliked(false);
+        }
+    }, [feedback]);
 
     const handleDownload = () => {
         if (disabled) return;
