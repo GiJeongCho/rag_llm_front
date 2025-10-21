@@ -69,6 +69,34 @@ const VectorDBSettingsPage = () => {
     },
   });
 
+  // 보안 키워드 파일 업로드 (override-levels-upload)
+  const {
+    mutate: uploadSecurityLevelFiles,
+    isPending: isUploadingSecurityFiles,
+    error: uploadSecurityFilesError,
+  } = useMutation({
+    mutationFn: async (payload: { files: File[]; task: 'doc_gen'|'summary'|'qna'; level: string }) => {
+      const { files, task, level } = payload;
+      const form = new FormData();
+      for (const f of files) {
+        form.append("files", f);
+      }
+      // 필수 값: 서비스/레벨 지정
+      form.append("tasks", task);
+      form.append("level_for_tasks", level);
+      form.append("qna_level", "");
+      form.append("summary_level", "");
+      form.append("doc_gen_level", "");
+      return api.instance.post(`/v1/admin/vector/override-levels-upload`, form);
+    },
+    onSuccess: (res) => {
+      console.log("보안 키워드 파일 업로드 성공:", res.data);
+    },
+    onError: (err) => {
+      console.error("보안 키워드 파일 업로드 실패:", err);
+    },
+  });
+
   // PDF 추출
   const {
     mutate: extract,
@@ -190,15 +218,18 @@ const VectorDBSettingsPage = () => {
       onIngestAll={uploadAll}
       onVectorSearch={vectorSearch}
       onSaveSecurity={(service, data) => saveSecurityOne({ service, data })}
+      onUploadSecurityLevelFiles={(files) => uploadSecurityLevelFiles(files)}
       isSettingsLoading={isSettingsLoading}
       isUploadingFiles={isUploadingFiles}
       isExtracting={isExtracting}
       isIngestingAll={isIngestingAll}
       isVectorSearching={isVectorSearching}
       isSavingSecurity={isSavingSecurity}
+      isUploadingSecurityFiles={isUploadingSecurityFiles}
       isSecurityReady={!!securityLevelsData}
       settingsError={settingsError as Error | null}
       uploadError={uploadError as Error | null}
+      uploadSecurityFilesError={uploadSecurityFilesError as Error | null}
       extractError={extractError as Error | null}
       ingestAllError={ingestAllError as Error | null}
       vectorSearchError={vectorSearchError as Error | null}

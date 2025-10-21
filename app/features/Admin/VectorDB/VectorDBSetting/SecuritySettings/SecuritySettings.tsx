@@ -37,6 +37,23 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
 }) => {
   const [editing, setEditing] = useState<boolean>(true);
 
+  const isAllowedFile = (file: File) => {
+    const name = String(file?.name || "").toLowerCase();
+    return name.endsWith('.txt') || name.endsWith('.csv') || name.endsWith('.pdf');
+  };
+
+  const handleDropFile = (key: string) => (e: React.DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const dropped = e.dataTransfer?.files?.[0];
+    if (!dropped) return;
+    if (!isAllowedFile(dropped)) {
+      alert('txt 또는 csv 파일만 선택할 수 있습니다.');
+      return;
+    }
+    onLevelFileChange(key, dropped);
+  };
+
   const parseTokens = (raw: string) => {
     const tokens = (raw || "").split(/\s+/).map((s) => s.trim()).filter(Boolean);
     return tokens;
@@ -95,12 +112,17 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
             <div className={cx("fileInputGroup")}>
               <input
                 type="file"
-                accept=".txt,.csv"
+                accept=".txt,.csv,.pdf"
                 onChange={(e) => onLevelFileChange(key, e.target.files?.[0] || null)}
                 className={cx("fileInput")}
                 id={`file-${key}`}
               />
-              <label htmlFor={`file-${key}`} className={cx("fileLabel")}>
+              <label
+                htmlFor={`file-${key}`}
+                className={cx("fileLabel")}
+                onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                onDrop={handleDropFile(key)}
+              >
                 {selectedFile ? selectedFile.name : "키워드 파일 선택"}
               </label>
             </div>

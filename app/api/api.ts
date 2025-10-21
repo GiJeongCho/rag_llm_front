@@ -88,8 +88,8 @@ export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
   trainSet: File;
 }
 
-/** Body_override_levels_upload_form_v1_v1_admin_vector_override_levels_upload_post */
-export interface BodyOverrideLevelsUploadFormV1V1AdminVectorOverrideLevelsUploadPostType {
+/** Body_override_levels_upload_form_v1_admin_vector_override_levels_upload_post */
+export interface BodyOverrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPostType {
   /** Files */
   files: File[];
   /** Tasks */
@@ -1928,16 +1928,16 @@ export class Api<
      * No description
      *
      * @tags Admin Document - RAG
-     * @name OverrideLevelsUploadFormV1V1AdminVectorOverrideLevelsUploadPost
+     * @name OverrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost
      * @summary -- 단일 파일 올리기
-     * @request POST:/v1/v1/admin/vector/override-levels-upload
+     * @request POST:/v1/admin/vector/override-levels-upload
      */
-    overrideLevelsUploadFormV1V1AdminVectorOverrideLevelsUploadPost: (
-      data: BodyOverrideLevelsUploadFormV1V1AdminVectorOverrideLevelsUploadPostType,
+    overrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost: (
+      data: BodyOverrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPostType,
       params: RequestParams = {},
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
-        path: `/v1/v1/admin/vector/override-levels-upload`,
+        path: `/v1/admin/vector/override-levels-upload`,
         method: "POST",
         body: data,
         type: ContentType.FormData,
@@ -2073,6 +2073,32 @@ export class Api<
     ) =>
       this.request<FineTuneStatusResponseType, void | HTTPValidationErrorType>({
         path: `/v1/admin/llm/fine-tuning`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin LLM - FineTuning
+     * @name FeedbackDatasetsV1AdminLlmFeedbackDatasetsGet
+     * @summary 피드백 CSV 목록/다운로드 (단일 API)
+     * @request GET:/v1/admin/llm/feedback-datasets
+     */
+    feedbackDatasetsV1AdminLlmFeedbackDatasetsGet: (
+      query?: {
+        /**
+         * File
+         * 다운로드할 파일명(basename만). 예: feedback_qa_p0.csv
+         */
+        file?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void | HTTPValidationErrorType>({
+        path: `/v1/admin/llm/feedback-datasets`,
         method: "GET",
         query: query,
         format: "json",

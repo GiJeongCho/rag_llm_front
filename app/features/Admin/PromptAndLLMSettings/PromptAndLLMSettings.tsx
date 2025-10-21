@@ -74,6 +74,7 @@ const PromptAndLLMSettings = () => {
     const [isSaveSuccessOpen, setIsSaveSuccessOpen] = useState(false);
     const [isEmptyInputOpen, setIsEmptyInputOpen] = useState(false);
     const [pendingSubTask, setPendingSubTask] = useState<string | null>(null);
+    const [pendingOpenList, setPendingOpenList] = useState<boolean>(false);
 
     const handleChangeSubTask = (value: string) => {
         // 목록 화면에서는 모달을 띄우지 않고 필터만 변경
@@ -331,7 +332,16 @@ const PromptAndLLMSettings = () => {
                         <div className={cx("promptSetting")}>
                             <SystemPromptSettings
                                 value={systemPromptDraft || ""}
-                                onShowList={() => setShowList(true)}
+                                onShowList={() => {
+                                    const draftOrEmpty = systemPromptDraft || "";
+                                    const hasUnsaved = (draftOrEmpty && draftOrEmpty.trim().length > 0) || items.some(it => (it.value ?? "").trim().length > 0) || (docPrompt && docPrompt.trim().length > 0);
+                                    if (hasUnsaved) {
+                                        setPendingOpenList(true);
+                                        setIsUnsavedConfirmOpen(true);
+                                        return;
+                                    }
+                                    setShowList(true);
+                                }}
                                 readOnly={false}
                                 systemPromptPreview={systemPromptPreview}
                                 templateBadgeLabel={koreanNameFor(selectedTemplate?.name || subTask)}
@@ -676,6 +686,11 @@ const PromptAndLLMSettings = () => {
                                 setIsFreshPrompt(true);
                                 setDocPrompt("");
                                 setPendingSubTask(null);
+                                return;
+                            }
+                            if (pendingOpenList) {
+                                setPendingOpenList(false);
+                                setShowList(true);
                                 return;
                             }
                             setSelectedTemplate(null);

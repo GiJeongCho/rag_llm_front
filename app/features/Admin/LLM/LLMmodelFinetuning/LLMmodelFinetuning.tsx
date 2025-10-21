@@ -5,10 +5,12 @@ import LearningParamsSection from "./LearningParamsSection/LearningParamsSection
 import DatasetUploadSection from "./DatasetUploadSection/DatasetUploadSection";
 import FinetuningParamsSection from "./FinetuningParamsSection/FinetuningParamsSection";
 import ScheduleSection from "./ScheduleSection/ScheduleSection";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLaunchFineTuningMutation } from "../hooks/useLaunchFineTuningMutation";
 import { useFineTuningStatusQuery } from "../hooks/useFineTuningStatusQuery";
 import type { FineTuneRequestType } from "~/api";
+import { useModelListQuery } from "~/shared/hooks/useModelListQuery";
+import { useDocGenTemplatesAll, useQaTemplatesAll, useSummaryTemplatesAll } from "../../PromptAndLLMSettings/hooks/useTemplateQueries";
 
 
 const cx = classNames.bind(styles);
@@ -74,6 +76,68 @@ const LLMmodelFinetuning = () => {
         }
     };
 
+    // 카테고리/서브카테고리 정규화
+    const normalizedCategory = useMemo(() => {
+        if (category === '문서생성' || category === 'doc_gen') return 'doc_gen';
+        if (category === '문서요약' || category === 'summary') return 'summary';
+        if (category === '질의응답' || category === 'QnA' || category === 'qa') return 'qa';
+        return category;
+    }, [category]);
+    const subtaskCode = useMemo(() => {
+        if (normalizedCategory !== 'doc_gen') return undefined;
+        const map = (label: string): string | undefined => {
+            if (!label) return undefined;
+            if (label === '출장계획서' || label === 'travel_plan' || label === 'business_trip') return 'business_trip';
+            if (label === '회의록' || label === 'meeting_minutes' || label === 'meeting') return 'meeting';
+            if (label === '보고서' || label === 'report' || label === 'Business_Trip_Report') return 'report';
+            return undefined;
+        };
+        return map(subcategory);
+    }, [normalizedCategory, subcategory]);
+
+    // 모델 목록 불러오기(로드된 모델 기준)
+    const { data: modelList } = useModelListQuery(normalizedCategory as any, subtaskCode as any);
+    const baseModelOptions: string[] = useMemo(() => {
+        const items = Array.isArray(modelList) ? modelList : [];
+        const names = items.filter((m: any) => m && m.loaded).map((m: any) => String(m.name || ""));
+        return names;
+    }, [modelList]);
+
+    // 시스템 프롬프트 템플릿 불러오기 및 옵션화
+    const docEnabled = normalizedCategory === 'doc_gen';
+    const qaEnabled = normalizedCategory === 'qa';
+    const summaryEnabled = normalizedCategory === 'summary';
+    const { data: docGenTemplates } = useDocGenTemplatesAll(docEnabled);
+    const { data: qaTemplates } = useQaTemplatesAll(qaEnabled);
+    const { data: summaryTemplates } = useSummaryTemplatesAll(summaryEnabled);
+    const systemPromptOptions = useMemo(() => {
+        const list = (() => {
+            if (normalizedCategory === 'doc_gen') {
+                const all = Array.isArray(docGenTemplates?.templates) ? docGenTemplates?.templates : [];
+                if (!subtaskCode) return all;
+                return all.filter((t: any) => String(t?.name ?? "") === subtaskCode || String(t?.name ?? "") === subcategory);
+            }
+            if (normalizedCategory === 'qa') return Array.isArray(qaTemplates?.templates) ? qaTemplates.templates : [];
+            if (normalizedCategory === 'summary') return Array.isArray(summaryTemplates?.templates) ? summaryTemplates.templates : [];
+            return [] as any[];
+        })();
+        const opts: Array<{ value: string; label: string; systemPrompt: string }> = [];
+        // 비즈니스 규칙: 문서생성-출장계획서 기본 시스템 프롬프트 제공
+        if (normalizedCategory === 'doc_gen' && subtaskCode === 'business_trip') {
+            const defaultText = '당신은 간단한 출장 계획 메모를 작성하는 도우미입니다. 입력된 변수만 사용해서 핵심 일정과 준비물을 요약하세요.';
+            opts.push({ value: 'default_business_trip', label: `business_trip - ${defaultText}` , systemPrompt: defaultText });
+        }
+        const truncate = (s: string, n: number) => (s && s.length > n ? s.slice(0, n) + "..." : (s || ""));
+        for (const t of list) {
+            const id = String(t?.id ?? t?.name ?? Math.random().toString(36).slice(2));
+            const name = String(t?.name ?? `템플릿 ${id}`);
+            const sys = String((t?.systemPrompt ?? (t as any)?.system_prompt ?? ""));
+            const label = sys ? `${name} - ${truncate(sys, 80)}` : name;
+            opts.push({ value: id, label, systemPrompt: sys });
+        }
+        return opts;
+    }, [normalizedCategory, subtaskCode, subcategory, docGenTemplates, qaTemplates, summaryTemplates]);
+
     return (
         <div className={cx("container")}>
             <h1 className={cx("title")}>LLM 모델 파인튜닝</h1>
@@ -81,7 +145,10 @@ const LLMmodelFinetuning = () => {
             <div className={cx("flex")}>
                 <div className={cx("left")}>
                     <TaskSection onChange={(v) => { setCategory(v.task); setSubcategory(v.subTask); }} />
-                    <LearningParamsSection onChange={(v) => {
+                    <LearningParamsSection
+                        baseModelOptions={baseModelOptions}
+                        systemPromptOptions={systemPromptOptions}
+                        onChange={(v) => {
                         setBaseModelName(v.baseModelName);
                         setSaveModelName(v.saveModelName);
                         setSystemPrompt(v.systemPrompt);

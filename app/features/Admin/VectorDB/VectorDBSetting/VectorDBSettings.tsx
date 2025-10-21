@@ -20,6 +20,7 @@ type VectorDBSettingsProps = {
   onIngestAll: () => void;
   onVectorSearch: (payload: ExecuteBodyType) => void;
   onSaveSecurity: (service: "doc_gen" | "summary" | "qna", data: SecurityLevelSingleBodyType) => void;
+  onUploadSecurityLevelFiles: (payload: { files: File[]; task: 'doc_gen'|'summary'|'qna'; level: string }) => void;
 
   // flags
   isSettingsLoading: boolean;
@@ -28,11 +29,13 @@ type VectorDBSettingsProps = {
   isIngestingAll: boolean;
   isVectorSearching: boolean;
   isSavingSecurity: boolean;
+  isUploadingSecurityFiles: boolean;
   isSecurityReady?: boolean;
 
   // errors (optional)
   settingsError?: Error | null;
   uploadError?: Error | null;
+  uploadSecurityFilesError?: Error | null;
   extractError?: Error | null;
   ingestAllError?: Error | null;
   vectorSearchError?: Error | null;
@@ -57,15 +60,18 @@ const VectorDBSettings = ({
   onIngestAll,
   onVectorSearch,
   onSaveSecurity,
+  onUploadSecurityLevelFiles,
   isSettingsLoading,
   isUploadingFiles,
   isExtracting,
   isIngestingAll,
   isVectorSearching,
   isSavingSecurity,
+  isUploadingSecurityFiles,
   isSecurityReady,
   settingsError,
   uploadError,
+  uploadSecurityFilesError,
   extractError,
   ingestAllError,
   securityError,
@@ -237,7 +243,17 @@ const handleSaveSecurity = () => {
             securityError={securityError}
             levelFiles={levelFiles}
             onLevelFileChange={handleLevelFileChange}
-            onAddKeywordsFromFile={handleAddKeywordsFromFile}
+            onAddKeywordsFromFile={(key) => {
+              const file = levelFiles[key];
+              if (file) {
+                onUploadSecurityLevelFiles({ files: [file], task: service, level: key });
+                const name = String(file.name || '').toLowerCase();
+                const isText = name.endsWith('.txt') || name.endsWith('.csv');
+                if (isText) {
+                  handleAddKeywordsFromFile(key);
+                }
+              }
+            }}
           />
         </div>
 
