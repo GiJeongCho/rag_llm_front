@@ -11,15 +11,29 @@
 .group_title {
     font-weight: 700;
 }
+
 .textarea {
     width: 100%;
     @include input-field(primary, compact);
     @include card(sm);
     font-family: var(--font-family-sans);
-    font-size: 0.85rem;
-}
-.textarea {
+    font-size: 0.82rem;
     resize: vertical;
-    height: 7rem;
-    min-height: 5rem;
+    min-height: 7rem; // 최소 높이
+    overflow-y: auto;
+    @include custom-scrollbar();
+    line-height: 1.5;
+    background-color: var(--color-white);
+
+    // 자동 리사이즈 모드
+    &.auto_resize {
+        resize: none; // 자동 리사이즈 시 수동 리사이즈 비활성화
+        overflow-y: hidden; // 스크롤 숨김 (max-height 도달 전까지)
+
+        // max-height 도달 시 스크롤 표시
+        &:focus,
+        &:hover {
+            overflow-y: auto;
+        }
+    }
 }

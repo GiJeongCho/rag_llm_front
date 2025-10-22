@@ -1,0 +1,46 @@
+@use '@styles/mixins' as mixins;
+@use '@/shared/ui/Sidebar/Sidebar.module.scss' as sidebar;
+.threads_wrap {
+    @include sidebar.sidebar_list_wrap;
+}
+.threads_item {
+    @include mixins.sidebar_item;
+    @include mixins.truncate;
+    @include mixins.spacing(padding, xs);
+    padding: 0.4rem 0.5rem;
+
+    .inline_input {
+        @include sidebar.sub_list_item;
+        @include mixins.truncate;
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: inherit;
+        font: inherit;
+        height: 1.5rem;
+        outline: none;
+    }
+}
+
+.threads_new {
+    @include mixins.sidebar-item(balanced);
+    @include sidebar.hover-effect;
+    padding: 0.5rem 0.5rem;
+    color: var(--color-gray-900);
+    transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+
+    &.collapsed {
+        display: none;
+    }
+    padding-top: 0.3rem;
+    cursor: pointer;
+
+    > img {
+        @include mixins.icon-size(lg);
+    }
+
+    &_label {
+        max-width: 100%;
+        font-weight: 500;
+    }
+}

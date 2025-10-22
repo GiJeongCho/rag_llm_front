@@ -7,7 +7,8 @@ const useDocGenTemplatesQuery = () => {
         queryKey: ['docgen-templates'],
         queryFn: async (): Promise<RoutersCommonsDocGenTemplatesTemplateListResponseType> =>
             api.v1.listDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet().then(r => r.data),
-        // staleTime: 5 * 60 * 1000, // 5분간 캐시 유지
+        staleTime: 10 * 60 * 1000, // ✅ 10분간 fresh 상태 유지
+        gcTime: 15 * 60 * 1000, // ✅ 15분간 메모리 유지
     });
 };
 

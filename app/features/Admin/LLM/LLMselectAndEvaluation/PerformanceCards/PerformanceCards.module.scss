@@ -1,4 +1,4 @@
-@use "@styles/mixins" as *;
+@use '@styles/mixins' as *;
 
 .section {
     @include spacing(padding-top, xl);
@@ -11,7 +11,7 @@
 
 .section_desc {
     font-size: 13px;
-    color: var(--color-muted-foreground);
+    color: var(--color-gray-900);
     padding-bottom: var(--spacing-lg);
 }
 .grid {

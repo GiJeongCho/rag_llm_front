@@ -1,50 +1,66 @@
 // app/shared/ui/Markdown/ClientStreamdown.tsx
-import { lazy, Suspense, useEffect, useRef } from "react";
-import styles from "./Markdown.module.scss";
-import classNames from "classnames/bind";
+import classNames from 'classnames/bind';
+import type { MermaidConfig } from 'mermaid';
+import { Streamdown } from 'streamdown';
+import formatThinkingDuration from '~/shared/hooks/useReasoningHooks/useFormatThinkingDuration';
+import { useReasoningParser } from '~/shared/hooks/useReasoningHooks/useReasoningParser';
+import Loading from '../Loading/Loading';
+import styles from './ClientStreamdown.module.scss';
 
 const cx = classNames.bind(styles);
 
-const StreamdownLazy = lazy(() =>
-  import("streamdown").then((m) => ({ default: m.Streamdown }))
-);
+type ClientStreamdownProps = {
+    children: string;
+    showAvatar?: boolean;
+    reasoningDuration?: number;
+};
 
-const ClientStreamdown = ({ children }: { children: string }) => {
-    const rootRef = useRef<HTMLDivElement | null>(null);
+const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration }: ClientStreamdownProps) => {
+    const skipTimer = reasoningDuration !== undefined && reasoningDuration !== null;
+    const { reasoning, answer, isReasoning, isComplete, elapsedTime } = useReasoningParser(children, skipTimer);
 
-    useEffect(() => {
-        const root = rootRef.current;
-        if (!root) return;
-        root.querySelectorAll('[data-streamdown="code-block"].dark\\:hidden, [data-streamdown="code-block"] .dark\\:hidden')
-          .forEach(el => el.remove());
-        root.querySelectorAll('[data-streamdown="code-block"].dark\\:block, [data-streamdown="code-block"] .dark\\:block')
-          .forEach(el => {
-            (el as HTMLElement).style.display = "block";
-            (el as HTMLElement).classList.remove("hidden");
-          });
-      }, [children]);
+    const displayDuration = reasoningDuration ?? elapsedTime;
+    const durationText = `thought for ${formatThinkingDuration(displayDuration)}`;
+
+    const mermaidConfig: MermaidConfig = {
+        theme: 'dark',
+        themeVariables: {
+            primaryColor: '#ff0000',
+            primaryTextColor: '#fff',
+        },
+    };
 
     return (
-    <Suspense
-      fallback={
-        <div className={cx("markdown")}>
-          <pre style={{ whiteSpace: "pre-wrap" }}>{children}</pre>
+        <div className={cx('markdown')}>
+            {/* 스트리밍 중이고 아바타 표시가 켜져 있을 때 */}
+            <div className={cx('avatar_wrapper')}>
+                {showAvatar && <img src="/logo.png" style={{ width: '19px' }} alt="AI" />}
+                {isReasoning && (
+                    <details className={cx('reasoning_section')} open>
+                        <summary className={cx('reasoning_summary')}>
+                            {!showAvatar && !isComplete && <Loading size="sm" centered={false} message="" variant="default" />}
+                            {durationText}
+                            <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
+                            <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
+                        </summary>
+                        {reasoning && <div className={cx('reasoning_content')}>{reasoning}</div>}
+                    </details>
+                )}
+            </div>
+
+            <Streamdown
+                parseIncompleteMarkdown={true}
+                shikiTheme={['github-light', 'github-dark']}
+                mermaidConfig={mermaidConfig}
+                controls={{
+                    table: true,
+                    code: true,
+                    mermaid: true,
+                }}>
+                {answer}
+            </Streamdown>
         </div>
-      }
-    >
-        <div ref ={rootRef} className={cx("markdown")}>
-        <StreamdownLazy
-            key={`sd-${children?.length || 0}`}
-            parseIncompleteMarkdown={true}
-            components={{p: "div"}}
-            shikiTheme={["github-dark", "github-dark"]}
-            allowedImagePrefixes={["*"]}
-            allowedLinkPrefixes={["*"]}
-        >
-            {children}
-        </StreamdownLazy>
-      </div>
-    </Suspense>
-  );
-}
+    );
+};
+
 export default ClientStreamdown;

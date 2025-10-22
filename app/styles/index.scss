@@ -1,15 +1,16 @@
 /* app/styles/index.scss 맨 위 */
-@use "./variables" as *;
-@use "./mixins" as *;
-@use "./reset" as *;
-@use "./empty.css";
+@use './variables' as *;
+@use './mixins' as *;
+@use './reset' as *;
+@use './empty.css';
+@import 'katex/dist/katex.min.css';
 
 .loading-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--gradient-main);
-  z-index: 9999;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-main);
+    z-index: 9999;
 }

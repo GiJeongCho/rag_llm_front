@@ -23,6 +23,7 @@
     @include spacing-xy(padding, xs, sm);
     display: flex;
     align-items: center;
+    justify-content: start;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -67,7 +68,7 @@
     @include spacing-xy(padding, xs, sm);
     border: none;
     background: transparent;
-    color: var(--color-muted-foreground);
+    color: var(--color-gray-900);
     cursor: pointer;
     font-size: 14px;
 

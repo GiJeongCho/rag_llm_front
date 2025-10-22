@@ -11,10 +11,10 @@ type CustomInputProps = {
     placeholder?: string;
     variableType?: string;
     step?: string;
-    defaultValue?: string | number | readonly string[];
     value?: string;
     onChange?: (value: string) => void;
     layout?: 'row' | 'column';
+    disabled?: boolean;
 };
 
 const getInputPropsFromVariableType = (variableType: string) => {
@@ -39,16 +39,15 @@ const CustomInput = ({
     label,
     description,
     placeholder,
-    defaultValue,
+    value,
+    disabled,
     layout = 'row',
     onChange,
 }: CustomInputProps) => {
     // variableType이 있으면 우선 사용, 없으면 type을 variableType처럼 처리
     const finalInputProps = variableType ? getInputPropsFromVariableType(variableType) : { type };
 
-    console.log('label:', label);
-    console.log('type:', type);
-    console.log('variableType:', variableType);
+    // console.log('label:', label, 'value:', type, 'defaultValue:', defaultValue);
 
     return (
         <Field className={cx('field', layout)}>
@@ -57,13 +56,14 @@ const CustomInput = ({
             </Label>
             {description && <Description className={cx('input_key')}>{description}</Description>}
             <Input
-                defaultValue={defaultValue}
-                name={name}
                 className={cx('input')}
+                value={value}
+                name={name}
                 placeholder={placeholder}
                 onChange={onChange ? e => onChange(e.target.value) : undefined}
                 type={finalInputProps.type}
                 step={finalInputProps.step}
+                disabled={disabled}
             />
         </Field>
     );

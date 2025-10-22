@@ -205,13 +205,15 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, onAvailab
     }, [loadedModelOptions]);
 
     return (
-        <section className={cx("section")} aria-labelledby="service-model-settings-title">
-            <h2 id="service-model-settings-title" className={cx("section_title")}>서비스별 모델 설정</h2>
-            <p className={cx("description")}>여러 모델의 응답을 비교하고, 학습 시 저장된 성능 점수(ROUGE)를 확인할 수 있습니다.</p>
-            <div className={cx("flex")}>
-                <div className={cx("field")}>
-                    <label className={cx("label")}>태스크 선택</label>
-                    <select className={cx("select")} value={task} onChange={(e) => handleTaskChange(e.target.value)}>
+        <section className={cx('section')} aria-labelledby="service-model-settings-title">
+            <h2 id="service-model-settings-title" className={cx('section_title')}>
+                서비스별 모델 설정
+            </h2>
+            <p className={cx('description')}>여러 모델의 응답을 비교하고, 학습 시 저장된 성능 점수(ROUGE)를 확인할 수 있습니다.</p>
+            <div className={cx('flex')}>
+                <div className={cx('field')}>
+                    <label className={cx('label')}>태스크 선택</label>
+                    <select className={cx('select')} value={task} onChange={e => handleTaskChange(e.target.value)}>
                         <option value="문서생성">문서생성</option>
                         <option value="문서요약">문서요약</option>
                         <option value="질의응답">질의응답</option>
@@ -241,7 +243,7 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, onAvailab
                     </select>
                 </div>
             </div>
-            <div className={cx("card_header")}>
+            <div className={cx('card_header')}>
                 <div>
                     <div className={cx("card_title")} id="sys-select-title">시스템 프롬프트 선택</div>
                     <select

@@ -1,0 +1,9 @@
+@use '@styles/mixins' as *;
+
+.thread_chats {
+    @include flex-column-start-center;
+    @include custom-scrollbar();
+    height: 100%;
+    width: 100%;
+    flex: 1;
+}

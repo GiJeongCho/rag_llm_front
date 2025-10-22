@@ -88,7 +88,7 @@ const LLMmodelMemoryUpload = () => {
 
     if (isLoading)
         return (
-            <div className={cx("loadingWrapper")}>
+            <div className={cx('loadingWrapper')}>
                 <Loading message="모델 목록을 불러오는 중..." />
             </div>
         );
@@ -106,11 +106,7 @@ const LLMmodelMemoryUpload = () => {
                     <option value="summary">문서요약</option>
                     <option value="base">base</option>
                 </select>
-                <select
-                    className={cx("select")}
-                    value={subCategory ?? ""}
-                    onChange={handleChange}
-                >
+                <select className={cx('select')} value={subCategory ?? ''} onChange={handleChange}>
                     <option value="">서브카테고리(선택)</option>
                     <option value="business_trip">출장 관련</option>
                     <option value="meeting">회의록</option>
@@ -140,7 +136,7 @@ const LLMmodelMemoryUpload = () => {
                             //else if (item.kind === 'finetuned') typeLabel = '미세 조정 모델';
 
                             // 버튼 라벨은 현재 상태 표시
-                            const statusLabel = item.loaded ? '로드' : '언로드';
+                            const statusLabel = item.loaded ? '언로드' : '로드';
 
                             return (
                                 <li key={String(item.id || item.name)} className={cx('li_flex', { even: isEven })}>

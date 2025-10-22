@@ -1,3 +1,4 @@
+
 import styles from "./UserManagement.module.scss";
 import classNames from "classnames/bind";
 import { useMemo, useState } from "react";
@@ -264,7 +265,7 @@ const UserManagement = () => {
                         <button onClick={() => setCreateRole("admin")} className={cx("status")} style={{ background: createRole === "admin" ? "var(--color-primary)" : undefined, color: createRole === "admin" ? "#fff" : undefined }}>관리자</button>
                     </div>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>ID</span>
+                        <p>ID</p>
                         <div>
                             <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
                                 <input value={createUsername} className={cx("idInput")} onChange={(e) => { setCreateUsername(e.target.value); setUsernameCheck("idle"); }} placeholder="아이디를 입력하세요." />
@@ -282,11 +283,11 @@ const UserManagement = () => {
                             </div>
                             <p className={cx("desc")}>6자~20자의 영문 혹은 영문과 숫자를 조합</p>
                         </div>
-                        {usernameCheck === "ok" && <span style={{ color: "#2e7d32", fontSize: 12 }}>사용 가능한 아이디입니다.</span>}
+                        {usernameCheck === "ok" && <p style={{ color: "#2e7d32", fontSize: 12 }}>사용 가능한 아이디입니다.</p>}
                         {usernameCheck === "duplicated" && <span style={{ color: "#d32f2f", fontSize: 12 }}>이미 사용 중인 아이디입니다.</span>}
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>이름</span>
+                        <p>이름</p>
                         <input
                             value={createName}
                             onChange={(e) => {
@@ -300,7 +301,7 @@ const UserManagement = () => {
                         {nameError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{nameError}</small>}
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>부서</span>
+                        <p>부서</p>
                         <input
                             value={createDept}
                             onChange={(e) => {
@@ -314,11 +315,11 @@ const UserManagement = () => {
                         {deptError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{deptError}</small>}
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>직급</span>
+                        <p>직급</p>
                         <input value={createPosition} onChange={(e) => setCreatePosition(e.target.value)} placeholder="직급을 입력하세요." />
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>보안등급</span>
+                        <p>보안등급</p>
                         <select value={createSecurityLevel} onChange={(e) => setCreateSecurityLevel(Number(e.target.value))}>
                             <option value={1}>1</option>
                             <option value={2}>2</option>
@@ -326,18 +327,18 @@ const UserManagement = () => {
                         </select>
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>비밀번호</span>
+                        <p>비밀번호</p>
                         <input type="password" value={createPassword} onChange={(e) => setCreatePassword(e.target.value)} placeholder="비밀번호를 입력하세요." />
                         <p className={cx("desc")}>8자~20자의 영문/숫자/특수문자(공백제외)를 조합</p>
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>비밀번호 확인</span>
+                        <p>비밀번호 확인</p>
                         <input type="password" value={createPassword2} onChange={(e) => setCreatePassword2(e.target.value)} placeholder="비밀번호 확인" />
                         {createPassword2.length > 0 && (
                             createPassword === createPassword2 ? (
-                                <span style={{ color: "#249c2aff", fontSize: 12 }}>비밀번호가 일치합니다.</span>
+                                <p style={{ color: "#249c2aff", fontSize: 12 }}>비밀번호가 일치합니다.</p>
                             ) : (
-                                <span style={{ color: "#e21c1cff", fontSize: 12 }}>비밀번호가 일치하지 않습니다.</span>
+                                <p style={{ color: "#e21c1cff", fontSize: 12 }}>비밀번호가 일치하지 않습니다.</p>
                             )
                         )}
                     </label>
@@ -365,7 +366,7 @@ const UserManagement = () => {
                         <button onClick={() => setCreateRole("admin")} className={cx("status")} style={{ background: createRole === "admin" ? "var(--color-primary)" : undefined, color: createRole === "admin" ? "#fff" : undefined }}>관리자</button>
                     </div>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>ID</span>
+                        <p>ID</p>
                         <div>
                             <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
                                 <input value={createUsername} className={cx("idInput")} onChange={(e) => setCreateUsername(e.target.value)} placeholder="아이디" disabled />
@@ -375,7 +376,7 @@ const UserManagement = () => {
                         </div>
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>이름</span>
+                        <p>이름</p>
                         <input
                             value={createName}
                             onChange={(e) => {
@@ -389,7 +390,7 @@ const UserManagement = () => {
                         {nameError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{nameError}</small>}
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>부서</span>
+                        <p>부서</p>
                         <input
                             value={createDept}
                             onChange={(e) => {
@@ -403,11 +404,11 @@ const UserManagement = () => {
                         {deptError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{deptError}</small>}
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>직급</span>
+                        <p>직급</p>
                         <input value={createPosition} onChange={(e) => setCreatePosition(e.target.value)} placeholder="직급을 입력하세요." />
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>보안등급</span>
+                        <p>보안등급</p>
                         <select value={createSecurityLevel} onChange={(e) => setCreateSecurityLevel(Number(e.target.value))}>
                             <option value={1}>1</option>
                             <option value={2}>2</option>
@@ -415,17 +416,17 @@ const UserManagement = () => {
                         </select>
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>비밀번호 (변경 시에만 입력)</span>
+                        <p>비밀번호 (변경 시에만 입력)</p>
                         <input type="password" value={createPassword} onChange={(e) => setCreatePassword(e.target.value)} placeholder="새 비밀번호" />
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>비밀번호 확인</span>
+                        <p>비밀번호 확인</p>
                         <input type="password" value={createPassword2} onChange={(e) => setCreatePassword2(e.target.value)} placeholder="비밀번호 확인" />
                         {createPassword2.length > 0 && (
                             createPassword === createPassword2 ? (
-                                <span style={{ color: "#249c2aff", fontSize: 12 }}>비밀번호가 일치합니다.</span>
+                                <p style={{ color: "#249c2aff", fontSize: 12 }}>비밀번호가 일치합니다.</p>
                             ) : (
-                                <span style={{ color: "#e21c1cff", fontSize: 12 }}>비밀번호가 일치하지 않습니다.</span>
+                                <p style={{ color: "#e21c1cff", fontSize: 12 }}>비밀번호가 일치하지 않습니다.</p>
                             )
                         )}
                     </label>

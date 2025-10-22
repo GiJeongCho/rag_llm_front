@@ -10,18 +10,18 @@ import SystemPromptAndReference from './SystemPromptAndReference/SystemPromptAnd
 const cx = classNames.bind(styles);
 
 const LLMselectAndEvaluation = () => {
-    const { data: modelList } = useModelListQuery("all", "business_trip");
-    const modelNames = (modelList ?? []).map((m) => m.name);
-    const DEFAULT_MODEL = "Qwen2.5-7B-Instruct-1M";
-    const ALLOWED_MODELS = [DEFAULT_MODEL, "gpt-oss-20b"];
+    const { data: modelList } = useModelListQuery('all', 'business_trip');
+    const modelNames = (modelList ?? []).map(m => m.name);
+    const DEFAULT_MODEL = 'Qwen2.5-7B-Instruct-1M';
+    const ALLOWED_MODELS = [DEFAULT_MODEL, 'gpt-oss-20b'];
 
     const filteredModels = ALLOWED_MODELS;
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedValues, setSelectedValues] = useState({
-        task: "문서생성",
-        subTask: "출장계획서",
-        model: ""
+        task: '문서생성',
+        subTask: '출장계획서',
+        model: '',
     });
     const [systemPrompt, setSystemPrompt] = useState<{ id: number | null; systemPrompt: string }>({ id: null, systemPrompt: "" });
     const [runItems, setRunItems] = useState<Array<{ slot: 'm1' | 'm2' | 'm3'; title: string; rouge?: number; acc?: number; body: string }>>([

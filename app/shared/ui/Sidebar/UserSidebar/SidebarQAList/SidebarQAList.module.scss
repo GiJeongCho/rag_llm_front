@@ -12,32 +12,8 @@
 .workspace_list {
     @include flex-column;
     @include spacing(gap, sm);
-}
-
-// 사이드바 접힘/펼침을 위한 collapsible-label 믹스인 적용
-
-.workspace {
-    @include workspace_sidebar_item;
-    border-bottom: 1px solid var(--color-border);
-    position: relative; // 드롭다운 위치 조정을 위해 추가
-    width: 100%;
-
-    &_item {
-        transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
-        @include sidebar.hover-effect;
-        @include spacing(gap, md);
-        @include spacing(padding, sm);
-        @include flex-row;
-        padding-right: 0;
-        align-items: center;
-        flex: 1; // 남은 공간을 모두 차지
-    }
-}
-
-.workspace_item {
-    width: 90%;
-    .workspace_item_name {
-        @include truncate;
+    &.collapsed {
+        display: none;
     }
 }
 .threads {
@@ -47,68 +23,8 @@
     padding-left: 1.3rem;
 }
 
-.threads_wrap {
-    @include sidebar.sidebar_list_wrap;
-}
-
 .img_wrap {
     @include sidebar.sidebar_icon_button;
-}
-.threads_item {
-    @include truncate;
-    @include spacing(padding, sm);
-    // height: 1.5rem;
-    padding-right: 0;
-    // input {
-    //     padding: 0; // 이미 있지만 더 명확하게
-    //     margin: 0;
-    //     height: auto; // 높이 자동 조정
-    //     line-height: inherit; // 부모의 line-height 상속
-    // }
-    .inline_input {
-        @include sidebar.sub_list_item;
-        @include truncate;
-        width: 100%;
-        background: transparent;
-        border: none;
-        color: inherit;
-        font: inherit;
-        height: 1.5rem;
-        outline: none;
-    }
-}
-
-.threads_new {
-    @include sidebar.shared_sidebar_item;
-    padding-left: 0.5rem;
-    padding-top: 0.1rem;
-    cursor: pointer;
-
-    > img {
-        @include icon-size(lg);
-    }
-
-    &_label {
-        max-width: 100%;
-        font-weight: 500;
-    }
-}
-
-// 사이드바가 닫혔을 때의 스타일 (부모에서 전달받는 prop으로 제어)
-.collapsed {
-    .workspace_item {
-        justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
-        display: none;
-    }
-
-    .threads_item,
-    .threads_wrap,
-    .threads_new,
-    .workspace {
-        display: none;
-    }
 }
 
 .icon_mask_md {

@@ -1,0 +1,27 @@
+@use '@styles/mixins' as mixins;
+@use '@/shared/ui/Sidebar/Sidebar.module.scss' as sidebar;
+
+.threads_wrap {
+    @include sidebar.sidebar_list_wrap;
+}
+.threads_item {
+    @include mixins.sidebar_item;
+    @include mixins.truncate;
+    padding: 0.4rem 0.5rem;
+
+    .inline_input {
+        @include sidebar.sub_list_item;
+        @include mixins.truncate;
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: inherit;
+        font: inherit;
+        height: 1.5rem;
+        outline: none;
+    }
+}
+
+.img_wrap {
+    @include sidebar.sidebar_icon_button;
+}

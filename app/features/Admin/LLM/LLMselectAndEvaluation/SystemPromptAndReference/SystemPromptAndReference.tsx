@@ -183,9 +183,10 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                     </div>
                 </div>
 
-
-                <div className={cx("prompt_input_wrap")}>
-                    <label className={cx("label")} htmlFor="prompt-input">프롬프트 입력</label>
+                <div className={cx('prompt_input_wrap')}>
+                    <label className={cx('label')} htmlFor="prompt-input">
+                        프롬프트 입력
+                    </label>
                     <textarea
                         id="prompt-input"
                         className={cx('prompt_textarea')}

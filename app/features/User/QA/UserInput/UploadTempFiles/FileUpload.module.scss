@@ -1,92 +1,91 @@
-@use "@styles/mixins" as *;
+@use '@styles/mixins' as *;
 
 .upload_container {
-  @include flex-row;
-  align-items: center;
-  padding-left: var(--spacing-md);
-  padding-bottom: var(--spacing-xs);
-  .upload_button {
-    @include spacing-xy(padding, md);
-  }
-  .loading_container {
     @include flex-row;
-    @include spacing-xy(gap, xs);
     align-items: center;
-  }
+    padding-left: var(--spacing-md);
+    padding-bottom: var(--spacing-xs);
+    .upload_button {
+        @include spacing-xy(padding, md);
+    }
+    .loading_container {
+        @include flex-row;
+        @include spacing-xy(gap, xs);
+        align-items: center;
+    }
 }
 
 .preview_list {
-  @include flex-row;
-  gap: 0.3rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+    @include flex-row;
+    gap: 0.3rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
 .preview_card {
-  @include flex-between-start;
-  @include card(sm);
-  @include spacing-xy(padding, xs, sm);
-  @include spacing(gap, xs);
-  align-items: center;
-  background: var(--color-gray-300);
-  max-width: 8rem;
-  cursor: default;
-  --name-width: 6.5rem;
-  &:hover {
-    background: var(--color-background);
-  }
+    @include flex-between-start;
+    @include card(sm);
+    @include spacing-xy(padding, xs, sm);
+    @include spacing(gap, xs);
+    align-items: center;
+    background: var(--color-gray-300);
+    max-width: 8rem;
+    cursor: default;
+    --name-width: 6.5rem;
+    &:hover {
+        background: var(--color-background);
+    }
 }
 
 .preview_thumb {
-  overflow: hidden;
+    overflow: hidden;
 }
 
 .preview_img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .preview_info {
-  flex: 1;
-  min-width: 0;
+    flex: 1;
+    min-width: 0;
 }
 
 .preview_name {
-  width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
 }
 
 .preview_name_text {
-  display: inline-block;
-  width: max-content; // 실제 텍스트 너비로
-  will-change: transform;
-  font-size: 0.75rem;
+    display: inline-block;
+    width: max-content; // 실제 텍스트 너비로
+    will-change: transform;
+    font-size: 0.75rem;
 }
 
 .preview_card:hover .preview_name_text {
-  animation: preview-marquee 6s cubic-bezier(0.22, 0.61, 0.36, 1) 0.2s infinite
-    alternate;
+    animation: preview-marquee 6s cubic-bezier(0.22, 0.61, 0.36, 1) 0.2s infinite alternate;
 }
 
 @keyframes preview-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(var(--shift, 0));
-  } // 측정값만큼 좌측으로 이동
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(var(--shift, 0));
+    } // 측정값만큼 좌측으로 이동
 }
 .preview_meta {
-  color: var(--color-muted-foreground);
-  font-size: 12px;
+    color: var(--color-gray-900);
+    font-size: 12px;
 }
 
 .preview_remove {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-muted-foreground);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-gray-900);
 }

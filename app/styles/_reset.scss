@@ -53,3 +53,9 @@ legend {
     color: var(--color-gray-500);
     font-weight: var(--font-weight-normal);
 }
+
+span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

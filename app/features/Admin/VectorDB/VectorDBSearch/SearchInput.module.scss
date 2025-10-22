@@ -1,181 +1,181 @@
-@use "@styles/mixins";
+@use '@styles/mixins';
 * {
-  list-style: none;
-  font-style: none;
-  vertical-align: top;
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
+    list-style: none;
+    font-style: none;
+    vertical-align: top;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  margin: var(--spacing-xxl) 0;
-  .label {
-    font-weight: var(--font-weight-semibold);
-    margin-bottom: var(--spacing-sm);
-    font-size: 20px;
-  }
-  .flex {
     display: flex;
-    justify-content: space-between;
-    margin-bottom: 7px;
-    p {
-      font-size: 11px;
-      color: var(--color-gray-700);
+    flex-direction: column;
+    margin: var(--spacing-xxl) 0;
+    .label {
+        font-weight: var(--font-weight-semibold);
+        margin-bottom: var(--spacing-sm);
+        font-size: 20px;
     }
-    .checkbox_group {
-      display: flex;
-      gap: 25px;
-      label {
+    .flex {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 7px;
+        p {
+            font-size: 11px;
+            color: var(--color-gray-700);
+        }
+        .checkbox_group {
+            display: flex;
+            gap: 25px;
+            label {
+                display: flex;
+                gap: 5px;
+                align-items: center;
+                font-size: 13px;
+            }
+        }
+    }
+
+    .searchInput {
+        padding: var(--spacing-md);
+        border: 1px solid var(--color-gray-300);
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        color: var(--color-foreground);
+        outline: none;
+        transition: 0.3s;
+        height: 230px;
+        resize: none;
+        &:focus {
+            border-color: var(--color-primary);
+        }
+    }
+    .buttonBox {
+        margin-top: 20px;
+        display: flex;
+        justify-content: end;
+        .execBtn {
+            padding: 14px 80px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+            border: 1px solid transparent;
+            &:hover {
+                // background-color: var(--color-primary-50);
+                // border: 1px solid var(--color-primary);
+                // color: var(--color-primary);
+                background-color: var(--color-primary-dark);
+            }
+        }
+    }
+}
+
+.dropdown {
+    margin-bottom: 10px;
+    padding: 8px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    transition: 0.3s;
+    &:focus {
+        border-color: var(--color-primary);
+    }
+}
+
+.fileSearchBox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+
+    label {
+        font-size: 14px;
+        font-weight: var(--font-weight-medium);
+    }
+
+    .fileSearchInput {
+        flex: 1;
+        padding: var(--spacing-md);
+        border: 1px solid var(--color-gray-300);
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        color: var(--color-foreground);
+        outline: none;
+        transition: 0.3s;
+        &:focus {
+            border-color: var(--color-primary);
+        }
+    }
+
+    .fileSearchBtn {
+        border: none;
+        border-radius: 5px;
+        background-color: var(--color-primary);
+        color: var(--color-white);
+        cursor: pointer;
+        transition: 0.3s;
+        height: 38px;
+        width: 120px;
+
+        &:hover {
+            background-color: var(--color-primary-50);
+            color: var(--color-primary);
+            border: 1px solid var(--color-primary);
+        }
+    }
+}
+
+.checkbox_group {
+    display: flex;
+    gap: 25px;
+
+    label {
         display: flex;
         gap: 5px;
         align-items: center;
         font-size: 13px;
-      }
-    }
-  }
-
-  .searchInput {
-    padding: var(--spacing-md);
-    border: 1px solid var(--color-gray-300);
-    border-radius: var(--radius-sm);
-    font-size: 14px;
-    color: var(--color-foreground);
-    outline: none;
-    transition: 0.3s;
-    height: 230px;
-    resize: none;
-    &:focus {
-      border-color: var(--color-primary);
-    }
-  }
-  .buttonBox {
-    margin-top: 20px;
-    display: flex;
-    justify-content: end;
-    .execBtn {
-      padding: 14px 80px;
-      background: var(--color-primary);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 14px;
-      transition: 0.3s;
-      border: 1px solid transparent;
-      &:hover {
-        // background-color: var(--color-primary-50);
-        // border: 1px solid var(--color-primary);
-        // color: var(--color-primary);
-        background-color: var(--color-primary-dark);
-      }
-    }
-  }
-}
-
-.dropdown {
-  margin-bottom: 10px;
-  padding: 8px;
-  border: 1px solid var(--color-gray-300);
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  transition: 0.3s;
-  &:focus {
-    border-color: var(--color-primary);
-  }
-}
-
-.fileSearchBox {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-
-  label {
-    font-size: 14px;
-    font-weight: var(--font-weight-medium);
-  }
-
-  .fileSearchInput {
-    flex: 1;
-    padding: var(--spacing-md);
-    border: 1px solid var(--color-gray-300);
-    border-radius: var(--radius-sm);
-    font-size: 14px;
-    color: var(--color-foreground);
-    outline: none;
-    transition: 0.3s;
-    &:focus {
-      border-color: var(--color-primary);
-    }
-  }
-
-  .fileSearchBtn {
-    border: none;
-    border-radius: 5px;
-    background-color: var(--color-primary);
-    color: var(--color-white);
-    cursor: pointer;
-    transition: 0.3s;
-    height: 38px;
-    width: 120px;
-
-    &:hover {
-      background-color: var(--color-primary-50);
-      color: var(--color-primary);
-      border: 1px solid var(--color-primary);
-    }
-  }
-}
-
-.checkbox_group {
-  display: flex;
-  gap: 25px;
-
-  label {
-    display: flex;
-    gap: 5px;
-    align-items: center;
-    font-size: 13px;
-    cursor: pointer;
-  }
-
-  .customCheckbox {
-    appearance: none;
-    width: 16px;
-    height: 16px;
-    border: 1px solid var(--color-gray-500);
-    border-radius: 4px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-
-    &:checked {
-      background-color: var(--color-primary);
-      border-color: var(--color-primary);
-      position: relative;
+        cursor: pointer;
     }
 
-    &:checked::after {
-      content: "✔";
-      font-size: 11px;
-      color: white;
-      position: absolute;
+    .customCheckbox {
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border: 1px solid var(--color-gray-500);
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+
+        &:checked {
+            background-color: var(--color-primary);
+            border-color: var(--color-primary);
+            position: relative;
+        }
+
+        &:checked::after {
+            content: '✔';
+            font-size: 11px;
+            color: white;
+            position: absolute;
+        }
     }
-  }
 }
 
 .stopBtn {
-  background-color: var(--color-secondary) !important;
-  border: 1px solid var(--color-secondary) !important;
-  color: var(--color-white) !important;
-  &:hover {
-    color: var(--color-secondary) !important;
-    background-color: var(--color-secondary-50) !important;
+    background-color: var(--color-secondary) !important;
     border: 1px solid var(--color-secondary) !important;
-  }
+    color: var(--color-white) !important;
+    &:hover {
+        color: var(--color-secondary) !important;
+        background-color: var(--color-secondary-50) !important;
+        border: 1px solid var(--color-secondary) !important;
+    }
 }

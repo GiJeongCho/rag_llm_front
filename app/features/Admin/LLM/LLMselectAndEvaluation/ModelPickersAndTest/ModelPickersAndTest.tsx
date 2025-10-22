@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import classNames from "classnames/bind";
-import styles from "./ModelPickersAndTest.module.scss";
+import classNames from 'classnames/bind';
+import styles from './ModelPickersAndTest.module.scss';
+import { useEffect, useMemo, useState } from 'react';
 
 const cx = classNames.bind(styles);
 
@@ -28,9 +28,7 @@ const ModelPickersAndTest = ({ modelOptions, onRunTest, selectedModels, onModelC
     }, [initialLocal]);
 
     const handleModelChange = (key: keyof Models, value: string) => {
-        const base: Models = selectedModels ?? local;
-        const next: Models = { ...base, [key]: value };
-        setLocal(next);
+        const next: Models = { ...(selectedModels ?? local), [key]: value };
         if (onModelChange) onModelChange(next);
     };
 
@@ -43,16 +41,20 @@ const ModelPickersAndTest = ({ modelOptions, onRunTest, selectedModels, onModelC
     };
 
     return (
-        <section className={cx("section")} aria-labelledby="model-pickers-title">
-            <h2 id="model-pickers-title" className={cx("section_title")}>모델 선택</h2>
-            <div className={cx("flex")}>
-                <div className={cx("field")}>
-                    <label className={cx("label")}>모델1</label>
+        <section className={cx('section')} aria-labelledby="model-pickers-title">
+            <h2 id="model-pickers-title" className={cx('section_title')}>
+                모델 선택
+            </h2>
+            <div className={cx('flex')}>
+                <div className={cx('field')}>
+                    <label className={cx('label')}>모델1</label>
                     {/* 모델1은 상위 설정과 동기화된 읽기 전용 값으로 표시 */}
-                    <div className={cx("readonly_value")} aria-live="polite">{(selectedModels?.m1 && selectedModels.m1.trim()) ? selectedModels.m1 : (modelOptions[0] ?? "")}</div>
+                    <div className={cx('readonly_value')} aria-live="polite">
+                        {selectedModels?.m1 && selectedModels.m1.trim() ? selectedModels.m1 : modelOptions[0] ?? ''}
+                    </div>
                 </div>
-                <div className={cx("field")}>
-                    <label className={cx("label")}>모델2</label>
+                <div className={cx('field')}>
+                    <label className={cx('label')}>모델2</label>
                     <select
                         className={cx("select")}
                         value={(modelOptions.includes((selectedModels?.m2 ?? local.m2) || "")) ? (selectedModels?.m2 ?? local.m2) : (modelOptions[0] ?? "")}
@@ -64,8 +66,8 @@ const ModelPickersAndTest = ({ modelOptions, onRunTest, selectedModels, onModelC
                         {modelOptions.length === 0 && <option value="" disabled>로드된 모델 없음</option>}
                     </select>
                 </div>
-                <div className={cx("field")}>
-                    <label className={cx("label")}>모델3</label>
+                <div className={cx('field')}>
+                    <label className={cx('label')}>모델3</label>
                     <select
                         className={cx("select")}
                         value={(modelOptions.includes((selectedModels?.m3 ?? local.m3) || "")) ? (selectedModels?.m3 ?? local.m3) : (modelOptions[0] ?? "")}
@@ -77,10 +79,11 @@ const ModelPickersAndTest = ({ modelOptions, onRunTest, selectedModels, onModelC
                         {modelOptions.length === 0 && <option value="" disabled>로드된 모델 없음</option>}
                     </select>
                 </div>
-
             </div>
-            <div className={cx("actions")}>
-                <button type="button" className={cx("run_btn")} onClick={handleClick}>성능 테스트</button>
+            <div className={cx('actions')}>
+                <button type="button" className={cx('run_btn')} onClick={handleClick}>
+                    성능 테스트
+                </button>
             </div>
         </section>
     );
