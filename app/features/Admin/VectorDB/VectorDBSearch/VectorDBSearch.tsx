@@ -448,7 +448,7 @@ const VectorDBSearch = () => {
                         <Modal isOpen={showDeleteModal} onClose={handleCancelDelete} title="파일 삭제 확인">
                             <div>
                                 <p style={{fontSize:16 }}>
-                                    <strong>{fileToDelete?.fileName}</strong> [{fileToDelete?.taskType}] 파일을 정말 <span style={{color:"#e60a50", fontWeight:"bold"}}>삭제</span>하시겠습니까?
+                                    <strong>{fileToDelete?.fileName}</strong> [{fileToDelete?.taskType}] 파일을 정말 <span style={{color:"#e60a50", fontWeight:"bold", display: "inline-block"}}>삭제</span>하시겠습니까?
                                 </p>
                                 <button className={cx("fileDeleteCancleBtn","modalBtn")} onClick={handleCancelDelete} disabled={isDeletingInModal}>
                                     취소

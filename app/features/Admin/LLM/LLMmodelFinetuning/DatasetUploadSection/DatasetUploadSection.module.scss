@@ -17,8 +17,8 @@
 .dz_container {
     display: flex;
     align-items: stretch; /* 자식이 세로로 늘어나게 */
-    min-height: 290px;
-    height: 290px;
+    min-height: 175px;
+    height: 175px;
     width: 100%; /* CHANGED: 부모 너비 보장 */
     box-sizing: border-box;
 }
@@ -57,7 +57,7 @@
     grid-template-columns: 1fr auto auto;
     align-items: center;
     gap: 10px;
-    padding: 5px 10px;
+    padding: 5px 8px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: #fff;
@@ -67,7 +67,6 @@
 .file_name {
     font-size: 13px;
     color: var(--color-foreground);
-    line-height: 40px;
 }
 .status {
     width: 16px;

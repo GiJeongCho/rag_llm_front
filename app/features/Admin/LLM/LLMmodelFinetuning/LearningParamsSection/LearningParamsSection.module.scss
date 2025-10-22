@@ -1,3 +1,14 @@
+@use '@styles/mixins' as *;
+
+* {
+    list-style: none;
+    font-style: none;
+    vertical-align: top;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
 .section {
     margin-bottom: var(--spacing-xl);
     padding-top: 15px;
@@ -22,6 +33,7 @@
     // color: var(--color-gray-900);
     font-size: 14px;
 }
+
 .input,
 .select {
     padding: 10px;
@@ -61,5 +73,44 @@
             background-color: var(--color-primary);
             color: var(--color-white);
         }
+    }
+}
+
+.dataset_list{
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.45s cubic-bezier(.22,.61,.36,1);
+    @include custom-scrollbar();
+    &.open{
+        max-height: 100px; // 펼쳤을 때 높이
+    }
+    ul{
+        max-height: 100px;
+        li{
+            border: 1px solid var(--color-border);
+            padding: 8px;
+            border-radius: 8px;
+            background-color: var(--color-white);
+            margin: 5px 0;
+            cursor: pointer;
+        }
+    }
+}
+
+.notFoundModal_ex{
+    font-size: 14px;
+    color: var(--color-primary);
+}
+.dataset_down_btn{
+    width: 30%;
+    border-style: none;
+    padding: 8px;
+    border: 1px solid var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    border-radius: var(--radius-sm);
+    transition: 0.3s;
+    &:hover {
+        background-color: var(--color-primary-dark);
     }
 }

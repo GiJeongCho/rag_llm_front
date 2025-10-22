@@ -95,7 +95,7 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
                     <ul className={cx('file_list')}>
                         {items.map(it => (
                             <li key={it.id} className={cx('file_item')}>
-                                <span className={cx('file_name')}>{it.name}</span>
+                                <p className={cx('file_name')}>{it.name}</p>
                                 <span
                                     className={cx('status', { ok: it.valid, error: !it.valid })}
                                     aria-label={it.valid ? 'valid' : 'invalid'}

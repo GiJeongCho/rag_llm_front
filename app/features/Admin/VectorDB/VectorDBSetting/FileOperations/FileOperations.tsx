@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from "react";
 import styles from "./FileOperations.module.scss";
 import classNamesBind from "classnames/bind";
 import api from "~/api";
-import type { DeleteFilesBodyType } from "~/api/api";
+import type { RoutersAdminManageVatorDBApiDeleteFilesBodyType } from "~/api/api";
 
 const cx = classNamesBind.bind(styles);
 
@@ -181,7 +181,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
     setFilesWithStatus(prev => prev.filter((_, i) => i !== idx));
     
     try {
-      const body: DeleteFilesBodyType = { filesToDelete: [target.name] };
+      const body: RoutersAdminManageVatorDBApiDeleteFilesBodyType = { filesToDelete: [target.name] };
       await api.v1.deleteVectorFilesPostV1AdminVectorDeletePost(body);
     } catch (e) {
       console.error("파일 삭제 실패", e);
@@ -226,10 +226,10 @@ const FileOperations: React.FC<FileOperationsProps> = ({
           {filesWithStatus.map((fileWithStatus, idx) => (
             <li key={`${fileWithStatus.file.name}-${idx}`} className={cx("fileItem")}>
               <div className={cx("fileInfo")}>
-                <span className={cx("fileName")}>{fileWithStatus.file.name}</span>
-                <span className={cx("fileSize")}>
+                <p className={cx("fileName")}>{fileWithStatus.file.name}</p>
+                <p className={cx("fileSize")}>
                   {(fileWithStatus.file.size / (1024 * 1024)).toFixed(2)}MB
-                </span>
+                </p>
               </div>
               <span className={cx("fileActions")}>
                 {fileWithStatus.status === 'pending' && (

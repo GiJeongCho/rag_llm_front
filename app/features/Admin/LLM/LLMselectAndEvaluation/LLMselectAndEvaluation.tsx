@@ -155,7 +155,7 @@ const LLMselectAndEvaluation = () => {
                 <div style={{ padding: '25px 0', fontSize: 16 }}>
                     <p>
                         현재 {getTaskDisplayName(selectedValues.task)}-{getSubTaskDisplayName(selectedValues.subTask)}에서{' '}
-                        <span style={{ color: 'var(--color-primary)' }}> {selectedValues.model}</span>을 기본 모델로 설정되었습니다.
+                        <span style={{ color: 'var(--color-primary)', display: "inline-block"  }}> {selectedValues.model}</span>을 기본 모델로 설정되었습니다.
                     </p>
                 </div>
             </Modal>

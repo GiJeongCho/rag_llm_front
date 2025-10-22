@@ -136,7 +136,7 @@ const LLMmodelMemoryUpload = () => {
                             //else if (item.kind === 'finetuned') typeLabel = '미세 조정 모델';
 
                             // 버튼 라벨은 현재 상태 표시
-                            const statusLabel = item.loaded ? '언로드' : '로드';
+                            const statusLabel = item.loaded ? '로드' : '언로드';
 
                             return (
                                 <li key={String(item.id || item.name)} className={cx('li_flex', { even: isEven })}>
@@ -179,8 +179,25 @@ const LLMmodelMemoryUpload = () => {
             >
                 <div style={{ padding: 8 }}>
                     <p style={{ marginBottom: 16, fontSize: 16 }}>
-                        {deleteTargetName ? `"${deleteTargetName}" 모델을 정말 삭제하시겠습니까?` : '이 모델을 정말 삭제하시겠습니까?'}
+                        {deleteTargetName ? (
+                            <>
+                                "{deleteTargetName}" 모델을 정말{" "}
+                                <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>
+                                    삭제
+                                </span>
+                                하시겠습니까?
+                            </>
+                        ) : (
+                            <>
+                                이 모델을 정말{" "}
+                                <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>
+                                    삭제
+                                </span>
+                                하시겠습니까?
+                            </>
+                        )}
                     </p>
+
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                         <button
                             type="button"
