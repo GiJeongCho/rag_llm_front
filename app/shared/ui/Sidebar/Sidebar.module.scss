@@ -110,3 +110,11 @@
         }
     }
 }
+
+@mixin workspace_sidebar_item {
+    @include flex-row;
+    @include spacing(gap, xs);
+    justify-content: space-between;
+    padding: 0;
+    align-items: center;
+}

@@ -2,9 +2,9 @@ import classNames from 'classnames/bind';
 import { Link, useLocation } from 'react-router';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import Modal from '~/shared/ui/Modal/Modal';
-import { useDeleteManager } from '../../../hooks/useDeleteManager';
-import useInlineRename from '../../../hooks/useInlineRename';
-import QADropdown from '../QADropdown/QADropdown';
+import { useDeleteManager } from '../../hooks/useDeleteManager';
+import useInlineRename from '../../hooks/useInlineRename';
+import ThreadDropdown from './ThreadDropdown';
 import styles from './ThreadItem.module.scss';
 
 const cx = classNames.bind(styles);
@@ -43,8 +43,7 @@ const ThreadItem = ({ workspaceSlug, thread }: ThreadItemProps) => {
                         />
                     </div>
                 )}
-                <QADropdown
-                    variant="thread"
+                <ThreadDropdown
                     trigger={
                         <div className={cx('img_wrap')}>
                             <img src="/workspace-setting.svg" alt="setting" />

@@ -1,6 +1,6 @@
 import classNames from 'classnames/bind';
 import { useEffect, useRef, useState } from 'react';
-import useNewThreadMutation from '../../../hooks/useNewThreadMutation';
+import useNewThreadMutation from '../../hooks/useNewThreadMutation';
 import styles from './NewThreadItem.module.scss';
 
 const cx = classNames.bind(styles);

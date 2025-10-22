@@ -1,10 +1,9 @@
 @use '@styles/mixins' as *;
 @use '@/shared/ui/Sidebar/Sidebar.module.scss' as sidebar;
-@use '@/shared/ui/Sidebar/UserSidebar/SidebarQAList/SidebarQAList.module.scss' as sidebarQAList;
 
 // 사이드바 접힘/펼침을 위한 collapsible-label 믹스인 적용
 .workspace {
-    @include sidebarQAList.workspace_sidebar_item;
+    @include sidebar.workspace_sidebar_item;
     border-bottom: 1px solid var(--color-border);
     position: relative; // 드롭다운 위치 조정을 위해 추가
     width: 100%;

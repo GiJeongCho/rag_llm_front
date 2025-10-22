@@ -1,14 +1,6 @@
 @use '@styles/mixins' as *;
 @use '@/shared/ui/Sidebar/Sidebar.module.scss' as sidebar;
 
-@mixin workspace_sidebar_item {
-    @include flex-row;
-    @include spacing(gap, xs);
-    justify-content: space-between;
-    padding: 0;
-    align-items: center;
-}
-
 .workspace_list {
     @include flex-column;
     @include spacing(gap, sm);

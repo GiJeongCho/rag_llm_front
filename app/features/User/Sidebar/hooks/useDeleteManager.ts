@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import useDeleteThreadMutation from '~/shared/ui/Sidebar/UserSidebar/hooks/useDeleteThreadMutation';
-import useDeleteWorkspaceMutation from '~/shared/ui/Sidebar/UserSidebar/hooks/useDeleteWorkspaceMutation';
+import useDeleteThreadMutation from './useDeleteThreadMutation';
+import useDeleteWorkspaceMutation from './useDeleteWorkspaceMutation';
 
 type DeleteTarget = {
     type: 'workspace' | 'thread';

@@ -5,9 +5,9 @@ import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import Modal from '~/shared/ui/Modal/Modal';
 import { useDeleteManager } from '../../hooks/useDeleteManager';
 import useInlineRename from '../../hooks/useInlineRename';
-import QADocUploadModal from './QADropdown/QADocUploadModal/QADocUploadModal';
-import QADropdown from './QADropdown/QADropdown';
+import QADocUploadModal from './QADocUploadModal/QADocUploadModal';
 import styles from './QAWorkspaceItem.module.scss';
+import WorkspaceDropdown from './WorkspaceDropdown';
 
 const cx = classNames.bind(styles);
 
@@ -48,8 +48,7 @@ const QAWorkspaceItem = ({ workspace, isActive, onWorkspaceClick }: QAWorkspaceI
                         />
                     )}
                 </div>
-                <QADropdown
-                    variant="workspace"
+                <WorkspaceDropdown
                     trigger={
                         <div className={cx('img_wrap')}>
                             <img src="/workspace-setting.svg" alt="setting" />

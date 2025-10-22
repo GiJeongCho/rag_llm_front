@@ -2,9 +2,9 @@ import classNames from 'classnames/bind';
 import { useState } from 'react';
 import { useLocation } from 'react-router';
 import type { WorkspaceListItemType } from '~/api/api';
-import NewThreadItem from './QAWorkspaceItem/QAThread/NewThreadItem';
-import ThreadItem from './QAWorkspaceItem/QAThread/ThreadItem';
-import QAWorkspaceItem from './QAWorkspaceItem/QAWorkspaceItem';
+import NewThreadItem from './QAThread/NewThreadItem';
+import ThreadItem from './QAThread/ThreadItem';
+import QAWorkspaceItem from './QAWorkspace/QAWorkspaceItem';
 import styles from './SidebarQAList.module.scss';
 
 const cx = classNames.bind(styles);

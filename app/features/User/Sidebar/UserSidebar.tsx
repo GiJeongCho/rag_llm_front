@@ -2,10 +2,10 @@ import classNames from 'classnames/bind';
 import { debounce } from 'lodash-es'; // 이 줄 추가
 import { useCallback, useState, type ChangeEvent } from 'react';
 import { useLocation } from 'react-router';
-import useNewWorkspaceMutation from '~/shared/ui/Sidebar/UserSidebar/hooks/useNewWorkspaceMutation';
-import { useWorkspacesQAQuery } from '~/shared/ui/Sidebar/UserSidebar/hooks/useWorkspacesQuery';
-import NewWorkspaceModal from '~/shared/ui/Sidebar/UserSidebar/SidebarQAList/NewQAModal/NewQAModal';
+import useNewWorkspaceMutation from './hooks/useNewWorkspaceMutation';
+import { useWorkspacesQAQuery } from './hooks/useWorkspacesQuery';
 import SidebarDocGen from './SidebarDocGen/SidebarDocGen';
+import NewQAModal from './SidebarQAList/NewQAModal/NewQAModal';
 import QAList from './SidebarQAList/SidebarQAList';
 import SidebarSummary from './SidebarSummary/SidebarSummary';
 import styles from './UserSidebar.module.scss';
@@ -75,7 +75,7 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
                     <img src="/side-plus.png" alt="+" width={16} height={16} />
                     New workspaces
                 </button>
-                <NewWorkspaceModal
+                <NewQAModal
                     isOpen={isModalOpen}
                     onClose={() => setIsModalOpen(false)}
                     onSubmit={handleCreateQA}
