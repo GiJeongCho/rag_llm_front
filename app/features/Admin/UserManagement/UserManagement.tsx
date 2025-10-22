@@ -225,7 +225,7 @@ const UserManagement = () => {
             {!isLoading && !isError && (
                 <>
                     <UsersTable items={displayItems} selectedIds={selectedIds} onToggleSelect={handleToggleSelect} />
-                    <LoadMore page={page} total={total} pageSize={DEFAULT_PAGE_SIZE} onLoadMore={handleLoadMore} />
+                    {/* <LoadMore page={page} total={total} pageSize={DEFAULT_PAGE_SIZE} onLoadMore={handleLoadMore} /> */}
                 </>
             )}
 
