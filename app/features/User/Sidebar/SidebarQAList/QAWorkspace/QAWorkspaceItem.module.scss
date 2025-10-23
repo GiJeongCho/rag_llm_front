@@ -21,9 +21,21 @@
     }
 }
 .workspace_item {
+    @include truncate;
     width: 90%;
     .workspace_item_name {
         @include truncate;
+    }
+    .inline_input {
+        @include sidebar.sub_list_item;
+        @include truncate;
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: inherit;
+        font: inherit;
+        height: 1.5rem;
+        outline: none;
     }
 }
 .img_wrap {
