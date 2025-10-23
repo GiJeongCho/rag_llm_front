@@ -3,7 +3,6 @@ import { useParams } from 'react-router';
 import useWorkspaceDetailQuery from '~/features/User/QASetting/hooks/useWorkspaceDetailQuery';
 import UserLLMSetting from '~/features/User/QASetting/UserLLMSetting';
 import UserVectorSearchSetting from '~/features/User/QASetting/UserVectorSearchSetting';
-import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import Loading from '~/shared/ui/Loading/Loading';
 import styles from './QASettingPage.module.scss';
 
@@ -38,7 +37,10 @@ const QASettingPage = () => {
                     </main>
                 </div>
             </section>
-            <ActionButtons className={cx('btn')} primaryLabel={'설정 업데이트'} />
+            <div className={cx('btn_container')}>
+                <button className={cx('custom-btn')}>설정 초기화</button>
+                <button className={cx('custom-btn-primary')}>설정 업데이트</button>
+            </div>
         </div>
     );
 };
