@@ -1,5 +1,6 @@
 import classNames from 'classnames/bind';
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import type { WorkspaceListItemType } from '~/api/api';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import Modal from '~/shared/ui/Modal/Modal';
@@ -23,7 +24,7 @@ const QAWorkspaceItem = ({ workspace, isActive, onWorkspaceClick }: QAWorkspaceI
     const [isUploadOpen, setIsUploadOpen] = useState(false);
     const [uploadWorkspaceSlug, setUploadWorkspaceSlug] = useState<string | null>(null);
     const isEditing = rename.isEditingWorkspace(workspace.slug);
-
+    const navigate = useNavigate();
     return (
         <>
             <div className={cx('workspace')} onClick={onWorkspaceClick} title={workspace.name}>
@@ -59,7 +60,9 @@ const QAWorkspaceItem = ({ workspace, isActive, onWorkspaceClick }: QAWorkspaceI
                         setUploadWorkspaceSlug(workspace.slug);
                     }}
                     onRename={() => rename.startWorkspaceRename(workspace.slug, workspace.name)}
-                    onSettings={() => {}}
+                    onSettings={() => {
+                        navigate(`/workspace/${workspace.slug}/setting`);
+                    }}
                     onDelete={() => deleteManager.requestDelete('workspace', workspace.slug)}
                 />
             </div>
