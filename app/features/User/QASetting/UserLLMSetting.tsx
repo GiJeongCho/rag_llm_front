@@ -1,28 +1,39 @@
 import { Fieldset } from '@headlessui/react';
 import classNames from 'classnames/bind';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { WorkspaceDetailResponseType } from '~/api/api';
 import CustomInput from '~/shared/ui/FormField/CustomInput';
 import CustomListbox from '~/shared/ui/FormField/CustomListbox';
 import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
 import styles from './UserLLMSetting.module.scss';
-import useModelProviderSelector, { LLM_PROVIDER_OPTIONS } from './hooks/useModelProviderSelector';
-import useTemperature, { TEMPERATURE_OPTIONS } from './hooks/useTemperatureSelector';
+import { CHAT_HISTORY_OPTIONS, LLM_PROVIDER_OPTIONS, TEMPERATURE_OPTIONS, useChatHistory, useLLMProvider, useTemperature } from './hooks/useLLMSettingSelector';
 const cx = classNames.bind(styles);
 
 //TODO 단순 마크업을 위해 모든걸 인풋으로 만듬, select 등으로 수정 필요
 const LLMSetting = ({ workspaceData }: { workspaceData: WorkspaceDetailResponseType | undefined }) => {
-    const [provider, setProvider] = useModelProviderSelector(workspaceData?.provider || 'system_default');
+    const [provider, setProvider] = useLLMProvider(workspaceData?.provider || 'system_default');
     const [temperature, setTemperature] = useTemperature();
+    const [chatHistory, setChatHistory] = useChatHistory();
+    const [systemPrompt, setSystemPrompt] = useState<string>('');
+    const [queryRefusalResponse, setQueryRefusalResponse] = useState<string>('');
 
     useEffect(() => {
         if (workspaceData?.provider) {
             setProvider(workspaceData.provider);
         }
-        if (workspaceData?.temperature) {
-            setTemperature(workspaceData.temperature);
+        if (workspaceData?.temperature !== undefined) {
+            setTemperature(workspaceData.temperature || 0.3);
         }
-    }, [workspaceData?.provider, workspaceData?.temperature]);
+        if (workspaceData?.chatHistory !== undefined) {
+            setChatHistory(workspaceData.chatHistory);
+        }
+        if (workspaceData?.systemPrompt !== undefined) {
+            setSystemPrompt(workspaceData.systemPrompt || '');
+        }
+        if (workspaceData?.queryRefusalResponse !== undefined) {
+            setQueryRefusalResponse(workspaceData.queryRefusalResponse || '');
+        }
+    }, [workspaceData?.provider, workspaceData?.temperature, workspaceData?.chatHistory, workspaceData?.systemPrompt, workspaceData?.queryRefusalResponse]);
 
     return (
         <Fieldset className={cx('group')}>
@@ -35,20 +46,23 @@ const LLMSetting = ({ workspaceData }: { workspaceData: WorkspaceDetailResponseT
                 onChange={setProvider}
                 layout="column"
             />
-            <CustomInput
+            <CustomListbox
                 name="chatHistory"
                 label={'채팅 기록'}
                 description={'응답의 단기 메모리에 포함될 이전 채팅의 수입니다.추천 20개 45개 이상은 메시지 크기에 따라 채팅 실패가 발생할 수 있습니다.'}
+                options={CHAT_HISTORY_OPTIONS}
                 layout="column"
-                value={workspaceData?.chatHistory || 0}
+                value={chatHistory}
+                onChange={setChatHistory}
             />
-            <CustomTextArea name="systemPrompt" label="시스템 프롬프트" value={workspaceData?.systemPrompt || ''} />
+            <CustomTextArea name="systemPrompt" label="시스템 프롬프트" value={systemPrompt} onChange={setSystemPrompt} />
             <CustomInput
                 name="queryRefusalResponse"
                 label="쿼리 모드 거부 응답 메시지"
                 description={'쿼리 모드에서 응답에 사용할 수 있는 컨텍스트를 찾을 수 없을 때 거부 응답 내용을 작성합니다.'}
                 layout="column"
-                value={workspaceData?.queryRefusalResponse || ''}
+                value={queryRefusalResponse}
+                onChange={setQueryRefusalResponse}
             />
 
             <CustomListbox

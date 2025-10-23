@@ -22,27 +22,21 @@
 .field_label {
     font-size: 0.875rem; // 14px
     font-weight: var(--font-weight-semibold);
-    color: var(--color-foreground);
 }
 
 .field_description {
     font-size: 0.8125rem; // 13px
     color: var(--color-gray-700);
-    line-height: 1.5;
+    // line-height: 1.5;
     margin-bottom: var(--spacing-sm); // 8px
 }
 
 .listbox_button {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-width: 12.5rem; // 200px
-    padding: 0.625rem 0.875rem; // 10px 14px
-    // background: var(--color-muted);
+    @include card(sm);
+    @include input-field(primary, compact);
+    font-family: var(--font-family-sans);
+    padding: var(--spacing-sm) var(--spacing-lg); // 10px 14px
     border: 1px solid var(--color-border);
-    border-radius: 0.375rem; // 6px
-    cursor: pointer;
-    transition: all 0.2s ease;
 
     &:focus,
     &:hover {
@@ -78,16 +72,15 @@
     flex: 1;
     .label_text {
         justify-content: start;
-        font-size: 0.875rem; // 14px
-        font-weight: 500;
         color: var(--color-foreground);
+        font-weight: var(--font-weight-semibold);
     }
 
     .description_text {
         display: flex;
         align-items: center;
         justify-content: start;
-        font-size: 0.75rem; // 12px
+        font-size: 0.7rem; // 12px
         color: var(--color-gray-700);
     }
 }
@@ -111,7 +104,6 @@
     width: 2.5rem; // 40px
     height: 2.5rem; // 40px
     border-radius: 0.375rem; // 6px
-    // background: var(--color-gray-300);
 }
 
 .chevron {
@@ -125,13 +117,13 @@
 }
 
 .listbox_options {
+    @include card(sm);
     min-width: max-content;
     width: var(--button-width);
     margin-top: var(--spacing-xs); // 4px
     background: var(--color-white);
     border: 1px solid var(--color-border);
     border-radius: 0.375rem; // 6px
-    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.1); // 0 4px 12px
     overflow-y: auto;
     z-index: 50;
 }
@@ -157,7 +149,6 @@
     &.selected {
         background: var(--color-btn-hover);
         .label_text {
-            color: var(--color-primary);
             font-weight: var(--font-weight-semibold);
         }
     }
@@ -165,7 +156,7 @@
         display: flex;
         align-items: center;
         gap: 3rem; // 10px
-        padding: var(--spacing-sm) 0.625rem; // 8px 10px
+        padding: var(--spacing-sm) var(--spacing-lg); // 8px 10px
         border-radius: var(--spacing-xs); // 4px
     }
 }
@@ -174,5 +165,5 @@
     width: var(--icon-md); // 16px
     height: var(--icon-md); // 16px
     margin-left: auto;
-    margin: 1rem;
+    margin: var(--spacing-sm) var(--spacing-lg);
 }
