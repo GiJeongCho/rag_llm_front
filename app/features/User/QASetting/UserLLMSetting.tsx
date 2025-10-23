@@ -1,5 +1,6 @@
 import { Fieldset } from '@headlessui/react';
 import classNames from 'classnames/bind';
+import { useEffect } from 'react';
 import type { WorkspaceDetailResponseType } from '~/api/api';
 import CustomInput from '~/shared/ui/FormField/CustomInput';
 import CustomListbox from '~/shared/ui/FormField/CustomListbox';
@@ -14,6 +15,15 @@ const LLMSetting = ({ workspaceData }: { workspaceData: WorkspaceDetailResponseT
     const [provider, setProvider] = useModelProviderSelector(workspaceData?.provider || 'system_default');
     const [temperature, setTemperature] = useTemperature();
 
+    useEffect(() => {
+        if (workspaceData?.provider) {
+            setProvider(workspaceData.provider);
+        }
+        if (workspaceData?.temperature) {
+            setTemperature(workspaceData.temperature);
+        }
+    }, [workspaceData?.provider, workspaceData?.temperature]);
+
     return (
         <Fieldset className={cx('group')}>
             <CustomListbox
@@ -21,7 +31,7 @@ const LLMSetting = ({ workspaceData }: { workspaceData: WorkspaceDetailResponseT
                 label="워크 스페이스 LLM 제공자"
                 description="이 워크스페이스에서 사용할 특정 LLM 제공자와 모델입니다."
                 options={LLM_PROVIDER_OPTIONS}
-                value={workspaceData?.provider || ''}
+                value={provider}
                 onChange={setProvider}
                 layout="column"
             />
@@ -41,22 +51,14 @@ const LLMSetting = ({ workspaceData }: { workspaceData: WorkspaceDetailResponseT
                 value={workspaceData?.queryRefusalResponse || ''}
             />
 
-            <CustomInput
-                name="temperature"
-                label={'LLM 온도'}
-                description={
-                    '이 설정은 LLM 응답이 얼마나 "창의적"일지를 제어합니다. 숫자가 높을수록 창의적입니다. 일부 모델에서는 너무 높게 설정하면 일관성 없는 응답이 나올 수 있습니다. 대부분의 LLM은 유효한 값의 다양한 허용 범위를 가지고 있습니다.'
-                }
-                type={'number'}
-                layout="column"
-                value={workspaceData?.temperature || 0}
-            />
             <CustomListbox
                 name="temperature"
                 label="LLM 온도"
-                description="이 설정은 LLM 응답이 얼마나 '창의적'일지를 제어합니다."
+                description={
+                    '이 설정은 LLM 응답이 얼마나 "창의적"일지를 제어합니다. 숫자가 높을수록 창의적입니다. 일부 모델에서는 너무 높게 설정하면 일관성 없는 응답이 나올 수 있습니다. 대부분의 LLM은 유효한 값의 다양한 허용 범위를 가지고 있습니다.'
+                }
                 options={TEMPERATURE_OPTIONS}
-                value={workspaceData?.temperature || 0.4}
+                value={temperature}
                 onChange={setTemperature}
                 layout="column"
             />
