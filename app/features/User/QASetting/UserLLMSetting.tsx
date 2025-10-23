@@ -1,0 +1,67 @@
+import { Fieldset } from '@headlessui/react';
+import classNames from 'classnames/bind';
+import type { WorkspaceDetailResponseType } from '~/api/api';
+import CustomInput from '~/shared/ui/FormField/CustomInput';
+import CustomListbox from '~/shared/ui/FormField/CustomListbox';
+import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
+import styles from './UserLLMSetting.module.scss';
+import useModelProviderSelector, { LLM_PROVIDER_OPTIONS } from './hooks/useModelProviderSelector';
+import useTemperature, { TEMPERATURE_OPTIONS } from './hooks/useTemperatureSelector';
+const cx = classNames.bind(styles);
+
+//TODO 단순 마크업을 위해 모든걸 인풋으로 만듬, select 등으로 수정 필요
+const LLMSetting = ({ workspaceData }: { workspaceData: WorkspaceDetailResponseType | undefined }) => {
+    const [provider, setProvider] = useModelProviderSelector(workspaceData?.provider || 'system_default');
+    const [temperature, setTemperature] = useTemperature();
+
+    return (
+        <Fieldset className={cx('group')}>
+            <CustomListbox
+                name="provider"
+                label="워크 스페이스 LLM 제공자"
+                description="이 워크스페이스에서 사용할 특정 LLM 제공자와 모델입니다."
+                options={LLM_PROVIDER_OPTIONS}
+                value={workspaceData?.provider || ''}
+                onChange={setProvider}
+                layout="column"
+            />
+            <CustomInput
+                name="chatHistory"
+                label={'채팅 기록'}
+                description={'응답의 단기 메모리에 포함될 이전 채팅의 수입니다.추천 20개 45개 이상은 메시지 크기에 따라 채팅 실패가 발생할 수 있습니다.'}
+                layout="column"
+                value={workspaceData?.chatHistory || 0}
+            />
+            <CustomTextArea name="systemPrompt" label="시스템 프롬프트" value={workspaceData?.systemPrompt || ''} />
+            <CustomInput
+                name="queryRefusalResponse"
+                label="쿼리 모드 거부 응답 메시지"
+                description={'쿼리 모드에서 응답에 사용할 수 있는 컨텍스트를 찾을 수 없을 때 거부 응답 내용을 작성합니다.'}
+                layout="column"
+                value={workspaceData?.queryRefusalResponse || ''}
+            />
+
+            <CustomInput
+                name="temperature"
+                label={'LLM 온도'}
+                description={
+                    '이 설정은 LLM 응답이 얼마나 "창의적"일지를 제어합니다. 숫자가 높을수록 창의적입니다. 일부 모델에서는 너무 높게 설정하면 일관성 없는 응답이 나올 수 있습니다. 대부분의 LLM은 유효한 값의 다양한 허용 범위를 가지고 있습니다.'
+                }
+                type={'number'}
+                layout="column"
+                value={workspaceData?.temperature || 0}
+            />
+            <CustomListbox
+                name="temperature"
+                label="LLM 온도"
+                description="이 설정은 LLM 응답이 얼마나 '창의적'일지를 제어합니다."
+                options={TEMPERATURE_OPTIONS}
+                value={workspaceData?.temperature || 0.4}
+                onChange={setTemperature}
+                layout="column"
+            />
+        </Fieldset>
+    );
+};
+
+export default LLMSetting;
