@@ -5,7 +5,6 @@
     @include sidebar.sidebar_list_wrap;
 }
 .threads_item {
-    @include mixins.sidebar_item;
     @include mixins.truncate;
     padding: 0.4rem 0.5rem;
 

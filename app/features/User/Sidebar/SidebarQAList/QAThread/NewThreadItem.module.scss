@@ -4,9 +4,7 @@
     @include sidebar.sidebar_list_wrap;
 }
 .threads_item {
-    @include mixins.sidebar_item;
     @include mixins.truncate;
-    @include mixins.spacing(padding, xs);
     padding: 0.4rem 0.5rem;
 
     .inline_input {
@@ -16,7 +14,8 @@
         background: transparent;
         border: none;
         color: inherit;
-        font: inherit;
+        font-family: inherit; // ✅ font 대신 개별 속성 사용
+        font-size: inherit;
         height: 1.5rem;
         outline: none;
     }
