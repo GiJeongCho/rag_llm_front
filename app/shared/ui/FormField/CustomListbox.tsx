@@ -24,6 +24,7 @@ type CustomListboxProps<T> = {
     disabled?: boolean;
     layout?: 'row' | 'column';
     placeholder?: string;
+    labelWeight?: 'normal' | 'semibold' | 'bold';
     // 렌더링 커스터마이징
     renderButton?: (selected: ListboxOptionType<T> | undefined) => ReactNode;
     renderOption?: (option: ListboxOptionType<T>, selected: boolean, focus: boolean) => ReactElement;
@@ -39,6 +40,7 @@ const CustomListbox = <T,>({
     disabled,
     layout = 'row',
     placeholder = '선택하세요',
+    labelWeight = 'semibold',
     renderButton,
     renderOption,
 }: CustomListboxProps<T>) => {
@@ -59,7 +61,7 @@ const CustomListbox = <T,>({
                         </span>
                     )}
                     <div className={cx('text_content')}>
-                        <span className={cx('label_text')}>{selected?.label || placeholder}</span>
+                        <span className={cx('label_text', labelWeight)}>{selected?.label || placeholder}</span>
                         {selected?.description && <span className={cx('description_text')}>{selected.description}</span>}
                     </div>
                 </div>
@@ -79,7 +81,7 @@ const CustomListbox = <T,>({
                         </span>
                     )}
                     <div className={cx('text_content')}>
-                        <span className={cx('label_text')}>{option.label}</span>
+                        <span className={cx('label_text', labelWeight)}>{option.label}</span>
                         {option.description && <span className={cx('description_text')}>{option.description}</span>}
                     </div>
                 </div>

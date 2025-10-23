@@ -2,8 +2,7 @@
 
 .field {
     display: flex;
-    gap: var(--spacing-sm); // 8px
-    margin-bottom: 1.5rem; // 24px
+    gap: var(--spacing-xxs); // 8px
 
     &.row {
         flex-direction: row;
@@ -41,8 +40,8 @@
     &:focus,
     &:hover {
         outline: none;
-        border-color: var(--color-primary);
-        box-shadow: 0 0 0 3px var(--color-primary-30);
+        // border-color: var(--color-primary);
+        // box-shadow: 0 0 0 3px var(--color-primary-30);
     }
 
     &[data-disabled] {
@@ -74,8 +73,16 @@
         justify-content: start;
         color: var(--color-foreground);
         font-weight: var(--font-weight-semibold);
+        &.semibold {
+            font-weight: var(--font-weight-semibold);
+        }
+        &.normal {
+            font-weight: var(--font-weight-normal);
+        }
+        &.bold {
+            font-weight: var(--font-weight-bold);
+        }
     }
-
     .description_text {
         display: flex;
         align-items: center;

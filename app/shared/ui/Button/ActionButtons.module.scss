@@ -1,16 +1,16 @@
 /* app/shared/ui/Button/ActionButtons.module.scss */
-@use "@styles/mixins" as *;
+@use '@styles/mixins' as *;
 
 .actions {
-  @include flex-row;
-  justify-content: flex-end;
-  gap: 8px;
+    @include flex-row;
+    justify-content: flex-end;
+    gap: 8px;
 }
 .btn_primary {
-  width: 9.5rem;
-  @include button-primary(compact);
+    width: 9.5rem;
+    @include button-primary(compact);
 }
 .btn_ghost {
-  width: 9.5rem;
-  @include button-ghost(compact);
+    width: 9.5rem;
+    @include button-ghost(compact);
 }
