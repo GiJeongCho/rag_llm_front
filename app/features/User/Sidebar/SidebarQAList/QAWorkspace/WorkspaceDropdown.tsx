@@ -20,7 +20,7 @@ const WorkspaceDropdown = ({ trigger, onUpload, onRename, onSettings, onDelete }
             {({ close }) => (
                 <>
                     <ContextMenuItem
-                        icon={<img src="/upload.svg" alt="upload" />}
+                        icon={<img src="/drop-upload.svg" alt="upload" />}
                         onClick={() => {
                             close();
                             onUpload();
@@ -29,7 +29,7 @@ const WorkspaceDropdown = ({ trigger, onUpload, onRename, onSettings, onDelete }
                     </ContextMenuItem>
 
                     <ContextMenuItem
-                        icon={<img src="/edit.svg" alt="rename" />}
+                        icon={<img src="/drop-name.svg" alt="rename" />}
                         onClick={() => {
                             close();
                             onRename();
@@ -38,7 +38,7 @@ const WorkspaceDropdown = ({ trigger, onUpload, onRename, onSettings, onDelete }
                     </ContextMenuItem>
 
                     <ContextMenuItem
-                        icon={<img src="/workspace-setting.svg" alt="settings" />}
+                        icon={<img src="/drop-setting.svg" alt="settings" />}
                         onClick={() => {
                             close();
                             onSettings();
