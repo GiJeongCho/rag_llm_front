@@ -140,7 +140,7 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
           </span>
         </div>
         {isGroupOpen && (
-          <div className={cx("sub_items")}>
+          <div className={cx("sub_items", { collapsed: !isOpen })}>
             {item.subItem?.map((sub) => {
               const isSubActive = location.pathname.includes(sub.path);
               return (
@@ -150,10 +150,11 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
                     className={cx({
                       sub_contents: true,
                       selected: isSubActive,
+                      collapsed: !isOpen,
                     })}
                   >
                     <span className={cx("icon_mask_sm")} style={{ WebkitMaskImage: `url(${sub.icon})`, maskImage: `url(${sub.icon})` }} />
-                    <span>{sub.name}</span>
+                    <span className={cx("sub_label")}>{sub.name}</span>
                   </Link>
                 </div>
               );

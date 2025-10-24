@@ -8,6 +8,7 @@ export type ModelListItem = {
     name: string;
     loaded: boolean;
     isFineTuned?: boolean;
+    isFineTuned?: boolean;
     createdAt?: string;
 };
 

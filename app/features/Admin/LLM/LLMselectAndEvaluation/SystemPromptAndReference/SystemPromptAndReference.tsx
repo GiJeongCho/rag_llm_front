@@ -119,7 +119,6 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
             m3: (prev.m3 && pickerModels.includes(prev.m3)) ? prev.m3 : (pickerModels[2] ?? pickerModels[0] ?? ''),
         }));
     }, [serviceModel, pickerModels]);
-
     const handleRunTest = async (models: { m1?: string; m2?: string; m3?: string }) => {
         const missing: string[] = [];
         if (typeof promptId !== 'number') missing.push('시스템 프롬프트');
@@ -130,23 +129,28 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
             setValidationOpen(true);
             return;
         }
-
+    
         const runs: Array<{ slot: 'm1' | 'm2' | 'm3'; modelName: string }> = [];
         if (models.m1 && models.m1.trim().length > 0) runs.push({ slot: 'm1', modelName: models.m1 });
         if (models.m2 && models.m2.trim().length > 0) runs.push({ slot: 'm2', modelName: models.m2 });
         if (models.m3 && models.m3.trim().length > 0) runs.push({ slot: 'm3', modelName: models.m3 });
-
+    
+        // 1) 결과 리스트 초기화 → 2) 현재 실행 모델만 'running'으로 세팅
+        setResults(() => {
+            const init: Record<string, { status: 'idle' | 'running' | 'success' | 'error'; data?: unknown; error?: unknown }> = {};
+            runs.forEach(r => { init[r.modelName] = { status: 'running' }; });
+            return init;
+        });
+    
         if (onRunStart) onRunStart(runs);
 
         let i = 0;
         while (i < runs.length) {
             const { slot, modelName: name } = runs[i];
-            setResults(prev => ({ ...prev, [name]: { status: 'running' } }));
-
             try {
                 const category = normalizeCategory(task);
                 const subcategory = mapSubtaskToCode(subTask) ?? undefined;
-
+    
                 const payload = {
                     category,
                     subcategory,
@@ -156,14 +160,14 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                     top_k: 1,
                     search_type: "none",
                 };
-
+    
                 const data = await ensureEval.mutateAsync(payload);
                 setResults(prev => ({ ...prev, [name]: { status: 'success', data } }));
                 if (onModelResult) onModelResult(slot, name, data);
             } catch (e) {
                 setResults(prev => ({ ...prev, [name]: { status: 'error', error: e } }));
             }
-
+    
             i = i + 1;
         }
     };

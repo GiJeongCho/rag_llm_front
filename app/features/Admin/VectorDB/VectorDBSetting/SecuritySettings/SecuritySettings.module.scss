@@ -133,6 +133,7 @@
                   opacity: 0;
                   width: 0;
                   height: 0;
+                  
                 }
 
                 .fileLabel {
@@ -145,6 +146,7 @@
                   font-size: 12px;
                   color: #6c757d;
                   transition: 0.3s;
+                  margin: 0;
 
                   &:hover {
                     background: #e9ecef;
@@ -155,18 +157,18 @@
 
               .addFromFileButton {
                 padding: 8px 16px;
-                background: #f8f9fa;
-                color: #6c757d;
+                background:var(--color-primary);
+                color: #ffffff;
                 border: 1px solid #dee2e6;
-                border-radius: 6px;
+                border-radius: 7px;
                 cursor: pointer;
                 font-size: 12px;
                 transition: 0.3s;
                 white-space: nowrap;
 
                 &:hover:not(:disabled) {
-                  background: #e9ecef;
-                  color: #495057;
+                  background: var(--color-primary-dark);
+                  color: #ffffff;
                 }
 
                 &:disabled {
@@ -207,8 +209,7 @@
 
           .chipEmpty {
             color: #9ca3af;
-            font-size: 14px;
-            display: block;
+            font-size: 12px;
           }
 
           /* 더보기 버튼 제거됨 */
@@ -232,9 +233,7 @@
           border-style: none;
 
           &:hover:not(:disabled) {
-            background: var(--color-primary-50);
-            color: var(--color-primary);
-            border: 1px solid var(--color-primary);
+            background: var(--color-primary-dark);
           }
 
           &:disabled {
