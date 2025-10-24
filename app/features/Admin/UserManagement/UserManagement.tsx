@@ -18,7 +18,7 @@ const cx = classNames.bind(styles);
 
 const DEFAULT_PAGE_SIZE = 20;
 
-const UserManagement = () => {
+ const UserManagement = () => {
     const [filters, setFilters] = useState<{ department?: string; position?: string; q?: string } | undefined>();
     const [page, setPage] = useState<number>(1);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
