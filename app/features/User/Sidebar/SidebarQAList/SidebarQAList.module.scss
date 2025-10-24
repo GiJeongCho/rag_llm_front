@@ -1,0 +1,32 @@
+@use '@styles/mixins' as *;
+@use '@/shared/ui/Sidebar/Sidebar.module.scss' as sidebar;
+
+.workspace_list {
+    @include flex-column;
+    @include spacing(gap, sm);
+    &.collapsed {
+        display: none;
+    }
+}
+.threads {
+    @include flex-column;
+    @include spacing(gap, xs);
+    padding-top: 0.5rem;
+    padding-left: 1.3rem;
+}
+
+.img_wrap {
+    @include sidebar.sidebar_icon_button;
+}
+
+.icon_mask_md {
+    @include icon_mask(md);
+}
+
+.icon_mask_sm {
+    @include icon_mask(sm);
+}
+
+.icon_mask_xs {
+    @include icon_mask(xs);
+}

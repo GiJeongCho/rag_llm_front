@@ -1,0 +1,25 @@
+@use '@styles/_mixins.scss' as *;
+
+.group {
+    @include spacing(gap, xxl);
+    @include flex-column;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+
+    .row-item {
+        padding-bottom: 0.3rem;
+        width: 70%;
+        &:last-child {
+            width: 30%;
+        }
+        label {
+            font-weight: 700;
+        }
+        p {
+            color: #515151;
+        }
+    }
+}

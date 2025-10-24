@@ -1,0 +1,134 @@
+@use '@styles/_mixins.scss' as *;
+
+.field {
+    display: flex;
+    gap: var(--spacing-xxs); // 8px
+
+    &.row {
+        flex-direction: row;
+        align-items: center;
+
+        .field_label {
+            min-width: 12.5rem; // 200px
+        }
+    }
+
+    &.column {
+        flex-direction: column;
+    }
+}
+
+.field_label {
+    font-size: 0.875rem; // 14px
+    font-weight: var(--font-weight-semibold);
+}
+
+.field_description {
+    font-size: 0.8125rem; // 13px
+    color: var(--color-gray-700);
+}
+
+.stepper_container {
+    @include card(sm);
+    // @include input-field(primary, compact);
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    transition: all 0.2s ease;
+    padding-right: 3rem; // 버튼 공간 확보
+
+    // 컨테이너가 focus 스타일을 받도록
+    &:focus-within {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-primary-30);
+    }
+
+    &:hover:not(:has(input:disabled)) {
+        border-color: var(--color-primary);
+    }
+
+    &:has(input:disabled) {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background-color: var(--color-gray-100);
+    }
+}
+
+.stepper_input_container {
+    @include flex-row;
+    width: 100%;
+    .stepper_input {
+        border: none;
+        outline: none;
+        background: transparent;
+        padding: var(--spacing-sm) var(--spacing-lg);
+        text-align: left;
+        caret-color: transparent; // 커서 숨기기
+        cursor: default;
+        color: var(--color-gray-900);
+
+        &:disabled {
+            cursor: not-allowed;
+        }
+        // 기본 number input 스피너 숨기기
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        -moz-appearance: textfield;
+    }
+    .value_description {
+        align-items: center;
+        font-size: 0.75rem; // 12px
+        padding: var(--spacing-sm) var(--spacing-lg);
+        color: var(--color-gray-700);
+        padding-left: var(--spacing-sm); // 8px
+        font-style: italic;
+    }
+}
+
+.stepper_buttons {
+    position: absolute;
+    right: var(--spacing-sm); // 8px
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+}
+
+.stepper_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem; // 24px
+    height: 0.8rem; // 16px
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-radius: var(--spacing-xs); // 4px
+    img {
+        width: var(--icon-sm); // 12px
+        height: var(--icon-sm); // 12px
+    }
+    &:hover:not(:disabled) {
+        background: var(--color-btn-hover);
+        img {
+            opacity: 1;
+        }
+    }
+    &:active:not(:disabled) {
+        background: var(--color-gray-300);
+    }
+    &:disabled {
+        opacity: 0.2;
+        cursor: not-allowed;
+        background: transparent;
+    }
+}

@@ -1,10 +1,24 @@
 import classNames from 'classnames/bind';
 import { useParams } from 'react-router';
-import useDocGenForm from '~/features/User/DocSummary/hooks/useDocGenForm';
+import {
+    getSelectedTemplate,
+    useDocGenReset,
+    useDocGenSubmit,
+    useSelectedTemplate as usePromptId,
+    useSelectedModel,
+    useSelectedTask,
+    useSystemPrompt,
+    useTaskChangeHandler,
+    useUserPrompt,
+    useVariableValues,
+} from '~/features/User/DocSummary/hooks/useDocGenForm';
+import useDocGenStreamManager from '~/features/User/DocSummary/hooks/useDocGenStreamManager';
+import useDocGenTemplatesQuery from '~/features/User/DocSummary/hooks/useDocGenTemplatesQuery';
 import { TemplateSelector } from '~/features/User/DocSummary/LeftFormPanel/TemplateSelector';
 import TemplateVariables from '~/features/User/DocSummary/LeftFormPanel/TemplateVariables';
 import { FileUploadSection } from '~/features/User/DocSummary/LeftFormPanel/UploadDocs';
 import ResultPanel from '~/features/User/DocSummary/RightResultPanel/ResultPanel';
+import { useServerDocuments } from '~/shared/hooks/useDocumentsHooks/useServerDocuments';
 import { useModelListQuery } from '~/shared/hooks/useModelListQuery';
 import ActionButtons from '~/shared/ui/Button/ActionButtons';
 import CustomInput from '~/shared/ui/FormField/CustomInput';
@@ -22,44 +36,54 @@ const cx = classNames.bind(styles);
  */
 const DocGenPage = () => {
     const { slug } = useParams();
-
-    // 가드: slug 없으면 종료
     if (!slug) return null;
-
-    // 모델 데이터 패칭
-    const { data: modelsData, isLoading: modelsLoading, isError: modelsError } = useModelListQuery('doc_gen');
+    const { data: modelsData, isLoading: modelsLoading } = useModelListQuery('doc_gen');
     const loadedModels = modelsData?.filter(model => model.loaded) || [];
+    const [selectedModel, setSelectedModel] = useSelectedModel(loadedModels);
+    const { data: templatesData, isLoading: templatesLoading } = useDocGenTemplatesQuery();
+    const [promptId, setPromptId] = usePromptId(templatesData?.templates);
+    const [selectedTask, setSelectedTask] = useSelectedTask();
+    const selectedTemplate = getSelectedTemplate(templatesData?.templates, selectedTask);
+    const [systemPrompt, setSystemPrompt] = useSystemPrompt();
+    const [userPrompt, setUserPrompt] = useUserPrompt();
+    const { variableValues, setVariableValues, handleVariableChange } = useVariableValues();
 
-    // 폼 상태 및 로직 (Hook 직접 호출)
-    const {
-        templatesData,
+    const { handleTaskChange } = useTaskChangeHandler({
+        templates: templatesData?.templates,
+        setSelectedTask,
+        setSystemPrompt,
+        setUserPrompt,
+        setVariableValues,
+    }); // 태스크 변경 핸들러
+
+    const { displayText, chatId, isStreaming, startDocGen, stopDocGen, reset } = useDocGenStreamManager({ slug }); // 스트리밍
+    const { documents, removeServerDocument } = useServerDocuments(slug, true); // 문서
+    const { handleSubmit } = useDocGenSubmit({
         selectedModel,
-        selectedTask,
         selectedTemplate,
         systemPrompt,
         userPrompt,
         variableValues,
-        displayText,
-        promptId,
-        subcategory,
-        chatId,
+        startDocGen,
+    }); //제출
+    const { handleReset } = useDocGenReset({
         isStreaming,
-        setSelectedModel,
-        handleTaskChange,
-        handleVariableChange,
+        stopDocGen,
         setSystemPrompt,
         setUserPrompt,
-        handleSubmit,
-        handleReset,
-        stopDocGen,
-    } = useDocGenForm({ slug, loadedModels });
+        setVariableValues,
+        reset,
+        documents,
+        removeServerDocument,
+    }); // 리셋
+    const subcategory = selectedTemplate?.name as 'report' | 'business_trip' | 'meeting' | undefined;
 
     // 로딩/에러 처리
-    if (modelsLoading) {
+    if (modelsLoading || templatesLoading) {
         return <Loading size="lg" variant="gradient_circle" className="fullpage" />;
     }
 
-    if (modelsError) return <div>모델을 불러올 수 없습니다.</div>;
+    // if (modelsError) return <div>모델을 불러올 수 없습니다.</div>;
 
     return (
         <div className={cx('wrap')}>
@@ -80,19 +104,11 @@ const DocGenPage = () => {
                 </div>
                 <div className={cx('panel_body')}>
                     <form className={cx('form')} onSubmit={e => e.preventDefault()}>
-                        <TemplateSelector.Component
-                            selectedTask={selectedTask}
-                            onTaskChange={handleTaskChange}
-                            templates={templatesData?.templates}
-                        />
+                        <TemplateSelector.Component selectedTask={selectedTask} onTaskChange={handleTaskChange} templates={templatesData?.templates} />
                         <CustomTextArea value={systemPrompt} onChange={setSystemPrompt} label="시스템 프롬프트" />
                         <div>
                             <CustomInput name="userPrompt" value={userPrompt} onChange={setUserPrompt} layout="row" label="유저 프롬프트" />
-                            <TemplateVariables
-                                template={selectedTemplate}
-                                exampleValues={variableValues}
-                                onVariableChange={handleVariableChange}
-                            />
+                            <TemplateVariables template={selectedTemplate} exampleValues={variableValues} onVariableChange={handleVariableChange} />
                         </div>
                         <FileUploadSection.Component workspaceSlug={slug} />
 
