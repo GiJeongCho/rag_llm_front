@@ -1,5 +1,7 @@
 import classNames from 'classnames/bind';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
+import useUpdateWorkspaceMutation from '~/features/User/QASetting/hooks/useUpdateWorkspaceMutation';
 import useWorkspaceDetailQuery from '~/features/User/QASetting/hooks/useWorkspaceDetailQuery';
 import UserLLMSetting from '~/features/User/QASetting/UserLLMSetting';
 import UserVectorSearchSetting from '~/features/User/QASetting/UserVectorSearchSetting';
@@ -8,18 +10,79 @@ import styles from './QASettingPage.module.scss';
 
 const cx = classNames.bind(styles);
 
-//TODO LLMSetting, VectorDBSetting에 관한 설정api호출을 여기서 해서 각 세팅컴포넌트에 props로 주입하도록.
-//TODO ActionButtons에 폼 필드에 따른 업데이트 로직을 모두 넣어야함
 const QASettingPage = () => {
     const { slug } = useParams();
     const { data: workspaceData, isLoading, isError } = useWorkspaceDetailQuery(slug);
-    console.log('workspaceData', workspaceData);
-    // ✅ 파라미터 가드
+
+    // 통합 상태 관리 - 항상 정의된 값으로 초기화!
+    const [provider, setProvider] = useState<string>('huggingface');
+    const [temperature, setTemperature] = useState<number>(0.3);
+    const [chatHistory, setChatHistory] = useState<number>(20);
+    const [systemPrompt, setSystemPrompt] = useState<string>('');
+    const [queryRefusalResponse, setQueryRefusalResponse] = useState<string>('');
+    const [vectorSearchMode, setVectorSearchMode] = useState<string>('similarity');
+    const [similarityThreshold, setSimilarityThreshold] = useState<number>(0.25);
+    const [topN, setTopN] = useState<number>(4);
+
+    // workspaceData 로드 시 상태 동기화
+    useEffect(() => {
+        if (workspaceData) {
+            setProvider(workspaceData.provider || 'huggingface');
+            setTemperature(workspaceData.temperature ?? 0.3);
+            setChatHistory(workspaceData.chatHistory ?? 20);
+            setSystemPrompt(workspaceData.systemPrompt || '');
+            setQueryRefusalResponse(workspaceData.queryRefusalResponse || '');
+            setVectorSearchMode(workspaceData.vectorSearchMode || 'similarity');
+            setSimilarityThreshold(workspaceData.similarityThreshold ?? 0.25);
+            setTopN(workspaceData.topN ?? 4);
+        }
+    }, [workspaceData]);
+
+    // Mutation 훅
+    const updateMutation = useUpdateWorkspaceMutation({ slug: slug || '' });
+
+    // 설정 업데이트 핸들러
+    const handleUpdate = () => {
+        if (!slug) return;
+
+        updateMutation.mutate({
+            provider,
+            temperature,
+            chatHistory,
+            systemPrompt,
+            queryRefusalResponse,
+            vectorSearchMode,
+            similarityThreshold,
+            topN,
+        });
+    };
+
+    // 초기화 핸들러
+    const handleReset = () => {
+        if (workspaceData) {
+            setProvider(workspaceData.provider || 'huggingface');
+            setTemperature(workspaceData.temperature ?? 0.3);
+            setChatHistory(workspaceData.chatHistory ?? 20);
+            setSystemPrompt(workspaceData.systemPrompt || '');
+            setQueryRefusalResponse(workspaceData.queryRefusalResponse || '');
+            setVectorSearchMode(workspaceData.vectorSearchMode || 'similarity');
+            setSimilarityThreshold(workspaceData.similarityThreshold ?? 0.25);
+            setTopN(workspaceData.topN ?? 4);
+        }
+    };
+
+    // 파라미터 가드
     if (!slug) return <div>워크스페이스를 찾을 수 없습니다.</div>;
-    // ✅ 로딩 상태 처리
+
+    // 로딩 상태 처리 - 데이터 로드 전에는 아무것도 렌더링 안 함
     if (isLoading) return <Loading size="lg" variant="gradient_circle" className="fullpage" />;
-    // ✅ 에러 상태 처리
+
+    // 에러 상태 처리
     if (isError) return <div>워크스페이스 설정을 불러오지 못했습니다.</div>;
+
+    // workspaceData가 없으면 렌더링 안 함 (추가 보호)
+    if (!workspaceData) return <Loading size="lg" variant="gradient_circle" className="fullpage" />;
+
     return (
         <div className={cx('container')}>
             <header>설정</header>
@@ -27,19 +90,43 @@ const QASettingPage = () => {
                 <div className={cx('content')}>
                     <h3>Q&A LLM 설정</h3>
                     <main>
-                        <UserLLMSetting workspaceData={workspaceData} />
+                        <UserLLMSetting
+                            provider={provider}
+                            setProvider={setProvider}
+                            temperature={temperature}
+                            setTemperature={setTemperature}
+                            chatHistory={chatHistory}
+                            setChatHistory={setChatHistory}
+                            systemPrompt={systemPrompt}
+                            setSystemPrompt={setSystemPrompt}
+                            queryRefusalResponse={queryRefusalResponse}
+                            setQueryRefusalResponse={setQueryRefusalResponse}
+                        />
                     </main>
                 </div>
                 <div className={cx('content')}>
                     <h3>벡터 데이터베이스</h3>
                     <main>
-                        <UserVectorSearchSetting workspaceSlug={slug} workspaceData={workspaceData} />
+                        <UserVectorSearchSetting
+                            workspaceSlug={slug}
+                            vectorSearchMode={vectorSearchMode}
+                            setVectorSearchMode={setVectorSearchMode}
+                            similarityThreshold={similarityThreshold}
+                            setSimilarityThreshold={setSimilarityThreshold}
+                            topN={topN}
+                            setTopN={setTopN}
+                            vectorCount={workspaceData.vectorCount || 0}
+                        />
                     </main>
                 </div>
             </section>
             <div className={cx('btn_container')}>
-                <button className={cx('custom-btn')}>설정 초기화</button>
-                <button className={cx('custom-btn-primary')}>설정 업데이트</button>
+                <button className={cx('custom-btn')} onClick={handleReset} disabled={updateMutation.isPending}>
+                    설정 초기화
+                </button>
+                <button className={cx('custom-btn-primary')} onClick={handleUpdate} disabled={updateMutation.isPending}>
+                    {updateMutation.isPending ? '업데이트 중...' : '설정 업데이트'}
+                </button>
             </div>
         </div>
     );

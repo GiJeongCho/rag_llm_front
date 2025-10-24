@@ -1,7 +1,7 @@
 // app/shared/hooks/useInlineRename.ts
 import { useEffect, useRef, useState } from 'react';
 import useRenameThreadMutation from './useRenameThreadMutation';
-import useRenameWorkspaceMutation from './useUpdateWorkspaceMutation';
+import useRenameWorkspaceMutation from './useRenameWorkspaceMutation';
 
 type EditingTarget =
     | { type: 'workspace'; workspaceSlug: string; currentName: string }
@@ -18,12 +18,9 @@ const useInlineRename = () => {
     const [draftName, setDraftName] = useState('');
     const [originalName, setOriginalName] = useState('');
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-
     const inputRef = useRef<HTMLInputElement>(null);
-
     const renameWorkspaceMutation = useRenameWorkspaceMutation();
     const renameThreadMutation = useRenameThreadMutation();
-
     const isSubmitting = renameWorkspaceMutation.isPending || renameThreadMutation.isPending;
     const isEditing = !!editing;
 

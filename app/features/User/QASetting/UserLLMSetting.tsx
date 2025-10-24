@@ -1,41 +1,39 @@
 import { Fieldset } from '@headlessui/react';
 import classNames from 'classnames/bind';
-import { useEffect, useState } from 'react';
-import type { WorkspaceDetailResponseType } from '~/api/api';
 import CustomInput from '~/shared/ui/FormField/CustomInput';
 import CustomListbox from '~/shared/ui/FormField/CustomListbox';
 import CustomNumberStepper from '~/shared/ui/FormField/CustomNumberStepper';
 import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
 import styles from './UserLLMSetting.module.scss';
-import { LLM_PROVIDER_OPTIONS, useLLMProvider } from './hooks/useSettingSelector';
+import { LLM_PROVIDER_OPTIONS } from './hooks/useSettingSelector';
+
 const cx = classNames.bind(styles);
 
-//TODO 단순 마크업을 위해 모든걸 인풋으로 만듬, select 등으로 수정 필요
-const LLMSetting = ({ workspaceData }: { workspaceData: WorkspaceDetailResponseType | undefined }) => {
-    const [provider, setProvider] = useLLMProvider(workspaceData?.provider || 'huggingface');
-    const [temperature, setTemperature] = useState<number>(0);
-    const [chatHistory, setChatHistory] = useState<number>(0);
-    const [systemPrompt, setSystemPrompt] = useState<string>('');
-    const [queryRefusalResponse, setQueryRefusalResponse] = useState<string>('');
+type UserLLMSettingProps = {
+    provider: string;
+    setProvider: (value: string) => void;
+    temperature: number;
+    setTemperature: (value: number) => void;
+    chatHistory: number;
+    setChatHistory: (value: number) => void;
+    systemPrompt: string;
+    setSystemPrompt: (value: string) => void;
+    queryRefusalResponse: string;
+    setQueryRefusalResponse: (value: string) => void;
+};
 
-    useEffect(() => {
-        if (workspaceData?.provider) {
-            setProvider(workspaceData.provider);
-        }
-        if (workspaceData?.temperature !== undefined) {
-            setTemperature(workspaceData.temperature || 0.3);
-        }
-        if (workspaceData?.chatHistory !== undefined) {
-            setChatHistory(workspaceData.chatHistory);
-        }
-        if (workspaceData?.systemPrompt !== undefined) {
-            setSystemPrompt(workspaceData.systemPrompt || '');
-        }
-        if (workspaceData?.queryRefusalResponse !== undefined) {
-            setQueryRefusalResponse(workspaceData.queryRefusalResponse || '');
-        }
-    }, [workspaceData?.provider, workspaceData?.temperature, workspaceData?.chatHistory, workspaceData?.systemPrompt, workspaceData?.queryRefusalResponse]);
-
+const UserLLMSetting = ({
+    provider,
+    setProvider,
+    temperature,
+    setTemperature,
+    chatHistory,
+    setChatHistory,
+    systemPrompt,
+    setSystemPrompt,
+    queryRefusalResponse,
+    setQueryRefusalResponse,
+}: UserLLMSettingProps) => {
     return (
         <Fieldset className={cx('group')}>
             <CustomListbox
@@ -79,9 +77,10 @@ const LLMSetting = ({ workspaceData }: { workspaceData: WorkspaceDetailResponseT
                 max={1.0}
                 step={0.1}
                 layout="column"
+                decimalPlaces={1}
             />
         </Fieldset>
     );
 };
 
-export default LLMSetting;
+export default UserLLMSetting;

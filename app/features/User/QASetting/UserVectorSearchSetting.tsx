@@ -1,29 +1,33 @@
+import { Fieldset } from '@headlessui/react';
 import classNames from 'classnames/bind';
-import { Fieldset } from 'node_modules/@headlessui/react/dist/components/fieldset/fieldset';
-import { useEffect, useState } from 'react';
-import type { WorkspaceDetailResponseType } from '~/api/api';
 import CustomListbox from '~/shared/ui/FormField/CustomListbox';
 import CustomNumberStepper from '~/shared/ui/FormField/CustomNumberStepper';
 import styles from './UserVectorSearchSetting.module.scss';
-import { VECTOR_SEARCH_MODE_OPTIONS, useVectorSearchMode } from './hooks/useSettingSelector';
+import { VECTOR_SEARCH_MODE_OPTIONS } from './hooks/useSettingSelector';
 
 const cx = classNames.bind(styles);
 
-const UserVectorSearchSetting = ({ workspaceSlug, workspaceData }: { workspaceSlug: string; workspaceData: WorkspaceDetailResponseType | undefined }) => {
-    const [vectorSearchMode, setVectorSearchMode] = useVectorSearchMode(workspaceData?.vectorSearchMode || 'similarity');
-    const [similarityThreshold, setSimilarityThreshold] = useState<number>(0.25);
-    const [topN, setTopN] = useState<number>(4);
+type UserVectorSearchSettingProps = {
+    workspaceSlug: string;
+    vectorSearchMode: string;
+    setVectorSearchMode: (value: string) => void;
+    similarityThreshold: number;
+    setSimilarityThreshold: (value: number) => void;
+    topN: number;
+    setTopN: (value: number) => void;
+    vectorCount: number;
+};
 
-    // workspaceData 로드 시 동기화
-    useEffect(() => {
-        if (workspaceData?.similarityThreshold !== undefined) {
-            setSimilarityThreshold(workspaceData.similarityThreshold || 0);
-        }
-        if (workspaceData?.topN !== undefined) {
-            setTopN(workspaceData.topN || 0);
-        }
-    }, [workspaceData?.similarityThreshold, workspaceData?.topN]);
-
+const UserVectorSearchSetting = ({
+    workspaceSlug,
+    vectorSearchMode,
+    setVectorSearchMode,
+    similarityThreshold,
+    setSimilarityThreshold,
+    topN,
+    setTopN,
+    vectorCount,
+}: UserVectorSearchSettingProps) => {
     return (
         <Fieldset className={cx('group')}>
             <div className={cx('row')}>
@@ -33,7 +37,7 @@ const UserVectorSearchSetting = ({ workspaceSlug, workspaceData }: { workspaceSl
                 </div>
                 <div className={cx('row-item')}>
                     <label>벡터 수</label>
-                    <p>{workspaceData?.vectorCount || 0}</p>
+                    <p>{vectorCount}</p>
                 </div>
             </div>
             <CustomListbox
@@ -78,4 +82,5 @@ const UserVectorSearchSetting = ({ workspaceSlug, workspaceData }: { workspaceSl
         </Fieldset>
     );
 };
+
 export default UserVectorSearchSetting;
