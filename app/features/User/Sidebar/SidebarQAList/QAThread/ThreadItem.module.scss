@@ -3,21 +3,15 @@
 
 .threads_wrap {
     @include sidebar.sidebar_list_wrap;
+    // @include sidebar.sub_list_item;
 }
 .threads_item {
+    @include sidebar.sub_list_item;
     @include mixins.truncate;
     padding: 0.4rem 0.5rem;
 
     .inline_input {
-        @include sidebar.sub_list_item;
         @include mixins.truncate;
-        width: 100%;
-        background: transparent;
-        border: none;
-        color: inherit;
-        font: inherit;
-        height: 1.5rem;
-        outline: none;
     }
 }
 

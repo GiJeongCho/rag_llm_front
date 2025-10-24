@@ -46,7 +46,7 @@ const CustomInput = ({ name, type = 'text', variableType, label, description, pl
             {description && <Description className={cx('input_key')}>{description}</Description>}
             <Input
                 className={cx('input')}
-                value={value}
+                value={value ?? ''}
                 name={name}
                 placeholder={placeholder}
                 onChange={onChange ? e => onChange(e.target.value) : undefined}

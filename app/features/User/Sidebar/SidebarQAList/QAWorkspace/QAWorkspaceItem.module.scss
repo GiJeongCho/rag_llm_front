@@ -15,6 +15,7 @@
         @include spacing(gap, md);
         @include spacing(padding, sm);
         @include flex-row;
+        @include sidebar.sub_list_item;
         padding-right: 0;
         align-items: center;
         flex: 1; // 남은 공간을 모두 차지
@@ -27,7 +28,6 @@
         @include truncate;
     }
     .inline_input {
-        @include sidebar.sub_list_item;
         @include truncate;
         width: 100%;
         background: transparent;

@@ -75,9 +75,10 @@
 }
 
 @mixin sub_list_item {
-    // @include spacing(padding, sm);
-    // @include spacing(padding-left, md);
-    // @include spacing(padding-right, md);
+    @include spacing(padding, sm);
+    @include spacing(padding-left, md);
+    @include spacing(padding-right, md);
+    @include hover-effect();
     font-size: 0.8rem;
     flex: 1;
     text-decoration: none;

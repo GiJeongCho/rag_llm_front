@@ -88,13 +88,14 @@ const CustomNumberStepper = ({
                         name={name}
                         type="number"
                         className={cx('stepper_input')}
-                        value={value}
+                        value={value ?? 0}
                         min={min}
                         max={max}
                         step={step}
                         onChange={handleInputChange}
                         onKeyDown={handleKeyDown}
                         disabled={disabled}
+                        readOnly
                     />
                     {currentDescription && <div className={cx('value_description')}>{currentDescription}</div>}
                 </div>

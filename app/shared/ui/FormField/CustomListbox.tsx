@@ -26,7 +26,7 @@ type CustomListboxProps<T> = {
     placeholder?: string;
     labelWeight?: 'normal' | 'semibold' | 'bold';
     // 렌더링 커스터마이징
-    renderButton?: (selected: ListboxOptionType<T> | undefined) => ReactNode;
+    renderButton?: (selected: ListboxOptionType<T> | null) => ReactNode;
     renderOption?: (option: ListboxOptionType<T>, selected: boolean, focus: boolean) => ReactElement;
 };
 
@@ -44,14 +44,16 @@ const CustomListbox = <T,>({
     renderButton,
     renderOption,
 }: CustomListboxProps<T>) => {
-    const selectedOption = options.find(opt => opt.value === value);
+    const selectedOption = options.find(opt => opt.value === value) ?? null;
 
-    const handleChange = (option: ListboxOptionType<T>) => {
-        onChange?.(option.value);
+    const handleChange = (option: ListboxOptionType<T> | null) => {
+        if (option) {
+            onChange?.(option.value);
+        }
     };
 
     // 기본 버튼 렌더링
-    const defaultRenderButton = (selected: ListboxOptionType<T> | undefined) => (
+    const defaultRenderButton = (selected: ListboxOptionType<T> | null) => (
         <>
             <div className={cx('selected_container')}>
                 <div className={cx('selected_content')}>
