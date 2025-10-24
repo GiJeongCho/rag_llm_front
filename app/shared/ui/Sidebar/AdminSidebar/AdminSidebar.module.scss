@@ -1,5 +1,5 @@
-@use '@/shared/ui/Sidebar/Sidebar.module.scss' as sidebar;
-@use '@styles/mixins' as mixin;
+@use "@/shared/ui/Sidebar/Sidebar.module.scss" as sidebar;
+@use "@styles/mixins" as mixin;
 
 .admin_nav {
     padding-top: 1.8rem;
@@ -14,6 +14,9 @@
     &:active,
     &.selected {
         background-color: var(--color-btn-hover);
+    }
+    &.collapsed {
+        justify-content: center; // 접힘 시 가로 가운데
     }
 }
 
@@ -35,6 +38,9 @@
     padding-left: 1.3rem;
     padding-bottom: 0.5rem;
     padding-top: 0.5rem;
+}
+.sub_items.collapsed {
+    padding-left: 0; // 접힘 상태에서는 들여쓰기 제거해 가로 중앙 유지
 }
 .sub_item_wrap {
     justify-content: flex-start;
@@ -58,4 +64,12 @@
 
 .icon_mask_xs {
     @include mixin.icon_mask(xs);
+}
+
+.sub_contents.collapsed {
+    
+    justify-content: center; // 글자 없어지면 아이콘 가운데 정렬
+    span.sub_label {
+        display: none;
+    }
 }

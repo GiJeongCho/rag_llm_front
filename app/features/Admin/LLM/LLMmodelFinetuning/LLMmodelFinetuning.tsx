@@ -47,8 +47,8 @@ const LLMmodelFinetuning = () => {
             }
 
             const request: FineTuneRequestType = {
-                category,
-                subcategory: subcategory || undefined,
+                category: normalizedCategory,
+                subcategory: subtaskCode || undefined,
                 baseModelName: baseModelName.trim(),
                 saveModelName: saveModelName.trim(),
                 systemPrompt: (systemPrompt || "You are a helpful assistant.").trim(),
@@ -64,7 +64,7 @@ const LLMmodelFinetuning = () => {
 
             console.log("Fine-tune request:", JSON.stringify(request, null, 2));
 
-            const res = await launchMutation.mutateAsync({ data: request, category, trainSetFile: trainSetBinary, startNow: isImmediate, startAt: isImmediate ? "" : startAt });
+            const res = await launchMutation.mutateAsync({ data: request, category: normalizedCategory, trainSetFile: trainSetBinary, startNow: isImmediate, startAt: isImmediate ? "" : startAt });
             const nextJobId = String((res as any)?.jobId || "");
             if (nextJobId) {
                 setJobId(nextJobId);
@@ -99,7 +99,16 @@ const LLMmodelFinetuning = () => {
     const { data: modelList } = useModelListQuery(normalizedCategory as any, subtaskCode as any);
     const baseModelOptions: string[] = useMemo(() => {
         const items = Array.isArray(modelList) ? modelList : [];
-        const names = items.filter((m: any) => m && m.loaded).map((m: any) => String(m.name || ""));
+        const names = items
+            .filter((m: any) => m && m.loaded)
+            .map((m: any) => String(m.name || ""))
+            .filter((name: string) => {
+                const s = String(name).toLowerCase();
+                // 하이픈/언더스코어 등 경계 기준으로 'lora' 또는 'qlora'가 포함된 모델은 제외
+                const hasLora = /(^|[^a-z0-9])(q?lora)([^a-z0-9]|$)/i.test(s);
+                if (hasLora) return false;
+                return true;
+            });
         return names;
     }, [modelList]);
 
@@ -125,7 +134,7 @@ const LLMmodelFinetuning = () => {
         // 비즈니스 규칙: 문서생성-출장계획서 기본 시스템 프롬프트 제공
         if (normalizedCategory === 'doc_gen' && subtaskCode === 'business_trip') {
             const defaultText = '당신은 간단한 출장 계획 메모를 작성하는 도우미입니다. 입력된 변수만 사용해서 핵심 일정과 준비물을 요약하세요.';
-            opts.push({ value: 'default_business_trip', label: `business_trip - ${defaultText}` , systemPrompt: defaultText });
+            opts.push({ value: 'default_business_trip', label: `business_trip - ${defaultText}`, systemPrompt: defaultText });
         }
         const truncate = (s: string, n: number) => (s && s.length > n ? s.slice(0, n) + "..." : (s || ""));
         for (const t of list) {
@@ -149,10 +158,10 @@ const LLMmodelFinetuning = () => {
                         baseModelOptions={baseModelOptions}
                         systemPromptOptions={systemPromptOptions}
                         onChange={(v) => {
-                        setBaseModelName(v.baseModelName);
-                        setSaveModelName(v.saveModelName);
-                        setSystemPrompt(v.systemPrompt);
-                    }} />
+                            setBaseModelName(v.baseModelName);
+                            setSaveModelName(v.saveModelName);
+                            setSystemPrompt(v.systemPrompt);
+                        }} />
                     <DatasetUploadSection onSelectTrainFile={(f) => setTrainSetBinary(f)} />
                 </div>
                 <div className={cx("right")}>
@@ -160,7 +169,7 @@ const LLMmodelFinetuning = () => {
                         <FinetuningParamsSection onChange={(v) => setFinetune(v)} />
                     </div>
                     <div className={cx("finetuning_schedule")} >
-                        <ScheduleSection 
+                        <ScheduleSection
                             startNow={startNow}
                             startAt={startAt}
                             onStartNowChange={(value) => {
@@ -178,7 +187,7 @@ const LLMmodelFinetuning = () => {
                             active={(() => {
                                 const s = String(statusQuery.data?.status || "").toLowerCase();
                                 const p = typeof statusQuery.data?.progress === "number" ? statusQuery.data?.progress : undefined;
-                                const isDone = ["done","finished","complete","completed","success","succeeded","error","failed","canceled","cancelled"].some((k) => s.includes(k)) || (typeof p === "number" && p >= 100);
+                                const isDone = ["done", "finished", "complete", "completed", "success", "succeeded", "error", "failed", "canceled", "cancelled"].some((k) => s.includes(k)) || (typeof p === "number" && p >= 100);
                                 return launching || (!!jobId && !isDone);
                             })()}
                             progressPercent={typeof statusQuery.data?.progress === "number" ? statusQuery.data?.progress : undefined}

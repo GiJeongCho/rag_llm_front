@@ -8,6 +8,16 @@ import classNames from "classnames/bind";
 
 const cx = classNames.bind(styles);
 
+// NEW: 서버에서 접두사('#' 등)가 빠져 오는 경우를 대비해 표시용 보정
+const toPrefixedDisplay = (value: string | string[]) => {
+  const tokens = Array.isArray(value)
+    ? value
+    : String(value || "").split(/\s+/).map(s => s.trim()).filter(Boolean);
+  return tokens
+    .map(t => (t.startsWith("@") || t.startsWith("#") ? t : `#${t}`))
+    .join(" ");
+};
+
 // ==== Presentational component only ====
 // - Receives handlers/flags via props
 // - Holds local form state and emits typed payloads upward
@@ -104,7 +114,7 @@ const VectorDBSettings = ({
 
       const result: Record<string, string> = {};
       for (const [key, value] of Object.entries(levels)) {
-        result[key] = Array.isArray(value) ? value.join(" ") : value;
+        result[key] = toPrefixedDisplay(value);
       }
       return { "1": result["1"] ?? "", "2": result["2"] ?? "", "3": result["3"] ?? "" };
     })(),
@@ -123,7 +133,7 @@ const VectorDBSettings = ({
 
     const base: Record<string, string> = {};
     for (const [key, value] of Object.entries(target)) {
-      base[key] = Array.isArray(value) ? value.join(" ") : value;
+      base[key] = toPrefixedDisplay(value);
     }
 
     setLevelInputs({
@@ -226,7 +236,7 @@ const handleSaveSecurity = () => {
 
   return (
     <div className={cx("container")}>
-      <h1 className={cx("title")}>보안설정 및 백터DB 저장</h1>
+      <h1 className={cx("title")}>보안설정 및 벡터DB 저장</h1>
       <p className={cx("title_desc")}>파일 저장시 <span>“파일명_날짜.확장자”</span> 형태로 저장하는 것을 추천드립니다.</p>
 
       <div className={cx("mainContent")}>

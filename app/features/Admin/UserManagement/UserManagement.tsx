@@ -185,6 +185,11 @@ const UserManagement = () => {
 
     const handleSubmitEdit = async () => {
         if (!editUserId) return;
+
+        const current =
+            displayItems.find((u: UserOutType) => u.id === editUserId) ||
+            items.find((u: UserOutType) => u.id === editUserId);
+
         const payload: any = {
             name: createName,
             department: createDept,
@@ -193,7 +198,11 @@ const UserManagement = () => {
             security_level: createSecurityLevel,
         };
         if (createPassword) payload.password = createPassword;
-        await updateUser.mutateAsync({ userId: editUserId, data: payload });
+
+        if (current && 'expires_at' in current) {
+            payload.expires_at = current.expires_at ?? null;
+        }
+        await updateUser.mutateAsync({ userId: editUserId, data: payload });                                                                                       
         setIsEditOpen(false);
         setSelectedIds(new Set());
         resetCreateForm();
@@ -231,7 +240,7 @@ const UserManagement = () => {
             )}
 
             <Modal isOpen={isWarningOpen} onClose={() => setIsWarningOpen(false)} title="이미 퇴사 처리된 사용자">
-                <div style={{ padding: 12 }}>
+                <div style={{ padding: 12, fontSize: 16 }}>
                     이미 퇴사 처리된 사용자가 선택되어 있어요. 재직자만 선택한 뒤 다시 시도해 주세요.
                 </div>
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
@@ -242,13 +251,13 @@ const UserManagement = () => {
             <Modal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} title="퇴사 처리">
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>퇴사일(미입력 시 서버 현재시각 적용):</span>
+                        <p>퇴사일(미입력 시 서버 현재시각 적용):</p>
                         <input
                             type="datetime-local"
                             value={retiredAtInput}
                             onChange={(e) => setRetiredAtInput(e.target.value)}
                             style={{ padding: 8 }}
-                            className={cx("quitInput")} 
+                            className={cx("quitInput")}
                         />
                     </label>
                     <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>

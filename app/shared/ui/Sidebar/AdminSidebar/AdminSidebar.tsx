@@ -30,16 +30,16 @@ const AdminMenuItems: AdminMenuItem[] = [
   //   path: "/admin/security",
   // },
   {
-    name: "보안 설정 및 백터 DB 관리",
+    name: "보안 설정 및 벡터 DB 관리",
     icon: "/admin-sidebar-vectordb.svg",
     subItem: [
       {
-        name: "백터 DB 설정",
+        name: "벡터 DB 설정",
         path: "/admin/vector-db-settings",
         icon: "/admin-sidebar-vectorDBmanage.svg",
       },
       {
-        name: "백터 DB 조회",
+        name: "벡터 DB 조회",
         path: "/admin/vector-db-search",
         icon: "/admin-sidebar-vectorDBsearch.svg",
       },
@@ -140,7 +140,7 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
           </span>
         </div>
         {isGroupOpen && (
-          <div className={cx("sub_items")}>
+          <div className={cx("sub_items", { collapsed: !isOpen })}>
             {item.subItem?.map((sub) => {
               const isSubActive = location.pathname.includes(sub.path);
               return (
@@ -150,10 +150,11 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
                     className={cx({
                       sub_contents: true,
                       selected: isSubActive,
+                      collapsed: !isOpen,
                     })}
                   >
                     <span className={cx("icon_mask_sm")} style={{ WebkitMaskImage: `url(${sub.icon})`, maskImage: `url(${sub.icon})` }} />
-                    <span>{sub.name}</span>
+                    <span className={cx("sub_label")}>{sub.name}</span>
                   </Link>
                 </div>
               );

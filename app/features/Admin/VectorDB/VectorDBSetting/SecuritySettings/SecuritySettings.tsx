@@ -77,7 +77,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
 
   const renderChips = (raw: string, key: string) => {
     const tokens = parseTokens(raw);
-    if (tokens.length === 0) return <span className={cx("chipEmpty")}>없음</span>;
+    if (tokens.length === 0) return <span className={cx("chipEmpty")}>키워드 없음</span>;
 
     return (
       <div className={cx("chipsWrap")}>

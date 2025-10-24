@@ -12,6 +12,14 @@ export const useLaunchFineTuningMutation = () => {
     mutationKey: ["admin-llm", "fine-tuning", "launch"],
     mutationFn: async (args: { data: FineTuneRequestType; category?: string | null; trainSetFile?: File | null; startNow?: boolean; startAt?: string | null }) => {
       const { data, category, trainSetFile, startNow, startAt } = args;
+      const normalizeCategory = (c?: string | null) => {
+        const s = String(c ?? '').trim().toLowerCase();
+        if (s === '문서생성' || s === 'doc_gen') return 'doc_gen';
+        if (s === '문서요약' || s === 'summary') return 'summary';
+        if (s === '질의응답' || s === 'qna' || s === 'qa') return 'qa';
+        return s || undefined;
+      };
+      const apiCategory = normalizeCategory(category ?? (data as any)?.category);
       // eslint-disable-next-line no-console
       console.log("Fine-tune payload (client):", JSON.parse(JSON.stringify(data)));
 
@@ -23,6 +31,10 @@ export const useLaunchFineTuningMutation = () => {
           Object.entries(data as Record<string, any>).forEach(([k, v]) => {
             if (v === undefined || v === null) return;
             if (k === "trainSetFile") return; // 파일 업로드 시 문자열 경로는 제외
+            if (k === 'category') {
+              formData.append('category', String(apiCategory ?? ''));
+              return;
+            }
             formData.append(k, String(v));
           });
           if (typeof startNow !== "undefined") formData.append("startNow", String(!!startNow));
@@ -33,7 +45,7 @@ export const useLaunchFineTuningMutation = () => {
             formData,
             {
               headers: { "Content-Type": "multipart/form-data" },
-              params: category ? { category } : undefined,
+              params: apiCategory ? { category: apiCategory } : undefined,
             }
           );
           return res.data as LaunchResponse;
@@ -41,13 +53,14 @@ export const useLaunchFineTuningMutation = () => {
 
         // 파일이 없더라도 startNow/startAt을 함께 JSON으로 전송
         const jsonBody: any = { ...data };
+        if ((jsonBody as any).category) jsonBody.category = apiCategory;
         if (typeof startNow !== "undefined") jsonBody.startNow = !!startNow;
         if (typeof startAt !== "undefined") jsonBody.startAt = startAt ?? "";
 
         const res = await api.instance.post(
           "/v1/admin/llm/fine-tuning",
           jsonBody,
-          { headers: { "Content-Type": "application/json" }, params: category ? { category } : undefined }
+          { headers: { "Content-Type": "application/json" }, params: apiCategory ? { category: apiCategory } : undefined }
         );
         return res.data as LaunchResponse;
       } catch (err: any) {

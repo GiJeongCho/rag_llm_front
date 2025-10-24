@@ -23,9 +23,11 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
     const [batchSizeInput, setBatchSizeInput] = useState<string>(String(4));
     const [epochsInput, setEpochsInput] = useState<string>(String(3));
     const [learningRateInput, setLearningRateInput] = useState<string>(String(0.0002));
+    const [gradientAccumulationStepsInput, setGradientAccumulationStepsInput] = useState<string>(String(8));
     const [batchError, setBatchError] = useState<string | null>(null);
     const [epochsError, setEpochsError] = useState<string | null>(null);
     const [lrError, setLrError] = useState<string | null>(null);
+    const [gradientAccumulationStepsError, setGradientAccumulationStepsError] = useState<string | null>(null);
     const [tuningType, setTuningType] = useState("QLORA");
     const [nbits, setNbits] = useState("8");
     const [overfitGuard, setOverfitGuard] = useState(true);
@@ -147,6 +149,32 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
                     <option>8</option>
                     <option>4</option>
                 </select>
+            </div>
+            <div className={cx("field")}>
+                <div>
+                    <label className={cx("label")}>gradientAccumulationSteps</label>
+                    <p>미니배치 N번 누적 후 1회 업데이트. 값이 커질수록 VRAM은 줄지만 업데이트가 드물어져 성능이 낮아질 수 있습니다.</p>
+                </div>
+                <input
+                    className={cx("input")}
+                    type="text"
+                    value={gradientAccumulationStepsInput}
+                    onChange={(e) => {
+                        const raw = e.target.value;
+                        const onlyDigits = raw.replace(/[^0-9]/g, "");
+                        setGradientAccumulationStepsInput(onlyDigits);
+                        if (onlyDigits.length === 0) { setGradientAccumulationStepsError(null); return; }
+                        const n = Number(onlyDigits);
+                        setGradientAccumulationStepsError(String(n));
+                        if (Number.isNaN(n) || n < 1 || n > 32) {
+                            setGradientAccumulationStepsError("여러 마이크로배치의 기울기를 모아 한 번에 업데이트하는 누적 횟수입니다. 값을 키우면 작은 마이크로배치를 써 피크 VRAM을 낮출 수 있으나 업데이트 빈도가 줄어 수렴이 느려지거나 성능이 저하될 수 있습니다. ");
+                        } else {
+                            setGradientAccumulationStepsError(null);
+                        }
+                    }}
+                    placeholder="1 ~ 32"
+                />
+                {gradientAccumulationStepsError && <small style={{ color: "#e21c1c", fontSize: 12 }}>{gradientAccumulationStepsError}</small>}
             </div>
             <div className={cx("field")}>
                 <div>

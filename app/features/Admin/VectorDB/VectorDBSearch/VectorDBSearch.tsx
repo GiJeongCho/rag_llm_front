@@ -411,7 +411,7 @@ const VectorDBSearch = () => {
             <div className={cx("main_panel")}>
                 <div className={cx("flex")}>
                     <div className={cx("right")}>
-                        <h1 className={cx("title")}>백터 DB 조회</h1>
+                        <h1 className={cx("title")}>벡터 DB 조회</h1>
                         <div className={cx("selector")}>
                             <SearchMethodSelector value={searchMode} onChange={setSearchMode} />
                             <TopKSelector value={topK} onChange={setTopK} />

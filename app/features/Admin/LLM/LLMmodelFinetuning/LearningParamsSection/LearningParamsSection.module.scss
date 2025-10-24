@@ -82,10 +82,10 @@
     transition: max-height 0.45s cubic-bezier(.22,.61,.36,1);
     @include custom-scrollbar();
     &.open{
-        max-height: 100px; // 펼쳤을 때 높이
+        max-height: 150px; // 펼쳤을 때 높이
     }
     ul{
-        max-height: 100px;
+        max-height: 150px;
         li{
             border: 1px solid var(--color-border);
             padding: 8px;
