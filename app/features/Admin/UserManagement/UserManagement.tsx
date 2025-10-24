@@ -242,7 +242,7 @@ const UserManagement = () => {
             <Modal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} title="퇴사 처리">
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <span>퇴사일(미입력 시 서버 현재시각 적용):</span>
+                        <p>퇴사일(미입력 시 서버 현재시각 적용):</p>
                         <input
                             type="datetime-local"
                             value={retiredAtInput}

@@ -47,8 +47,8 @@ const LLMmodelFinetuning = () => {
             }
 
             const request: FineTuneRequestType = {
-                category,
-                subcategory: subcategory || undefined,
+                category: normalizedCategory,
+                subcategory: subtaskCode || undefined,
                 baseModelName: baseModelName.trim(),
                 saveModelName: saveModelName.trim(),
                 systemPrompt: (systemPrompt || "You are a helpful assistant.").trim(),
@@ -64,7 +64,7 @@ const LLMmodelFinetuning = () => {
 
             console.log("Fine-tune request:", JSON.stringify(request, null, 2));
 
-            const res = await launchMutation.mutateAsync({ data: request, category, trainSetFile: trainSetBinary, startNow: isImmediate, startAt: isImmediate ? "" : startAt });
+            const res = await launchMutation.mutateAsync({ data: request, category: normalizedCategory, trainSetFile: trainSetBinary, startNow: isImmediate, startAt: isImmediate ? "" : startAt });
             const nextJobId = String((res as any)?.jobId || "");
             if (nextJobId) {
                 setJobId(nextJobId);

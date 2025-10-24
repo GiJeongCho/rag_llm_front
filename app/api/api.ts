@@ -171,11 +171,6 @@ export interface ChatFeedbackRequestType {
    */
   like: boolean;
   /**
-   * Modelname
-   * 사용된 모델 이름
-   */
-  modelName: string;
-  /**
    * Promptid
    * 프롬프트 템플릿 ID (선택사항)
    */
@@ -566,6 +561,16 @@ export interface ThreadUpdateRequestType {
    * @minLength 1
    */
   name: string;
+}
+
+/** UpdateMetricsRequest */
+export interface UpdateMetricsRequestType {
+  /**
+   * Reasoningduration
+   * 추론 시간 (초)
+   * @min 0
+   */
+  reasoningDuration: number;
 }
 
 /** UserCreateIn */
@@ -1516,6 +1521,29 @@ export class Api<
       this.request<any, HTTPValidationErrorType>({
         path: `/v1/workspace/${slug}/doc-gen/stream`,
         method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 프론트엔드에서 계산한 reasoning_duration을 업데이트
+     *
+     * @tags Workspace Chat
+     * @name UpdateChatMetricsEndpointV1WorkspaceSlugChatChatIdMetricsPatch
+     * @summary 채팅 메트릭 업데이트
+     * @request PATCH:/v1/workspace/{slug}/chat/{chat_id}/metrics
+     */
+    updateChatMetricsEndpointV1WorkspaceSlugChatChatIdMetricsPatch: (
+      chatId: number,
+      slug: string,
+      data: UpdateMetricsRequestType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/chat/${chatId}/metrics`,
+        method: "PATCH",
         body: data,
         type: ContentType.Json,
         format: "json",

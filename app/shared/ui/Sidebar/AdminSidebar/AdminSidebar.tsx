@@ -30,16 +30,16 @@ const AdminMenuItems: AdminMenuItem[] = [
   //   path: "/admin/security",
   // },
   {
-    name: "보안 설정 및 백터 DB 관리",
+    name: "보안 설정 및 벡터 DB 관리",
     icon: "/admin-sidebar-vectordb.svg",
     subItem: [
       {
-        name: "백터 DB 설정",
+        name: "벡터 DB 설정",
         path: "/admin/vector-db-settings",
         icon: "/admin-sidebar-vectorDBmanage.svg",
       },
       {
-        name: "백터 DB 조회",
+        name: "벡터 DB 조회",
         path: "/admin/vector-db-search",
         icon: "/admin-sidebar-vectorDBsearch.svg",
       },

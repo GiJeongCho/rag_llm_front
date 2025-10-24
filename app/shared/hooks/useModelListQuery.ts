@@ -7,6 +7,7 @@ export type ModelListItem = {
     provider: string;
     name: string;
     loaded: boolean;
+    isFineTuned?: boolean;
     createdAt?: string;
 };
 
@@ -67,9 +68,10 @@ export const useModelListQuery = (
                 // }
 
                 const createdAt = x.createdAt || x.created_at || x.date || undefined;
+                const isFineTuned = typeof x.isFineTuned === 'boolean' ? x.isFineTuned : (x.type === 'finetuned' ? true : undefined);
 
                 // return { name, kind, loaded, createdAt };
-                return { id, provider, name, loaded, createdAt };
+                return { id, provider, name, loaded, isFineTuned, createdAt };
             });
 
             return mapped;

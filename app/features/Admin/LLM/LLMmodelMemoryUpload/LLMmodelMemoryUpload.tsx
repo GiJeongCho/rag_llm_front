@@ -99,19 +99,22 @@ const LLMmodelMemoryUpload = () => {
             <h1 className={cx('title')}>LLM 모델 메모리 업로드</h1>
             <div className={cx('descFlex')}>
                 <p className={cx('desc')}>등록된 모델 목록을 조회하고 실행 할 수 있습니다. 로드 버튼을 누르면 메모리가 업로드 됩니다.</p>
-                <select className={cx('select')} value={category} onChange={handleChange}>
-                    <option value="all">all</option>
-                    <option value="qa">QnA</option>
-                    <option value="doc_gen">문서생성</option>
-                    <option value="summary">문서요약</option>
-                    <option value="base">base</option>
-                </select>
-                <select className={cx('select')} value={subCategory ?? ''} onChange={handleChange}>
-                    <option value="">서브카테고리(선택)</option>
-                    <option value="business_trip">출장 관련</option>
-                    <option value="meeting">회의록</option>
-                    <option value="report">보고서</option>
-                </select>
+                <div className={cx('selectFlex')}>
+                    <select className={cx('select')} value={category} onChange={handleChange}>
+                        <option value="all">all</option>
+                        <option value="qa">QnA</option>
+                        <option value="doc_gen">문서생성</option>
+                        <option value="summary">문서요약</option>
+                        <option value="base">base</option>
+                    </select>
+                    <select className={cx('select')} value={subCategory ?? ''} onChange={handleChange}>
+                        <option value="">서브카테고리(선택)</option>
+                        <option value="business_trip">출장 관련</option>
+                        <option value="meeting">회의록</option>
+                        <option value="report">보고서</option>
+                    </select>
+                </div>
+
             </div>
 
             <div className={cx('model_list')}>
@@ -141,7 +144,7 @@ const LLMmodelMemoryUpload = () => {
                             return (
                                 <li key={String(item.id || item.name)} className={cx('li_flex', { even: isEven })}>
                                     <div>{item.name}</div>
-                                    <div>{category === 'all' ? '기본모델' : '미세 조정 모델'}</div>
+                                    <div>{item.isFineTuned ? '미세 조정 모델' : '기본 모델'}</div>
                                     <div>
                                         <button
                                             className={cx('btn')}

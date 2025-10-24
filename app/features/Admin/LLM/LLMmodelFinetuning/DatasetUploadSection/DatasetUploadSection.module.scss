@@ -17,8 +17,8 @@
 .dz_container {
     display: flex;
     align-items: stretch; /* 자식이 세로로 늘어나게 */
-    min-height: 175px;
-    height: 175px;
+    min-height: 220px;
+    height: 220px;
     width: 100%; /* CHANGED: 부모 너비 보장 */
     box-sizing: border-box;
 }

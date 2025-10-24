@@ -168,6 +168,9 @@
 .file_info {
     display: flex;
     flex-direction: column;
+    span{
+        display: block;
+    }
 }
 .file_actions {
     display: flex;

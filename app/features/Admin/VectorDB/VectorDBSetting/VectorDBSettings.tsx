@@ -226,7 +226,7 @@ const handleSaveSecurity = () => {
 
   return (
     <div className={cx("container")}>
-      <h1 className={cx("title")}>보안설정 및 백터DB 저장</h1>
+      <h1 className={cx("title")}>보안설정 및 벡터DB 저장</h1>
       <p className={cx("title_desc")}>파일 저장시 <span>“파일명_날짜.확장자”</span> 형태로 저장하는 것을 추천드립니다.</p>
 
       <div className={cx("mainContent")}>

@@ -106,7 +106,7 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
             </div>
             <div className={cx("field")}>
                 <div>
-                    <label className={cx("label", "dataset_down_label")}>데이터셋 다운로드</label>
+                    <label className={cx("label", "dataset_down_label")}>Dataset 다운로드</label>
                     <p>빈 칸으로 입력 시 파일 목록이 나옵니다.</p>
                 </div>
 
