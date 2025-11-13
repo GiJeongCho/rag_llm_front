@@ -31,7 +31,7 @@ type Props = {
 const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelName = 'unknown' }: Props) => {
     const listRef = useRef<HTMLUListElement | null>(null);
     const { slug } = useParams();
-    console.log('📌 slug:', slug);
+    // console.log('📌 slug:', slug);
 
     const allMessages = useMemo(() => {
         const messages = [...chats];

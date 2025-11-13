@@ -69,6 +69,9 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string | undefined; 
         console.log('💬 메시지 전송:', message);
         console.log('📦 Payload:', payload);
 
+        // 새로운 메시지 전송 시 이전 추론시간 초기화
+        reasoningDurationRef.current = 0;
+
         setPendingUser(message);
         setStreaming('');
         setIsStreaming(true);

@@ -61,15 +61,17 @@ export const useReasoningParser = (content: string, skipTimer = false) => {
 
     // 컴포넌트 언마운트 시 리셋
     useEffect(() => {
-        return () => {
+        //content가 없으면 리셋
+        if (!content) {
             if (intervalRef.current) {
                 clearInterval(intervalRef.current);
+                intervalRef.current = null;
             }
             hasStartedRef.current = false;
             hasCompletedRef.current = false;
             setElapsedTime(0);
-        };
-    }, []);
+        }
+    }, [content]);
 
     return {
         reasoning,
