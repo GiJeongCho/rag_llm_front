@@ -32,7 +32,7 @@ export interface BodyCompanyLoginMockCompanyLoginPostType {
 export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
   /**
    * Category
-   * qa | doc_gen | summary
+   * qna | doc_gen | summary
    */
   category?: string | null;
   /**
@@ -247,16 +247,27 @@ export interface EnsureEvalBodyType {
   search_type?: string | null;
 }
 
-/** ExecuteBody */
+/**
+ * ExecuteBody
+ * @example {"question":"회사의 복리후생 제도에 대해 알려주세요","rerank_topN":5,"searchMode":"hybrid","securityLevel":2,"sourceFilter":["회사규정.pdf","복리후생안내.pdf"],"taskType":"qna","topK":50}
+ */
 export interface ExecuteBodyType {
   /** Question */
   question: string;
   /**
    * Topk
+   * 임베딩 후보 개수
+   * @exclusiveMin 0
+   * @default 50
+   */
+  topK?: number;
+  /**
+   * Rerank Topn
+   * 리랭크 후 최종 반환 개수
    * @exclusiveMin 0
    * @default 5
    */
-  topK?: number;
+  rerank_topN?: number;
   /**
    * Securitylevel
    * @min 1
@@ -265,15 +276,9 @@ export interface ExecuteBodyType {
   securityLevel?: number;
   /** Sourcefilter */
   sourceFilter?: string[] | null;
-  /**
-   * Tasktype
-   * 검색할 작업유형
-   */
+  /** Tasktype */
   taskType: "doc_gen" | "summary" | "qna";
-  /**
-   * Searchmode
-   * 검색 모드 (기본: hybrid)
-   */
+  /** Searchmode */
   searchMode?: "hybrid" | "semantic" | "bm25" | null;
 }
 
@@ -469,6 +474,11 @@ export interface StreamChatRequestType {
    * @default false
    */
   reset?: boolean | null;
+  /**
+   * Rag Enabled
+   * @default true
+   */
+  rag_enabled?: boolean | null;
 }
 
 /** SummaryRequest */
@@ -971,7 +981,7 @@ export interface RoutersCommonsDocGenTemplatesVariableItemType {
 }
 
 /** CreateTemplateRequest */
-export interface RoutersCommonsQaTemplatesCreateTemplateRequestType {
+export interface RoutersCommonsQnaTemplatesCreateTemplateRequestType {
   /**
    * Systemprompt
    * @default "시스템 프롬프트"
@@ -985,12 +995,12 @@ export interface RoutersCommonsQaTemplatesCreateTemplateRequestType {
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsQaTemplatesTemplateContentResponseType {
+export interface RoutersCommonsQnaTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
   /**
    * Name
-   * @default "qa_prompt"
+   * @default "qna_prompt"
    */
   name?: string;
   /**
@@ -1006,9 +1016,9 @@ export interface RoutersCommonsQaTemplatesTemplateContentResponseType {
 }
 
 /** TemplateListResponse */
-export interface RoutersCommonsQaTemplatesTemplateListResponseType {
+export interface RoutersCommonsQnaTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersCommonsQaTemplatesTemplateContentResponseType[];
+  templates: RoutersCommonsQnaTemplatesTemplateContentResponseType[];
 }
 
 /** CreateTemplateRequest */
@@ -1350,7 +1360,7 @@ export class Api<
         /**
          * Category
          * 카테고리
-         * @pattern ^(qa|doc_gen|summary)$
+         * @pattern ^(qna|doc_gen|summary)$
          */
         category: string;
       },
@@ -1472,18 +1482,18 @@ export class Api<
      * No description
      *
      * @tags Workspace Chat
-     * @name StreamChatQaEndpointV1WorkspaceSlugThreadThreadSlugStreamChatPost
+     * @name StreamChatQnaEndpointV1WorkspaceSlugThreadThreadSlugStreamChatPost
      * @summary QnA 스트리밍 채팅 실행
      * @request POST:/v1/workspace/{slug}/thread/{thread_slug}/stream-chat
      */
-    streamChatQaEndpointV1WorkspaceSlugThreadThreadSlugStreamChatPost: (
+    streamChatQnaEndpointV1WorkspaceSlugThreadThreadSlugStreamChatPost: (
       slug: string,
       threadSlug: string,
       data: StreamChatRequestType,
       query?: {
         /**
          * Category
-         * @default "qa"
+         * @default "qna"
          */
         category?: string;
       },
@@ -2003,7 +2013,7 @@ export class Api<
         /**
          * Category
          * 카테고리
-         * @pattern ^(qa|doc_gen|summary)$
+         * @pattern ^(qna|doc_gen|summary)$
          */
         category: string;
         /**
@@ -2043,7 +2053,7 @@ export class Api<
         /**
          * Category
          * 카테고리
-         * @pattern ^(qa|doc_gen|summary)$
+         * @pattern ^(qna|doc_gen|summary)$
          */
         category: string;
       },
@@ -2135,7 +2145,7 @@ export class Api<
       query?: {
         /**
          * File
-         * 다운로드할 파일명(basename만). 예: feedback_qa_p0.csv
+         * 다운로드할 파일명(basename만). 예: feedback_qna_p0.csv
          */
         file?: string | null;
       },
@@ -2161,7 +2171,7 @@ export class Api<
       query: {
         /**
          * Category
-         * qa | doc_gen | summary | base | all
+         * qna | doc_gen | summary | base | all
          */
         category: string;
         /**
@@ -2234,7 +2244,7 @@ export class Api<
       query: {
         /**
          * Category
-         * doc_gen | summary | qa
+         * doc_gen | summary | qna
          */
         category: string;
         /**
@@ -2552,11 +2562,11 @@ export class Api<
      * No description
      *
      * @tags summary
-     * @name CreateQaSystemPromptV1SummaryTemplatePost
+     * @name CreateQnaSystemPromptV1SummaryTemplatePost
      * @summary 관리자용 | QA 시스템 프롬프트 생성
      * @request POST:/v1/summary/template
      */
-    createQaSystemPromptV1SummaryTemplatePost: (
+    createQnaSystemPromptV1SummaryTemplatePost: (
       data: RoutersCommonsSummaryTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
@@ -2749,13 +2759,15 @@ export class Api<
      * No description
      *
      * @tags QA
-     * @name ListQaTemplatesAllRouteV1QaTemplatesAllGet
+     * @name ListQnaTemplatesAllRouteV1QnaTemplatesAllGet
      * @summary 관리자용 | QA 템플릿 전체 목록(상세+변수+score 포함)
-     * @request GET:/v1/qa/templates/all
+     * @request GET:/v1/qna/templates/all
      */
-    listQaTemplatesAllRouteV1QaTemplatesAllGet: (params: RequestParams = {}) =>
-      this.request<RoutersCommonsQaTemplatesTemplateListResponseType, any>({
-        path: `/v1/qa/templates/all`,
+    listQnaTemplatesAllRouteV1QnaTemplatesAllGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<RoutersCommonsQnaTemplatesTemplateListResponseType, any>({
+        path: `/v1/qna/templates/all`,
         method: "GET",
         format: "json",
         ...params,
@@ -2765,19 +2777,19 @@ export class Api<
      * No description
      *
      * @tags QA
-     * @name CreateQaSystemPromptV1QaTemplatePost
+     * @name CreateQnaSystemPromptV1QnaTemplatePost
      * @summary 관리자용 | QA 시스템 프롬프트 생성
-     * @request POST:/v1/qa/template
+     * @request POST:/v1/qna/template
      */
-    createQaSystemPromptV1QaTemplatePost: (
-      data: RoutersCommonsQaTemplatesCreateTemplateRequestType,
+    createQnaSystemPromptV1QnaTemplatePost: (
+      data: RoutersCommonsQnaTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsQaTemplatesTemplateContentResponseType,
+        RoutersCommonsQnaTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
-        path: `/v1/qa/template`,
+        path: `/v1/qna/template`,
         method: "POST",
         body: data,
         type: ContentType.Json,
@@ -2789,20 +2801,20 @@ export class Api<
      * No description
      *
      * @tags QA
-     * @name UpdateQaTemplateRouteV1QaTemplateTemplateIdPut
+     * @name UpdateQnaTemplateRouteV1QnaTemplateTemplateIdPut
      * @summary 관리자용 | QA 템플릿 수정
-     * @request PUT:/v1/qa/template/{template_id}
+     * @request PUT:/v1/qna/template/{template_id}
      */
-    updateQaTemplateRouteV1QaTemplateTemplateIdPut: (
+    updateQnaTemplateRouteV1QnaTemplateTemplateIdPut: (
       templateId: number,
-      data: RoutersCommonsQaTemplatesCreateTemplateRequestType,
+      data: RoutersCommonsQnaTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsQaTemplatesTemplateContentResponseType,
+        RoutersCommonsQnaTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
-        path: `/v1/qa/template/${templateId}`,
+        path: `/v1/qna/template/${templateId}`,
         method: "PUT",
         body: data,
         type: ContentType.Json,
@@ -2814,16 +2826,16 @@ export class Api<
      * No description
      *
      * @tags QA
-     * @name DeleteQaTemplateRouteV1QaTemplateTemplateIdDelete
+     * @name DeleteQnaTemplateRouteV1QnaTemplateTemplateIdDelete
      * @summary 관리자용 | QA 템플릿 삭제
-     * @request DELETE:/v1/qa/template/{template_id}
+     * @request DELETE:/v1/qna/template/{template_id}
      */
-    deleteQaTemplateRouteV1QaTemplateTemplateIdDelete: (
+    deleteQnaTemplateRouteV1QnaTemplateTemplateIdDelete: (
       templateId: number,
       params: RequestParams = {},
     ) =>
       this.request<void, HTTPValidationErrorType>({
-        path: `/v1/qa/template/${templateId}`,
+        path: `/v1/qna/template/${templateId}`,
         method: "DELETE",
         ...params,
       }),
