@@ -24,7 +24,7 @@ describe("useStreamChatStream", () => {
             message: body.message,
             slug,
             threadSlug,
-            category: "qa",
+            category: "qna",
           },
         ];
       });
@@ -40,7 +40,7 @@ describe("useStreamChatStream", () => {
     );
 
     const { result } = renderHook(
-      () => useStreamChatStream({ slug, threadSlug, category: "qa" }),
+      () => useStreamChatStream({ slug, threadSlug, category: "qna" }),
       { wrapper }
     );
 
@@ -55,7 +55,7 @@ describe("useStreamChatStream", () => {
       message: "Hello",
       slug,
       threadSlug,
-      category: "qa",
+      category: "qna",
     });
 
     mock.restore();

@@ -15,7 +15,7 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string | undefined; 
     const reasoningDurationRef = useRef<number>(0);
     const { elapsedTime, isComplete } = useReasoningParser(streaming, false);
     const qc = useQueryClient();
-
+    const [sources, setSources] = useState<any[]>([]);
     useEffect(() => {
         if (isComplete && elapsedTime > 0) {
             reasoningDurationRef.current = elapsedTime;
@@ -43,7 +43,7 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string | undefined; 
     const stream = useStreamChatStream({
         slug,
         threadSlug,
-        category: 'qa',
+        category: 'qna',
         reasoningDuration: reasoningDurationRef.current,
         onController: controller => {
             controllerRef.current = controller;
@@ -51,6 +51,10 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string | undefined; 
         onChunk: text => {
             setStreaming(prev => prev + text);
         },
+        onSources: (sources) => {
+            // 🔥 소스가 먼저 도착하면 상태 업데이트
+            setSources(sources);
+          },
         onDone: () => {
             setStreaming('');
             setPendingUser('');
@@ -71,6 +75,7 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string | undefined; 
 
         // 새로운 메시지 전송 시 이전 추론시간 초기화
         reasoningDurationRef.current = 0;
+        setSources([]);
 
         setPendingUser(message);
         setStreaming('');
@@ -114,6 +119,7 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string | undefined; 
         streaming,
         pendingUser,
         isStreaming,
+        sources,
         sendMessage,
         stopStreaming,
         isPending: stream.isPending,
