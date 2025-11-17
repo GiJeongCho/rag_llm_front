@@ -6,7 +6,7 @@
 // type Params = {
 //     slug: string;
 //     threadSlug: string;
-//     category?: 'qa';
+//     category?: 'qna';
 //     onController?: (controller: AbortController) => void;
 //     onChunk?: (text: string) => void;
 //     onMessage?: (data: unknown) => void;
@@ -14,7 +14,7 @@
 //     onError?: (err: unknown) => void;
 // };
 
-// const useStreamChatStream = ({ slug, threadSlug, category = 'qa', onController, onChunk, onMessage, onDone, onError }: Params) => {
+// const useStreamChatStream = ({ slug, threadSlug, category = 'qna', onController, onChunk, onMessage, onDone, onError }: Params) => {
 //     const qc = useQueryClient();
 //     const key = ['chat-history', slug, threadSlug] as const;
 

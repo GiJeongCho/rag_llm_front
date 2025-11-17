@@ -13,7 +13,7 @@ const useUpdateWorkspaceMutation = ({ slug }: { slug: string }) => {
             return api.v1.updateWorkspaceV1WorkspaceSlugUpdatePost(slug, data).then(r => r.data);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['workspaces-qa'] });
+            queryClient.invalidateQueries({ queryKey: ['workspaces-qna'] });
             queryClient.invalidateQueries({ queryKey: ['workspace-detail', slug] });
             alert('설정이 성공적으로 업데이트되었습니다!');
         },
