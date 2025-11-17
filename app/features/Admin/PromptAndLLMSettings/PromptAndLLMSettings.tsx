@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import styles from './PromptAndLLMSettings.module.scss';
 
 import api from '~/api';
-import type { VariableItemOutputType } from '~/api/api';
+import type { VariableItemRequestType } from '~/api/api';
 import Modal from '~/shared/ui/Modal/Modal';
 import type { LabelItem } from './Labels/Labels';
 import Labels from './Labels/Labels';
@@ -131,7 +131,7 @@ const PromptAndLLMSettings = () => {
     // doc_gen 카테고리는 백엔드 admin/llm/prompts 엔드포인트가 깨져 있어 호출 비활성화
     const { data: promptList } = useListPrompts('doc_gen', subtaskCode, false);
     const docEnabled = isDocGen;
-    const qaEnabled = category === 'QnA' || category === 'qa';
+    const qaEnabled = category === 'QnA' || category === 'qna';
     const summaryEnabled = category === 'summary';
     // 템플릿/시스템 프롬프트는 목록 UI를 연 경우에만 로드하도록 함
     const { data: docGenTemplates } = useDocGenTemplatesAll(docEnabled && showList);
@@ -146,7 +146,7 @@ const PromptAndLLMSettings = () => {
             const list = docGenTemplates?.templates ?? [];
             return list.find(t => t.name === name || t.name === mapSubtaskToCode(name));
         }
-        if (category === 'QnA' || category === 'qa') {
+        if (category === 'QnA' || category === 'qna') {
             const list = qaTemplates?.templates ?? [];
             return list[0];
         }
@@ -194,7 +194,7 @@ const PromptAndLLMSettings = () => {
         setDocPrompt(lines.join('\n'));
     }, [items, isDocGen, userPromptPreview, isFreshPrompt]);
 
-    const mapVariablesToLabels = (vars: VariableItemOutputType[] | undefined): LabelItem[] => {
+    const mapVariablesToLabels = (vars: VariableItemRequestType[] | undefined): LabelItem[] => {
         if (!vars || !Array.isArray(vars)) return [];
         const typeMap: Record<string, LabelItem['type']> = {
             text: 'text',
@@ -232,7 +232,7 @@ const PromptAndLLMSettings = () => {
         if (isFreshPrompt) return; // 새 프롬프트 모드에서는 자동 채우기 방지
         const doc = activeTemplate as any;
         if (!doc || !('variables' in (doc as any))) return;
-        const vars = (doc as any).variables as VariableItemOutputType[];
+        const vars = (doc as any).variables as VariableItemRequestType[];
         if (!Array.isArray(vars)) return;
         const typeMap: Record<string, LabelItem['type']> = {
             text: 'text',
@@ -383,7 +383,7 @@ const PromptAndLLMSettings = () => {
                             setSystemPromptDraft(String((tpl as any)?.systemPrompt ?? (tpl as any)?.system_prompt ?? ''));
                             setDocPrompt(String((tpl as any)?.userPrompt ?? (tpl as any)?.user_prompt ?? ''));
                             if ((tpl as any).variables && Array.isArray((tpl as any).variables)) {
-                                const vars = (tpl as any).variables as VariableItemOutputType[];
+                                const vars = (tpl as any).variables as VariableItemRequestType[];
                                 const typeMap: Record<string, LabelItem['type']> = {
                                     text: 'text',
                                     textarea: 'textarea',
@@ -425,7 +425,7 @@ const PromptAndLLMSettings = () => {
                                 if (isDocGen) {
                                     const src: any = activeTemplate;
                                     if (src && Array.isArray(src?.variables)) {
-                                        const base = mapVariablesToLabels(src.variables as VariableItemOutputType[]);
+                                        const base = mapVariablesToLabels(src.variables as VariableItemRequestType[]);
                                         const cleared = base.map(it => ({ ...it, value: '' }));
                                         setItems(cleared);
                                     } else {
@@ -450,7 +450,7 @@ const PromptAndLLMSettings = () => {
                                     const systemPrompt = (systemPromptDraft || systemPromptPreview || '').trim();
                                     const userPrompt = (docPrompt || '').trim();
 
-                                    const isQa = category === 'QnA' || category === 'qa';
+                                    const isQa = category === 'QnA' || category === 'qna';
                                     const isSummary = category === 'summary';
                                     const isDocGen = category === 'doc_gen';
                                     const selectedIdCandidate = isFreshPrompt
@@ -470,17 +470,17 @@ const PromptAndLLMSettings = () => {
 
                                     if (isQa) {
                                         if (hasSelected) {
-                                            await api.v1.updateQaTemplateRouteV1QaTemplateTemplateIdPut(selectedId, {
+                                            await api.v1.updateQnaTemplateRouteV1QnaTemplateTemplateIdPut(selectedId, {
                                                 systemPrompt: systemPrompt,
                                                 userPrompt: userPrompt || null,
                                             });
                                         } else {
-                                            await api.v1.createQaSystemPromptV1QaTemplatePost({
+                                            await api.v1.createQnaSystemPromptV1QnaTemplatePost({
                                                 systemPrompt: systemPrompt,
                                                 userPrompt: userPrompt || null,
                                             });
                                         }
-                                        await queryClient.invalidateQueries({ queryKey: ['templates', 'qa', 'all'] });
+                                        await queryClient.invalidateQueries({ queryKey: ['templates', 'qna', 'all'] });
                                         saved = true;
                                     }
 
@@ -491,7 +491,7 @@ const PromptAndLLMSettings = () => {
                                                 userPrompt: userPrompt,
                                             });
                                         } else {
-                                            await api.v1.createQaSystemPromptV1SummaryTemplatePost({
+                                            await api.v1.createQnaSystemPromptV1SummaryTemplatePost({
                                                 systemPrompt: systemPrompt,
                                                 userPrompt: userPrompt,
                                             });
@@ -747,7 +747,7 @@ const PromptAndLLMSettings = () => {
                             if (isDocGen) {
                                 const src: any = activeTemplate;
                                 if (src && Array.isArray(src?.variables)) {
-                                    const base = mapVariablesToLabels(src.variables as VariableItemOutputType[]);
+                                    const base = mapVariablesToLabels(src.variables as VariableItemRequestType[]);
                                     const cleared = base.map(it => ({ ...it, value: '' }));
                                     setItems(cleared);
                                 } else {

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import api from "~/api";
 import type {
   RoutersCommonsDocGenTemplatesTemplateListResponseType,
-  RoutersCommonsQaTemplatesTemplateListResponseType,
+  RoutersCommonsQnaTemplatesTemplateListResponseType,
   RoutersCommonsSummaryTemplatesTemplateListResponseType,
 } from "~/api/api";
 
@@ -18,11 +18,11 @@ export const useDocGenTemplatesAll = (enabled = true) => {
 };
 
 export const useQaTemplatesAll = (enabled = true) => {
-  return useQuery<RoutersCommonsQaTemplatesTemplateListResponseType>({
-    queryKey: ["templates", "qa", "all"],
+  return useQuery<RoutersCommonsQnaTemplatesTemplateListResponseType>({
+    queryKey: ["templates", "qna", "all"],
     enabled,
     queryFn: async () => {
-      const res = await api.v1.listQaTemplatesAllRouteV1QaTemplatesAllGet();
+      const res = await api.v1.listQnaTemplatesAllRouteV1QnaTemplatesAllGet();
       return res.data;
     },
   });
