@@ -82,7 +82,7 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
     const normalizeCategory = (val?: string) => {
         if (val === "문서생성" || val === "doc_gen") return "doc_gen";
         if (val === "문서요약" || val === "summary") return "summary";
-        if (val === "질의응답" || val === "QnA" || val === "qa") return "qa";
+        if (val === "질의응답" || val === "QnA" || val === "qna") return "qna";
         return "doc_gen";
     };
 

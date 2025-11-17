@@ -31,7 +31,7 @@ const TaskSection = ({ onChange }: Props) => {
                 <select className={cx("select")} value={task} onChange={(e) => handleTask(e.target.value)}>
                     <option value="doc_gen">문서생성</option>
                     <option value="summary">문서요약</option>
-                    <option value="qa">QnA</option>
+                    <option value="qna">QnA</option>
                 </select>
             </div>
             <div className={cx("field")}>
