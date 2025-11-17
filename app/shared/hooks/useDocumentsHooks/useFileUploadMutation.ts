@@ -18,9 +18,14 @@ export type FileUploadVariables = {
 export type UseFileUploadMutationOptions = {
     defaultWorkspaces?: string[] | null;
 };
+
+export type FileUploadError = {
+    filename: string;
+    error: string;
+};
 export type FileUploadResponse = {
     success?: boolean;
-    error?: string | null;
+    error?: FileUploadError[] | string | null;
     documents?: Array<{
         title?: string;
         name?: string;

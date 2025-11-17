@@ -8,18 +8,17 @@ export type ModelListItem = {
     name: string;
     loaded: boolean;
     isFineTuned?: boolean;
-    isFineTuned?: boolean;
     createdAt?: string;
 };
 
 export const useModelListQuery = (
-    category: 'all' | 'base' | 'qa' | 'doc_gen' | 'summary',
+    category: 'all' | 'base' | 'qna' | 'doc_gen' | 'summary',
     subcategory?: 'business_trip' | 'meeting' | 'report'
 ) => {
     return useQuery({
         queryKey: ['admin-llm', 'model-list', category, subcategory ?? null],
         queryFn: async () => {
-            // 서버는 base | qa | doc_gen | summary | all 만 허용할 수 있어 세부 카테고리는 doc_gen으로 매핑
+            // 서버는 base | qna | doc_gen | summary | all 만 허용할 수 있어 세부 카테고리는 doc_gen으로 매핑
             const normalizedCategory =
                 subcategory === 'business_trip' || subcategory === 'meeting' || subcategory === 'report' ? 'doc_gen' : category;
 

@@ -363,3 +363,36 @@
         border-top: 1px solid rgba(0, 0, 0, 0.05);
     }
 }
+
+.sources_wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+// sources 스타일 추가
+.sources_section {
+    background: var(--color-base);
+    border-radius: var(--radius-md);
+    border: -var(--color-border);
+  }
+  
+  .sources_title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  
+  .sources_list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .source_item {
+    font-size: 0.75rem;
+    color: var(--color-gray-700);
+    background: var(--color-muted);
+    border-radius: 0.25rem;
+  }

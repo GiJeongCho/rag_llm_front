@@ -3,14 +3,14 @@ import api from '~/api';
 import type { ChatFeedbackRequestType } from '~/api/api';
 
 type UseChatFeedbackMutationParams = {
-    category?: 'qa' | 'doc_gen' | 'summary';
+    category?: 'qna' | 'doc_gen' | 'summary';
     subcategory?: string | null;
     slug: string;
     onSuccess?: () => void;
     onError?: (error: unknown) => void;
 };
 
-const useChatFeedbackMutation = ({ category = 'qa', subcategory, slug, onSuccess, onError }: UseChatFeedbackMutationParams) => {
+const useChatFeedbackMutation = ({ category = 'qna', subcategory, slug, onSuccess, onError }: UseChatFeedbackMutationParams) => {
     return useMutation({
         mutationKey: ['chat-feedback', category],
         mutationFn: async (data: ChatFeedbackRequestType) => {

@@ -50,16 +50,44 @@ export const useUploadProcessor = (workspaceSlug?: string, enabled?: boolean) =>
         mutation.mutate(
             { files: next.map(n => n.file) },
             {
-                onSuccess: () => {
-                    setItems(prev => prev.map(p => (targetIds.has(p.id) ? { ...p, status: 'success' } : p)));
+                onSuccess: (response) => {
+                    // 부분 성공 처리
+                    if (Array.isArray(response.error) && response.error.length > 0) {
+                        // 에러가 있는 파일들
+                        const errorMap = new Map(
+                            response.error.map(e => [e.filename, e.error])
+                        );
+                        
+                        setItems(prev => prev.map(p => {
+                            if (!targetIds.has(p.id)) return p;
+                            const errorMsg = errorMap.get(p.name);
+                            if (errorMsg) {
+                                return { ...p, status: 'error', errorMessage: errorMsg };
+                            }
+                            return { ...p, status: 'success' };
+                        }));
+                    } else {
+                        // 전체 성공
+                        setItems(prev => 
+                            prev.map(p => targetIds.has(p.id) ? { ...p, status: 'success' } : p)
+                        );
+                    }
+                    
                     if (workspaceSlug) {
                         queryClient.invalidateQueries({
                             queryKey: ['get-workspace-documents', workspaceSlug],
                         });
                     }
                 },
-                onError: () => {
-                    setItems(prev => prev.map(p => (targetIds.has(p.id) ? { ...p, status: 'error' } : p)));
+                onError: (error) => {
+                    // 전체 실패
+                    const errorMsg = error.message || '업로드 중 오류가 발생했습니다';
+                    setItems(prev => 
+                        prev.map(p => targetIds.has(p.id) 
+                            ? { ...p, status: 'error', errorMessage: errorMsg } 
+                            : p
+                        )
+                    );
                 },
             }
         );
