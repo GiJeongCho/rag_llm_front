@@ -18,7 +18,7 @@ export const useNewThreadMutation = () => {
         },
         onSuccess: () => {
             // 워크스페이스 목록 다시 불러오기
-            queryClient.invalidateQueries({ queryKey: ['workspaces-qa'] });
+            queryClient.invalidateQueries({ queryKey: ['workspaces-qna'] });
         },
     });
 };

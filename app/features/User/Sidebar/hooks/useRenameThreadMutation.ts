@@ -20,7 +20,7 @@ const useRenameThreadMutation = () => {
         .then((r) => r.data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["workspaces-qa"] });
+      queryClient.invalidateQueries({ queryKey: ["workspaces-qna"] });
     },
   });
 };

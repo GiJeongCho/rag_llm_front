@@ -14,7 +14,7 @@ const useRenameWorkspaceMutation = () => {
             return api.v1.updateWorkspaceNameV1WorkspaceSlugNameUpdatePost(slug, { name }).then(r => r.data);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['workspaces-qa'] });
+            queryClient.invalidateQueries({ queryKey: ['workspaces-qna'] });
         },
         onError: error => {
             console.error('Error renaming workspace', error);

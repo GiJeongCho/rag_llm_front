@@ -46,9 +46,9 @@ const useNewWorkspaceMutation = (category: string) => {
     },
 
     onSuccess: async (data) => {
-      if (category === "qa") {
+      if (category === "qna") {
         // 워크스페이스 생성 성공 시 관련 쿼리들을 무효화하여 자동 리패치
-        queryClient.invalidateQueries({ queryKey: ["workspaces-qa"] });
+        queryClient.invalidateQueries({ queryKey: ["workspaces-qna"] });
 
         // QA 워크스페이스 생성 후 쓰레드 채팅 페이지로 이동
         try {

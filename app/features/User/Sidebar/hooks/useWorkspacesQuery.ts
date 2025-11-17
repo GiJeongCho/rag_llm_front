@@ -3,9 +3,9 @@ import api from '~/api';
 
 const useWorkspacesQAQuery = () => {
     return useQuery({
-        queryKey: ['workspaces-qa'],
+        queryKey: ['workspaces-qna'],
         queryFn: () =>
-            api.v1.listAllWorkspacesV1WorkspacesGet().then(res => res.data.workspaces.filter(workspace => workspace.category === 'qa')),
+            api.v1.listAllWorkspacesV1WorkspacesGet().then(res => res.data.workspaces.filter(workspace => workspace.category === 'qna')),
     });
 };
 const useWorkspacesDocGenQuery = () => {

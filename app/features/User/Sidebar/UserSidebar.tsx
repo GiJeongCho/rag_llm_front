@@ -20,7 +20,7 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
     const location = useLocation();
 
     const { data: workspacesQA } = useWorkspacesQAQuery();
-    const createWorkspaceMutation = useNewWorkspaceMutation('qa');
+    const createWorkspaceMutation = useNewWorkspaceMutation('qna');
     const createWorkspaceMutationDocGen = useNewWorkspaceMutation('doc_gen');
     const createWorkspaceMutationSummary = useNewWorkspaceMutation('summary');
     const [isModalOpen, setIsModalOpen] = useState(false);

@@ -13,7 +13,7 @@ const useDeleteWorkspaceMutation = () => {
     },
     onSuccess: () => {
       // 워크스페이스 목록 관련 쿼리 무효화
-      queryClient.invalidateQueries({ queryKey: ["workspaces-qa"] });
+      queryClient.invalidateQueries({ queryKey: ["workspaces-qna"] });
     },
   });
 };
