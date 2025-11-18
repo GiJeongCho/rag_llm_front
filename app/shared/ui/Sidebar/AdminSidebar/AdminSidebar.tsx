@@ -60,14 +60,14 @@ const AdminMenuItems: AdminMenuItem[] = [
         icon: "/admin-sidebar-LLMmedelSetting.svg",
       },
       {
-        name: "서비스별 LLM 선택 및 평가",
-        path: "/admin/llm-select-evaluation",
-        icon: "/admin-sidebar-LLMselect.svg",
-      },
-      {
         name: "모델 관리",
         path: "/admin/LLM-memory-upload",
         icon: "/admin-sidebar-medelControl.svg",
+      },
+      {
+        name: "서비스별 LLM 선택 및 평가",
+        path: "/admin/llm-select-evaluation",
+        icon: "/admin-sidebar-LLMselect.svg",
       },
       {
         name: "LLM 모델 파인튜닝",

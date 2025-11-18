@@ -33,6 +33,7 @@ export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
   /**
    * Category
    * qna | doc_gen | summary
+   * qna | doc_gen | summary
    */
   category?: string | null;
   /**
@@ -474,11 +475,6 @@ export interface StreamChatRequestType {
    * @default false
    */
   reset?: boolean | null;
-  /**
-   * Rag Enabled
-   * @default true
-   */
-  rag_enabled?: boolean | null;
 }
 
 /** SummaryRequest */
@@ -491,7 +487,7 @@ export interface SummaryRequestType {
   systemPrompt?: string | null;
   /**
    * Originaltext
-   * @default "텍스트원문"
+   * @default "오리지널 텍스트"
    */
   originalText?: string | null;
   /**

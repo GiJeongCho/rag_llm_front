@@ -1,5 +1,4 @@
-
-@use '@styles/mixins' as *;
+@use "@styles/mixins" as *;
 * {
   list-style: none;
   font-style: none;
@@ -80,3 +79,23 @@
   width: 47%;
 }
 
+.retrieverTopKInvalidModalContent {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.retrieverTopKInvalidModalBtn {
+  margin-top: 20px;
+  margin-right: 10px;
+  padding: 10px 80px;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  width: 40%;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  transition: 0.3s;
+  &:hover {
+    background-color: var(--color-primary-dark);
+  }
+}

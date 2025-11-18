@@ -68,15 +68,19 @@ const LLMmodelMemoryUpload = () => {
         }
     };
 
-    const handleLoadToggle = async (modelName: string, isLoaded: boolean) => {
+    const handleLoad = async (modelName: string) => {
         try {
-            if (isLoaded) {
-                await modelUnloadMutation.mutateAsync({ modelName });
-            } else {
-                await modelLoadMutation.mutateAsync({ modelName });
-            }
+            await modelLoadMutation.mutateAsync({ modelName });
         } catch (error) {
-            console.error('모델 로드/언로드 실패:', error);
+            console.error('모델 로드 실패:', error);
+        }
+    };
+
+    const handleUnload = async (modelName: string) => {
+        try {
+            await modelUnloadMutation.mutateAsync({ modelName });
+        } catch (error) {
+            console.error('모델 언로드 실패:', error);
         }
     };
 
@@ -114,7 +118,6 @@ const LLMmodelMemoryUpload = () => {
                         <option value="report">보고서</option>
                     </select>
                 </div>
-
             </div>
 
             <div className={cx('model_list')}>
@@ -138,20 +141,41 @@ const LLMmodelMemoryUpload = () => {
                             //if (item.kind === 'base') typeLabel = '기본모델';
                             //else if (item.kind === 'finetuned') typeLabel = '미세 조정 모델';
 
-                            // 버튼 라벨은 현재 상태 표시
-                            const statusLabel = item.loaded ? '로드' : '언로드';
+                            // 기존 isMutating/라벨 계산 부분을 아래로 교체
+                            const isLoadingThis =
+                                (modelLoadMutation.isPending && modelLoadMutation.variables?.modelName === item.name) ||
+                                (modelUnloadMutation.isPending && modelUnloadMutation.variables?.modelName === item.name);
+
+                            let loadLabel = '로드';
+                            let unloadLabel = '언로드';
+                            if (isLoadingThis) {
+                                loadLabel = '처리중...';
+                                unloadLabel = '처리중...';
+                            }
 
                             return (
                                 <li key={String(item.id || item.name)} className={cx('li_flex', { even: isEven })}>
                                     <div>{item.name}</div>
                                     <div>{item.isFineTuned ? '미세 조정 모델' : '기본 모델'}</div>
                                     <div>
-                                        <button
-                                            className={cx('btn')}
-                                            onClick={() => handleLoadToggle(item.name, item.loaded)}
-                                            disabled={modelLoadMutation.isPending || modelUnloadMutation.isPending}>
-                                            {modelLoadMutation.isPending || modelUnloadMutation.isPending ? '처리중...' : statusLabel}
-                                        </button>
+                                        <div className={cx('btnGroup')} aria-busy={isLoadingThis}>
+                                            <button
+                                                type="button"
+                                                className={cx('btn', 'btnLoad', { active: item.loaded })}
+                                                aria-pressed={item.loaded}
+                                                onClick={() => handleLoad(item.name)}
+                                                disabled={isLoadingThis || item.loaded}>
+                                                {loadLabel}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={cx('btn', 'btnUnload', { active: !item.loaded })}
+                                                aria-pressed={!item.loaded}
+                                                onClick={() => handleUnload(item.name)}
+                                                disabled={isLoadingThis || !item.loaded}>
+                                                {unloadLabel}
+                                            </button>
+                                        </div>
                                     </div>
                                     <div>{item.createdAt || '-'}</div>
                                     <div className={cx('cancleBtn')} onClick={() => openDeleteConfirm(item.name)}>
@@ -174,28 +198,18 @@ const LLMmodelMemoryUpload = () => {
                 </div>
             </div>
 
-            <Modal
-                isOpen={isDeleteOpen}
-                onClose={closeDeleteConfirm}
-                title="모델 삭제"
-                size="sm"
-            >
+            <Modal isOpen={isDeleteOpen} onClose={closeDeleteConfirm} title="모델 삭제" size="sm">
                 <div style={{ padding: 8 }}>
                     <p style={{ marginBottom: 16, fontSize: 16 }}>
                         {deleteTargetName ? (
                             <>
-                                "{deleteTargetName}" 모델을 정말{" "}
-                                <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>
-                                    삭제
-                                </span>
+                                "{deleteTargetName}" 모델을 정말{' '}
+                                <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>삭제</span>
                                 하시겠습니까?
                             </>
                         ) : (
                             <>
-                                이 모델을 정말{" "}
-                                <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>
-                                    삭제
-                                </span>
+                                이 모델을 정말 <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>삭제</span>
                                 하시겠습니까?
                             </>
                         )}
@@ -206,15 +220,10 @@ const LLMmodelMemoryUpload = () => {
                             type="button"
                             className={cx('modalBtn', 'deleteBtn')}
                             onClick={handleConfirmDelete}
-                            disabled={modelDeleteMutation.isPending}
-                        >
+                            disabled={modelDeleteMutation.isPending}>
                             {modelDeleteMutation.isPending ? '삭제 중...' : '삭제'}
                         </button>
-                        <button
-                            type="button"
-                            className={cx('modalBtn')}
-                            onClick={closeDeleteConfirm}
-                        >
+                        <button type="button" className={cx('modalBtn')} onClick={closeDeleteConfirm}>
                             취소
                         </button>
                     </div>
