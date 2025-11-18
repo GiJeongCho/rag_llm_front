@@ -15,7 +15,7 @@ type Msg = {
     role?: 'user' | 'assistant' | string;
     sentAt?: string;
     reasoningDuration?: number;
-    source?: any[];
+    sources?: any[];
     feedback?: boolean | null;
 };
 
@@ -36,8 +36,6 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
 
     const allMessages = useMemo(() => {
         const messages = [...chats];
-
-        // pendingUser 추가
         if (pendingUser) {
             messages.push({
                 id: 'pending-user',
@@ -51,11 +49,11 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                 id: 'streaming-assistant',
                 content: streaming,
                 role: 'assistant',
-                source: streamingSources,
+                sources: streamingSources,
             });
         }
         return messages;
-    }, [chats, pendingUser, streaming, isStreaming]);
+    }, [chats, pendingUser, streaming, isStreaming, streamingSources]);
 
     useEffect(() => {
         const el = listRef.current;
@@ -110,7 +108,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         if (msg.role === 'user') return text;
         const isStreamingMsg = msg.id === 'streaming-assistant';
         const duration = !isStreamingMsg ? msg.reasoningDuration : undefined;
-        const sources = msg.source || []; 
+        const sources = msg.sources || []; 
         return (
             <ClientStreamdown showAvatar={true} reasoningDuration={duration} sources={sources}>
                 {text}

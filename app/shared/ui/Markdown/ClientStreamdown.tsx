@@ -39,8 +39,12 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration, sou
                 {/* ✅ Sources 표시 (reasoning 위에) */}
                 <div className={cx('sources_wrapper')}>
                 {sources && sources.length > 0 && (
-                    <div className={cx('sources_section')}>
-                        <div className={cx('sources_title')}>Sources</div>
+                    <details className={cx('sources_section')}>
+                        <summary className={cx('sources_summary')}>
+                            찾은 문서 소스
+                            <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
+                            <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
+                        </summary>
                         <ul className={cx('sources_list')}>
                             {sources.map((source, idx) => (
                                 <li key={idx} className={cx('source_item')}>
@@ -48,7 +52,7 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration, sou
                                 </li>
                             ))}
                         </ul>
-                    </div>
+                    </details>
                     )}
                     {isReasoning && (
                         <details className={cx('reasoning_section')} open>

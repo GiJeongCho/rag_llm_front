@@ -15,10 +15,8 @@ const cx = classNames.bind(styles);
 type UserSidebarProps = {
     isOpen: boolean;
 };
-
 const UserSidebar = ({ isOpen }: UserSidebarProps) => {
     const location = useLocation();
-
     const { data: workspacesQA } = useWorkspacesQAQuery();
     const createWorkspaceMutation = useNewWorkspaceMutation('qna');
     const createWorkspaceMutationDocGen = useNewWorkspaceMutation('doc_gen');
@@ -59,20 +57,19 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
     };
     const isSummaryActive = location.pathname.includes('/summary');
     const isDocGenActive = location.pathname.includes('/doc-gen');
-
     const handleSearch = useCallback(
         debounce((e: ChangeEvent<HTMLInputElement>) => {
             setSearch(e.target.value);
         }, 300),
         [setSearch]
     );
-
     return (
         <>
             <div className={cx('user_search', { collapsed: !isOpen })}>
                 <input className={cx('input_primary')} placeholder="Search" name="search" onChange={handleSearch} />
                 <button className={cx('btn_primary_border')} onClick={() => setIsModalOpen(true)}>
                     <img src="/side-plus.png" alt="+" width={16} height={16} />
+            
                     New workspaces
                 </button>
                 <NewQAModal
