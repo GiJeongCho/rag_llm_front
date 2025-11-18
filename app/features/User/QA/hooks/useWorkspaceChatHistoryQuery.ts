@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '~/api';
 
-const useWorkspaceChatQuery = (slug: string | undefined, threadSlug: string | undefined) => {
+const useWorkspaceChatHistoryQuery = (slug: string | undefined, threadSlug: string | undefined) => {
     //console.log("\nslug :", slug, "\nthreadSlug :", threadSlug);
     // 워크 스레드 채팅 히스토리 조회
     return useQuery({
@@ -15,4 +15,4 @@ const useWorkspaceChatQuery = (slug: string | undefined, threadSlug: string | un
         refetchOnMount: true, // 마운트 시에는 최신 데이터 가져오기
     });
 };
-export default useWorkspaceChatQuery;
+export default useWorkspaceChatHistoryQuery;

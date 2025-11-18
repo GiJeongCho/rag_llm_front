@@ -3,7 +3,7 @@ import { useParams } from 'react-router';
 import ChatList from '~/features/User/QA/ChatList/ChatList';
 import UserInput from '~/features/User/QA/UserInput/UserInput';
 import useChatStreamManager from '~/features/User/QA/hooks/useChatStreamManager';
-import useWorkspaceChatQuery from '~/features/User/QA/hooks/useWorkspaceChatQuery';
+import useWorkspaceChatHistoryQuery from '~/features/User/QA/hooks/useWorkspaceChatHistoryQuery';
 import Loading from '~/shared/ui/Loading/Loading';
 import styles from './QAPage.module.scss';
 
@@ -11,7 +11,7 @@ const cx = classNamesBind.bind(styles);
 
 const QAPage = () => {
     const { slug, threadSlug } = useParams();
-    const { data: chatData, isLoading: isLoadingChat, isError: isErrorChat } = useWorkspaceChatQuery(slug, threadSlug);
+    const { data: chatData, isLoading: isLoadingChat, isError: isErrorChat } = useWorkspaceChatHistoryQuery(slug, threadSlug);
 
     // ✅ 모든 Hook을 조건문 이전에 호출
     const chatStream = useChatStreamManager({ slug, threadSlug });
