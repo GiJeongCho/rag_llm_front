@@ -101,6 +101,18 @@ const VectorDBSettings = ({
   const [chunkSize, setChunkSize] = useState<number>(defaultSettings.chunkSize ?? 512);
   const [overlap, setOverlap] = useState<number>(defaultSettings.overlap ?? 64);
 
+  useEffect(() => {
+    setEmbeddingModel(defaultSettings.embeddingModel ?? "qwen3_0_6b");
+    setSearchType((defaultSettings.searchType as any) ?? "hybrid");
+    setChunkSize(defaultSettings.chunkSize ?? 512);
+    setOverlap(defaultSettings.overlap ?? 64);
+  }, [
+    defaultSettings.embeddingModel,
+    defaultSettings.searchType,
+    defaultSettings.chunkSize,
+    defaultSettings.overlap,
+  ]);
+
   // ---- Upload form ----
   const [files, setFiles] = useState<File[]>([]);
 

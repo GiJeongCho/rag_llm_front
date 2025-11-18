@@ -14,7 +14,7 @@
     margin: var(--spacing-xxl) 0;
     .label {
         font-weight: var(--font-weight-semibold);
-        margin-bottom: var(--spacing-sm);
+        margin-bottom: 0;
         font-size: 20px;
     }
     .flex {
@@ -45,7 +45,7 @@
         color: var(--color-foreground);
         outline: none;
         transition: 0.3s;
-        height: 230px;
+        height: 115px;
         resize: none;
         &:focus {
             border-color: var(--color-primary);

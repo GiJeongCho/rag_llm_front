@@ -60,4 +60,3 @@ export default api;
 export type { ModelLoadBodyType } from './api';
 // Fine-tuning 요청 타입이 변경됨에 따라, 기존 코드 호환을 위해 별칭으로 재노출
 export type { BodyLaunchFineTuningV1AdminLlmFineTuningPostType as FineTuneRequestType } from './api';
-

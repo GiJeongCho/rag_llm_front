@@ -1699,6 +1699,24 @@ export class Api<
       }),
 
     /**
+     * @description ./storage/embedding-models 폴더 내의 모델 폴더명들을 반환. - embedding_ 접두사가 있으면 제거 (예: embedding_bge_m3 → bge_m3)
+     *
+     * @tags Admin Document - RAG
+     * @name ListEmbeddingModelsV1AdminVectorEmbeddingModelsGet
+     * @summary 사용 가능한 임베딩 모델 목록 조회
+     * @request GET:/v1/admin/vector/embedding-models
+     */
+    listEmbeddingModelsV1AdminVectorEmbeddingModelsGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/embedding-models`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * No description
      *
      * @tags Admin Document - RAG
