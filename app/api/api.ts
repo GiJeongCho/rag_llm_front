@@ -247,16 +247,27 @@ export interface EnsureEvalBodyType {
   search_type?: string | null;
 }
 
-/** ExecuteBody */
+/**
+ * ExecuteBody
+ * @example {"question":"회사의 복리후생 제도에 대해 알려주세요","rerank_topN":5,"searchMode":"hybrid","securityLevel":2,"sourceFilter":["회사규정.pdf","복리후생안내.pdf"],"taskType":"qna","topK":50}
+ */
 export interface ExecuteBodyType {
   /** Question */
   question: string;
   /**
    * Topk
+   * 임베딩 후보 개수
+   * @exclusiveMin 0
+   * @default 50
+   */
+  topK?: number;
+  /**
+   * Rerank Topn
+   * 리랭크 후 최종 반환 개수
    * @exclusiveMin 0
    * @default 5
    */
-  topK?: number;
+  rerank_topN?: number;
   /**
    * Securitylevel
    * @min 1
@@ -265,15 +276,9 @@ export interface ExecuteBodyType {
   securityLevel?: number;
   /** Sourcefilter */
   sourceFilter?: string[] | null;
-  /**
-   * Tasktype
-   * 검색할 작업유형
-   */
+  /** Tasktype */
   taskType: "doc_gen" | "summary" | "qna";
-  /**
-   * Searchmode
-   * 검색 모드 (기본: hybrid)
-   */
+  /** Searchmode */
   searchMode?: "hybrid" | "semantic" | "bm25" | null;
 }
 
@@ -499,27 +504,6 @@ export interface TempCleanupBodyType {
   docIds: string[] | null;
 }
 
-/** TemplateContentResponse */
-export interface TemplateContentResponseInputType {
-  /**
-   * Name
-   * @default "'business_trip' | 'report' | 'meeting'"
-   */
-  name?: string;
-  /**
-   * Systemprompt
-   * @default "시스템 프롬프트"
-   */
-  systemPrompt?: string;
-  /**
-   * Userprompt
-   * @default "유저 프롬프트"
-   */
-  userPrompt?: string | null;
-  /** Variables */
-  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
-}
-
 /** TemplatePayload */
 export interface TemplatePayloadType {
   /**
@@ -673,37 +657,6 @@ export interface ValidationErrorType {
   type: string;
 }
 
-/** VariableItem */
-export interface VariableItemOutputType {
-  /** Id */
-  id: number;
-  /**
-   * Type
-   * @default "'start_date'| 'end_date' | 'date' | 'text' | 'textarea' | 'number'"
-   */
-  type?: string;
-  /**
-   * Key
-   * @default "'시작일' | '종료일' | '날짜' | '작성자' | '요청사항' 등 사용자에게 표시될 부분 "
-   */
-  key?: string;
-  /**
-   * Value
-   * @default "관리자 테스트 시 쓰일 예시 답안"
-   */
-  value?: string | null;
-  /**
-   * Description
-   * @default "사용자에게 보여줄 설명"
-   */
-  description?: string;
-  /**
-   * Required
-   * @default false
-   */
-  required?: boolean | null;
-}
-
 /** VariableItemRequest */
 export interface VariableItemRequestType {
   /**
@@ -791,27 +744,33 @@ export interface WorkspaceDetailResponseType {
   slug: string;
   /** Createdat */
   createdAt: string;
-  /** Temperature */
-  temperature?: number | null;
   /** Updatedat */
   updatedAt: string;
+  /** Temperature */
+  temperature?: number | null;
   /** Chathistory */
   chatHistory: number;
+  /** Provider */
+  provider?: string | null;
+  /** Chatmodel */
+  chatModel?: string | null;
+  /** Chatmode */
+  chatMode?: string | null;
+  /** Queryrefusalresponse */
+  queryRefusalResponse?: string | null;
   /**
    * Systemprompt
    * @default ""
    */
   systemPrompt?: string | null;
-  /**
-   * Documents
-   * @default []
-   */
-  documents?: any[];
-  /**
-   * Threads
-   * @default []
-   */
-  threads?: any[];
+  /** Vectorsearchmode */
+  vectorSearchMode?: string | null;
+  /** Topn */
+  topN?: number | null;
+  /** Similaritythreshold */
+  similarityThreshold?: number | null;
+  /** Vectorcount */
+  vectorCount?: number | null;
 }
 
 /** WorkspaceListItem */
@@ -847,10 +806,14 @@ export interface WorkspaceListResponseType {
   workspaces: WorkspaceListItemType[];
 }
 
+/** WorkspaceNameUpdateBody */
+export interface WorkspaceNameUpdateBodyType {
+  /** Name */
+  name: string;
+}
+
 /** WorkspaceUpdateBody */
 export interface WorkspaceUpdateBodyType {
-  /** Name */
-  name?: string | null;
   /** Temperature */
   temperature?: number | null;
   /** Chathistory */
@@ -860,11 +823,26 @@ export interface WorkspaceUpdateBodyType {
    * @default ""
    */
   systemPrompt?: string | null;
+  /** Provider */
+  provider?: string | null;
+  /** Vectorsearchmode */
+  vectorSearchMode?: string | null;
+  /**
+   * Similaritythreshold
+   * @default 0.25
+   */
+  similarityThreshold?: number | null;
+  /**
+   * Topn
+   * @default 4
+   */
+  topN?: number | null;
+  /** Queryrefusalresponse */
+  queryRefusalResponse: string | null;
 }
 
 /** WorkspaceUpdateResponse */
 export interface WorkspaceUpdateResponseType {
-  workspace: WorkspaceDetailResponseType;
   /**
    * Message
    * @default ""
@@ -896,6 +874,27 @@ export interface RoutersAdminManageVatorDBApiDeleteFilesBodyType {
 }
 
 /** TemplateContentResponse */
+export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
+  /**
+   * Name
+   * @default "'business_trip' | 'report' | 'meeting'"
+   */
+  name?: string;
+  /**
+   * Systemprompt
+   * @default "시스템 프롬프트"
+   */
+  systemPrompt?: string;
+  /**
+   * Userprompt
+   * @default "유저 프롬프트"
+   */
+  userPrompt?: string | null;
+  /** Variables */
+  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
+}
+
+/** TemplateContentResponse */
 export interface RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType {
   /**
    * Name
@@ -913,7 +912,7 @@ export interface RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType 
    */
   userPrompt?: string | null;
   /** Variables */
-  variables: VariableItemOutputType[];
+  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
 }
 
 /** TemplateListItem */
@@ -936,7 +935,7 @@ export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
    */
   userPrompt?: string | null;
   /** Variables */
-  variables: VariableItemOutputType[];
+  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
 }
 
 /** TemplateListResponse */
@@ -1415,6 +1414,28 @@ export class Api<
      * No description
      *
      * @tags Workspace
+     * @name UpdateWorkspaceNameV1WorkspaceSlugNameUpdatePost
+     * @summary 워크스페이스 이름 업데이트
+     * @request POST:/v1/workspace/{slug}/name-update
+     */
+    updateWorkspaceNameV1WorkspaceSlugNameUpdatePost: (
+      slug: string,
+      data: WorkspaceNameUpdateBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/workspace/${slug}/name-update`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Workspace
      * @name UpdateWorkspaceV1WorkspaceSlugUpdatePost
      * @summary 워크스페이스 업데이트
      * @request POST:/v1/workspace/{slug}/update
@@ -1668,6 +1689,24 @@ export class Api<
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description ./storage/embedding-models 폴더 내의 모델 폴더명들을 반환. - embedding_ 접두사가 있으면 제거 (예: embedding_bge_m3 → bge_m3)
+     *
+     * @tags Admin Document - RAG
+     * @name ListEmbeddingModelsV1AdminVectorEmbeddingModelsGet
+     * @summary 사용 가능한 임베딩 모델 목록 조회
+     * @request GET:/v1/admin/vector/embedding-models
+     */
+    listEmbeddingModelsV1AdminVectorEmbeddingModelsGet: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/embedding-models`,
+        method: "GET",
         format: "json",
         ...params,
       }),
@@ -2621,7 +2660,7 @@ export class Api<
      */
     updateDocGenPromptV1DocGenTemplateTemplateIdPut: (
       templateId: number,
-      data: TemplateContentResponseInputType,
+      data: RoutersCommonsDocGenTemplatesTemplateContentResponseType,
       params: RequestParams = {},
     ) =>
       this.request<
@@ -2691,7 +2730,10 @@ export class Api<
       data: VariableItemRequestType,
       params: RequestParams = {},
     ) =>
-      this.request<VariableItemOutputType, HTTPValidationErrorType>({
+      this.request<
+        RoutersCommonsDocGenTemplatesVariableItemType,
+        HTTPValidationErrorType
+      >({
         path: `/v1/doc-gen/template/${templateId}/variable`,
         method: "POST",
         body: data,

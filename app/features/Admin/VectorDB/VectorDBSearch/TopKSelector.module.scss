@@ -14,8 +14,14 @@
   margin: var(--spacing-xxl) 0;
   .label {
     font-weight: var(--font-weight-semibold);
-    margin-bottom: var(--spacing-sm);
+    margin-bottom: 0;
     font-size: 20px;
+  }
+
+  p {
+    font-size: 11px;
+    color: var(--color-gray-700);
+    margin-bottom: 8px;
   }
 
   input {
@@ -29,5 +35,11 @@
     &:focus {
       border-color: var(--color-primary);
     }
+  }
+
+  .helper {
+    font-size: 11px;
+    color: var(--color-secondary);
+    margin-top: 5px;
   }
 }

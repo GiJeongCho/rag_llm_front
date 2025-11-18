@@ -2,7 +2,15 @@ import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { Api } from './api';
 
 // 환경변수에서 백엔드 URL 가져오기
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3004'; //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
+// const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3004'; //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
+
+let BASE_URL = import.meta.env.VITE_API_BASE_URL as string | undefined;
+
+if (import.meta.env.DEV) {
+    if (!BASE_URL) {
+        BASE_URL = ''; // 상대 경로 → Vite 프록시로 전달
+    }
+}
 
 // Axios 인스턴스 생성
 const api = new Api({
@@ -60,4 +68,3 @@ export default api;
 export type { ModelLoadBodyType } from './api';
 // Fine-tuning 요청 타입이 변경됨에 따라, 기존 코드 호환을 위해 별칭으로 재노출
 export type { BodyLaunchFineTuningV1AdminLlmFineTuningPostType as FineTuneRequestType } from './api';
-
