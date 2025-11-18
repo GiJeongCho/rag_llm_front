@@ -130,7 +130,7 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
                                     const idNum = Number(toDeleteId);
                                     if (Number.isFinite(idNum)) {
                                         if (apiCategory === 'qa') {
-                                            await api.v1.deleteQaTemplateRouteV1QaTemplateTemplateIdDelete(idNum);
+                                            await api.v1.deleteQnaTemplateRouteV1QnaTemplateTemplateIdDelete(idNum);
                                             await qc.invalidateQueries({ queryKey: ['templates', 'qa', 'all'] });
                                         } else if (apiCategory === 'summary') {
                                             await api.v1.deleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete(idNum);
