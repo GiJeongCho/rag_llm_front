@@ -6,6 +6,7 @@ import TopKSelector from "./TopKSelector";
 import UserSecurityLevelSelector from "./UserSecurityLevelSelector";
 import SearchInput from "./SearchInput";
 import ResultDisplay from "./ResultDisplay";
+import RerankTopN from "./rerankTopN";
 import { useTypingEffect } from "./hooks/useTypingEffect";
 
 import api from "../../../../api";
@@ -30,6 +31,7 @@ const VectorDBSearch = () => {
 
     const [resultText, setResultText] = useState<string>("");
     const [topK, setTopK] = useState<number>(5);
+    const [reRanktopN, setReRanktopN] = useState<number>(1);
     const [securityLevel, setSecurityLevel] = useState<number>(1);
     const [searchMode, setSearchMode] = useState<string>("hybrid");
     const [isRagLoading, setIsRagLoading] = useState<boolean>(false);
@@ -231,6 +233,7 @@ const VectorDBSearch = () => {
 }, []);
 ;
 
+
     // 작업 유형에 따른 필터링
     const filterFilesByTaskType = (taskType: string) => {
         const filteredItems = allVectorFiles.filter((item: VectorFileType) => item.taskType === taskType);
@@ -270,6 +273,7 @@ const VectorDBSearch = () => {
             console.log("[RAG Search] request", {
                 question,
                 topK,
+                rerank_topN: reRanktopN,
                 securityLevel,
                 taskType: selectedTaskType,
                 searchMode,
@@ -279,10 +283,11 @@ const VectorDBSearch = () => {
             const response = await api.v1.ragSearchEndpointV1AdminVectorExecutePost({
                 question,
                 topK,
+                rerank_topN: reRanktopN,
                 securityLevel,
                 taskType: selectedTaskType,
                 searchMode: searchMode as "hybrid" | "semantic" | "bm25",
-                sourceFilter: null, // 빈 배열 대신 null로 설정
+                sourceFilter: null,
             });
 
             console.log("[RAG Search] response", response.status, response.data);
@@ -305,7 +310,6 @@ const VectorDBSearch = () => {
                     } else if (firstHit.response) {
                         resultText = firstHit.response;
                     } else {
-                        // hits 구조 확인을 위해 로그 출력
                         console.log("[RAG Search] First hit structure:", Object.keys(firstHit));
                         resultText = "검색 결과를 찾았지만 답변을 추출할 수 없습니다.";
                     }
@@ -329,7 +333,6 @@ const VectorDBSearch = () => {
             
             setResultText(resultText);
 
-            // 검색 결과에서 관련 문서들 추출 (check_file 배열 사용)
             if (response.data && response.data.check_file && Array.isArray(response.data.check_file)) {
                 const searchDocs = response.data.check_file.map((fileName: string) => ({
                     fileName: fileName,
@@ -406,6 +409,8 @@ const VectorDBSearch = () => {
         );
     }
 
+    const isTopKInvalid = topK < reRanktopN;
+
     return (
         <div className={cx("vector_db_search")}>
             <div className={cx("main_panel")}>
@@ -414,7 +419,14 @@ const VectorDBSearch = () => {
                         <h1 className={cx("title")}>벡터 DB 조회</h1>
                         <div className={cx("selector")}>
                             <SearchMethodSelector value={searchMode} onChange={setSearchMode} />
-                            <TopKSelector value={topK} onChange={setTopK} />
+                            <TopKSelector
+                                value={topK}
+                                onChange={setTopK}
+                                minValue={reRanktopN}
+                                isInvalid={isTopKInvalid}
+                                invalidText="rerankTopN보다 크거나 같아야 합니다."
+                            />
+                            <RerankTopN value={reRanktopN} onChange={setReRanktopN} />
                             <UserSecurityLevelSelector value={securityLevel} onChange={setSecurityLevel} />
                             <SearchInput
                                 searchType={searchType}

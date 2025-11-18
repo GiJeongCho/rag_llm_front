@@ -6,6 +6,30 @@ import type { VectorSettingsBodyType, ExecuteBodyType, SecurityLevelSingleBodyTy
 import useVectorSettingMutation from "~/features/Admin/hooks/useVectorDBSettingMutation";
 
 const VectorDBSettingsPage = () => {
+
+  // Milvus 전체 삭제
+  const {
+    mutateAsync: deleteAllVectors,
+    isPending: isDeletingVectors,
+  } = useMutation({
+    mutationFn: () => api.v1.ragDeleteDbEndpointV1AdminVectorDeleteAllPost(),
+  });
+
+
+  // 추가: 삭제 후 설정 저장을 순서대로 실행
+const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
+  // 1) 전체 삭제
+  await deleteAllVectors();
+
+  // 2) 설정 저장 (현재 useVectorSettingMutation는 mutate만 노출되므로 Promise로 감싸 대기)
+  await new Promise<void>((resolve, reject) => {
+    updateSettings(data, {
+      onSuccess: () => resolve(),
+      onError: (e) => reject(e),
+    });
+  });
+};
+
   // 보안 레벨 조회
   const { data: securityLevelsData } = useQuery({
     queryKey: ["security-levels"],
@@ -212,14 +236,14 @@ const VectorDBSettingsPage = () => {
 
   return (
     <VectorDBSettings
-      onUpdateSettings={updateSettings}
+      onUpdateSettings={updateSettingsWithReset}
       onUploadFiles={uploadFiles}
       onExtract={extract}
       onIngestAll={uploadAll}
       onVectorSearch={vectorSearch}
       onSaveSecurity={(service, data) => saveSecurityOne({ service, data })}
       onUploadSecurityLevelFiles={(files) => uploadSecurityLevelFiles(files)}
-      isSettingsLoading={isSettingsLoading}
+      isSettingsLoading={isSettingsLoading || isDeletingVectors}
       isUploadingFiles={isUploadingFiles}
       isExtracting={isExtracting}
       isIngestingAll={isIngestingAll}

@@ -78,8 +78,8 @@ const ResultDisplay = ({
                         </figcaption>
                     )}
                     {isRagLoading ? (
-                        <div style={{ textAlign: "center", padding: 20 }}>
-                            <div>RAG 검색 중... 💖✨💞💫</div>
+                        <div style={{ textAlign: "left", padding: 0, marginTop:10 }}>
+                            <div>RAG 검색 중입니다 잠시 기다려주세요.</div>
                         </div>
                     ) : ragError ? (
                         <div style={{ color: "red", padding: 10 }}>
