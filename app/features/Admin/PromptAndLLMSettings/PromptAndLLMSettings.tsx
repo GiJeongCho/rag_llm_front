@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import styles from './PromptAndLLMSettings.module.scss';
 
 import api from '~/api';
-import type { VariableItemRequestType } from '~/api/api';
+import type { RoutersCommonsDocGenTemplatesVariableItemType as VariableItemOutputType } from '~/api/api';
 import Modal from '~/shared/ui/Modal/Modal';
 import type { LabelItem } from './Labels/Labels';
 import Labels from './Labels/Labels';
@@ -75,33 +75,81 @@ const PromptAndLLMSettings = () => {
     const [isEmptyInputOpen, setIsEmptyInputOpen] = useState(false);
     const [pendingSubTask, setPendingSubTask] = useState<string | null>(null);
     const [pendingOpenList, setPendingOpenList] = useState<boolean>(false);
+    const [pendingTask, setPendingTask] = useState<string | null>(null);
+    const [baseline, setBaseline] = useState<{ system: string; user: string; items: LabelItem[] }>({
+        system: '',
+        user: '',
+        items: [],
+    });
+
+    const normalizeItems = (arr: LabelItem[]) => {
+        return arr.map(it => ({
+            name: it.name,
+            value: (it.value ?? '').trim(),
+            type: it.type ?? 'text',
+            description: (it.description ?? '').trim(),
+        }));
+    };
+
+    const isEqualItems = (a: LabelItem[], b: LabelItem[]) => {
+        const na = normalizeItems(a).sort((x, y) => x.name.localeCompare(y.name));
+        const nb = normalizeItems(b).sort((x, y) => x.name.localeCompare(y.name));
+        return JSON.stringify(na) === JSON.stringify(nb);
+    };
+
+    const hasUnsavedChanges = () => {
+        const sys = (systemPromptDraft || '').trim();
+        const usr = (docPrompt || '').trim();
+        if (sys !== (baseline.system || '')) return true;
+        if (usr !== (baseline.user || '')) return true;
+        if (!isEqualItems(items, baseline.items)) return true;
+        return false;
+    };
 
     const handleChangeSubTask = (value: string) => {
-        // 목록 화면에서는 모달을 띄우지 않고 필터만 변경
         if (showList) {
             setSubTask(value);
             setSelectedTemplate(null);
             return;
         }
-        // 시스템 프롬프트는 제외, 레이블/유저 프롬프트만 미저장 변경으로 판단
-        const hasUnsaved = (docPrompt && docPrompt.trim().length > 0) || items.some(it => (it.value ?? '').trim().length > 0);
-        if (hasUnsaved) {
+        if (hasUnsavedChanges()) {
             setPendingSubTask(value);
             setIsUnsavedConfirmOpen(true);
             return;
         }
         setSubTask(value);
         setSelectedTemplate(null);
-        setItems(initialItemsFor(value));
+        const nextItems = initialItemsFor(value);
+        setItems(nextItems);
         setIsFreshPrompt(true);
+        setSystemPromptDraft('');
         setDocPrompt('');
+        setBaseline({ system: '', user: '', items: nextItems });
+    };
+
+    const handleChangeTask = (value: string) => {
+        if (hasUnsavedChanges()) {
+            setPendingTask(value);
+            if (showList) setPendingOpenList(true);
+            setIsUnsavedConfirmOpen(true);
+            return;
+        }
+        setTask(value);
+        setSelectedTemplate(null);
+        setSubTask('');
+        let nextItems: LabelItem[] = [];
+        if (value === 'doc_gen') nextItems = initialItemsFor('');
+        setItems(nextItems);
+        setIsFreshPrompt(true);
+        setSystemPromptDraft('');
+        setDocPrompt('');
+        setBaseline({ system: '', user: '', items: nextItems });
     };
 
     const onItemChange = (name: string, value: string) => {
         setItems(prev => prev.map(it => (it.name === name ? { ...it, value } : it)));
     };
 
-    // NEW: handle description/type/delete updates from Labels component
     const onChangeDescription = (name: string, desc: string) => {
         setItems(prev => prev.map(it => (it.name === name ? { ...it, description: desc } : it)));
     };
@@ -285,8 +333,8 @@ const PromptAndLLMSettings = () => {
     const normalizedTemplates = filteredTemplates?.map((t: any) => {
         const vars = Array.isArray(t?.variables)
             ? t.variables.map((v: any) => ({
-                  type: v?.type ?? 'text',
-                  key: v?.key ?? '',
+                  type: (v?.type as string) ?? 'text',
+                  key: (v?.key as string) ?? '',
                   description: v?.description ?? '',
                   value: v?.value ?? '',
               }))
@@ -313,9 +361,9 @@ const PromptAndLLMSettings = () => {
             <h1>프롬프트 및 LLM 서비스 설정</h1>
 
             <div>
-                <label>LLM 서비스 설정</label>
+                <label className={cx('LLMlabel')}>LLM 서비스 설정</label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-                    <TaskSelector task={task} setTask={setTask} />
+                    <TaskSelector task={task} setTask={handleChangeTask} />
                     {showSubTask && <SubTaskSelector subTask={subTask} setSubTask={handleChangeSubTask} />}
                     <Model model={model} setModel={setModel} />
                 </div>
@@ -331,11 +379,9 @@ const PromptAndLLMSettings = () => {
                         )}
                         <div className={cx('promptSetting')}>
                             <SystemPromptSettings
-                                value={systemPromptDraft || ""}
+                                value={systemPromptDraft || ''}
                                 onShowList={() => {
-                                    const draftOrEmpty = systemPromptDraft || "";
-                                    const hasUnsaved = (draftOrEmpty && draftOrEmpty.trim().length > 0) || items.some(it => (it.value ?? "").trim().length > 0) || (docPrompt && docPrompt.trim().length > 0);
-                                    if (hasUnsaved) {
+                                    if (hasUnsavedChanges()) {
                                         setPendingOpenList(true);
                                         setIsUnsavedConfirmOpen(true);
                                         return;
@@ -375,13 +421,14 @@ const PromptAndLLMSettings = () => {
                         templates={normalizedTemplates}
                         enabled={false}
                         onSelect={tpl => {
-                            // 시스템 프롬프트 프리뷰는 자동 갱신됨(activeTemplate 의존)
-                            // 라벨은 선택된 템플릿 변수로 교체
                             setSelectedTemplate(tpl);
                             setIsFreshPrompt(false);
-                            // 선택한 템플릿의 시스템/유저 프롬프트를 즉시 에디터 상태에 반영 (snake/camel 모두 수용)
-                            setSystemPromptDraft(String((tpl as any)?.systemPrompt ?? (tpl as any)?.system_prompt ?? ''));
-                            setDocPrompt(String((tpl as any)?.userPrompt ?? (tpl as any)?.user_prompt ?? ''));
+                            const sys = String((tpl as any)?.systemPrompt ?? (tpl as any)?.system_prompt ?? '');
+                            const usr = String((tpl as any)?.userPrompt ?? (tpl as any)?.user_prompt ?? '');
+                            setSystemPromptDraft(sys);
+                            setDocPrompt(usr);
+
+                            let mapped: LabelItem[] = [];
                             if ((tpl as any).variables && Array.isArray((tpl as any).variables)) {
                                 const vars = (tpl as any).variables as VariableItemRequestType[];
                                 const typeMap: Record<string, LabelItem['type']> = {
@@ -392,15 +439,16 @@ const PromptAndLLMSettings = () => {
                                     datetime: 'date',
                                     daterange: 'date-range',
                                 };
-                                const mapped: LabelItem[] = vars.map((v, i) => {
+                                mapped = vars.map((v, i) => {
                                     const key = v?.key ?? `var_${i}`;
                                     const t = typeMap[String(v?.type ?? 'text')] ?? 'text';
                                     return { name: key, value: v?.value ?? '', description: v?.description ?? '', type: t } as LabelItem;
                                 });
                                 const hasContent = mapped.some(m => m.name === '내용 및 요청 사항' || m.name === '내용 및 요청사항');
                                 if (!hasContent) mapped.push({ name: '내용 및 요청 사항', value: '', type: 'textarea' });
-                                setItems(mapped);
                             }
+                            setItems(mapped);
+                            setBaseline({ system: sys, user: usr, items: mapped });
                             setShowList(false);
                         }}
                         onClose={() => setShowList(false)}
@@ -412,24 +460,21 @@ const PromptAndLLMSettings = () => {
                         <button
                             className={cx('newPrompt')}
                             onClick={() => {
-                                const draftOrEmpty = systemPromptDraft || '';
-                                const hasUnsaved =
-                                    (draftOrEmpty && draftOrEmpty.trim().length > 0) ||
-                                    items.some(it => (it.value ?? '').trim().length > 0);
-                                if (hasUnsaved) {
+                                if (hasUnsavedChanges()) {
                                     setIsUnsavedConfirmOpen(true);
                                     return;
                                 }
-                                // 바로 초기화 실행 (목록으로 가지 않고 빈 상태로 시작)
                                 setSelectedTemplate(null);
+                                let nextItems: LabelItem[] = [];
                                 if (isDocGen) {
                                     const src: any = activeTemplate;
                                     if (src && Array.isArray(src?.variables)) {
-                                        const base = mapVariablesToLabels(src.variables as VariableItemRequestType[]);
-                                        const cleared = base.map(it => ({ ...it, value: '' }));
-                                        setItems(cleared);
+                                        const base = mapVariablesToLabels(src.variables as VariableItemOutputType[]);
+                                        nextItems = base.map(it => ({ ...it, value: '' }));
+                                        setItems(nextItems);
                                     } else {
-                                        setItems(initialItemsFor(subTask));
+                                        nextItems = initialItemsFor(subTask);
+                                        setItems(nextItems);
                                     }
                                 } else {
                                     setItems([]);
@@ -437,6 +482,7 @@ const PromptAndLLMSettings = () => {
                                 setIsFreshPrompt(true);
                                 setSystemPromptDraft('');
                                 setDocPrompt('');
+                                setBaseline({ system: '', user: '', items: nextItems });
                             }}>
                             새 프롬프트
                         </button>
@@ -702,7 +748,10 @@ const PromptAndLLMSettings = () => {
                                         await queryClient.invalidateQueries({ queryKey: ['templates', 'doc_gen', 'all'] });
                                         saved = true;
                                     }
-                                    if (saved) setIsSaveSuccessOpen(true);
+                                    if (saved) {
+                                        setBaseline({ system: systemPrompt, user: userPrompt, items });
+                                        setIsSaveSuccessOpen(true);
+                                    }
                                 } catch (e) {
                                     console.error(e);
                                 } finally {
@@ -715,15 +764,12 @@ const PromptAndLLMSettings = () => {
                 )}
             </div>
 
-            <Modal
-                isOpen={isUnsavedConfirmOpen}
-                onClose={() => setIsUnsavedConfirmOpen(false)}
-                title="저장되지 않은 변경사항"
-                size="sm"
-            >
-                <div style={{fontSize:16 }}>작성 중인 내용이 저장되지 않았습니다. 계속 진행하시겠습니까?</div>
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
-                    <button className={cx("unSaveCancleBtn")} onClick={() => setIsUnsavedConfirmOpen(false)}>취소</button>
+            <Modal isOpen={isUnsavedConfirmOpen} onClose={() => setIsUnsavedConfirmOpen(false)} title="저장되지 않은 변경사항" size="sm">
+                <div style={{ fontSize: 16 }}>작성 중인 내용이 저장되지 않았습니다. 계속 진행하시겠습니까?</div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+                    <button className={cx('unSaveCancleBtn')} onClick={() => setIsUnsavedConfirmOpen(false)}>
+                        취소
+                    </button>
                     <button
                         className={cx('unSaveOkBtn')}
                         onClick={() => {
@@ -734,8 +780,30 @@ const PromptAndLLMSettings = () => {
                                 setSelectedTemplate(null);
                                 setItems(initialItemsFor(nextSub));
                                 setIsFreshPrompt(true);
+                                setSystemPromptDraft('');
                                 setDocPrompt('');
                                 setPendingSubTask(null);
+                                return;
+                            }
+                            if (pendingTask !== null) {
+                                const nextTask = pendingTask;
+                                setTask(nextTask);
+                                setSelectedTemplate(null);
+                                setSubTask('');
+                                if (nextTask === 'doc_gen') {
+                                    setItems(initialItemsFor(''));
+                                } else {
+                                    setItems([]);
+                                }
+                                setIsFreshPrompt(true);
+                                setSystemPromptDraft('');
+                                setDocPrompt('');
+                                setPendingTask(null);
+
+                                if (pendingOpenList) {
+                                    setPendingOpenList(false);
+                                    setShowList(true);
+                                }
                                 return;
                             }
                             if (pendingOpenList) {
@@ -765,39 +833,30 @@ const PromptAndLLMSettings = () => {
                 </div>
             </Modal>
 
-            <Modal
-                isOpen={isSubTaskRequiredOpen}
-                onClose={() => setIsSubTaskRequiredOpen(false)}
-                title="세부 테스크 선택 필요"
-                size="sm"
-            >
-                <div style={{fontSize:16 }}>문서생성 저장을 위해 세부 테스크를 선택해주세요.</div>
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
-                    <button className={cx("unSaveOkBtn")} onClick={() => setIsSubTaskRequiredOpen(false)}>확인</button>
+            <Modal isOpen={isSubTaskRequiredOpen} onClose={() => setIsSubTaskRequiredOpen(false)} title="세부 테스크 선택 필요" size="sm">
+                <div style={{ fontSize: 16 }}>문서생성 저장을 위해 세부 테스크를 선택해주세요.</div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+                    <button className={cx('unSaveOkBtn')} onClick={() => setIsSubTaskRequiredOpen(false)}>
+                        확인
+                    </button>
                 </div>
             </Modal>
 
-            <Modal
-                isOpen={isEmptyInputOpen}
-                onClose={() => setIsEmptyInputOpen(false)}
-                title="입력 내용 없음"
-                size="sm"
-            >
-                <div style={{fontSize:16 }}>저장할 내용이 없습니다. 항목을 입력하거나 템플릿을 선택해주세요.</div>
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
-                    <button className={cx("unSaveOkBtn")} onClick={() => setIsEmptyInputOpen(false)}>확인</button>
+            <Modal isOpen={isEmptyInputOpen} onClose={() => setIsEmptyInputOpen(false)} title="입력 내용 없음" size="sm">
+                <div style={{ fontSize: 16 }}>저장할 내용이 없습니다. 항목을 입력하거나 템플릿을 선택해주세요.</div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+                    <button className={cx('unSaveOkBtn')} onClick={() => setIsEmptyInputOpen(false)}>
+                        확인
+                    </button>
                 </div>
             </Modal>
 
-            <Modal
-                isOpen={isSaveSuccessOpen}
-                onClose={() => setIsSaveSuccessOpen(false)}
-                title="저장 완료"
-                size="sm"
-            >
-                <div style={{fontSize:16 }}>변경사항이 저장되었습니다.</div>
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
-                    <button className={cx("unSaveOkBtn")} onClick={() => setIsSaveSuccessOpen(false)}>확인</button>
+            <Modal isOpen={isSaveSuccessOpen} onClose={() => setIsSaveSuccessOpen(false)} title="저장 완료" size="sm">
+                <div style={{ fontSize: 16 }}>변경사항이 저장되었습니다.</div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+                    <button className={cx('unSaveOkBtn')} onClick={() => setIsSaveSuccessOpen(false)}>
+                        확인
+                    </button>
                 </div>
             </Modal>
         </div>
