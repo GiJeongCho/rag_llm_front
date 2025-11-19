@@ -5,6 +5,7 @@ import VectorSettings from "./VectorSettings";
 import FileOperations from "./FileOperations";
 import styles from "./VectorDBSettings.module.scss";
 import classNames from "classnames/bind";
+import { saveLevelState, loadLevelState, saveLastSecurityService, loadLastSecurityService } from "~/shared/lib/persistUpload";
 
 const cx = classNames.bind(styles);
 
@@ -30,7 +31,7 @@ type VectorDBSettingsProps = {
   onIngestAll: () => void;
   onVectorSearch: (payload: ExecuteBodyType) => void;
   onSaveSecurity: (service: "doc_gen" | "summary" | "qna", data: SecurityLevelSingleBodyType) => void;
-  onUploadSecurityLevelFiles: (payload: { files: File[]; task: 'doc_gen'|'summary'|'qna'; level: string }) => void;
+  onUploadSecurityLevelFiles: (payload: { files: File[]; task: 'doc_gen'|'summary'|'qna'; level: string }) => Promise<any> | void;
 
   // flags
   isSettingsLoading: boolean;
@@ -136,6 +137,15 @@ const VectorDBSettings = ({
     "2": null,
     "3": null,
   });
+  type LevelUploadState = 'idle' | 'uploading' | 'success' | 'error';
+  const [levelUploadState, setLevelUploadState] = useState<Record<string, LevelUploadState>>({
+    "1": "idle",
+    "2": "idle",
+    "3": "idle",
+  });
+  const setLevelStatus = (key: string, status: LevelUploadState) => {
+    setLevelUploadState(prev => ({ ...prev, [key]: status }));
+  };
 
   useEffect(() => {
     // Always enforce 3 levels regardless of server value
@@ -155,6 +165,36 @@ const VectorDBSettings = ({
     });
   }, [service, initialSecurity]);
 
+  // 마지막 선택 서비스 복원
+  useEffect(() => {
+    const last = loadLastSecurityService();
+    if (last && last !== service) {
+      setService(last);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    saveLastSecurityService(service);
+  }, [service]);
+
+  // 보안 키워드 업로드 상태/파일명 로컬 저장 복원
+  useEffect(() => {
+    const { state, fileNames } = loadLevelState(service);
+    setLevelUploadState(state);
+    setLevelFiles({
+      "1": fileNames["1"] ? new File([""], fileNames["1"] as string) : null,
+      "2": fileNames["2"] ? new File([""], fileNames["2"] as string) : null,
+      "3": fileNames["3"] ? new File([""], fileNames["3"] as string) : null,
+    });
+  }, [service]);
+  useEffect(() => {
+    const fileNames = {
+      "1": levelFiles["1"]?.name ?? null,
+      "2": levelFiles["2"]?.name ?? null,
+      "3": levelFiles["3"]?.name ?? null,
+    };
+    saveLevelState(service, levelUploadState, fileNames);
+  }, [service, levelUploadState, levelFiles]);
   // ---- Search form ----
   const [question, setQuestion] = useState<string>("");
   const [topK, setTopK] = useState<number>(5);
@@ -216,7 +256,16 @@ const handleSaveSecurity = () => {
   };
 
   const handleLevelFileChange = (key: string, file: File | null) => {
-    setLevelFiles((prev) => ({ ...prev, [key]: file }));
+    setLevelFiles((prev) => {
+      const next = { ...prev, [key]: file };
+      const fileNames = {
+        "1": next["1"]?.name ?? null,
+        "2": next["2"]?.name ?? null,
+        "3": next["3"]?.name ?? null,
+      };
+      saveLevelState(service, levelUploadState, fileNames);
+      return next;
+    });
   };
 
   const handleAddKeywordsFromFile = (key: string) => {
@@ -265,14 +314,49 @@ const handleSaveSecurity = () => {
             securityError={securityError}
             levelFiles={levelFiles}
             onLevelFileChange={handleLevelFileChange}
+            levelUploadState={levelUploadState}
             onAddKeywordsFromFile={(key) => {
               const file = levelFiles[key];
               if (file) {
-                onUploadSecurityLevelFiles({ files: [file], task: service, level: key });
                 const name = String(file.name || '').toLowerCase();
                 const isText = name.endsWith('.txt') || name.endsWith('.csv');
-                if (isText) {
-                  handleAddKeywordsFromFile(key);
+                // 상태: uploading 즉시 저장
+                const nextState = { ...levelUploadState, [key]: 'uploading' as const };
+                const curFileNames = {
+                  "1": levelFiles["1"]?.name ?? null,
+                  "2": levelFiles["2"]?.name ?? null,
+                  "3": levelFiles["3"]?.name ?? null,
+                };
+                setLevelUploadState(nextState);
+                saveLevelState(service, nextState, curFileNames);
+
+                const maybePromise = onUploadSecurityLevelFiles({ files: [file], task: service, level: key });
+                const finalizeSuccess = () => {
+                  if (isText) {
+                    handleAddKeywordsFromFile(key);
+                  }
+                  const clearedFiles = { ...levelFiles, [key]: null };
+                  setLevelFiles(clearedFiles);
+                  const namesAfter = {
+                    "1": clearedFiles["1"]?.name ?? null,
+                    "2": clearedFiles["2"]?.name ?? null,
+                    "3": clearedFiles["3"]?.name ?? null,
+                  };
+                  const successState = { ...nextState, [key]: 'success' as const };
+                  setLevelUploadState(successState);
+                  saveLevelState(service, successState, namesAfter);
+                };
+                const finalizeError = () => {
+                  const errorState = { ...nextState, [key]: 'error' as const };
+                  setLevelUploadState(errorState);
+                  saveLevelState(service, errorState, curFileNames);
+                };
+
+                if (maybePromise && typeof (maybePromise as any).then === 'function') {
+                  (maybePromise as Promise<any>).then(finalizeSuccess).catch(finalizeError);
+                } else {
+                  // 비동기 반환이 아닐 경우 낙관적 성공 처리
+                  finalizeSuccess();
                 }
               }
             }}

@@ -19,6 +19,7 @@ interface SecuritySettingsProps {
   levelFiles: Record<string, File | null>;
   onLevelFileChange: (key: string, file: File | null) => void;
   onAddKeywordsFromFile: (key: string) => void;
+  levelUploadState: Record<string, 'idle'|'uploading'|'success'|'error'>;
 }
 
 const SecuritySettings: React.FC<SecuritySettingsProps> = ({
@@ -34,6 +35,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
   levelFiles,
   onLevelFileChange,
   onAddKeywordsFromFile,
+  levelUploadState,
 }) => {
   const [editing, setEditing] = useState<boolean>(true);
 
@@ -95,6 +97,9 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
       const value = levelInputs[key] ?? "";
       const invalid = !!value && !isValidTokens(value);
       const selectedFile = levelFiles[key];
+      const status = levelUploadState[key];
+      const selectedName = String(selectedFile?.name || '').toLowerCase();
+      const isPdf = !!selectedFile && selectedName.endsWith('.pdf');
 
       return (
         <div className={cx("levelInput")}>
@@ -130,10 +135,16 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
               type="button"
               className={cx("addFromFileButton")}
               onClick={() => onAddKeywordsFromFile(key)}
-              disabled={!selectedFile}
+              disabled={!selectedFile || status === 'uploading'}
             >
               키워드 파일로 추가하기
             </button>
+            <div className={cx("statusWrap")}>
+              {isPdf && <span className={cx("fileHint")}>txt/csv 자동 추가 가능 (PDF는 업로드만)</span>}
+              {status === 'uploading' && <span className={cx("status", "uploading")}>업로드 중입니다. 잠시 기다려주세요.</span>}
+              {status === 'success' && <span className={cx("status", "success")}>추가 완료</span>}
+              {status === 'error' && <span className={cx("status", "error")}>추가 실패</span>}
+            </div>
           </div>
         </div>
       );
