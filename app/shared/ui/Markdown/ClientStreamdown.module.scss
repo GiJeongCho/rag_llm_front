@@ -5,7 +5,10 @@
     color: var(--color-gray-900);
     font-size: 0.85rem;
     line-height: 1.8;
-
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    // gap: 0.3rem;
     h1,
     h2,
     h3,
@@ -287,18 +290,30 @@
     :global(.hidden.dark\:block) {
         display: none !important;
     }
-    .avatar_wrapper {
-        display: flex;
-        justify-content: start;
-        align-items: start;
-        flex-direction: row;
-        gap: 0.5rem;
-        margin-bottom: 0.75rem;
-        img {
-            flex-shrink: 0;
-            margin-top: 0.1rem;
-        }
+}
+
+.avatar_wrapper {
+    display: flex;
+    justify-content: start;
+    align-items: start;
+    flex-direction: row;
+    width: 100%;
+    min-width: 100%;
+    gap: 0.2rem;
+    margin-bottom: 0.75rem;
+    img {
+        flex-shrink: 0;
+        margin : 0.1rem;
+        margin-top: 0.1rem;
     }
+}
+
+.sources_wrapper{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    // width: 100dvw;
+    gap: 0.3rem;
 
     .reasoning_section {
         flex: 1;
@@ -362,76 +377,80 @@
         white-space: pre-wrap;
         border-top: 1px solid rgba(0, 0, 0, 0.05);
     }
-}
-
-.sources_wrapper {
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-// sources 스타일 추가
-.sources_section {
-    background: var(--color-gray-300);
-    border-radius: var(--radius-sm);
-    border: -var(--color-border);
-    padding: 0.5rem 0.8rem;
-}
-
-.sources_title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-
-.sources_list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-.source_item {
-    font-size: 0.75rem;
-    color: var(--color-gray-700);
-    border-radius: 0.25rem;
-}
-
-.sources_section[open] .icon_open {
-    display: inline-block;
-}
-
-.sources_section[open] .icon_closed {
-    display: none;
-}
-
-// closed 상태일 때: down 아이콘만 표시
-.sources_section:not([open]) .icon_open {
-    display: none;
-}
-
-.sources_section:not([open]) .icon_closed {
-    display: inline-block;
-}
-
-.sources_summary {
-    cursor: pointer;
-    font-size: 0.78rem;
-    color: rgba(0, 0, 0, 0.5);
-    user-select: none;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    &:hover {
-        color: rgba(0, 0, 0, 0.7);
+    .sources_wrapper {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    // sources 스타일 추가
+    .sources_section {
+        @include card(sm);
+        background: var(--color-background);
+        border-radius: var(--radius-sm);
+        border: -var(--color-border);
+        padding: 0.3rem 0.8rem;
+        width: 100% !important;
+        display: block !important; 
+        box-sizing: border-box;
     }
 
-    &::-webkit-details-marker {
+    .sources_title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .sources_list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .source_item {
+        font-size: 0.75rem;
+        color: var(--color-gray-700);
+        border-radius: 0.25rem;
+    }
+
+    .sources_section[open] .icon_open {
+        display: inline-block;
+    }
+
+    .sources_section[open] .icon_closed {
         display: none;
     }
-    &::marker {
+
+    // closed 상태일 때: down 아이콘만 표시
+    .sources_section:not([open]) .icon_open {
         display: none;
+    }
+
+    .sources_section:not([open]) .icon_closed {
+        display: inline-block;
+    }
+
+    .sources_summary {
+        cursor: pointer;
+        font-size: 0.78rem;
+        color: rgba(0, 0, 0, 0.5);
+        user-select: none;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+        &:hover {
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+        &::marker {
+            display: none;
+        }
     }
 }

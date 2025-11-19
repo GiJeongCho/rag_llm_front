@@ -53,6 +53,7 @@
 
     .content {
         color: var(--text-primary);
+        width: 100%;
     }
     .bubble_footer {
         @include flex-between-start;
