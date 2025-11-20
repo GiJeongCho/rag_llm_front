@@ -19,6 +19,7 @@ interface SecuritySettingsProps {
   levelFiles: Record<string, File | null>;
   onLevelFileChange: (key: string, file: File | null) => void;
   onAddKeywordsFromFile: (key: string) => void;
+  levelUploadState: Record<string, 'idle'|'uploading'|'success'|'error'>;
 }
 
 const SecuritySettings: React.FC<SecuritySettingsProps> = ({
@@ -34,12 +35,12 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
   levelFiles,
   onLevelFileChange,
   onAddKeywordsFromFile,
+  levelUploadState,
 }) => {
   const [editing, setEditing] = useState<boolean>(true);
 
   const isAllowedFile = (file: File) => {
-    const name = String(file?.name || "").toLowerCase();
-    return name.endsWith('.txt') || name.endsWith('.csv') || name.endsWith('.pdf');
+    return true;
   };
 
   const handleDropFile = (key: string) => (e: React.DragEvent<HTMLElement>) => {
@@ -47,10 +48,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
     e.stopPropagation();
     const dropped = e.dataTransfer?.files?.[0];
     if (!dropped) return;
-    if (!isAllowedFile(dropped)) {
-      alert('txt 또는 csv 파일만 선택할 수 있습니다.');
-      return;
-    }
+
     onLevelFileChange(key, dropped);
   };
 
@@ -95,6 +93,8 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
       const value = levelInputs[key] ?? "";
       const invalid = !!value && !isValidTokens(value);
       const selectedFile = levelFiles[key];
+      const status = levelUploadState[key];
+      const selectedName = String(selectedFile?.name || '').toLowerCase();
 
       return (
         <div className={cx("levelInput")}>
@@ -130,10 +130,16 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
               type="button"
               className={cx("addFromFileButton")}
               onClick={() => onAddKeywordsFromFile(key)}
-              disabled={!selectedFile}
+              disabled={!selectedFile || status === 'uploading'}
             >
               키워드 파일로 추가하기
             </button>
+            <div className={cx("statusWrap")}>
+            
+              {status === 'uploading' && <span className={cx("status", "uploading")}>업로드 중입니다. 잠시 기다려주세요.</span>}
+              {status === 'success' && <span className={cx("status", "success")}>추가 완료</span>}
+              {status === 'error' && <span className={cx("status", "error")}>추가 실패</span>}
+            </div>
           </div>
         </div>
       );
