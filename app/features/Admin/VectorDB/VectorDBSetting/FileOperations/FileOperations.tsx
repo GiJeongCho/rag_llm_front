@@ -3,7 +3,7 @@ import styles from "./FileOperations.module.scss";
 import classNamesBind from "classnames/bind";
 import api from "~/api";
 import type { RoutersAdminManageVatorDBApiDeleteFilesBodyType } from "~/api/api";
-import { savePipeline, loadPipeline, updatePipeline, type PersistedVectorPipeline } from "~/shared/lib/persistUpload";
+import { savePipeline, loadPipeline, updatePipeline, clearPipeline, type PersistedVectorPipeline } from "~/shared/lib/persistUpload";
 
 const cx = classNamesBind.bind(styles);
 
@@ -47,6 +47,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   
   // 파일별 상태 추적
   const [filesWithStatus, setFilesWithStatus] = useState<FileWithStatus[]>([]);
+  
 
   // 각 단계별로 파일 상태 업데이트 (이전 상태를 고려하여 업데이트)
   useEffect(() => {
@@ -110,57 +111,59 @@ const FileOperations: React.FC<FileOperationsProps> = ({
     }
   }, [ingestAllError]);
 
-  // 인제스트가 완료되면 완료 상태로 업데이트
+  // 인제스트가 실제로 끝난 경우에만 완료 처리
   useEffect(() => {
-    // 인제스트가 완료되고 에러가 없을 때만 완료 상태로 변경
-    if (!isIngestingAll && !uploadError && !extractError && !ingestAllError && filesWithStatus.length > 0) {
-      updatePipeline({ phase: 'completed' });
-      setFilesWithStatus(prev => prev.map(f => {
-        // ingesting 상태에서만 completed로 변경
-        if (f.status === 'ingesting') {
-          return { ...f, status: 'completed' as FileStatus };
-        }
-        return f;
-      }));
-    }
-  }, [isIngestingAll, uploadError, extractError, ingestAllError]);
+    if (!initializedRef.current) return;
 
-  // Drag & Drop handlers (custom UI)
+    const justFinishedIngest = wasIngestingRef.current && !isIngestingAll && !ingestAllError;
+    if (justFinishedIngest) {
+      updatePipeline({ phase: 'completed' });
+      clearPipeline();
+      setFilesWithStatus(prev =>
+        prev.map(f => (f.status === 'ingesting' ? { ...f, status: 'completed' as FileStatus } : f))
+      );
+      ingestRequestedRef.current = false; // 안전망 리셋
+    }
+  }, [isIngestingAll, ingestAllError]);
+
+  // 추출이 끝났는데 인제스트가 시작되지 않았다면 안전망으로 한 번만 호출
+  useEffect(() => {
+    if (!initializedRef.current) return;
+    const justFinishedExtract = wasExtractingRef.current && !isExtracting && !extractError;
+    if (justFinishedExtract && !isIngestingAll && !ingestAllError && !ingestRequestedRef.current) {
+      ingestRequestedRef.current = true;
+      onIngestAll();
+    }
+  }, [isExtracting, extractError, isIngestingAll, ingestAllError, onIngestAll]);
+
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
+  const initializedRef = useRef(false);
+  const wasExtractingRef = useRef(false);
+  const wasIngestingRef = useRef(false);
+  const ingestRequestedRef = useRef(false);
 
   const handleFileSelect = (selectedFiles: File[]) => {
     console.log("선택된 파일들:", selectedFiles);
-    
-    // PDF 파일만 필터링
-    const pdfFiles = selectedFiles.filter(file => file.type === "application/pdf");
-    if (pdfFiles.length !== selectedFiles.length) {
-      console.warn("PDF가 아닌 파일들이 제외되었습니다:", 
-        selectedFiles.filter(file => file.type !== "application/pdf").map(f => f.name));
-    }
-    
-    if (!pdfFiles.length) {
-      console.warn("업로드할 PDF 파일이 없습니다.");
-      return;
-    }
-    
+
     // 파일 상태 초기화 (대기중 상태로 설정)
-    const initialFilesWithStatus: FileWithStatus[] = pdfFiles.map(file => ({
+    const initialFilesWithStatus: FileWithStatus[] = selectedFiles.map(file => ({
       file,
       status: 'pending' as FileStatus
     }));
     setFilesWithStatus(initialFilesWithStatus);
-    
-    onFilesChange(pdfFiles);
-    console.log("업로드 시작"); 
+
+    onFilesChange(selectedFiles);
+    console.log("업로드 시작");
     // 파이프라인 초기 상태 저장
     savePipeline({
-      files: pdfFiles.map(f => ({ name: f.name, size: f.size })),
+      files: selectedFiles.map(f => ({ name: f.name, size: f.size })),
       phase: 'pending',
       startedAt: Date.now(),
     } as PersistedVectorPipeline);
-    onUploadFiles(pdfFiles);
-  };
+    onUploadFiles(selectedFiles);
+  };;
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -173,18 +176,14 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
-    const droppedFiles = Array.from(e.dataTransfer.files).filter(
-      (file) => file.type === "application/pdf",
-    );
+    const droppedFiles = Array.from(e.dataTransfer.files);
     if (droppedFiles.length > 0) handleFileSelect(droppedFiles);
-  };
+  };;
   const handleClick = () => fileInputRef.current?.click();
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    // PDF 파일만 필터링
-    const pdfFiles = files.filter(file => file.type === "application/pdf");
-    handleFileSelect(pdfFiles);
-  };
+    handleFileSelect(files);
+  };;
 
   const removeFile = async (idx: number) => {
     const target = files[idx];
@@ -205,7 +204,10 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   // 저장된 파이프라인 상태 복원 및 ingesting 자동 재개
   useEffect(() => {
     const persisted = loadPipeline();
-    if (!persisted) return;
+    if (!persisted) {
+      initializedRef.current = true;
+      return;
+    }
 
     const restored: FileWithStatus[] = (persisted.files || []).map(f => ({
       file: new File([''], f.name),
@@ -218,9 +220,12 @@ const FileOperations: React.FC<FileOperationsProps> = ({
     if (persisted.phase === 'ingesting' && !isIngestingAll) {
       onIngestAll();
     }
-    // extracting 자동 재개는 루프 방지를 위해 미적용
+    initializedRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => { wasExtractingRef.current = isExtracting; }, [isExtracting]);
+  useEffect(() => { wasIngestingRef.current = isIngestingAll; }, [isIngestingAll]);
 
   return (
     <section className={cx("fileSection")}>
@@ -234,7 +239,6 @@ const FileOperations: React.FC<FileOperationsProps> = ({
         <input
           ref={fileInputRef}
           type="file"
-          accept="application/pdf"
           multiple
           onChange={handleFileInputChange}
           className={cx("hiddenInput")}
@@ -250,7 +254,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
           <p className={cx("dropZoneSubtitle")}> 
             {isLoading
               ? "업로드, 추출, 인제스트를 순차적으로 실행 중입니다..."
-              : "supports PDF files"}
+              : "supports text files, csvs, spreadsheets, PDF files, and more"}
           </p>
         </div>
       </div>
@@ -273,7 +277,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
                   <span className={cx("statusDot", "uploading")} aria-label="업로드중" title="파일 업로드중 - 네트워크 전송" />
                 )}
                 {fileWithStatus.status === 'extracting' && (
-                  <span className={cx("statusDot", "extracting")} aria-label="추출중" title="PDF 텍스트 추출중 - 서버에서 PDF 분석" />
+                  <span className={cx("statusDot", "extracting")} aria-label="추출중" title="텍스트 추출/파싱중중" />
                 )}
                 {fileWithStatus.status === 'ingesting' && (
                   <span className={cx("statusDot", "ingesting")} aria-label="인제스트중" title="벡터 DB 저장중 - 텍스트를 벡터로 변환하여 저장" />
@@ -309,10 +313,10 @@ const FileOperations: React.FC<FileOperationsProps> = ({
         </div>
       )}
       {extractError && (
-        <div className={cx("error")}>
-          <p>추출 에러: {extractError.message}</p>
-          <p className={cx("errorDetail")}>PDF 텍스트 추출에 실패했습니다. 파일이 손상되었거나 암호화되어 있을 수 있습니다.</p>
-        </div>
+              <div className={cx("error")}>
+              <p>추출 에러: {extractError.message}</p>
+              <p className={cx("errorDetail")}>텍스트 추출/파싱에 실패했습니다. 파일이 손상되었거나 암호화되어 있을 수 있습니다.</p>
+            </div>
       )}
       {ingestAllError && (
         <div className={cx("error")}>

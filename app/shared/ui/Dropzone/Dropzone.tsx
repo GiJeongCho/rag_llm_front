@@ -36,7 +36,7 @@ const Dropzone = ({
     className,
     activeClassName,
     children,
-    subText = 'supports text files, csvs, spreadsheets, audio files, and more',
+    subText = 'supports text files, csvs, spreadsheets, PDF files, and more',
 }: DropzoneProps) => {
     const dz = useDropzone({
         multiple,

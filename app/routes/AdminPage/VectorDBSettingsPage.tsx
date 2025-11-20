@@ -4,6 +4,7 @@ import VectorDBSettings from "~/features/Admin/VectorDB/VectorDBSetting/VectorDB
 import api from "~/api";
 import type { VectorSettingsBodyType, ExecuteBodyType, SecurityLevelSingleBodyType } from "~/api/api";
 import useVectorSettingMutation from "~/features/Admin/hooks/useVectorDBSettingMutation";
+import { updatePipeline, clearPipeline } from "~/shared/lib/persistUpload";
 
 const VectorDBSettingsPage = () => {
 
@@ -180,6 +181,15 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
     },
     onError: (error) => {
       console.error("인제스트 실패:", error);
+    },
+    onSettled: () => {
+      // 성공/실패 상관없이 파이프라인 상태를 마무리하여 로딩 정체 방지
+      try {
+        updatePipeline({ phase: "completed" });
+        clearPipeline();
+      } catch {
+        // no-op
+      }
     },
   });
 
