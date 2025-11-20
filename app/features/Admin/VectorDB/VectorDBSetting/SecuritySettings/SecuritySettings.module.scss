@@ -123,6 +123,7 @@
               display: flex;
               gap: 8px;
               align-items: center;
+              flex-wrap: wrap;
 
               .fileInputGroup {
                 position: relative;
@@ -285,4 +286,25 @@
   &:hover img {
     filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
   }
+}
+
+.statusWrap{
+  display: block;
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  .status {
+  font-size: 12px;
+
+  &.uploading {
+    color: var(--color-primary);
+  }
+  &.success {
+    color: #00ad74;
+  }
+  &.error {
+    color: var(--color-secondary);
+  }
+}
+
 }
