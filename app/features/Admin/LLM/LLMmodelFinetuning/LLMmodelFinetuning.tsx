@@ -5,12 +5,13 @@ import LearningParamsSection from "./LearningParamsSection/LearningParamsSection
 import DatasetUploadSection from "./DatasetUploadSection/DatasetUploadSection";
 import FinetuningParamsSection from "./FinetuningParamsSection/FinetuningParamsSection";
 import ScheduleSection from "./ScheduleSection/ScheduleSection";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLaunchFineTuningMutation } from "../hooks/useLaunchFineTuningMutation";
 import { useFineTuningStatusQuery } from "../hooks/useFineTuningStatusQuery";
 import type { FineTuneRequestType } from "~/api";
 import { useModelListQuery } from "~/shared/hooks/useModelListQuery";
 import { useDocGenTemplatesAll, useQaTemplatesAll, useSummaryTemplatesAll } from "../../PromptAndLLMSettings/hooks/useTemplateQueries";
+import { loadFineTuneState, saveFineTuneState } from "~/shared/lib/persistUpload";
 
 
 const cx = classNames.bind(styles);
@@ -19,7 +20,7 @@ const LLMmodelFinetuning = () => {
     const [startNow, setStartNow] = useState(false);
     const [startAt, setStartAt] = useState<string>("");
     const [jobId, setJobId] = useState<string>("");
-    const [category, setCategory] = useState<string>("qa");
+    const [category, setCategory] = useState<string>("qna");
     const [subcategory, setSubcategory] = useState<string>("");
     const [baseModelName, setBaseModelName] = useState<string>("");
     const [saveModelName, setSaveModelName] = useState<string>("");
@@ -68,6 +69,7 @@ const LLMmodelFinetuning = () => {
             const nextJobId = String((res as any)?.jobId || "");
             if (nextJobId) {
                 setJobId(nextJobId);
+                saveFineTuneState({ jobId: nextJobId, category: normalizedCategory });
             }
             setLaunching(false);
         } catch (e) {
@@ -80,7 +82,7 @@ const LLMmodelFinetuning = () => {
     const normalizedCategory = useMemo(() => {
         if (category === '문서생성' || category === 'doc_gen') return 'doc_gen';
         if (category === '문서요약' || category === 'summary') return 'summary';
-        if (category === '질의응답' || category === 'QnA' || category === 'qa') return 'qa';
+        if (category === '질의응답' || category === 'QnA' || category === 'qna') return 'qna';
         return category;
     }, [category]);
     const subtaskCode = useMemo(() => {
@@ -94,6 +96,13 @@ const LLMmodelFinetuning = () => {
         };
         return map(subcategory);
     }, [normalizedCategory, subcategory]);
+
+    // 복원: 이전 jobId/category
+    useEffect(() => {
+        const persisted = loadFineTuneState();
+        if (persisted?.jobId) setJobId(persisted.jobId);
+        if (persisted?.category && typeof persisted.category === 'string') setCategory(persisted.category);
+    }, []);
 
     // 모델 목록 불러오기(로드된 모델 기준)
     const { data: modelList } = useModelListQuery(normalizedCategory as any, subtaskCode as any);
@@ -114,7 +123,7 @@ const LLMmodelFinetuning = () => {
 
     // 시스템 프롬프트 템플릿 불러오기 및 옵션화
     const docEnabled = normalizedCategory === 'doc_gen';
-    const qaEnabled = normalizedCategory === 'qa';
+    const qaEnabled = normalizedCategory === 'qna';
     const summaryEnabled = normalizedCategory === 'summary';
     const { data: docGenTemplates } = useDocGenTemplatesAll(docEnabled);
     const { data: qaTemplates } = useQaTemplatesAll(qaEnabled);
@@ -126,7 +135,7 @@ const LLMmodelFinetuning = () => {
                 if (!subtaskCode) return all;
                 return all.filter((t: any) => String(t?.name ?? "") === subtaskCode || String(t?.name ?? "") === subcategory);
             }
-            if (normalizedCategory === 'qa') return Array.isArray(qaTemplates?.templates) ? qaTemplates.templates : [];
+            if (normalizedCategory === 'qna') return Array.isArray(qaTemplates?.templates) ? qaTemplates.templates : [];
             if (normalizedCategory === 'summary') return Array.isArray(summaryTemplates?.templates) ? summaryTemplates.templates : [];
             return [] as any[];
         })();

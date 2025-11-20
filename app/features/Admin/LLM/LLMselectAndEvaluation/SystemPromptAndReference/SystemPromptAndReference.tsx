@@ -7,6 +7,7 @@ import api from "~/api";
 import ModelPickersAndTest from '../ModelPickersAndTest/ModelPickersAndTest';
 import styles from './SystemPromptAndReference.module.scss';
 import { useEnsureEvalMutation } from '../../hooks/useEnsureEvalMutation';
+import { saveEvalFiles, loadEvalFiles, type EvalUploadedFile } from '~/shared/lib/persistUpload';
 
 const cx = classNames.bind(styles);
 
@@ -37,19 +38,37 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
 
 
     const handleFiles = async (incoming: File[]) => {
+        const normalize = (s: string) => String(s || "").normalize("NFC").toLowerCase();
         const mapped: UploadedFile[] = incoming.map(f => ({ id: `${f.name}-${f.size}-${f.lastModified}`, name: f.name, size: f.size, status: "uploading" }));
         setFiles(prev => {
-            const map = new Map(prev.map(v => [v.id, v]));
-            mapped.forEach(v => map.set(v.id, v));
-            return Array.from(map.values());
+            const map = new Map<string, UploadedFile>(prev.map(v => [normalize(v.name), v]));
+            mapped.forEach(v => map.set(normalize(v.name), v));
+            const next = Array.from(map.values());
+            saveEvalFiles(next as unknown as EvalUploadedFile[]);
+            return next;
         });
         if (onUploadFiles) onUploadFiles(incoming);
 
         try {
-            await api.v1.uploadFilesRouteV1TestLlmFilesUploadPost({ files: incoming });
-            setFiles(prev => prev.map(v => mapped.some(m => m.id === v.id) ? { ...v, status: "done" } : v));
+            const res = await api.v1.uploadFilesRouteV1TestLlmFilesUploadPost({ files: incoming });
+            const savedNames: string[] = (() => {
+                const raw = (res as any)?.data?.saved ?? (res as any)?.saved ?? [];
+                if (Array.isArray(raw)) return raw.map(String);
+                return incoming.map(f => f.name);
+            })();
+            const savedSet = new Set(savedNames.map(normalize));
+            setFiles(prev => {
+                const next: UploadedFile[] = prev.map(v => (savedSet.has(normalize(v.name)) ? ({ ...v, status: "done" } as UploadedFile) : v));
+                saveEvalFiles(next as unknown as EvalUploadedFile[]);
+                return next;
+            });
         } catch (e) {
-            setFiles(prev => prev.map(v => mapped.some(m => m.id === v.id) ? { ...v, status: "error" } : v));
+            const failedSet = new Set(incoming.map(f => normalize(f.name)));
+            setFiles(prev => {
+                const next: UploadedFile[] = prev.map(v => (failedSet.has(normalize(v.name)) ? ({ ...v, status: "error" } as UploadedFile) : v));
+                saveEvalFiles(next as unknown as EvalUploadedFile[]);
+                return next;
+            });
         }
     };
 
@@ -59,9 +78,17 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
             await api.v1.deleteFilesRouteV1TestLlmFilesDelete({
                 fileNames: [file.name],
             });
-            setFiles(prev => prev.filter(v => v.id !== file.id));
+            setFiles(prev => {
+                const next: UploadedFile[] = prev.filter(v => v.id !== file.id);
+                saveEvalFiles(next as unknown as EvalUploadedFile[]);
+                return next;
+            });
         } catch (e) {
-            setFiles(prev => prev.map(v => v.id === file.id ? { ...v, status: "error" } : v));
+            setFiles(prev => {
+                const next: UploadedFile[] = prev.map(v => (v.id === file.id ? ({ ...v, status: "error" } as UploadedFile) : v));
+                saveEvalFiles(next as unknown as EvalUploadedFile[]);
+                return next;
+            });
         }
     };
 
@@ -82,7 +109,7 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
     const normalizeCategory = (val?: string) => {
         if (val === "문서생성" || val === "doc_gen") return "doc_gen";
         if (val === "문서요약" || val === "summary") return "summary";
-        if (val === "질의응답" || val === "QnA" || val === "qa") return "qa";
+        if (val === "질의응답" || val === "QnA" || val === "qna") return "qna";
         return "doc_gen";
     };
 
@@ -119,6 +146,14 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
             m3: (prev.m3 && pickerModels.includes(prev.m3)) ? prev.m3 : (pickerModels[2] ?? pickerModels[0] ?? ''),
         }));
     }, [serviceModel, pickerModels]);
+
+    // 복원
+    useEffect(() => {
+        const persisted = loadEvalFiles();
+        if (persisted && persisted.length > 0) {
+            setFiles(persisted as unknown as UploadedFile[]);
+        }
+    }, []);
     const handleRunTest = async (models: { m1?: string; m2?: string; m3?: string }) => {
         const missing: string[] = [];
         if (typeof promptId !== 'number') missing.push('시스템 프롬프트');

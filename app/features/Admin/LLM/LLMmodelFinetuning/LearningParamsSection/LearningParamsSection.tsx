@@ -114,7 +114,7 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
                     <input
                         type="text"
                         className={cx("dataset_down_input")}
-                        placeholder="다운로드할 파일명을 입력해주세요.   ex) feedback_qa_p0.csv"
+                        placeholder="다운로드할 파일명을 입력해주세요.   ex) feedback_qna_p0.csv"
                         value={datasetName}
                         onChange={(e) => setDatasetName(e.target.value)}
                     />
@@ -138,7 +138,7 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
                                         if (typeof node === "object") {
                                             const keys = Object.keys(node);
                                             // 태스크 키 감지
-                                            const taskKeys = ["qa", "doc_gen", "summary"];
+                                            const taskKeys = ["qna", "doc_gen", "summary"];
                                             for (const k of taskKeys) {
                                                 if (Array.isArray(node[k])) {
                                                     node[k].forEach((it: any) => {
@@ -241,7 +241,7 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
             >
                 <div style={{ fontSize: 16 }}>
                     없는 파일입니다: {notFoundFile}
-                    <p className={cx("notFoundModal_ex")}> ex) feedback_qa_p0.csv</p>
+                    <p className={cx("notFoundModal_ex")}> ex) feedback_qna_p0.csv</p>
                 </div>
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
                     <button className={cx("dataset_down_btn")} onClick={() => setNotFoundOpen(false)}>

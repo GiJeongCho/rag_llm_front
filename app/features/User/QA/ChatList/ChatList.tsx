@@ -15,7 +15,7 @@ type Msg = {
     role?: 'user' | 'assistant' | string;
     sentAt?: string;
     reasoningDuration?: number;
-    source?: [];
+    source?: any[];
     feedback?: boolean | null;
 };
 
@@ -26,12 +26,13 @@ type Props = {
     streaming?: string;
     isStreaming?: boolean;
     selectedModelName?: string; // 추후 제거
+    streamingSources?:any[];
 };
 
-const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelName = 'unknown' }: Props) => {
+const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelName = 'unknown', streamingSources }: Props) => {
     const listRef = useRef<HTMLUListElement | null>(null);
     const { slug } = useParams();
-    console.log('📌 slug:', slug);
+    // console.log('📌 slug:', slug);
 
     const allMessages = useMemo(() => {
         const messages = [...chats];
@@ -50,6 +51,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                 id: 'streaming-assistant',
                 content: streaming,
                 role: 'assistant',
+                source: streamingSources,
             });
         }
         return messages;
@@ -62,7 +64,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
 
     const feedbackMutation = useChatFeedbackMutation({
         slug: slug!,
-        category: 'qa',
+        category: 'qna',
         onSuccess: () => {
             console.log('피드백 저장 성공');
         },
@@ -108,8 +110,9 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         if (msg.role === 'user') return text;
         const isStreamingMsg = msg.id === 'streaming-assistant';
         const duration = !isStreamingMsg ? msg.reasoningDuration : undefined;
+        const sources = msg.source || []; 
         return (
-            <ClientStreamdown showAvatar={true} reasoningDuration={duration}>
+            <ClientStreamdown showAvatar={true} reasoningDuration={duration} sources={sources}>
                 {text}
             </ClientStreamdown>
         );
@@ -135,7 +138,6 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                                 minute: '2-digit',
                                 hour12: false,
                             });
-
                         return (
                             <li key={msg.id ?? idx} className={cx('item', isUser && 'user', !isUser && 'assistant')}>
                                 <div className={cx('bubble')}>

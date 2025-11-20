@@ -22,12 +22,10 @@
 .content {
     width: 100%;
     max-width: 80%;
-
     h3 {
         background-color: inherit;
         @include spacing(margin-bottom, md);
     }
-
     main {
         background-color: white;
         border-radius: 15px;
@@ -35,10 +33,21 @@
     }
 }
 
-.btn {
-    @include spacing(padding, xl);
-    button {
-        width: 20%;
-        @include spacing(padding, md);
+.btn_container {
+    @include flex-row;
+    justify-content: flex-end;
+    gap: var(--spacing-lg);
+    @include spacing(padding, xxl);
+    margin-bottom: 30px;
+    .custom-btn {
+        @include button-base(compact);
+        width: 13rem;
+        color: #e60a50;
+        background-color: #ffe9f0;
+        border: 1px solid #e60a50;
+    }
+    .custom-btn-primary {
+        @include button-primary(compact);
+        width: 13rem;
     }
 }

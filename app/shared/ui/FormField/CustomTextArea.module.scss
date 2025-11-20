@@ -1,15 +1,13 @@
 @use '@styles/_mixins.scss' as *;
 
-.field {
+.group {
     display: flex;
     flex-direction: column;
-    &:not(:last-child) {
-        padding-bottom: 20px;
-    }
-}
+    gap: var(--spacing-xxs); // 8px
 
-.group_title {
-    font-weight: 700;
+    .group_title {
+        font-weight: 700;
+    }
 }
 
 .textarea {

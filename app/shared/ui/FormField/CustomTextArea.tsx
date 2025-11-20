@@ -58,7 +58,7 @@ const CustomTextArea = ({
                 ref={textareaRef}
                 className={cx('textarea', { auto_resize: autoResize })}
                 name={name}
-                value={value}
+                value={value ?? ''}
                 placeholder={placeholder}
                 onChange={onChange ? e => onChange(e.target.value) : undefined}
                 disabled={disabled}

@@ -13,9 +13,10 @@ type ClientStreamdownProps = {
     children: string;
     showAvatar?: boolean;
     reasoningDuration?: number;
+    sources?: any[];
 };
 
-const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration }: ClientStreamdownProps) => {
+const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration, sources }: ClientStreamdownProps) => {
     const skipTimer = reasoningDuration !== undefined && reasoningDuration !== null;
     const { reasoning, answer, isReasoning, isComplete, elapsedTime } = useReasoningParser(children, skipTimer);
 
@@ -35,17 +36,32 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration }: C
             {/* 스트리밍 중이고 아바타 표시가 켜져 있을 때 */}
             <div className={cx('avatar_wrapper')}>
                 {showAvatar && <img src="/logo.png" style={{ width: '19px' }} alt="AI" />}
-                {isReasoning && (
-                    <details className={cx('reasoning_section')} open>
-                        <summary className={cx('reasoning_summary')}>
-                            {!showAvatar && !isComplete && <Loading size="sm" centered={false} message="" variant="default" />}
-                            {durationText}
-                            <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
-                            <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
-                        </summary>
-                        {reasoning && <div className={cx('reasoning_content')}>{reasoning}</div>}
-                    </details>
-                )}
+                {/* ✅ Sources 표시 (reasoning 위에) */}
+                <div className={cx('sources_wrapper')}>
+                {sources && sources.length > 0 && (
+                    <div className={cx('sources_section')}>
+                        <div className={cx('sources_title')}>Sources</div>
+                        <ul className={cx('sources_list')}>
+                            {sources.map((source, idx) => (
+                                <li key={idx} className={cx('source_item')}>
+                                    {source.title || source.name || `문서 ${idx + 1}`}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    )}
+                    {isReasoning && (
+                        <details className={cx('reasoning_section')} open>
+                            <summary className={cx('reasoning_summary')}>
+                                {!showAvatar && !isComplete && <Loading size="sm" centered={false} message="" variant="default" />}
+                                {durationText}
+                                <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
+                                <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
+                            </summary>
+                            {reasoning && <div className={cx('reasoning_content')}>{reasoning}</div>}
+                        </details>
+                    )}
+                </div>
             </div>
 
             <Streamdown

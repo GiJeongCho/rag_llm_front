@@ -338,11 +338,25 @@
     @include transition(all 0.2s);
     height: var(--button-height);
     gap: 0.5rem;
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     cursor: pointer;
     text-decoration: none;
     border: none;
     font-family: var(--font-sans-point);
+    &:hover {
+        @include hover-elevate;
+    }
+    &:active {
+        transform: translateY(0);
+        box-shadow: none;
+    }
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+    &:focus-visible {
+    }
 }
 
 // 추가: 버튼 프라이머리 (예: 저장버튼)

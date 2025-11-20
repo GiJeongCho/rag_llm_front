@@ -7,7 +7,7 @@ const cx = classNames.bind(styles);
 
 export type SelectProps<T> = {
     options: T[];
-    value: T;
+    value: T | null;
     onChange: (value: T) => void;
     getLabel: (item: T) => string;
     getKey: (item: T) => string | number;
@@ -59,7 +59,7 @@ function SelectModel<T>({
 
     return (
         <div className={cx('select', size, className)}>
-            <Combobox value={value} onChange={handleChange} disabled={disabled}>
+            <Combobox value={value ?? null} onChange={handleChange} disabled={disabled}>
                 <div className={cx('root')}>
                     <ComboboxButton className={cx('button', buttonClassName)} aria-label={ariaLabel}>
                         <span className={cx('selected_text')}>{getDisplayText()}</span>

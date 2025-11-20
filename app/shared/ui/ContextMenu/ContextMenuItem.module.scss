@@ -1,0 +1,43 @@
+@use '@styles/variables' as *;
+@use '@styles/mixins' as *;
+
+.context_menu_item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    width: 100%;
+    padding: var(--spacing-sm);
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    text-align: left;
+    font-size: var(--font-size-sm);
+    transition: background-color 0.15s ease;
+
+    &:hover {
+        background-color: var(--color-background);
+    }
+
+    &:focus {
+        outline: none;
+        background-color: var(--color-background);
+    }
+
+    &.danger {
+        color: var(--color-secondary);
+
+        &:hover {
+            background-color: rgba(var(--color-secondary), 0.1);
+        }
+    }
+
+    &_icon {
+        @include icon-size(lg);
+    }
+
+    &_label {
+        flex: 1;
+        justify-content: start;
+    }
+}

@@ -33,6 +33,7 @@ export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
   /**
    * Category
    * qna | doc_gen | summary
+   * qna | doc_gen | summary
    */
   category?: string | null;
   /**
@@ -474,11 +475,6 @@ export interface StreamChatRequestType {
    * @default false
    */
   reset?: boolean | null;
-  /**
-   * Rag Flag
-   * @default true
-   */
-  rag_flag?: boolean | null;
 }
 
 /** SummaryRequest */

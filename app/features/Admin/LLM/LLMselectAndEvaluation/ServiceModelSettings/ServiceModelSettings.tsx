@@ -61,13 +61,13 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, onAvailab
     const category = useMemo(() => {
         if (task === "문서생성" || task === "doc_gen") return "doc_gen";
         if (task === "문서요약" || task === "summary") return "summary";
-        if (task === "질의응답" || task === "QnA" || task === "qa") return "qa";
+        if (task === "질의응답" || task === "QnA" || task === "qna") return "qna";
         return "doc_gen";
     }, [task]);
 
     // 템플릿 조회 (PromptAndLLMSettings와 동일 훅 재사용)
     const docEnabled = category === "doc_gen";
-    const qaEnabled = category === "qa";
+    const qaEnabled = category === "qna";
     const summaryEnabled = category === "summary";
     const { data: docGenTemplates } = useDocGenTemplatesAll(docEnabled);
     const { data: qaTemplates } = useQaTemplatesAll(qaEnabled);
@@ -83,7 +83,7 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, onAvailab
             const code = mapSubtaskToCode(sub);
             return list.filter((t: any) => String(t?.name ?? "") === sub || String(t?.name ?? "") === code);
         }
-        if (category === "qa") {
+        if (category === "qna") {
             const list = Array.isArray(qaTemplates?.templates) ? qaTemplates?.templates : [];
             return list;
         }

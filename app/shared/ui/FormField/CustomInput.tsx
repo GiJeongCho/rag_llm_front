@@ -11,7 +11,7 @@ type CustomInputProps = {
     placeholder?: string;
     variableType?: string;
     step?: string;
-    value?: string;
+    value?: string | number;
     onChange?: (value: string) => void;
     layout?: 'row' | 'column';
     disabled?: boolean;
@@ -32,18 +32,7 @@ const getInputPropsFromVariableType = (variableType: string) => {
 };
 
 const cx = classNames.bind(styles);
-const CustomInput = ({
-    name,
-    type = 'text',
-    variableType,
-    label,
-    description,
-    placeholder,
-    value,
-    disabled,
-    layout = 'row',
-    onChange,
-}: CustomInputProps) => {
+const CustomInput = ({ name, type = 'text', variableType, label, description, placeholder, value, disabled, layout = 'row', onChange }: CustomInputProps) => {
     // variableType이 있으면 우선 사용, 없으면 type을 variableType처럼 처리
     const finalInputProps = variableType ? getInputPropsFromVariableType(variableType) : { type };
 
@@ -57,7 +46,7 @@ const CustomInput = ({
             {description && <Description className={cx('input_key')}>{description}</Description>}
             <Input
                 className={cx('input')}
-                value={value}
+                value={value ?? ''}
                 name={name}
                 placeholder={placeholder}
                 onChange={onChange ? e => onChange(e.target.value) : undefined}

@@ -21,7 +21,6 @@
     --color-gray-700: #868e9b;
     --color-gray-900: #5e6268;
     --color-base: #758091;
-    --color-base-50: #758091;
     --color-black: #000000;
     --color-btn-hover: #dbdee7;
     --gradient-main: linear-gradient(130deg, #e60a50 0%, #da4ee6 25%, #7816e0 54%, #105ada 75%, #03439a 100%);
@@ -35,6 +34,7 @@
     --font-weight-bold: 800;
 
     /* 간격 토큰 */
+    --spacing-xxs: 0.125rem;
     --spacing-xs: 0.25rem;
     /* 4px */
     --spacing-sm: 0.5rem;

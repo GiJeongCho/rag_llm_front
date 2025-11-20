@@ -19,7 +19,7 @@ export const useDocGenTemplatesAll = (enabled = true) => {
 
 export const useQaTemplatesAll = (enabled = true) => {
   return useQuery<RoutersCommonsQnaTemplatesTemplateListResponseType>({
-    queryKey: ["templates", "qa", "all"],
+    queryKey: ["templates", "qna", "all"],
     enabled,
     queryFn: async () => {
       const res = await api.v1.listQnaTemplatesAllRouteV1QnaTemplatesAllGet();

@@ -8,6 +8,7 @@ export type UploadItem = {
   file: File;
   name: string;
   status: "ready" | "uploading" | "success" | "error";
+  errorMessage?: string;
 };
 
 export type ServerDocument = {
@@ -28,6 +29,11 @@ export const UploadList = ({ items, onRemove, disabled, className }: Props) => {
   return (
     <ul className={cx("file_list", className)}>
       {items.map((item) => {
+       {item.status === 'error' && item.errorMessage && (
+        <div className={cx('error_message')}>
+            {item.errorMessage}
+        </div>
+    )}
         const flags = {
           dot_uploading: item.status === "uploading",
           dot_success: item.status === "success",

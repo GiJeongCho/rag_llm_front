@@ -28,7 +28,7 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
     const normalizedCategory = (category ?? 'doc_gen') && String(category ?? 'doc_gen');
     const apiCategory = (() => {
         const c = String(normalizedCategory).trim().toLowerCase();
-        if (c === 'qna' || c === 'q a' || c === 'qa') return 'qa';
+        if (c === 'qna' || c === 'qa') return 'qna';
         if (c === 'doc_gen' || c === '문서생성') return 'doc_gen';
         if (c === 'summary' || c === '문서요약') return 'summary';
         return category ?? 'doc_gen';
@@ -129,9 +129,9 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
                                 } else {
                                     const idNum = Number(toDeleteId);
                                     if (Number.isFinite(idNum)) {
-                                        if (apiCategory === 'qa') {
+                                        if (apiCategory === 'qna') {
                                             await api.v1.deleteQnaTemplateRouteV1QnaTemplateTemplateIdDelete(idNum);
-                                            await qc.invalidateQueries({ queryKey: ['templates', 'qa', 'all'] });
+                                            await qc.invalidateQueries({ queryKey: ['templates', 'qna', 'all'] });
                                         } else if (apiCategory === 'summary') {
                                             await api.v1.deleteSummaryTemplateRouteV1SummaryTemplateTemplateIdDelete(idNum);
                                             await qc.invalidateQueries({ queryKey: ['templates', 'summary', 'all'] });

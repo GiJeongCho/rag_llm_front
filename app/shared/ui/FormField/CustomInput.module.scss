@@ -44,6 +44,16 @@
     @include input-field(primary, compact);
     @include card(sm);
     font-family: var(--font-family-sans);
+    &.error {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 1px #ef4444;
+    }
+}
+
+.error_message {
+    color: #ef4444;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
 }
 
 .input_key {
@@ -86,19 +96,4 @@
             width: 100%;
         }
     }
-}
-
-.input {
-    // ... existing styles ...
-
-    &.error {
-        border-color: #ef4444;
-        box-shadow: 0 0 0 1px #ef4444;
-    }
-}
-
-.error_message {
-    color: #ef4444;
-    font-size: 0.875rem;
-    margin-top: 0.25rem;
 }

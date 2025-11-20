@@ -16,7 +16,7 @@ export const useLaunchFineTuningMutation = () => {
         const s = String(c ?? '').trim().toLowerCase();
         if (s === '문서생성' || s === 'doc_gen') return 'doc_gen';
         if (s === '문서요약' || s === 'summary') return 'summary';
-        if (s === '질의응답' || s === 'qna' || s === 'qa') return 'qa';
+        if (s === '질의응답' || s === 'qna') return 'qna';
         return s || undefined;
       };
       const apiCategory = normalizeCategory(category ?? (data as any)?.category);

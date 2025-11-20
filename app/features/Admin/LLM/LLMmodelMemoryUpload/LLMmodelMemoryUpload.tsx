@@ -9,7 +9,7 @@ import styles from './LLMmodelMemoryUpload.module.scss';
 const cx = classNames.bind(styles);
 
 const LLMmodelMemoryUpload = () => {
-    const [category, setCategory] = useState<'all' | 'base' | 'qa' | 'doc_gen' | 'summary'>('all');
+    const [category, setCategory] = useState<'all' | 'base' | 'qna' | 'doc_gen' | 'summary'>('all');
     const [subCategory, setSubcategory] = useState<'business_trip' | 'meeting' | 'report' | undefined>(undefined);
     const { data, isLoading, isError } = useModelListQuery(category, subCategory);
     const modelLoadMutation = useModelLoadMutation();
@@ -44,8 +44,8 @@ const LLMmodelMemoryUpload = () => {
         if (v === 'all') {
             setCategory('all');
             setSubcategory(undefined);
-        } else if (v === 'qa') {
-            setCategory('qa');
+        } else if (v === 'qna') {
+            setCategory('qna');
             setSubcategory(undefined);
         } else if (v === 'doc_gen') {
             setCategory('doc_gen');
@@ -106,7 +106,7 @@ const LLMmodelMemoryUpload = () => {
                 <div className={cx('selectFlex')}>
                     <select className={cx('select')} value={category} onChange={handleChange}>
                         <option value="all">all</option>
-                        <option value="qa">QnA</option>
+                        <option value="qna">QnA</option>
                         <option value="doc_gen">문서생성</option>
                         <option value="summary">문서요약</option>
                         <option value="base">base</option>

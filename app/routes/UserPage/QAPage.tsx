@@ -41,6 +41,7 @@ const QAPage = () => {
                 pendingUser={chatStream.pendingUser}
                 streaming={chatStream.streaming}
                 isStreaming={chatStream.isStreaming}
+                streamingSources={chatStream.sources}
             />
             <UserInput
                 isStreaming={chatStream.isStreaming}

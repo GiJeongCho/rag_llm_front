@@ -6,16 +6,17 @@ import postStream from '~/shared/lib/stream';
 type Params = {
     slug: string | undefined;
     threadSlug: string | undefined;
-    category?: 'qa';
+    category?: 'qna';
     onController?: (controller: AbortController) => void;
     onChunk?: (text: string) => void;
     onMessage?: (data: unknown) => void;
     onDone?: (fullText: string) => void;
+    onSources?: (sources: any[]) => void; 
     onError?: (err: unknown) => void;
     reasoningDuration?: number;
 };
 
-const useStreamChatStream = ({ slug, threadSlug, category = 'qa', onController, onChunk, onMessage, onDone, onError }: Params) => {
+const useStreamChatStream = ({ slug, threadSlug, category = 'qna', onController, onChunk, onMessage, onDone, onSources, onError }: Params) => {
     return useMutation({
         mutationKey: ['stream-chat', slug, threadSlug, category],
         mutationFn: async (data: StreamChatRequestType) => {
@@ -39,12 +40,17 @@ const useStreamChatStream = ({ slug, threadSlug, category = 'qa', onController, 
                     if (onChunk) onChunk(t);
                 },
                 onMessage: (msg: any) => {
+                    // 🔥 소스 이벤트 감지
+                    if (msg?.sources) {
+                        onSources?.(msg.sources);
+                    }
+                    // 완료 이벤트
                     if (msg?.done && msg?.chat_id) {
                         capturedChatId = msg.chat_id;
                     }
                     onMessage?.(msg);
                 },
-                onDone: full => {
+                onDone: (full) => {
                     onDone?.(full);
                 },
                 onError,
