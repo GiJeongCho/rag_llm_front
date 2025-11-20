@@ -3,6 +3,7 @@ import styles from "./FileOperations.module.scss";
 import classNamesBind from "classnames/bind";
 import api from "~/api";
 import type { RoutersAdminManageVatorDBApiDeleteFilesBodyType } from "~/api/api";
+import { savePipeline, loadPipeline, updatePipeline, type PersistedVectorPipeline } from "~/shared/lib/persistUpload";
 
 const cx = classNamesBind.bind(styles);
 
@@ -50,6 +51,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   // 각 단계별로 파일 상태 업데이트 (이전 상태를 고려하여 업데이트)
   useEffect(() => {
     if (isUploadingFiles) {
+      updatePipeline({ phase: 'uploading' });
       setFilesWithStatus(prev => prev.map(f => {
         // pending 상태에서만 uploading으로 변경
         if (f.status === 'pending') {
@@ -62,6 +64,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
 
   useEffect(() => {
     if (isExtracting) {
+      updatePipeline({ phase: 'extracting' });
       setFilesWithStatus(prev => prev.map(f => {
         // uploading 상태에서만 extracting으로 변경
         if (f.status === 'uploading') {
@@ -74,6 +77,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
 
   useEffect(() => {
     if (isIngestingAll) {
+      updatePipeline({ phase: 'ingesting' });
       setFilesWithStatus(prev => prev.map(f => {
         // extracting 상태에서만 ingesting으로 변경
         if (f.status === 'extracting') {
@@ -87,18 +91,21 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   // 에러 발생 시 상태 업데이트
   useEffect(() => {
     if (uploadError) {
+      updatePipeline({ phase: 'error', error: uploadError.message });
       setFilesWithStatus(prev => prev.map(f => ({ ...f, status: 'error' as FileStatus, error: uploadError.message })));
     }
   }, [uploadError]);
 
   useEffect(() => {
     if (extractError) {
+      updatePipeline({ phase: 'error', error: extractError.message });
       setFilesWithStatus(prev => prev.map(f => ({ ...f, status: 'error' as FileStatus, error: extractError.message })));
     }
   }, [extractError]);
 
   useEffect(() => {
     if (ingestAllError) {
+      updatePipeline({ phase: 'error', error: ingestAllError.message });
       setFilesWithStatus(prev => prev.map(f => ({ ...f, status: 'error' as FileStatus, error: ingestAllError.message })));
     }
   }, [ingestAllError]);
@@ -107,6 +114,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   useEffect(() => {
     // 인제스트가 완료되고 에러가 없을 때만 완료 상태로 변경
     if (!isIngestingAll && !uploadError && !extractError && !ingestAllError && filesWithStatus.length > 0) {
+      updatePipeline({ phase: 'completed' });
       setFilesWithStatus(prev => prev.map(f => {
         // ingesting 상태에서만 completed로 변경
         if (f.status === 'ingesting') {
@@ -145,6 +153,12 @@ const FileOperations: React.FC<FileOperationsProps> = ({
     
     onFilesChange(pdfFiles);
     console.log("업로드 시작"); 
+    // 파이프라인 초기 상태 저장
+    savePipeline({
+      files: pdfFiles.map(f => ({ name: f.name, size: f.size })),
+      phase: 'pending',
+      startedAt: Date.now(),
+    } as PersistedVectorPipeline);
     onUploadFiles(pdfFiles);
   };
 
@@ -187,6 +201,26 @@ const FileOperations: React.FC<FileOperationsProps> = ({
       console.error("파일 삭제 실패", e);
     }
   };
+
+  // 저장된 파이프라인 상태 복원 및 ingesting 자동 재개
+  useEffect(() => {
+    const persisted = loadPipeline();
+    if (!persisted) return;
+
+    const restored: FileWithStatus[] = (persisted.files || []).map(f => ({
+      file: new File([''], f.name),
+      status: (persisted.phase as FileStatus) || 'pending',
+    }));
+    if (restored.length > 0) {
+      setFilesWithStatus(restored);
+    }
+
+    if (persisted.phase === 'ingesting' && !isIngestingAll) {
+      onIngestAll();
+    }
+    // extracting 자동 재개는 루프 방지를 위해 미적용
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <section className={cx("fileSection")}>

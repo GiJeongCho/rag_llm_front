@@ -1,7 +1,8 @@
 import classNames from 'classnames/bind';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Dropzone from '~/shared/ui/Dropzone/Dropzone';
 import styles from './DatasetUploadSection.module.scss';
+import { loadFineTuneState, saveFineTuneState } from '~/shared/lib/persistUpload';
 
 const cx = classNames.bind(styles);
 
@@ -58,6 +59,8 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
             });
             return Array.from(map.values());
         });
+        const first = files && files[0] ? files[0] : null;
+        saveFineTuneState({ trainSetFileName: first ? first.name : null });
         if (onFiles) onFiles(files);
     };
 
@@ -66,6 +69,23 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
     };
 
     const hasItems = useMemo(() => items.length > 0, [items]);
+
+    // 복원: 저장된 파일명 표시용으로 복구
+    useEffect(() => {
+        const { trainSetFileName } = loadFineTuneState();
+        if (trainSetFileName && trainSetFileName.trim().length > 0) {
+            const fake = new File([''], trainSetFileName);
+            setItems([{
+                id: `${trainSetFileName}-display`,
+                file: fake,
+                name: trainSetFileName,
+                valid: validate(fake),
+            }]);
+            setSelectedFile(fake);
+            if (onSelectTrainFile) onSelectTrainFile(null);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     return (
         <section className={cx('section')} aria-labelledby="dataset-upload-title">
@@ -81,6 +101,7 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
                         handleFiles(files);
                         const first = files && files[0] ? files[0] : null;
                         setSelectedFile(first);
+                        saveFineTuneState({ trainSetFileName: first ? first.name : null });
                         if (onSelectTrainFile) onSelectTrainFile(first);
                     }}
                     multiple={false}
