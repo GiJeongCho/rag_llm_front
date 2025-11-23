@@ -30,7 +30,6 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration, sou
             primaryTextColor: '#fff',
         },
     };
-
     return (
         <div className={cx('markdown')}>
             {/* 스트리밍 중이고 아바타 표시가 켜져 있을 때 */}
@@ -48,7 +47,7 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration, sou
                         <ul className={cx('sources_list')}>
                             {sources.map((source, idx) => (
                                 <li key={idx} className={cx('source_item')}>
-                                    {source.title || source.name || `문서 ${idx + 1}`}
+                                    {source.title || source.name || `문서 ${idx + 1}`} / {source.page} 페이지
                                 </li>
                             ))}
                         </ul>
@@ -67,7 +66,6 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration, sou
                     )}
                 </div>
             </div>
-
             <Streamdown
                 parseIncompleteMarkdown={true}
                 shikiTheme={['github-light', 'github-dark']}

@@ -6,18 +6,35 @@ import styles from './FileUpload.module.scss';
 import FileUploadButton from './FileUploadButton';
 
 const cx = classNames.bind(styles);
+type UploadedFile = {
+    title: string;
+    name: string;
+    location: string;
+    mime: string;
+    size?: number;
+};
+
+const UUID_PATTERN =
+    /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+
+const matchUuid = (value?: string): string | null => {
+    if (typeof value !== 'string') return null;
+    const match = value.match(UUID_PATTERN);
+    return match ? match[1] : null;
+};
+
 const FileUpload = ({
     stream,
     fileInputRef,
     upload,
-    uploadedFiles, // ✅ 상태를 직접 받음
-    onRemoveFile, // ✅ 삭제 함수를 받음
+    uploadedFiles, // 상태를 직접 받음
+    onRemoveFile, // 삭제 함수를 받음
     validateFiles,
 }: {
     stream?: any;
     fileInputRef: any;
     upload: any;
-    uploadedFiles: Array<{ title: string; name: string; location: string; mime: string; size?: number }>;
+    uploadedFiles: UploadedFile[];
     onRemoveFile: (location: string) => void;
     validateFiles: (files: File[]) => { valid: boolean; message?: string };
 }) => {
@@ -32,14 +49,20 @@ const FileUpload = ({
         };
 
     // ❌ useEffect 제거! 상태는 부모에서 관리
+    const extractDocId = (file: UploadedFile): string | null => {
+        const uuidFromName = matchUuid(file.name);
+        if (uuidFromName) return uuidFromName;
 
-    const extractDocId = (name: string, title?: string): string | null => {
+        const uuidFromLocation = matchUuid(file.location);
+        if (uuidFromLocation) return uuidFromLocation;
+
         const SUFFIX = '.json';
-        if (typeof name !== 'string' || !name.endsWith(SUFFIX)) return null;
-        const fileName = name.split('/').pop() || name;
+        const fileName = typeof file.name === 'string' ? file.name.split('/').pop() || file.name : '';
 
-        if (typeof title === 'string') {
-            const prefix = `${title}-`;
+        if (!fileName.endsWith(SUFFIX)) return null;
+
+        if (typeof file.title === 'string') {
+            const prefix = `${file.title}-`;
             if (fileName.startsWith(prefix)) {
                 return fileName.slice(prefix.length, fileName.length - SUFFIX.length);
             }
@@ -51,7 +74,7 @@ const FileUpload = ({
         const target = uploadedFiles[idx];
         if (!target) return;
 
-        const docId = extractDocId(target.name, target.title);
+        const docId = extractDocId(target);
         if (!docId) {
             alert('파일 정보를 찾을 수 없어 삭제할 수 없습니다.');
             return;
