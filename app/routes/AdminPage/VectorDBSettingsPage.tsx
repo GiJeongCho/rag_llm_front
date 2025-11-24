@@ -12,7 +12,7 @@ const VectorDBSettingsPage = () => {
     mutateAsync: deleteAllVectors,
     isPending: isDeletingVectors,
   } = useMutation({
-    mutationFn: () => api.v1.ragDeleteDbEndpointV1AdminVectorDeleteAllPost(),
+    mutationFn: () => api.v1.ragDeleteAdminCollectionEndpointV1AdminVectorDeleteAdminCollectionPost(),
   });
 
 
@@ -52,46 +52,7 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
     error: settingsError,
   } = useVectorSettingMutation();
 
-  // 파일 업로드
-  const {
-    mutate: uploadFiles,
-    isPending: isUploadingFiles,
-    error: uploadError,
-  } = useMutation({
-    mutationFn: async (files: File[]) => {
-      console.log("업로드할 파일들:", files.map(f => ({ 
-        name: f.name, 
-        size: f.size, 
-        type: f.type,
-        sizeMB: (f.size / (1024 * 1024)).toFixed(2) + 'MB'
-      })));
-      
-      // 큰 파일 경고
-      const largeFiles = files.filter(f => f.size > 5 * 1024 * 1024); // 5MB 이상
-      if (largeFiles.length > 0) {
-        console.warn("큰 파일 감지:", largeFiles.map(f => `${f.name} (${(f.size / (1024 * 1024)).toFixed(2)}MB)`));
-      }
-      
-      const startTime = Date.now();
-      console.log("업로드 시작:", new Date().toISOString());
-      
-      const res = await api.v1.uploadRawFileV1AdminVectorUploadFilePost({ files } as any);
-      
-      const uploadTime = Date.now();
-      console.log("업로드 완료:", new Date().toISOString());
-      console.log("업로드 소요시간:", (uploadTime - startTime) / 1000, "초");
-      console.log("업로드 응답:", res.data);
-      return res;
-    },
-    onSuccess: (res) => {
-      console.log("파일 업로드 성공:", res.data);
-      // 업로드 성공 후 추출 실행
-      extract();
-    },
-    onError: (error) => {
-      console.error("파일 업로드 실패:", error);
-    },
-  });
+ 
 
   // 보안 키워드 파일 업로드 (override-levels-upload)
   const {
@@ -121,57 +82,54 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
     },
   });
 
-  // PDF 추출
+  // 기존 3개 mutation 삭제하고 하나로 통합
   const {
-    mutate: extract,
-    isPending: isExtracting,
-    error: extractError,
+    mutate: uploadAndIngestFiles,
+    isPending: isProcessingFiles,
+    error: processError,
   } = useMutation({
-    mutationFn: async () => {
-      console.log("PDF 추출 시작:", new Date().toISOString());
-      console.log("⚠️ 빈 PDF 파일의 경우 추출 시간이 오래 걸릴 수 있습니다.");
+    mutationFn: async (files: File[]) => {
+      console.log("파일 업로드 + 추출 + 인제스트 시작:", files.map(f => ({ 
+        name: f.name, 
+        size: f.size, 
+        type: f.type,
+        sizeMB: (f.size / (1024 * 1024)).toFixed(2) + 'MB'
+      })));
+      
+      const largeFiles = files.filter(f => f.size > 5 * 1024 * 1024);
+      if (largeFiles.length > 0) {
+        console.warn("큰 파일 감지:", largeFiles.map(f => `${f.name} (${(f.size / (1024 * 1024)).toFixed(2)}MB)`));
+      }
+      
       const startTime = Date.now();
+      console.log("전체 프로세스 시작:", new Date().toISOString());
       
-      const res = await api.v1.ragExtractEndpointV1AdminVectorExtractPost();
+      // ✅ 새로운 통합 API 사용
+      const res = await api.v1.ragFullIngestV1AdminVectorFullIngestPost({ files });
       
-      const extractTime = Date.now();
-      console.log("PDF 추출 완료:", new Date().toISOString());
-      console.log("추출 소요시간:", (extractTime - startTime) / 1000, "초");
-      console.log("추출 응답:", res.data);
-      return res;
-    },
-    onSuccess: (res) => {
-      console.log("PDF 추출 성공:", res.data);
-      // 추출 성공 후 인제스트 실행
-      uploadAll();
-    },
-    onError: (error) => {
-      console.error("PDF 추출 실패:", error);
-    },
-  });
-
-  // 인제스트(전체 업로드)
-  const {
-    mutate: uploadAll,
-    isPending: isIngestingAll,
-    error: ingestAllError,
-  } = useMutation({
-    mutationFn: async () => {
-      console.log("인제스트 시작:", new Date().toISOString());
-      const startTime = Date.now();
-      
-      const res = await api.v1.ragIngestEndpointV1AdminVectorUploadAllPost();
-      
-      const ingestTime = Date.now();
-      console.log("인제스트 완료:", new Date().toISOString());
-      console.log("인제스트 소요시간:", (ingestTime - startTime) / 1000, "초");
-      console.log("인제스트 응답:", res.data);
+      const totalTime = Date.now();
+      console.log("전체 프로세스 완료:", new Date().toISOString());
+      console.log("총 소요시간:", (totalTime - startTime) / 1000, "초");
+      console.log("응답:", res.data);
       return res;
     },
     onSuccess: (res) => {
       const d = res.data as any;
-      console.log("인제스트 성공:", d);
-      alert(`모든 파일이 벡터 DB에 업로드되었습니다. (${d?.inserted_chunks ?? "?"}개 청크 삽입)`);
+      console.log("✅ Full Ingest 성공:", d);
+      
+      // 응답 구조:
+      // - uploaded: 업로드된 파일명 배열
+      // - extract: { file_count, document_count, processed_doc_ids, ... }
+      // - ingest: { inserted_chunks, message }
+      
+      const uploadedCount = d?.uploaded?.length ?? 0;
+      const insertedChunks = d?.ingest?.inserted_chunks ?? 0;
+      
+      alert(
+        `파일 처리 완료!\n` +
+        `업로드: ${uploadedCount}개 파일\n` +
+        `벡터 DB 삽입: ${insertedChunks}개 청크`
+      );
       
       // 파일 목록 새로고침
       if ((window as any).refreshVectorFiles) {
@@ -179,10 +137,9 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
       }
     },
     onError: (error) => {
-      console.error("인제스트 실패:", error);
+      console.error("❌ Full Ingest 실패:", error);
     },
   });
-
   // 보안 레벨 저장(단일 작업유형)
   const {
     mutate: saveSecurityOne,
@@ -237,25 +194,19 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
   return (
     <VectorDBSettings
       onUpdateSettings={updateSettingsWithReset}
-      onUploadFiles={uploadFiles}
-      onExtract={extract}
-      onIngestAll={uploadAll}
+      onUploadFiles={uploadAndIngestFiles}
       onVectorSearch={vectorSearch}
       onSaveSecurity={(service, data) => saveSecurityOne({ service, data })}
       onUploadSecurityLevelFiles={(files) => uploadSecurityLevelFiles(files)}
       isSettingsLoading={isSettingsLoading || isDeletingVectors}
-      isUploadingFiles={isUploadingFiles}
-      isExtracting={isExtracting}
-      isIngestingAll={isIngestingAll}
+      isUploadingFiles={isProcessingFiles}
       isVectorSearching={isVectorSearching}
       isSavingSecurity={isSavingSecurity}
       isUploadingSecurityFiles={isUploadingSecurityFiles}
       isSecurityReady={!!securityLevelsData}
       settingsError={settingsError as Error | null}
-      uploadError={uploadError as Error | null}
+      uploadError={processError as Error | null}
       uploadSecurityFilesError={uploadSecurityFilesError as Error | null}
-      extractError={extractError as Error | null}
-      ingestAllError={ingestAllError as Error | null}
       vectorSearchError={vectorSearchError as Error | null}
       securityError={securityError as Error | null}
       searchResults={searchRes?.data?.hits || null}

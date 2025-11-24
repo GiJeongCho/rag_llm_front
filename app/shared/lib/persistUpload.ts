@@ -1,4 +1,4 @@
-export type PipelinePhase = 'pending' | 'uploading' | 'extracting' | 'ingesting' | 'completed' | 'error';
+export type PipelinePhase = 'pending' | 'processing' | 'completed' | 'error';
 
 export type PersistedVectorPipeline = {
   files: Array<{ name: string; size: number }>;

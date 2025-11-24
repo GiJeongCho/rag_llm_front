@@ -27,8 +27,6 @@ type VectorDBSettingsProps = {
   // actions
   onUpdateSettings: (data: VectorSettingsBodyType) => void;
   onUploadFiles: (files: File[]) => void;
-  onExtract: () => void;
-  onIngestAll: () => void;
   onVectorSearch: (payload: ExecuteBodyType) => void;
   onSaveSecurity: (service: "doc_gen" | "summary" | "qna", data: SecurityLevelSingleBodyType) => void;
   onUploadSecurityLevelFiles: (payload: { files: File[]; task: 'doc_gen'|'summary'|'qna'; level: string }) => Promise<any> | void;
@@ -36,8 +34,6 @@ type VectorDBSettingsProps = {
   // flags
   isSettingsLoading: boolean;
   isUploadingFiles: boolean;
-  isExtracting: boolean;
-  isIngestingAll: boolean;
   isVectorSearching: boolean;
   isSavingSecurity: boolean;
   isUploadingSecurityFiles: boolean;
@@ -47,8 +43,6 @@ type VectorDBSettingsProps = {
   settingsError?: Error | null;
   uploadError?: Error | null;
   uploadSecurityFilesError?: Error | null;
-  extractError?: Error | null;
-  ingestAllError?: Error | null;
   vectorSearchError?: Error | null;
   securityError?: Error | null;
 
@@ -67,15 +61,11 @@ type VectorDBSettingsProps = {
 const VectorDBSettings = ({
   onUpdateSettings,
   onUploadFiles,
-  onExtract,
-  onIngestAll,
   onVectorSearch,
   onSaveSecurity,
   onUploadSecurityLevelFiles,
   isSettingsLoading,
   isUploadingFiles,
-  isExtracting,
-  isIngestingAll,
   isVectorSearching,
   isSavingSecurity,
   isUploadingSecurityFiles,
@@ -83,8 +73,6 @@ const VectorDBSettings = ({
   settingsError,
   uploadError,
   uploadSecurityFilesError,
-  extractError,
-  ingestAllError,
   securityError,
   searchResults,
   searchPrompt,
@@ -384,14 +372,8 @@ const handleSaveSecurity = () => {
               files={files}
               onFilesChange={setFiles}
               onUploadFiles={handleUploadFiles}
-              onExtract={onExtract}
-              onIngestAll={onIngestAll}
               isUploadingFiles={isUploadingFiles}
-              isExtracting={isExtracting}
-              isIngestingAll={isIngestingAll}
               uploadError={uploadError}
-              extractError={extractError}
-              ingestAllError={ingestAllError}
             />
           </div>
         </div>

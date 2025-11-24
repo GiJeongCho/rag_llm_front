@@ -8,7 +8,7 @@ import { savePipeline, loadPipeline, updatePipeline, type PersistedVectorPipelin
 const cx = classNamesBind.bind(styles);
 
 // 파일 상태 타입 정의
-type FileStatus = 'pending' | 'uploading' | 'extracting' | 'ingesting' | 'completed' | 'error';
+type FileStatus = 'pending' | 'processing' | 'completed' | 'error';
 
 interface FileWithStatus {
   file: File;
@@ -20,30 +20,18 @@ interface FileOperationsProps {
   files: File[];
   onFilesChange: (files: File[]) => void;
   onUploadFiles: (files: File[]) => void;
-  onExtract: () => void;
-  onIngestAll: () => void;
   isUploadingFiles: boolean;
-  isExtracting: boolean;
-  isIngestingAll: boolean;
   uploadError?: Error | null;
-  extractError?: Error | null;
-  ingestAllError?: Error | null;
 }
 
 const FileOperations: React.FC<FileOperationsProps> = ({
   files,
   onFilesChange,
   onUploadFiles,
-  onExtract,
-  onIngestAll,
   isUploadingFiles,
-  isExtracting,
-  isIngestingAll,
   uploadError,
-  extractError,
-  ingestAllError,
 }) => {
-  const isLoading = isUploadingFiles || isExtracting || isIngestingAll;
+  const isLoading = isUploadingFiles;
   
   // 파일별 상태 추적
   const [filesWithStatus, setFilesWithStatus] = useState<FileWithStatus[]>([]);
@@ -51,79 +39,43 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   // 각 단계별로 파일 상태 업데이트 (이전 상태를 고려하여 업데이트)
   useEffect(() => {
     if (isUploadingFiles) {
-      updatePipeline({ phase: 'uploading' });
+      updatePipeline({ phase: 'processing' });
       setFilesWithStatus(prev => prev.map(f => {
-        // pending 상태에서만 uploading으로 변경
         if (f.status === 'pending') {
-          return { ...f, status: 'uploading' as FileStatus };
+          return { ...f, status: 'processing' as FileStatus };
         }
         return f;
       }));
     }
   }, [isUploadingFiles]);
 
-  useEffect(() => {
-    if (isExtracting) {
-      updatePipeline({ phase: 'extracting' });
-      setFilesWithStatus(prev => prev.map(f => {
-        // uploading 상태에서만 extracting으로 변경
-        if (f.status === 'uploading') {
-          return { ...f, status: 'extracting' as FileStatus };
-        }
-        return f;
-      }));
-    }
-  }, [isExtracting]);
-
-  useEffect(() => {
-    if (isIngestingAll) {
-      updatePipeline({ phase: 'ingesting' });
-      setFilesWithStatus(prev => prev.map(f => {
-        // extracting 상태에서만 ingesting으로 변경
-        if (f.status === 'extracting') {
-          return { ...f, status: 'ingesting' as FileStatus };
-        }
-        return f;
-      }));
-    }
-  }, [isIngestingAll]);
-
   // 에러 발생 시 상태 업데이트
   useEffect(() => {
     if (uploadError) {
       updatePipeline({ phase: 'error', error: uploadError.message });
-      setFilesWithStatus(prev => prev.map(f => ({ ...f, status: 'error' as FileStatus, error: uploadError.message })));
+      setFilesWithStatus(prev => prev.map(f => ({ 
+        ...f, 
+        status: 'error' as FileStatus, 
+        error: uploadError.message 
+      })));
     }
   }, [uploadError]);
 
-  useEffect(() => {
-    if (extractError) {
-      updatePipeline({ phase: 'error', error: extractError.message });
-      setFilesWithStatus(prev => prev.map(f => ({ ...f, status: 'error' as FileStatus, error: extractError.message })));
-    }
-  }, [extractError]);
-
-  useEffect(() => {
-    if (ingestAllError) {
-      updatePipeline({ phase: 'error', error: ingestAllError.message });
-      setFilesWithStatus(prev => prev.map(f => ({ ...f, status: 'error' as FileStatus, error: ingestAllError.message })));
-    }
-  }, [ingestAllError]);
-
   // 인제스트가 완료되면 완료 상태로 업데이트
   useEffect(() => {
-    // 인제스트가 완료되고 에러가 없을 때만 완료 상태로 변경
-    if (!isIngestingAll && !uploadError && !extractError && !ingestAllError && filesWithStatus.length > 0) {
-      updatePipeline({ phase: 'completed' });
-      setFilesWithStatus(prev => prev.map(f => {
-        // ingesting 상태에서만 completed로 변경
-        if (f.status === 'ingesting') {
-          return { ...f, status: 'completed' as FileStatus };
-        }
-        return f;
-      }));
+    if (!isUploadingFiles && !uploadError && filesWithStatus.length > 0) {
+      const hasProcessing = filesWithStatus.some(f => f.status === 'processing');
+      if (hasProcessing) {
+        updatePipeline({ phase: 'completed' });
+        setFilesWithStatus(prev => prev.map(f => {
+          if (f.status === 'processing') {
+            return { ...f, status: 'completed' as FileStatus };
+          }
+          return f;
+        }));
+      }
     }
-  }, [isIngestingAll, uploadError, extractError, ingestAllError]);
+  }, [isUploadingFiles, uploadError, filesWithStatus]);
 
   // Drag & Drop handlers (custom UI)
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -214,12 +166,10 @@ const FileOperations: React.FC<FileOperationsProps> = ({
     if (restored.length > 0) {
       setFilesWithStatus(restored);
     }
-
-    if (persisted.phase === 'ingesting' && !isIngestingAll) {
-      onIngestAll();
-    }
-    // extracting 자동 재개는 루프 방지를 위해 미적용
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // ❌ 자동 재개 로직 삭제 (통합 API라서 불필요)
+    // if (persisted.phase === 'ingesting' && !isIngestingAll) {
+    //   onIngestAll();
+    // }
   }, []);
 
   return (
@@ -249,7 +199,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
           </h3>
           <p className={cx("dropZoneSubtitle")}> 
             {isLoading
-              ? "업로드, 추출, 인제스트를 순차적으로 실행 중입니다..."
+              ? "파일 업로드, 추출, 벡터 DB 저장을 진행 중입니다..." 
               : "supports PDF files"}
           </p>
         </div>
@@ -269,14 +219,8 @@ const FileOperations: React.FC<FileOperationsProps> = ({
                 {fileWithStatus.status === 'pending' && (
                   <span className={cx("statusDot", "pending")} aria-label="대기중" title="업로드 대기중" />
                 )}
-                {fileWithStatus.status === 'uploading' && (
-                  <span className={cx("statusDot", "uploading")} aria-label="업로드중" title="파일 업로드중 - 네트워크 전송" />
-                )}
-                {fileWithStatus.status === 'extracting' && (
-                  <span className={cx("statusDot", "extracting")} aria-label="추출중" title="PDF 텍스트 추출중 - 서버에서 PDF 분석" />
-                )}
-                {fileWithStatus.status === 'ingesting' && (
-                  <span className={cx("statusDot", "ingesting")} aria-label="인제스트중" title="벡터 DB 저장중 - 텍스트를 벡터로 변환하여 저장" />
+                {fileWithStatus.status === 'processing' && (
+                  <span className={cx("statusDot", "processing")} aria-label="처리중" title="업로드 > 추출 > 벡터 DB 저장 진행중" />
                 )}
                 {fileWithStatus.status === 'completed' && (
                   <span className={cx("statusCheck")} aria-label="완료" title="처리 완료">✓</span>
@@ -304,20 +248,11 @@ const FileOperations: React.FC<FileOperationsProps> = ({
 
       {uploadError && (
         <div className={cx("error")}>
-          <p>업로드 에러: {uploadError.message}</p>
-          <p className={cx("errorDetail")}>파일 업로드에 실패했습니다. 파일 형식과 크기를 확인해주세요.</p>
-        </div>
-      )}
-      {extractError && (
-        <div className={cx("error")}>
-          <p>추출 에러: {extractError.message}</p>
-          <p className={cx("errorDetail")}>PDF 텍스트 추출에 실패했습니다. 파일이 손상되었거나 암호화되어 있을 수 있습니다.</p>
-        </div>
-      )}
-      {ingestAllError && (
-        <div className={cx("error")}>
-          <p>인제스트 에러: {ingestAllError.message}</p>
-          <p className={cx("errorDetail")}>벡터 DB 저장에 실패했습니다. 서버 상태를 확인해주세요.</p>
+          <p>처리 에러: {uploadError.message}</p>
+          <p className={cx("errorDetail")}>
+            파일 업로드, 추출 또는 벡터 DB 저장에 실패했습니다. 
+            파일 형식과 크기를 확인하고 서버 상태를 점검해주세요.
+          </p>
         </div>
       )}
     </section>
