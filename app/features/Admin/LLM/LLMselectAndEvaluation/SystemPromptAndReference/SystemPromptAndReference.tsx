@@ -49,27 +49,47 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
         });
         if (onUploadFiles) onUploadFiles(incoming);
 
+        const res = await api.v1.uploadFilesRouteV1TestLlmFilesUploadPost({ files: incoming });
+        const savedNames: string[] = (() => {
+            const raw = (res as any)?.data?.saved ?? (res as any)?.saved ?? [];
+            if (Array.isArray(raw)) return raw.map(String);
+            return incoming.map(f => f.name);
+        })();
+        const norm = (s: string) => String(s || '').normalize('NFC').toLowerCase();
+        const loosen = (s: string) => norm(s).replace(/[ _]+/g, '');
+        const savedSetStrict = new Set(savedNames.map(norm));
+        const savedSetLoose = new Set(savedNames.map(loosen));
+        
+        setFiles(prev => {
+            const next: UploadedFile[] = prev.map(v => {
+                const ns = norm(v.name), nl = loosen(v.name);
+                const shouldDone = savedSetStrict.has(ns) || savedSetLoose.has(nl);
+                return shouldDone ? ({ ...v, status: 'done' } as UploadedFile) : v;
+            });
+            saveEvalFiles(next as unknown as EvalUploadedFile[]);
+            return next;
+        });
+        
+        // 서버 목록으로 한 번 더 정정
         try {
-            const res = await api.v1.uploadFilesRouteV1TestLlmFilesUploadPost({ files: incoming });
-            const savedNames: string[] = (() => {
-                const raw = (res as any)?.data?.saved ?? (res as any)?.saved ?? [];
-                if (Array.isArray(raw)) return raw.map(String);
-                return incoming.map(f => f.name);
-            })();
-            const savedSet = new Set(savedNames.map(normalize));
+            const listRes = await api.v1.getFilesRouteV1TestLlmFilesGet();
+            const serverList: string[] = Array.isArray((listRes as any)?.data?.files)
+                ? (listRes as any).data.files
+                : Array.isArray((listRes as any)?.data)
+                ? (listRes as any).data
+                : [];
+            const serverSetStrict = new Set(serverList.map(norm));
+            const serverSetLoose = new Set(serverList.map(loosen));
             setFiles(prev => {
-                const next: UploadedFile[] = prev.map(v => (savedSet.has(normalize(v.name)) ? ({ ...v, status: "done" } as UploadedFile) : v));
+                const next = prev.map(v => {
+                    const ns = norm(v.name), nl = loosen(v.name);
+                    if (serverSetStrict.has(ns) || serverSetLoose.has(nl)) return { ...v, status: 'done' as const };
+                    return v;
+                });
                 saveEvalFiles(next as unknown as EvalUploadedFile[]);
                 return next;
             });
-        } catch (e) {
-            const failedSet = new Set(incoming.map(f => normalize(f.name)));
-            setFiles(prev => {
-                const next: UploadedFile[] = prev.map(v => (failedSet.has(normalize(v.name)) ? ({ ...v, status: "error" } as UploadedFile) : v));
-                saveEvalFiles(next as unknown as EvalUploadedFile[]);
-                return next;
-            });
-        }
+        } catch {}
     };
 
     const handleRemove = async (file: UploadedFile) => {
@@ -153,6 +173,33 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
         if (persisted && persisted.length > 0) {
             setFiles(persisted as unknown as UploadedFile[]);
         }
+        // 서버 목록으로 상태 정정
+        (async () => {
+            try {
+                const res = await api.v1.getFilesRouteV1TestLlmFilesGet();
+                const serverList: string[] = Array.isArray((res as any)?.data?.files)
+                    ? (res as any).data.files
+                    : Array.isArray((res as any)?.data)
+                    ? (res as any).data
+                    : [];
+                const norm = (s: string) => String(s || '').normalize('NFC').toLowerCase();
+                const loosen = (s: string) => norm(s).replace(/[ _]+/g, '');
+                const serverSetStrict = new Set(serverList.map(norm));
+                const serverSetLoose = new Set(serverList.map(loosen));
+                setFiles(prev => {
+                    const next = prev.map(v => {
+                        const nameStrict = norm(v.name);
+                        const nameLoose = loosen(v.name);
+                        if (serverSetStrict.has(nameStrict) || serverSetLoose.has(nameLoose)) {
+                            return { ...v, status: 'done' as const };
+                        }
+                        return v;
+                    });
+                    saveEvalFiles(next as unknown as EvalUploadedFile[]);
+                    return next;
+                });
+            } catch {}
+        })();
     }, []);
     const handleRunTest = async (models: { m1?: string; m2?: string; m3?: string }) => {
         const missing: string[] = [];

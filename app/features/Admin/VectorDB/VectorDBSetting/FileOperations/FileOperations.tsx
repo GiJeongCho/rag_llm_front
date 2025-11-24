@@ -126,16 +126,20 @@ const FileOperations: React.FC<FileOperationsProps> = ({
     }
   }, [isIngestingAll, ingestAllError]);
 
-  // 추출이 끝났는데 인제스트가 시작되지 않았다면 안전망으로 한 번만 호출
-  useEffect(() => {
-    if (!initializedRef.current) return;
-    const justFinishedExtract = wasExtractingRef.current && !isExtracting && !extractError;
-    if (justFinishedExtract && !isIngestingAll && !ingestAllError && !ingestRequestedRef.current) {
-      ingestRequestedRef.current = true;
-      onIngestAll();
-    }
-  }, [isExtracting, extractError, isIngestingAll, ingestAllError, onIngestAll]);
+// 추출이 끝났는데 인제스트가 시작되지 않았다면 안전망으로 한 번만 호출
+useEffect(() => {
+  if (!initializedRef.current) return;
+  const justFinishedExtract = wasExtractingRef.current && !isExtracting && !extractError;
 
+  // 로컬 복구 상황(저장된 파이프라인이 'extracting'이었던 경우)에만 실행
+  const persisted = loadPipeline();
+  const isRecovery = persisted?.phase === 'extracting';
+
+  if (justFinishedExtract && isRecovery && !isIngestingAll && !ingestAllError && !ingestRequestedRef.current) {
+    ingestRequestedRef.current = true;
+    onIngestAll();
+  }
+}, [isExtracting, extractError, isIngestingAll, ingestAllError, onIngestAll]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -226,6 +230,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
 
   useEffect(() => { wasExtractingRef.current = isExtracting; }, [isExtracting]);
   useEffect(() => { wasIngestingRef.current = isIngestingAll; }, [isIngestingAll]);
+  useEffect(() => { if (isIngestingAll) ingestRequestedRef.current = true; }, [isIngestingAll]);
 
   return (
     <section className={cx("fileSection")}>
