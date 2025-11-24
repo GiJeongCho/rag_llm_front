@@ -1,6 +1,6 @@
 import { Fieldset } from '@headlessui/react';
 import classNames from 'classnames/bind';
-import type { RoutersCommonsDocGenTemplatesTemplateListItemType } from '~/api/api';
+import type { RoutersPromptTemplateDocGenTemplatesTemplateListItemType } from '~/api/api';
 import styles from './LeftFormPanel.module.scss';
 
 const cx = classNames.bind(styles);
@@ -9,7 +9,7 @@ const cx = classNames.bind(styles);
 type TemplateSelectorProps = {
     selectedTask?: string;
     onTaskChange?: (task: string) => void;
-    templates?: RoutersCommonsDocGenTemplatesTemplateListItemType[];
+    templates?: RoutersPromptTemplateDocGenTemplatesTemplateListItemType[];
     className?: string;
 };
 

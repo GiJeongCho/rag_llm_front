@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
-import type { RoutersCommonsDocGenTemplatesTemplateListItemType } from '~/api/api';
+import type { RoutersPromptTemplateDocGenTemplatesTemplateListItemType } from '~/api/api';
 
 type UseTemplateManagerProps = {
-    templates?: RoutersCommonsDocGenTemplatesTemplateListItemType[];
+    templates?: RoutersPromptTemplateDocGenTemplatesTemplateListItemType[];
 };
 
 export const useDocGenTemplateManager = ({ templates }: UseTemplateManagerProps) => {

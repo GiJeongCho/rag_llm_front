@@ -1,6 +1,6 @@
 import classNames from 'classnames/bind';
 import type { JSX } from 'react';
-import type { RoutersCommonsDocGenTemplatesTemplateListItemType } from '~/api/api';
+import type { RoutersPromptTemplateDocGenTemplatesTemplateListItemType } from '~/api/api';
 import CustomInput from '~/shared/ui/FormField/CustomInput';
 import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
 import Duration from '~/shared/ui/FormField/Duration';
@@ -9,7 +9,7 @@ import styles from './LeftFormPanel.module.scss';
 const cx = classNames.bind(styles);
 
 type TemplateVariablesProps = {
-    template?: RoutersCommonsDocGenTemplatesTemplateListItemType;
+    template?: RoutersPromptTemplateDocGenTemplatesTemplateListItemType;
     exampleValues: Record<string, string>;
     onVariableChange: (key: string, value: string) => void;
     className?: string;

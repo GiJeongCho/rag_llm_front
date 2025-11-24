@@ -33,7 +33,6 @@ export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
   /**
    * Category
    * qna | doc_gen | summary
-   * qna | doc_gen | summary
    */
   category?: string | null;
   /**
@@ -105,6 +104,12 @@ export interface BodyOverrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPo
   doc_gen_level?: string | null;
 }
 
+/** Body_rag_full_ingest_v1_admin_vector_full_ingest_post */
+export interface BodyRagFullIngestV1AdminVectorFullIngestPostType {
+  /** Files */
+  files: File[];
+}
+
 /** Body_upload_endpoint_v1_document_upload_post */
 export interface BodyUploadEndpointV1DocumentUploadPostType {
   /** Files */
@@ -119,12 +124,6 @@ export interface BodyUploadFilesRouteV1TestLlmFilesUploadPostType {
    * Files
    * PDF 등 원본 파일들
    */
-  files: File[];
-}
-
-/** Body_upload_raw_file_v1_admin_vector_upload_file_post */
-export interface BodyUploadRawFileV1AdminVectorUploadFilePostType {
-  /** Files */
   files: File[];
 }
 
@@ -250,7 +249,7 @@ export interface EnsureEvalBodyType {
 
 /**
  * ExecuteBody
- * @example {"question":"회사의 복리후생 제도에 대해 알려주세요","rerank_topN":5,"searchMode":"hybrid","securityLevel":2,"sourceFilter":["회사규정.pdf","복리후생안내.pdf"],"taskType":"qna","topK":50}
+ * @example {"question":"회사의 부정청탁 제도에 대해 알려주세요","rerank_topN":5,"searchMode":"hybrid","securityLevel":3,"sourceFilter":["회사규정.pdf","복리후생안내.pdf"],"taskType":"qna","topK":50}
  */
 export interface ExecuteBodyType {
   /** Question */
@@ -446,16 +445,6 @@ export interface SecurityLevelSingleBodyType {
   levels?: Record<string, string | string[]>;
 }
 
-/** SingleIngestBody */
-export interface SingleIngestBodyType {
-  /** Pdfpath */
-  pdfPath: string;
-  /** Tasktypes */
-  taskTypes?: ("doc_gen" | "summary" | "qna")[] | null;
-  /** Workspaceid */
-  workspaceId?: number | null;
-}
-
 /** StreamChatRequest */
 export interface StreamChatRequestType {
   /** Provider */
@@ -475,6 +464,11 @@ export interface StreamChatRequestType {
    * @default false
    */
   reset?: boolean | null;
+  /**
+   * Rag Flag
+   * @default true
+   */
+  rag_flag?: boolean | null;
 }
 
 /** SummaryRequest */
@@ -723,14 +717,6 @@ export interface WorkspaceType {
   slug: string;
   /** Createdat */
   createdAt: string;
-  /** Updatedat */
-  UpdatedAt: string;
-  /** Temperature */
-  temperature: number;
-  /** Chathistory */
-  chatHistory: number;
-  /** Systemprompt */
-  systemPrompt: string;
 }
 
 /** WorkspaceDetailResponse */
@@ -787,13 +773,7 @@ export interface WorkspaceListItemType {
   /** Createdat */
   createdAt: string;
   /** Updatedat */
-  UpdatedAt: string;
-  /** Temperature */
-  temperature: number;
-  /** Chathistory */
-  chatHistory: number;
-  /** Systemprompt */
-  systemPrompt: string;
+  updatedAt: string;
   /**
    * Threads
    * @default []
@@ -875,7 +855,7 @@ export interface RoutersAdminManageVatorDBApiDeleteFilesBodyType {
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
+export interface RoutersPromptTemplateDocGenTemplatesTemplateContentResponseType {
   /**
    * Name
    * @default "'business_trip' | 'report' | 'meeting'"
@@ -892,11 +872,11 @@ export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
    */
   userPrompt?: string | null;
   /** Variables */
-  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
+  variables: RoutersPromptTemplateDocGenTemplatesVariableItemType[];
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType {
+export interface RoutersPromptTemplateDocGenTemplatesTemplateContentResponseOutputType {
   /**
    * Name
    * @default "'business_trip' | 'report' | 'meeting'"
@@ -913,11 +893,11 @@ export interface RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType 
    */
   userPrompt?: string | null;
   /** Variables */
-  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
+  variables: RoutersPromptTemplateDocGenTemplatesVariableItemType[];
 }
 
 /** TemplateListItem */
-export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
+export interface RoutersPromptTemplateDocGenTemplatesTemplateListItemType {
   /** Id */
   id: number;
   /**
@@ -936,17 +916,17 @@ export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
    */
   userPrompt?: string | null;
   /** Variables */
-  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
+  variables: RoutersPromptTemplateDocGenTemplatesVariableItemType[];
 }
 
 /** TemplateListResponse */
-export interface RoutersCommonsDocGenTemplatesTemplateListResponseType {
+export interface RoutersPromptTemplateDocGenTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersCommonsDocGenTemplatesTemplateListItemType[];
+  templates: RoutersPromptTemplateDocGenTemplatesTemplateListItemType[];
 }
 
 /** VariableItem */
-export interface RoutersCommonsDocGenTemplatesVariableItemType {
+export interface RoutersPromptTemplateDocGenTemplatesVariableItemType {
   /** Id */
   id: number;
   /**
@@ -977,7 +957,7 @@ export interface RoutersCommonsDocGenTemplatesVariableItemType {
 }
 
 /** CreateTemplateRequest */
-export interface RoutersCommonsQnaTemplatesCreateTemplateRequestType {
+export interface RoutersPromptTemplateQnaTemplatesCreateTemplateRequestType {
   /**
    * Systemprompt
    * @default "시스템 프롬프트"
@@ -991,7 +971,7 @@ export interface RoutersCommonsQnaTemplatesCreateTemplateRequestType {
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsQnaTemplatesTemplateContentResponseType {
+export interface RoutersPromptTemplateQnaTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
   /**
@@ -1012,13 +992,13 @@ export interface RoutersCommonsQnaTemplatesTemplateContentResponseType {
 }
 
 /** TemplateListResponse */
-export interface RoutersCommonsQnaTemplatesTemplateListResponseType {
+export interface RoutersPromptTemplateQnaTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersCommonsQnaTemplatesTemplateContentResponseType[];
+  templates: RoutersPromptTemplateQnaTemplatesTemplateContentResponseType[];
 }
 
 /** CreateTemplateRequest */
-export interface RoutersCommonsSummaryTemplatesCreateTemplateRequestType {
+export interface RoutersPromptTemplateSummaryTemplatesCreateTemplateRequestType {
   /**
    * Systemprompt
    * @default "(require)시스템 프롬프트"
@@ -1032,7 +1012,7 @@ export interface RoutersCommonsSummaryTemplatesCreateTemplateRequestType {
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsSummaryTemplatesTemplateContentResponseType {
+export interface RoutersPromptTemplateSummaryTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
   /**
@@ -1053,7 +1033,7 @@ export interface RoutersCommonsSummaryTemplatesTemplateContentResponseType {
 }
 
 /** TemplateListItem */
-export interface RoutersCommonsSummaryTemplatesTemplateListItemType {
+export interface RoutersPromptTemplateSummaryTemplatesTemplateListItemType {
   /** Id */
   id: number;
   /**
@@ -1074,9 +1054,9 @@ export interface RoutersCommonsSummaryTemplatesTemplateListItemType {
 }
 
 /** TemplateListResponse */
-export interface RoutersCommonsSummaryTemplatesTemplateListResponseType {
+export interface RoutersPromptTemplateSummaryTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersCommonsSummaryTemplatesTemplateListItemType[];
+  templates: RoutersPromptTemplateSummaryTemplatesTemplateListItemType[];
 }
 
 /** VariableItem */
@@ -1761,72 +1741,19 @@ export class Api<
      * No description
      *
      * @tags Admin Document - RAG
-     * @name UploadRawFileV1AdminVectorUploadFilePost
-     * @summary 2. 파일 업로드(row_data)
-     * @request POST:/v1/admin/vector/upload-file
+     * @name RagFullIngestV1AdminVectorFullIngestPost
+     * @summary 전체 파일 추출 및 저장 인제스트
+     * @request POST:/v1/admin/vector/full-ingest
      */
-    uploadRawFileV1AdminVectorUploadFilePost: (
-      data: BodyUploadRawFileV1AdminVectorUploadFilePostType,
+    ragFullIngestV1AdminVectorFullIngestPost: (
+      data: BodyRagFullIngestV1AdminVectorFullIngestPostType,
       params: RequestParams = {},
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
-        path: `/v1/admin/vector/upload-file`,
+        path: `/v1/admin/vector/full-ingest`,
         method: "POST",
         body: data,
         type: ContentType.FormData,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin Document - RAG
-     * @name RagExtractEndpointV1AdminVectorExtractPost
-     * @summary 3. [전처리 부분] row_data의 다양한 문서를 텍스트/표로 추출 + 작업유형별 보안레벨 산정(meta 반영)
-     * @request POST:/v1/admin/vector/extract
-     */
-    ragExtractEndpointV1AdminVectorExtractPost: (params: RequestParams = {}) =>
-      this.request<any, void>({
-        path: `/v1/admin/vector/extract`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin Document - RAG
-     * @name RagIngestEndpointV1AdminVectorUploadAllPost
-     * @summary 4. (설정된 청크/오버랩으로) 모든 작업유형 인제스트
-     * @request POST:/v1/admin/vector/upload-all
-     */
-    ragIngestEndpointV1AdminVectorUploadAllPost: (params: RequestParams = {}) =>
-      this.request<any, void>({
-        path: `/v1/admin/vector/upload-all`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin Document - RAG
-     * @name RagIngestOneEndpointV1AdminVectorUploadOnePost
-     * @summary 단일 PDF 인제스트(선택 작업유형 지정 가능)
-     * @request POST:/v1/admin/vector/upload-one
-     */
-    ragIngestOneEndpointV1AdminVectorUploadOnePost: (
-      data: SingleIngestBodyType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, void | HTTPValidationErrorType>({
-        path: `/v1/admin/vector/upload-one`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
         format: "json",
         ...params,
       }),
@@ -1978,15 +1905,33 @@ export class Api<
      * No description
      *
      * @tags Admin Document - RAG
-     * @name RagDeleteDbEndpointV1AdminVectorDeleteAllPost
-     * @summary Milvus 서버 컬렉션 전체 삭제(초기화)
-     * @request POST:/v1/admin/vector/delete-all
+     * @name RagDeleteAdminCollectionEndpointV1AdminVectorDeleteAdminCollectionPost
+     * @summary Milvus 서버 Admin 컬렉션 삭제(초기화)
+     * @request POST:/v1/admin/vector/delete-admin-collection
      */
-    ragDeleteDbEndpointV1AdminVectorDeleteAllPost: (
+    ragDeleteAdminCollectionEndpointV1AdminVectorDeleteAdminCollectionPost: (
       params: RequestParams = {},
     ) =>
       this.request<any, void>({
-        path: `/v1/admin/vector/delete-all`,
+        path: `/v1/admin/vector/delete-admin-collection`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document - RAG
+     * @name RagDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost
+     * @summary Milvus 서버 전체 컬렉션 삭제(초기화)
+     * @request POST:/v1/admin/vector/delete-all-collections
+     */
+    ragDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/delete-all-collections`,
         method: "POST",
         format: "json",
         ...params,
@@ -2478,14 +2423,15 @@ export class Api<
     listSummaryTemplatesRouteV1SummaryTemplatesIsDefaultGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsSummaryTemplatesTemplateListResponseType, any>(
-        {
-          path: `/v1/summary/templates/is_default`,
-          method: "GET",
-          format: "json",
-          ...params,
-        },
-      ),
+      this.request<
+        RoutersPromptTemplateSummaryTemplatesTemplateListResponseType,
+        any
+      >({
+        path: `/v1/summary/templates/is_default`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
 
     /**
      * No description
@@ -2498,14 +2444,15 @@ export class Api<
     listSummaryTemplatesRouteV1SummaryTemplatesAllGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsSummaryTemplatesTemplateListResponseType, any>(
-        {
-          path: `/v1/summary/templates/all`,
-          method: "GET",
-          format: "json",
-          ...params,
-        },
-      ),
+      this.request<
+        RoutersPromptTemplateSummaryTemplatesTemplateListResponseType,
+        any
+      >({
+        path: `/v1/summary/templates/all`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
 
     /**
      * No description
@@ -2520,7 +2467,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsSummaryTemplatesTemplateContentResponseType,
+        RoutersPromptTemplateSummaryTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
         path: `/v1/summary/template/${templateId}`,
@@ -2539,11 +2486,11 @@ export class Api<
      */
     updateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut: (
       templateId: number,
-      data: RoutersCommonsSummaryTemplatesCreateTemplateRequestType,
+      data: RoutersPromptTemplateSummaryTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsSummaryTemplatesTemplateContentResponseType,
+        RoutersPromptTemplateSummaryTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
         path: `/v1/summary/template/${templateId}`,
@@ -2581,7 +2528,7 @@ export class Api<
      * @request POST:/v1/summary/template
      */
     createQnaSystemPromptV1SummaryTemplatePost: (
-      data: RoutersCommonsSummaryTemplatesCreateTemplateRequestType,
+      data: RoutersPromptTemplateSummaryTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
@@ -2604,7 +2551,10 @@ export class Api<
     listDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsDocGenTemplatesTemplateListResponseType, any>({
+      this.request<
+        RoutersPromptTemplateDocGenTemplatesTemplateListResponseType,
+        any
+      >({
         path: `/v1/doc-gen/templates/is_default`,
         method: "GET",
         format: "json",
@@ -2622,7 +2572,10 @@ export class Api<
     listDocGenTemplatesAllRouteV1DocGenTemplatesAllGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsDocGenTemplatesTemplateListResponseType, any>({
+      this.request<
+        RoutersPromptTemplateDocGenTemplatesTemplateListResponseType,
+        any
+      >({
         path: `/v1/doc-gen/templates/all`,
         method: "GET",
         format: "json",
@@ -2642,7 +2595,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType,
+        RoutersPromptTemplateDocGenTemplatesTemplateContentResponseOutputType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template/${templateId}`,
@@ -2661,11 +2614,11 @@ export class Api<
      */
     updateDocGenPromptV1DocGenTemplateTemplateIdPut: (
       templateId: number,
-      data: RoutersCommonsDocGenTemplatesTemplateContentResponseType,
+      data: RoutersPromptTemplateDocGenTemplatesTemplateContentResponseType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType,
+        RoutersPromptTemplateDocGenTemplatesTemplateContentResponseOutputType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template/${templateId}`,
@@ -2707,7 +2660,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType,
+        RoutersPromptTemplateDocGenTemplatesTemplateContentResponseOutputType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template`,
@@ -2732,7 +2685,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesVariableItemType,
+        RoutersPromptTemplateDocGenTemplatesVariableItemType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template/${templateId}/variable`,
@@ -2780,7 +2733,10 @@ export class Api<
     listQnaTemplatesAllRouteV1QnaTemplatesAllGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsQnaTemplatesTemplateListResponseType, any>({
+      this.request<
+        RoutersPromptTemplateQnaTemplatesTemplateListResponseType,
+        any
+      >({
         path: `/v1/qna/templates/all`,
         method: "GET",
         format: "json",
@@ -2796,11 +2752,11 @@ export class Api<
      * @request POST:/v1/qna/template
      */
     createQnaSystemPromptV1QnaTemplatePost: (
-      data: RoutersCommonsQnaTemplatesCreateTemplateRequestType,
+      data: RoutersPromptTemplateQnaTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsQnaTemplatesTemplateContentResponseType,
+        RoutersPromptTemplateQnaTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
         path: `/v1/qna/template`,
@@ -2821,11 +2777,11 @@ export class Api<
      */
     updateQnaTemplateRouteV1QnaTemplateTemplateIdPut: (
       templateId: number,
-      data: RoutersCommonsQnaTemplatesCreateTemplateRequestType,
+      data: RoutersPromptTemplateQnaTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsQnaTemplatesTemplateContentResponseType,
+        RoutersPromptTemplateQnaTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
         path: `/v1/qna/template/${templateId}`,

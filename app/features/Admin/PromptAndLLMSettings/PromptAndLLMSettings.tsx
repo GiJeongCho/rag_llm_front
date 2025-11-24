@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import styles from './PromptAndLLMSettings.module.scss';
 
 import api from '~/api';
-import type { RoutersCommonsDocGenTemplatesVariableItemType as VariableItemOutputType } from '~/api/api';
+import type { RoutersPromptTemplateDocGenTemplatesVariableItemType as VariableItemOutputType } from '~/api/api';
 import Modal from '~/shared/ui/Modal/Modal';
 import type { LabelItem } from './Labels/Labels';
 import Labels from './Labels/Labels';
@@ -242,7 +242,7 @@ const PromptAndLLMSettings = () => {
         setDocPrompt(lines.join('\n'));
     }, [items, isDocGen, userPromptPreview, isFreshPrompt]);
 
-    const mapVariablesToLabels = (vars: VariableItemRequestType[] | undefined): LabelItem[] => {
+    const mapVariablesToLabels = (vars: VariableItemOutputType[] | undefined): LabelItem[] => {
         if (!vars || !Array.isArray(vars)) return [];
         const typeMap: Record<string, LabelItem['type']> = {
             text: 'text',
@@ -280,7 +280,7 @@ const PromptAndLLMSettings = () => {
         if (isFreshPrompt) return; // 새 프롬프트 모드에서는 자동 채우기 방지
         const doc = activeTemplate as any;
         if (!doc || !('variables' in (doc as any))) return;
-        const vars = (doc as any).variables as VariableItemRequestType[];
+        const vars = (doc as any).variables as VariableItemOutputType[];
         if (!Array.isArray(vars)) return;
         const typeMap: Record<string, LabelItem['type']> = {
             text: 'text',
@@ -430,7 +430,7 @@ const PromptAndLLMSettings = () => {
 
                             let mapped: LabelItem[] = [];
                             if ((tpl as any).variables && Array.isArray((tpl as any).variables)) {
-                                const vars = (tpl as any).variables as VariableItemRequestType[];
+                                const vars = (tpl as any).variables as VariableItemOutputType[];
                                 const typeMap: Record<string, LabelItem['type']> = {
                                     text: 'text',
                                     textarea: 'textarea',
@@ -815,7 +815,7 @@ const PromptAndLLMSettings = () => {
                             if (isDocGen) {
                                 const src: any = activeTemplate;
                                 if (src && Array.isArray(src?.variables)) {
-                                    const base = mapVariablesToLabels(src.variables as VariableItemRequestType[]);
+                                    const base = mapVariablesToLabels(src.variables as VariableItemOutputType[]);
                                     const cleared = base.map(it => ({ ...it, value: '' }));
                                     setItems(cleared);
                                 } else {

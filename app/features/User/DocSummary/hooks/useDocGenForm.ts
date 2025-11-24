@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { DocGenRequestType, RoutersCommonsDocGenTemplatesTemplateListItemType } from '~/api/api';
+import type { DocGenRequestType, RoutersPromptTemplateDocGenTemplatesTemplateListItemType } from '~/api/api';
 import type { ModelListItem } from '~/shared/hooks/useModelListQuery';
 import type { ServerDocument } from '~/shared/ui/DocumentUpload/UploadList/UploadList';
 
@@ -28,7 +28,7 @@ export const useSelectedTask = () => {
 // ============================================
 // 🔧 선택된 템플릿 찾기 (헬퍼 함수)
 // ============================================
-export const getSelectedTemplate = (templates: RoutersCommonsDocGenTemplatesTemplateListItemType[] | undefined, selectedTask: string) => {
+export const getSelectedTemplate = (templates: RoutersPromptTemplateDocGenTemplatesTemplateListItemType[] | undefined, selectedTask: string) => {
     return templates?.find(template => template.name === selectedTask);
 };
 
@@ -63,7 +63,7 @@ export const useVariableValues = (initialValues: Record<string, string> = {}) =>
 // 🔧 템플릿 변경 핸들러
 // ============================================
 type UseTaskChangeHandlerParams = {
-    templates: RoutersCommonsDocGenTemplatesTemplateListItemType[] | undefined;
+    templates: RoutersPromptTemplateDocGenTemplatesTemplateListItemType[] | undefined;
     setSelectedTask: (task: string) => void;
     setSystemPrompt: (prompt: string) => void;
     setUserPrompt: (prompt: string) => void;
@@ -103,7 +103,7 @@ export const useTaskChangeHandler = ({ templates, setSelectedTask, setSystemProm
 // ============================================
 // 🔧 템플릿 선택 (promptId)
 // ============================================
-export const useSelectedTemplate = (templates: RoutersCommonsDocGenTemplatesTemplateListItemType[] | undefined) => {
+export const useSelectedTemplate = (templates: RoutersPromptTemplateDocGenTemplatesTemplateListItemType[] | undefined) => {
     const [promptId, setPromptId] = useState<number | undefined>();
 
     useEffect(() => {
@@ -120,7 +120,7 @@ export const useSelectedTemplate = (templates: RoutersCommonsDocGenTemplatesTemp
 // ============================================
 type UseDocGenSubmitParams = {
     selectedModel: ModelListItem | null;
-    selectedTemplate: RoutersCommonsDocGenTemplatesTemplateListItemType | undefined;
+    selectedTemplate: RoutersPromptTemplateDocGenTemplatesTemplateListItemType | undefined;
     systemPrompt: string;
     userPrompt: string;
     variableValues: Record<string, string>;

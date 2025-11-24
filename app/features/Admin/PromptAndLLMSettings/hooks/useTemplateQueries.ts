@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "~/api";
 import type {
-  RoutersCommonsDocGenTemplatesTemplateListResponseType,
-  RoutersCommonsQnaTemplatesTemplateListResponseType,
-  RoutersCommonsSummaryTemplatesTemplateListResponseType,
+  RoutersPromptTemplateDocGenTemplatesTemplateListResponseType,
+  RoutersPromptTemplateQnaTemplatesTemplateListResponseType,
+  RoutersPromptTemplateSummaryTemplatesTemplateListResponseType,
 } from "~/api/api";
 
 export const useDocGenTemplatesAll = (enabled = true) => {
-  return useQuery<RoutersCommonsDocGenTemplatesTemplateListResponseType>({
+  return useQuery<RoutersPromptTemplateDocGenTemplatesTemplateListResponseType>({
     queryKey: ["templates", "doc_gen", "all"],
     enabled,
     queryFn: async () => {
@@ -18,7 +18,7 @@ export const useDocGenTemplatesAll = (enabled = true) => {
 };
 
 export const useQaTemplatesAll = (enabled = true) => {
-  return useQuery<RoutersCommonsQnaTemplatesTemplateListResponseType>({
+  return useQuery<RoutersPromptTemplateQnaTemplatesTemplateListResponseType>({
     queryKey: ["templates", "qna", "all"],
     enabled,
     queryFn: async () => {
@@ -29,7 +29,7 @@ export const useQaTemplatesAll = (enabled = true) => {
 };
 
 export const useSummaryTemplatesAll = (enabled = true) => {
-  return useQuery<RoutersCommonsSummaryTemplatesTemplateListResponseType>({
+  return useQuery<RoutersPromptTemplateSummaryTemplatesTemplateListResponseType>({
     queryKey: ["templates", "summary", "all"],
     enabled,
     queryFn: async () => {
