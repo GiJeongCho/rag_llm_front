@@ -33,7 +33,6 @@ export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
   /**
    * Category
    * qna | doc_gen | summary
-   * qna | doc_gen | summary
    */
   category?: string | null;
   /**
@@ -250,7 +249,7 @@ export interface EnsureEvalBodyType {
 
 /**
  * ExecuteBody
- * @example {"question":"회사의 복리후생 제도에 대해 알려주세요","rerank_topN":5,"searchMode":"hybrid","securityLevel":2,"sourceFilter":["회사규정.pdf","복리후생안내.pdf"],"taskType":"qna","topK":50}
+ * @example {"question":"회사의 부정청탁 제도에 대해 알려주세요","rerank_topN":5,"searchMode":"hybrid","securityLevel":3,"sourceFilter":["회사규정.pdf","복리후생안내.pdf"],"taskType":"qna","topK":50}
  */
 export interface ExecuteBodyType {
   /** Question */
@@ -475,6 +474,11 @@ export interface StreamChatRequestType {
    * @default false
    */
   reset?: boolean | null;
+  /**
+   * Rag Flag
+   * @default true
+   */
+  rag_flag?: boolean | null;
 }
 
 /** SummaryRequest */
@@ -723,14 +727,6 @@ export interface WorkspaceType {
   slug: string;
   /** Createdat */
   createdAt: string;
-  /** Updatedat */
-  UpdatedAt: string;
-  /** Temperature */
-  temperature: number;
-  /** Chathistory */
-  chatHistory: number;
-  /** Systemprompt */
-  systemPrompt: string;
 }
 
 /** WorkspaceDetailResponse */
@@ -787,13 +783,7 @@ export interface WorkspaceListItemType {
   /** Createdat */
   createdAt: string;
   /** Updatedat */
-  UpdatedAt: string;
-  /** Temperature */
-  temperature: number;
-  /** Chathistory */
-  chatHistory: number;
-  /** Systemprompt */
-  systemPrompt: string;
+  updatedAt: string;
   /**
    * Threads
    * @default []
@@ -875,7 +865,7 @@ export interface RoutersAdminManageVatorDBApiDeleteFilesBodyType {
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
+export interface RoutersPromptTemplateDocGenTemplatesTemplateContentResponseType {
   /**
    * Name
    * @default "'business_trip' | 'report' | 'meeting'"
@@ -892,11 +882,11 @@ export interface RoutersCommonsDocGenTemplatesTemplateContentResponseType {
    */
   userPrompt?: string | null;
   /** Variables */
-  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
+  variables: RoutersPromptTemplateDocGenTemplatesVariableItemType[];
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType {
+export interface RoutersPromptTemplateDocGenTemplatesTemplateContentResponseOutputType {
   /**
    * Name
    * @default "'business_trip' | 'report' | 'meeting'"
@@ -913,11 +903,11 @@ export interface RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType 
    */
   userPrompt?: string | null;
   /** Variables */
-  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
+  variables: RoutersPromptTemplateDocGenTemplatesVariableItemType[];
 }
 
 /** TemplateListItem */
-export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
+export interface RoutersPromptTemplateDocGenTemplatesTemplateListItemType {
   /** Id */
   id: number;
   /**
@@ -936,17 +926,17 @@ export interface RoutersCommonsDocGenTemplatesTemplateListItemType {
    */
   userPrompt?: string | null;
   /** Variables */
-  variables: RoutersCommonsDocGenTemplatesVariableItemType[];
+  variables: RoutersPromptTemplateDocGenTemplatesVariableItemType[];
 }
 
 /** TemplateListResponse */
-export interface RoutersCommonsDocGenTemplatesTemplateListResponseType {
+export interface RoutersPromptTemplateDocGenTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersCommonsDocGenTemplatesTemplateListItemType[];
+  templates: RoutersPromptTemplateDocGenTemplatesTemplateListItemType[];
 }
 
 /** VariableItem */
-export interface RoutersCommonsDocGenTemplatesVariableItemType {
+export interface RoutersPromptTemplateDocGenTemplatesVariableItemType {
   /** Id */
   id: number;
   /**
@@ -977,7 +967,7 @@ export interface RoutersCommonsDocGenTemplatesVariableItemType {
 }
 
 /** CreateTemplateRequest */
-export interface RoutersCommonsQnaTemplatesCreateTemplateRequestType {
+export interface RoutersPromptTemplateQnaTemplatesCreateTemplateRequestType {
   /**
    * Systemprompt
    * @default "시스템 프롬프트"
@@ -991,7 +981,7 @@ export interface RoutersCommonsQnaTemplatesCreateTemplateRequestType {
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsQnaTemplatesTemplateContentResponseType {
+export interface RoutersPromptTemplateQnaTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
   /**
@@ -1012,13 +1002,13 @@ export interface RoutersCommonsQnaTemplatesTemplateContentResponseType {
 }
 
 /** TemplateListResponse */
-export interface RoutersCommonsQnaTemplatesTemplateListResponseType {
+export interface RoutersPromptTemplateQnaTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersCommonsQnaTemplatesTemplateContentResponseType[];
+  templates: RoutersPromptTemplateQnaTemplatesTemplateContentResponseType[];
 }
 
 /** CreateTemplateRequest */
-export interface RoutersCommonsSummaryTemplatesCreateTemplateRequestType {
+export interface RoutersPromptTemplateSummaryTemplatesCreateTemplateRequestType {
   /**
    * Systemprompt
    * @default "(require)시스템 프롬프트"
@@ -1032,7 +1022,7 @@ export interface RoutersCommonsSummaryTemplatesCreateTemplateRequestType {
 }
 
 /** TemplateContentResponse */
-export interface RoutersCommonsSummaryTemplatesTemplateContentResponseType {
+export interface RoutersPromptTemplateSummaryTemplatesTemplateContentResponseType {
   /** Id */
   id: number;
   /**
@@ -1053,7 +1043,7 @@ export interface RoutersCommonsSummaryTemplatesTemplateContentResponseType {
 }
 
 /** TemplateListItem */
-export interface RoutersCommonsSummaryTemplatesTemplateListItemType {
+export interface RoutersPromptTemplateSummaryTemplatesTemplateListItemType {
   /** Id */
   id: number;
   /**
@@ -1074,9 +1064,9 @@ export interface RoutersCommonsSummaryTemplatesTemplateListItemType {
 }
 
 /** TemplateListResponse */
-export interface RoutersCommonsSummaryTemplatesTemplateListResponseType {
+export interface RoutersPromptTemplateSummaryTemplatesTemplateListResponseType {
   /** Templates */
-  templates: RoutersCommonsSummaryTemplatesTemplateListItemType[];
+  templates: RoutersPromptTemplateSummaryTemplatesTemplateListItemType[];
 }
 
 /** VariableItem */
@@ -2478,14 +2468,15 @@ export class Api<
     listSummaryTemplatesRouteV1SummaryTemplatesIsDefaultGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsSummaryTemplatesTemplateListResponseType, any>(
-        {
-          path: `/v1/summary/templates/is_default`,
-          method: "GET",
-          format: "json",
-          ...params,
-        },
-      ),
+      this.request<
+        RoutersPromptTemplateSummaryTemplatesTemplateListResponseType,
+        any
+      >({
+        path: `/v1/summary/templates/is_default`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
 
     /**
      * No description
@@ -2498,14 +2489,15 @@ export class Api<
     listSummaryTemplatesRouteV1SummaryTemplatesAllGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsSummaryTemplatesTemplateListResponseType, any>(
-        {
-          path: `/v1/summary/templates/all`,
-          method: "GET",
-          format: "json",
-          ...params,
-        },
-      ),
+      this.request<
+        RoutersPromptTemplateSummaryTemplatesTemplateListResponseType,
+        any
+      >({
+        path: `/v1/summary/templates/all`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
 
     /**
      * No description
@@ -2520,7 +2512,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsSummaryTemplatesTemplateContentResponseType,
+        RoutersPromptTemplateSummaryTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
         path: `/v1/summary/template/${templateId}`,
@@ -2539,11 +2531,11 @@ export class Api<
      */
     updateSummaryTemplateRouteV1SummaryTemplateTemplateIdPut: (
       templateId: number,
-      data: RoutersCommonsSummaryTemplatesCreateTemplateRequestType,
+      data: RoutersPromptTemplateSummaryTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsSummaryTemplatesTemplateContentResponseType,
+        RoutersPromptTemplateSummaryTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
         path: `/v1/summary/template/${templateId}`,
@@ -2581,7 +2573,7 @@ export class Api<
      * @request POST:/v1/summary/template
      */
     createQnaSystemPromptV1SummaryTemplatePost: (
-      data: RoutersCommonsSummaryTemplatesCreateTemplateRequestType,
+      data: RoutersPromptTemplateSummaryTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<any, HTTPValidationErrorType>({
@@ -2604,7 +2596,10 @@ export class Api<
     listDocGenTemplatesRouteV1DocGenTemplatesIsDefaultGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsDocGenTemplatesTemplateListResponseType, any>({
+      this.request<
+        RoutersPromptTemplateDocGenTemplatesTemplateListResponseType,
+        any
+      >({
         path: `/v1/doc-gen/templates/is_default`,
         method: "GET",
         format: "json",
@@ -2622,7 +2617,10 @@ export class Api<
     listDocGenTemplatesAllRouteV1DocGenTemplatesAllGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsDocGenTemplatesTemplateListResponseType, any>({
+      this.request<
+        RoutersPromptTemplateDocGenTemplatesTemplateListResponseType,
+        any
+      >({
         path: `/v1/doc-gen/templates/all`,
         method: "GET",
         format: "json",
@@ -2642,7 +2640,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType,
+        RoutersPromptTemplateDocGenTemplatesTemplateContentResponseOutputType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template/${templateId}`,
@@ -2661,11 +2659,11 @@ export class Api<
      */
     updateDocGenPromptV1DocGenTemplateTemplateIdPut: (
       templateId: number,
-      data: RoutersCommonsDocGenTemplatesTemplateContentResponseType,
+      data: RoutersPromptTemplateDocGenTemplatesTemplateContentResponseType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType,
+        RoutersPromptTemplateDocGenTemplatesTemplateContentResponseOutputType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template/${templateId}`,
@@ -2707,7 +2705,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesTemplateContentResponseOutputType,
+        RoutersPromptTemplateDocGenTemplatesTemplateContentResponseOutputType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template`,
@@ -2732,7 +2730,7 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsDocGenTemplatesVariableItemType,
+        RoutersPromptTemplateDocGenTemplatesVariableItemType,
         HTTPValidationErrorType
       >({
         path: `/v1/doc-gen/template/${templateId}/variable`,
@@ -2780,7 +2778,10 @@ export class Api<
     listQnaTemplatesAllRouteV1QnaTemplatesAllGet: (
       params: RequestParams = {},
     ) =>
-      this.request<RoutersCommonsQnaTemplatesTemplateListResponseType, any>({
+      this.request<
+        RoutersPromptTemplateQnaTemplatesTemplateListResponseType,
+        any
+      >({
         path: `/v1/qna/templates/all`,
         method: "GET",
         format: "json",
@@ -2796,11 +2797,11 @@ export class Api<
      * @request POST:/v1/qna/template
      */
     createQnaSystemPromptV1QnaTemplatePost: (
-      data: RoutersCommonsQnaTemplatesCreateTemplateRequestType,
+      data: RoutersPromptTemplateQnaTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsQnaTemplatesTemplateContentResponseType,
+        RoutersPromptTemplateQnaTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
         path: `/v1/qna/template`,
@@ -2821,11 +2822,11 @@ export class Api<
      */
     updateQnaTemplateRouteV1QnaTemplateTemplateIdPut: (
       templateId: number,
-      data: RoutersCommonsQnaTemplatesCreateTemplateRequestType,
+      data: RoutersPromptTemplateQnaTemplatesCreateTemplateRequestType,
       params: RequestParams = {},
     ) =>
       this.request<
-        RoutersCommonsQnaTemplatesTemplateContentResponseType,
+        RoutersPromptTemplateQnaTemplatesTemplateContentResponseType,
         HTTPValidationErrorType
       >({
         path: `/v1/qna/template/${templateId}`,

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import styles from './PromptAndLLMSettings.module.scss';
 
 import api from '~/api';
-import type { RoutersCommonsDocGenTemplatesVariableItemType as VariableItemOutputType } from '~/api/api';
+import type { RoutersPromptTemplateDocGenTemplatesVariableItemType as VariableItemOutputType } from '~/api/api';
 import Modal from '~/shared/ui/Modal/Modal';
 import type { LabelItem } from './Labels/Labels';
 import Labels from './Labels/Labels';
