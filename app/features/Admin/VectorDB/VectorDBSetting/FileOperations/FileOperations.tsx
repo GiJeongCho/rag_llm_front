@@ -3,7 +3,7 @@ import styles from "./FileOperations.module.scss";
 import classNamesBind from "classnames/bind";
 import api from "~/api";
 import type { RoutersAdminManageVatorDBApiDeleteFilesBodyType } from "~/api/api";
-import { savePipeline, loadPipeline, updatePipeline, type PersistedVectorPipeline } from "~/shared/lib/persistUpload";
+import { savePipeline, loadPipeline, updatePipeline, clearPipeline, type PersistedVectorPipeline } from "~/shared/lib/persistUpload";
 
 const cx = classNamesBind.bind(styles);
 
@@ -35,6 +35,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   
   // 파일별 상태 추적
   const [filesWithStatus, setFilesWithStatus] = useState<FileWithStatus[]>([]);
+  
 
   // 각 단계별로 파일 상태 업데이트 (이전 상태를 고려하여 업데이트)
   useEffect(() => {
@@ -77,42 +78,33 @@ const FileOperations: React.FC<FileOperationsProps> = ({
     }
   }, [isUploadingFiles, uploadError, filesWithStatus]);
 
-  // Drag & Drop handlers (custom UI)
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
+  const initializedRef = useRef(false);
+  const wasExtractingRef = useRef(false);
+  const wasIngestingRef = useRef(false);
+  const ingestRequestedRef = useRef(false);
 
   const handleFileSelect = (selectedFiles: File[]) => {
     console.log("선택된 파일들:", selectedFiles);
-    
-    // PDF 파일만 필터링
-    const pdfFiles = selectedFiles.filter(file => file.type === "application/pdf");
-    if (pdfFiles.length !== selectedFiles.length) {
-      console.warn("PDF가 아닌 파일들이 제외되었습니다:", 
-        selectedFiles.filter(file => file.type !== "application/pdf").map(f => f.name));
-    }
-    
-    if (!pdfFiles.length) {
-      console.warn("업로드할 PDF 파일이 없습니다.");
-      return;
-    }
-    
+
     // 파일 상태 초기화 (대기중 상태로 설정)
-    const initialFilesWithStatus: FileWithStatus[] = pdfFiles.map(file => ({
+    const initialFilesWithStatus: FileWithStatus[] = selectedFiles.map(file => ({
       file,
       status: 'pending' as FileStatus
     }));
     setFilesWithStatus(initialFilesWithStatus);
-    
-    onFilesChange(pdfFiles);
-    console.log("업로드 시작"); 
+
+    onFilesChange(selectedFiles);
+    console.log("업로드 시작");
     // 파이프라인 초기 상태 저장
     savePipeline({
-      files: pdfFiles.map(f => ({ name: f.name, size: f.size })),
+      files: selectedFiles.map(f => ({ name: f.name, size: f.size })),
       phase: 'pending',
       startedAt: Date.now(),
     } as PersistedVectorPipeline);
-    onUploadFiles(pdfFiles);
-  };
+    onUploadFiles(selectedFiles);
+  };;
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -125,18 +117,14 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
-    const droppedFiles = Array.from(e.dataTransfer.files).filter(
-      (file) => file.type === "application/pdf",
-    );
+    const droppedFiles = Array.from(e.dataTransfer.files);
     if (droppedFiles.length > 0) handleFileSelect(droppedFiles);
-  };
+  };;
   const handleClick = () => fileInputRef.current?.click();
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    // PDF 파일만 필터링
-    const pdfFiles = files.filter(file => file.type === "application/pdf");
-    handleFileSelect(pdfFiles);
-  };
+    handleFileSelect(files);
+  };;
 
   const removeFile = async (idx: number) => {
     const target = files[idx];
@@ -157,7 +145,10 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   // 저장된 파이프라인 상태 복원 및 ingesting 자동 재개
   useEffect(() => {
     const persisted = loadPipeline();
-    if (!persisted) return;
+    if (!persisted) {
+      initializedRef.current = true;
+      return;
+    }
 
     const restored: FileWithStatus[] = (persisted.files || []).map(f => ({
       file: new File([''], f.name),
@@ -184,7 +175,6 @@ const FileOperations: React.FC<FileOperationsProps> = ({
         <input
           ref={fileInputRef}
           type="file"
-          accept="application/pdf"
           multiple
           onChange={handleFileInputChange}
           className={cx("hiddenInput")}

@@ -18,6 +18,12 @@ const cx = classNames.bind(styles);
 interface VectorFileType {
     fileName: string;
     taskType: 'doc_gen' | 'summary' | 'qna';
+    // RAG 검색 전용 메타
+    page?: number;
+    score?: number;
+    snippet?: string;
+    path?: string;
+    docId?: string;
 }
 
 const VectorDBSearch = () => {
@@ -48,6 +54,11 @@ const VectorDBSearch = () => {
     const [fileToDelete, setFileToDelete] = useState<VectorFileType | null>(null);
     const [deletingKey, setDeletingKey] = useState<string | null>(null);
     const [isDeletingInModal, setIsDeletingInModal] = useState<boolean>(false);
+    const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
+    const [showBulkDeleteModal, setShowBulkDeleteModal] = useState<boolean>(false);
+    const [isBulkDelete, setIsBulkDelete] = useState<boolean>(false);
+    const [deletingKeys, setDeletingKeys] = useState<Set<string>>(new Set());
+
 
     const handleDeleteClick = (file: VectorFileType) => {
         setFileToDelete(file);
@@ -67,12 +78,8 @@ const VectorDBSearch = () => {
             });
 
             // 삭제 성공 시 정확한 fileName & taskType 조합만 제거
-            setAllVectorFiles(prev =>
-                prev.filter(item => !(item.fileName === fileToDelete.fileName && item.taskType === fileToDelete.taskType))
-            );
-            setVectorFiles(prev =>
-                prev.filter(item => !(item.fileName === fileToDelete.fileName && item.taskType === fileToDelete.taskType))
-            );
+            setAllVectorFiles(prev => prev.filter(item => !(item.fileName === fileToDelete.fileName && item.taskType === fileToDelete.taskType)));
+            setVectorFiles(prev => prev.filter(item => !(item.fileName === fileToDelete.fileName && item.taskType === fileToDelete.taskType)));
 
             setShowDeleteModal(false);
             setFileToDelete(null);
@@ -90,6 +97,77 @@ const VectorDBSearch = () => {
         setShowDeleteModal(false);
         setFileToDelete(null);
         setIsDeletingInModal(false);
+    };
+
+    // 파일 리스트 체크박스 토글
+    const handleToggleSelectKey = (fileKey: string, checked: boolean) => {
+        setSelectedKeys(prev => {
+            const next = new Set(prev);
+            if (checked) next.add(fileKey);
+            else next.delete(fileKey);
+            return next;
+        });
+    };
+
+    const allFilesSelected = vectorFiles.length > 0 && vectorFiles.every(f => selectedKeys.has(`${f.fileName}__${f.taskType}`));
+
+    const handleSelectAllFiles = (checked: boolean) => {
+        if (!checked) {
+            setSelectedKeys(new Set());
+            return;
+        }
+        const next = new Set<string>();
+        vectorFiles.forEach(f => next.add(`${f.fileName}__${f.taskType}`));
+        setSelectedKeys(next);
+    };
+
+    const handleOpenBulkDelete = () => {
+        if (selectedKeys.size === 0) return;
+        setShowBulkDeleteModal(true);
+    };
+
+    const handleConfirmBulkDelete = async () => {
+        if (selectedKeys.size === 0) return;
+
+        try {
+            setIsBulkDelete(true);
+            // 선택된 항목들을 즉시 '삭제 중' 표시
+            setDeletingKeys(new Set(selectedKeys));
+
+            const selectedDocs = vectorFiles.filter(f => selectedKeys.has(`${f.fileName}__${f.taskType}`));
+
+            const byTask: Record<'doc_gen' | 'summary' | 'qna', Set<string>> = {
+                doc_gen: new Set(),
+                summary: new Set(),
+                qna: new Set(),
+            };
+            selectedDocs.forEach(d => byTask[d.taskType].add(d.fileName));
+
+            for (const [taskType, namesSet] of Object.entries(byTask) as [keyof typeof byTask, Set<string>][]) {
+                const names = Array.from(namesSet);
+                if (names.length === 0) continue;
+                await api.v1.deleteVectorFilesV1AdminVectorDeleteDelete({
+                    filesToDelete: names,
+                    taskType,
+                });
+            }
+
+            setAllVectorFiles(prev => prev.filter(it => !selectedKeys.has(`${it.fileName}__${it.taskType}`)));
+            setVectorFiles(prev => prev.filter(it => !selectedKeys.has(`${it.fileName}__${it.taskType}`)));
+
+            setSelectedKeys(new Set());
+            setShowBulkDeleteModal(false);
+        } catch (e) {
+            console.error('파일 다중 삭제 실패:', e);
+            alert('다중 삭제 중 오류가 발생했습니다.');
+        } finally {
+            setIsBulkDelete(false);
+            setDeletingKeys(new Set());
+          }
+    };
+
+    const handleCancelBulkDelete = () => {
+        setShowBulkDeleteModal(false);
     };
 
     const handleTaskTypeChange = (taskType: string) => {
@@ -188,8 +266,7 @@ const VectorDBSearch = () => {
                         const items = data.items;
                         console.log('items 데이터:', items);
                         filesArray = items.map((item: any) => ({
-                            fileName:
-                                item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || 'Unknown',
+                            fileName: item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || 'Unknown',
                             taskType: item.taskType || 'doc_gen',
                         }));
                         setAllVectorFiles(filesArray);
@@ -360,15 +437,27 @@ const VectorDBSearch = () => {
 
             setResultText(resultText);
 
-            if (response.data && response.data.check_file && Array.isArray(response.data.check_file)) {
-                const searchDocs = response.data.check_file.map((fileName: string) => ({
-                    fileName: fileName,
+            // RAG 결과 목록: hits 기반으로 파일/페이지/스코어/스니펫을 구성
+            const hits = Array.isArray(response.data?.hits) ? response.data.hits : [];
+            const ragDocs: VectorFileType[] = hits.map((hit: any) => {
+                const fileNameFromDocId: string | undefined = hit?.doc_id;
+                const fileNameFromPath: string | undefined = typeof hit?.path === 'string' ? hit.path.split('/').pop() : undefined;
+                const rawName = fileNameFromDocId || fileNameFromPath || 'Unknown';
+                const cleanedName = typeof rawName === 'string' ? rawName.replace(/\.txt$/i, '').replace(/\.md$/i, '') : 'Unknown';
+
+                const scoreNum = typeof hit?.score === 'number' ? hit.score : Number.isNaN(Number(hit?.score)) ? undefined : Number(hit?.score);
+
+                return {
+                    fileName: cleanedName,
                     taskType: selectedTaskType,
-                }));
-                setRagSearchResults(searchDocs);
-            } else {
-                setRagSearchResults([]);
-            }
+                    page: typeof hit?.page === 'number' ? hit.page : hit?.chunk_idx,
+                    score: scoreNum,
+                    snippet: hit?.snippet || hit?.content || hit?.text || '',
+                    path: hit?.path,
+                    docId: hit?.doc_id,
+                };
+            });
+            setRagSearchResults(ragDocs);
         } catch (error: any) {
             console.error('RAG 검색 실패:', error);
             let errorMessage = 'RAG 검색 중 오류가 발생했습니다.';
@@ -469,7 +558,8 @@ const VectorDBSearch = () => {
                     <div className={cx('result')}>
                         <ResultDisplay
                             mode={searchType}
-                            documents={searchType === 'rag' && ragSearchResults.length > 0 ? ragSearchResults : vectorFiles}
+                            // RAG 모드에서는 검색 전에는 비어 있고, 검색 후 hits 기반 결과만 렌더
+                            documents={searchType === 'rag' ? ragSearchResults : vectorFiles}
                             resultText={displayedText}
                             isRagLoading={isRagLoading}
                             ragError={ragError}
@@ -477,7 +567,14 @@ const VectorDBSearch = () => {
                             enableTypingEffect={enableTypingEffect}
                             onToggleTypingEffect={() => setEnableTypingEffect(!enableTypingEffect)}
                             onDeleteFile={handleDeleteClick}
+                            selectedKeys={selectedKeys}
+                            onToggleSelectKey={handleToggleSelectKey}
+                            allSelected={allFilesSelected}
+                            onSelectAllChange={handleSelectAllFiles}
+                            onDeleteSelectedFiles={handleOpenBulkDelete}
+                            isBulkDeleting={isBulkDelete}
                             deletingKey={deletingKey}
+                            deletingKeys={deletingKeys}
                             question={displayedQuestion}
                             isQuestionTyping={isQuestionTyping}
                             isSearchCancelled={isSearchCancelled}
@@ -489,10 +586,7 @@ const VectorDBSearch = () => {
                                     <strong>{fileToDelete?.fileName}</strong> [{fileToDelete?.taskType}] 파일을 정말{' '}
                                     <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>삭제</span>하시겠습니까?
                                 </p>
-                                <button
-                                    className={cx('fileDeleteCancleBtn', 'modalBtn')}
-                                    onClick={handleCancelDelete}
-                                    disabled={isDeletingInModal}>
+                                <button className={cx('fileDeleteCancleBtn', 'modalBtn')} onClick={handleCancelDelete} disabled={isDeletingInModal}>
                                     취소
                                 </button>
                                 <button
@@ -502,6 +596,28 @@ const VectorDBSearch = () => {
                                     aria-busy={isDeletingInModal}>
                                     {isDeletingInModal ? '삭제 중...' : '삭제'}
                                 </button>
+                            </div>
+                        </Modal>
+
+                        <Modal isOpen={showBulkDeleteModal} onClose={handleCancelBulkDelete} title="파일 다중 삭제 확인">
+                            <div>
+                                <p style={{ fontSize: 16 }}>
+                                    선택된 <strong>{selectedKeys.size}</strong>개 파일을 정말{' '}
+                                    <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>삭제</span>하시겠습니까?
+                                </p>
+                                <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
+                                    <button className={cx('fileDeleteCancleBtn', 'modalBtn')} onClick={handleCancelBulkDelete}>
+                                        취소
+                                    </button>
+                                    <button
+                                        className={cx('fileDeleteBtn', 'modalBtn')}
+                                        onClick={handleConfirmBulkDelete}
+                                        disabled={isBulkDelete}
+                                        aria-busy={isBulkDelete}>
+                                            {isBulkDelete ? '삭제 중...' : '삭제'}
+
+                                        </button>
+                                </div>
                             </div>
                         </Modal>
 

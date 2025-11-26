@@ -166,3 +166,45 @@ export function loadLastSecurityService(): 'doc_gen' | 'summary' | 'qna' {
 }
 
 
+
+// 추가: 보안 키워드 업로드 대기 상태 저장소
+type LevelPending = Record<string, { baseline: string; startedAt: number }>;
+const LEVEL_PENDING_KEY = 'security-level-pending';
+
+export function saveLevelPending(
+  service: 'doc_gen' | 'summary' | 'qna',
+  levelKey: string,
+  baseline: string
+) {
+  try {
+    const raw = localStorage.getItem(LEVEL_PENDING_KEY);
+    const cur = raw ? JSON.parse(raw) : {};
+    const bucket: LevelPending = cur[service] ?? {};
+    bucket[levelKey] = { baseline, startedAt: Date.now() };
+    cur[service] = bucket;
+    localStorage.setItem(LEVEL_PENDING_KEY, JSON.stringify(cur));
+  } catch {}
+}
+
+export function loadLevelPending(service: 'doc_gen' | 'summary' | 'qna'): LevelPending {
+  try {
+    const raw = localStorage.getItem(LEVEL_PENDING_KEY);
+    const cur = raw ? JSON.parse(raw) : {};
+    return (cur[service] ?? {}) as LevelPending;
+  } catch {
+    return {};
+  }
+}
+
+export function clearLevelPending(service: 'doc_gen' | 'summary' | 'qna', levelKey: string) {
+  try {
+    const raw = localStorage.getItem(LEVEL_PENDING_KEY);
+    const cur = raw ? JSON.parse(raw) : {};
+    const bucket: LevelPending = cur[service] ?? {};
+    delete bucket[levelKey];
+    cur[service] = bucket;
+    localStorage.setItem(LEVEL_PENDING_KEY, JSON.stringify(cur));
+  } catch {}
+}
+
+

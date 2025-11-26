@@ -261,8 +261,8 @@ const DEFAULT_PAGE_SIZE = 20;
                         />
                     </label>
                     <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-                        <button onClick={handleConfirmDelete} className={cx("quitBtn", "okQuitBtn")} style={{ padding: 8 }} disabled={bulkDelete.isPending}>퇴사 처리</button>
-                        <button onClick={() => setIsDeleteOpen(false)} className={cx("quitBtn")} style={{ padding: 8 }}>취소</button>
+                        <button onClick={handleConfirmDelete} className={cx("quitBtn", "okQuitBtn")} style={{ padding: 8, height:"40px" }} disabled={bulkDelete.isPending}>퇴사 처리</button>
+                        <button onClick={() => setIsDeleteOpen(false)} className={cx("quitBtn")} style={{ padding: 8, height:"40px" }}>취소</button>
                     </div>
                 </div>
             </Modal>
