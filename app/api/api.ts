@@ -104,6 +104,12 @@ export interface BodyOverrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPo
   doc_gen_level?: string | null;
 }
 
+/** Body_rag_full_ingest_v1_admin_vector_full_ingest_post */
+export interface BodyRagFullIngestV1AdminVectorFullIngestPostType {
+  /** Files */
+  files: File[];
+}
+
 /** Body_upload_endpoint_v1_document_upload_post */
 export interface BodyUploadEndpointV1DocumentUploadPostType {
   /** Files */
@@ -118,12 +124,6 @@ export interface BodyUploadFilesRouteV1TestLlmFilesUploadPostType {
    * Files
    * PDF 등 원본 파일들
    */
-  files: File[];
-}
-
-/** Body_upload_raw_file_v1_admin_vector_upload_file_post */
-export interface BodyUploadRawFileV1AdminVectorUploadFilePostType {
-  /** Files */
   files: File[];
 }
 
@@ -443,16 +443,6 @@ export interface SecurityLevelSingleBodyType {
   maxLevel: number;
   /** Levels */
   levels?: Record<string, string | string[]>;
-}
-
-/** SingleIngestBody */
-export interface SingleIngestBodyType {
-  /** Pdfpath */
-  pdfPath: string;
-  /** Tasktypes */
-  taskTypes?: ("doc_gen" | "summary" | "qna")[] | null;
-  /** Workspaceid */
-  workspaceId?: number | null;
 }
 
 /** StreamChatRequest */
@@ -1751,72 +1741,19 @@ export class Api<
      * No description
      *
      * @tags Admin Document - RAG
-     * @name UploadRawFileV1AdminVectorUploadFilePost
-     * @summary 2. 파일 업로드(row_data)
-     * @request POST:/v1/admin/vector/upload-file
+     * @name RagFullIngestV1AdminVectorFullIngestPost
+     * @summary 전체 파일 추출 및 저장 인제스트
+     * @request POST:/v1/admin/vector/full-ingest
      */
-    uploadRawFileV1AdminVectorUploadFilePost: (
-      data: BodyUploadRawFileV1AdminVectorUploadFilePostType,
+    ragFullIngestV1AdminVectorFullIngestPost: (
+      data: BodyRagFullIngestV1AdminVectorFullIngestPostType,
       params: RequestParams = {},
     ) =>
       this.request<any, void | HTTPValidationErrorType>({
-        path: `/v1/admin/vector/upload-file`,
+        path: `/v1/admin/vector/full-ingest`,
         method: "POST",
         body: data,
         type: ContentType.FormData,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin Document - RAG
-     * @name RagExtractEndpointV1AdminVectorExtractPost
-     * @summary 3. [전처리 부분] row_data의 다양한 문서를 텍스트/표로 추출 + 작업유형별 보안레벨 산정(meta 반영)
-     * @request POST:/v1/admin/vector/extract
-     */
-    ragExtractEndpointV1AdminVectorExtractPost: (params: RequestParams = {}) =>
-      this.request<any, void>({
-        path: `/v1/admin/vector/extract`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin Document - RAG
-     * @name RagIngestEndpointV1AdminVectorUploadAllPost
-     * @summary 4. (설정된 청크/오버랩으로) 모든 작업유형 인제스트
-     * @request POST:/v1/admin/vector/upload-all
-     */
-    ragIngestEndpointV1AdminVectorUploadAllPost: (params: RequestParams = {}) =>
-      this.request<any, void>({
-        path: `/v1/admin/vector/upload-all`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Admin Document - RAG
-     * @name RagIngestOneEndpointV1AdminVectorUploadOnePost
-     * @summary 단일 PDF 인제스트(선택 작업유형 지정 가능)
-     * @request POST:/v1/admin/vector/upload-one
-     */
-    ragIngestOneEndpointV1AdminVectorUploadOnePost: (
-      data: SingleIngestBodyType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, void | HTTPValidationErrorType>({
-        path: `/v1/admin/vector/upload-one`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
         format: "json",
         ...params,
       }),
@@ -1968,15 +1905,33 @@ export class Api<
      * No description
      *
      * @tags Admin Document - RAG
-     * @name RagDeleteDbEndpointV1AdminVectorDeleteAllPost
-     * @summary Milvus 서버 컬렉션 전체 삭제(초기화)
-     * @request POST:/v1/admin/vector/delete-all
+     * @name RagDeleteAdminCollectionEndpointV1AdminVectorDeleteAdminCollectionPost
+     * @summary Milvus 서버 Admin 컬렉션 삭제(초기화)
+     * @request POST:/v1/admin/vector/delete-admin-collection
      */
-    ragDeleteDbEndpointV1AdminVectorDeleteAllPost: (
+    ragDeleteAdminCollectionEndpointV1AdminVectorDeleteAdminCollectionPost: (
       params: RequestParams = {},
     ) =>
       this.request<any, void>({
-        path: `/v1/admin/vector/delete-all`,
+        path: `/v1/admin/vector/delete-admin-collection`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin Document - RAG
+     * @name RagDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost
+     * @summary Milvus 서버 전체 컬렉션 삭제(초기화)
+     * @request POST:/v1/admin/vector/delete-all-collections
+     */
+    ragDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, void>({
+        path: `/v1/admin/vector/delete-all-collections`,
         method: "POST",
         format: "json",
         ...params,
