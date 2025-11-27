@@ -102,16 +102,17 @@ const useFileUploadManager = () => {
             name: f.title,
             mime: f.mime,
             contentString: f.location,
+            docId: f.docId,
         }));
     }, [uploadedFiles]);
 
     return {
-        uploadedFiles, // ✅ 읽기 전용으로 전달
+        uploadedFiles, 
         fileUploadKey,
         fileInputRef,
         upload,
         validateFiles,
-        removeFile, // ✅ 삭제 함수
+        removeFile,
         resetFiles,
         getAttachments,
     };
