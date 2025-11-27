@@ -28,6 +28,11 @@
     opacity: 1;
     width: auto;
   }
+  .logo_full_dark {
+    display: none;
+    opacity: 1;
+    width: auto;
+  }
 
   .logo_small {
     opacity: 0;
@@ -36,7 +41,7 @@
   }
 
   &.collapsed {
-    .logo_full {
+    .logo_full, .logo_full_dark {
       opacity: 0;
       width: 0;
     }
@@ -46,5 +51,15 @@
       width: 2rem;
       position: static;
     }
+  }
+}
+
+/* 다크모드 시 로고 전환 */
+:global([data-theme="dark"]) .sidebar_logo_box {
+  .logo_full {
+    display: none;
+  }
+  .logo_full_dark {
+    display: block;
   }
 }

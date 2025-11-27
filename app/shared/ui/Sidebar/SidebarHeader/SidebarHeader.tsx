@@ -11,15 +11,14 @@ type SidebarHeaderProps = {
 };
 
 const SidebarHeader = ({ isOpen, onToggle, isAdmin = false  }: SidebarHeaderProps) => {
-  let logoSrc = "/coreiq-logo-light.svg";
-  if (isAdmin) {
-    logoSrc = "/coreiq-logo-light-admin.svg";
-  }
+  const logoLight = isAdmin ? "/coreiq-logo-light-admin.svg" : "/coreiq-logo-light.svg";
+  const logoDark = isAdmin ? "/coreiq-logo-dark-admin.svg" : "/coreiq-logo-dark.svg";
   return (
     <div className={cx('sidebar_head', { collapsed: !isOpen })}>
       <Link to="/">
         <div className={cx('sidebar_logo_box', { collapsed: !isOpen })}>
-          <img src={logoSrc} className={cx('logo_full')} alt="CoreIQ" />
+          <img src={logoLight} className={cx('logo_full')} alt="CoreIQ" />
+          <img src={logoDark} className={cx('logo_full_dark')} alt="CoreIQ" />
           <img
             src="/logo.png"
             className={cx('logo_small')}

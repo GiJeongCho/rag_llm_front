@@ -1,5 +1,5 @@
 import classNames from 'classnames/bind';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import UserSidebar from '~/features/User/Sidebar/UserSidebar';
 import AdminSidebar from './AdminSidebar/AdminSidebar';
@@ -35,6 +35,25 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
             navigate('/admin/user-management');
         }
     };
+
+    // 관리자 페이지 스코프를 문서 루트에 표시하여 전역 스타일에서 조건부 적용
+    useEffect(() => {
+        const root = document.documentElement;
+        if (showAdminSidebar) {
+            root.setAttribute('data-scope', 'admin');
+        } else {
+            root.removeAttribute('data-scope');
+        }
+    }, [showAdminSidebar]);
+
+    // 관리자 영역을 벗어나면 전역 다크 테마 속성 제거(사용자 영역은 항상 라이트 유지)
+    useEffect(() => {
+        if (!showAdminSidebar) {
+            const root = document.documentElement;
+            root.removeAttribute('data-theme');
+        }
+    }, [showAdminSidebar]);
+
     return (
         <aside className={cx({ sidebar: true, sidebar_closed: !isOpen })}>
             <SidebarHeader isOpen={isOpen} onToggle={onToggle || (() => {})} isAdmin={showAdminSidebar} />

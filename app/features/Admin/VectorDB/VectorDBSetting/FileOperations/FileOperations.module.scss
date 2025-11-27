@@ -19,9 +19,18 @@
   border-radius: var(--radius-lg);
   background: linear-gradient(0deg, rgba(226, 205, 255, 0.15) 0%, rgba(223, 200, 255, 0) 100%);
 
+  :global([data-theme="dark"]) & {
+    /* Dropzone.module.scss 다크 그라디언트와 동일 적용 */
+    background: linear-gradient(0deg, rgba(144, 82, 230, 0.733) 0%, rgba(219, 193, 255, 0.301) 100%);
+  }
+
   &:hover {
     border-color: var(--color-primary);
     background-color: rgba(130, 87, 230, 0.08);
+    :global([data-theme="dark"]) & {
+      /* Dark 전용 */
+      background: var( --color-primary-dark);
+  }
   }
 
   &.dragOver {
@@ -53,6 +62,17 @@
 
   svg {
     transition: transform 0.2s ease;
+  }
+
+  /* 다크모드에서 업로드 아이콘 더 밝게, 호버 시 추가로 밝게 */
+  :global([data-theme="dark"]) & img {
+    /* 완전한 흰색으로 고정 */
+    filter: brightness(0) invert(1);
+    transition: filter 0.2s ease;
+  }
+  :global([data-theme="dark"]) .dropZone:hover & img {
+    /* 호버에서도 흰색 유지 */
+    filter: brightness(0) invert(1);
   }
 }
 
@@ -86,9 +106,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  border: 1px solid #e9ecef;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-surface);
   height: 55px;
 }
 
@@ -191,6 +211,14 @@
 }
 .removeBtn:hover {
   color: #111827;
+}
+
+/* 다크모드 텍스트 대비 */
+:global([data-theme="dark"]) .fileName {
+  color: var(--color-foreground);
+}
+:global([data-theme="dark"]) .removeBtn:hover {
+  color: var(--color-foreground);
 }
 
 .error {

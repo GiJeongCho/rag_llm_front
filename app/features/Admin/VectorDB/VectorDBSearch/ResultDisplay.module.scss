@@ -30,11 +30,19 @@
             border: 1px solid #d1d1d1;
             background-color: var(--color-white);
             padding: 15px !important;
+            :global([data-theme="dark"]) & {
+                background-color: var(--color-surface-hover2);
+                color: var(--color-foreground);
+                border-color: var(--color-border);
+            }
         }
         .rag_item_description {
             font-size: 12px;
             color: #808080;
             margin-bottom: 10px;
+            :global([data-theme="dark"]) & {
+                color: var(--color-gray-900);
+            }
             span {
                 color: var(--color-primary);
                 display: inline-block;
@@ -72,6 +80,11 @@
             background-color: var(--color-white) !important;
             @include custom-scrollbar();
             padding: 15px !important;
+            :global([data-theme="dark"]) & {
+                background-color: var(--color-surface-hover2) !important;
+                color: var(--color-foreground);
+                border-color: var(--color-border);
+            }
             li {
                 padding: 15px 20px !important;
             }
@@ -91,6 +104,12 @@
     box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
     padding: 10px !important;
     overflow: auto;
+    :global([data-theme="dark"]) & {
+        background-color: var(--color-surface);
+        color: var(--color-foreground);
+        box-shadow: none;
+        border: 1px solid var(--color-border);
+    }
 
     li {
         padding: 10px 20px;
@@ -106,6 +125,12 @@
         padding: 10px;
         overflow: auto;
         margin-bottom: 10px;
+        :global([data-theme="dark"]) & {
+            background-color: var(--color-surface);
+            color: var(--color-foreground);
+            box-shadow: none;
+            border: 1px solid var(--color-border);
+        }
 
         &.deleting {
             opacity: 0.6;
@@ -115,10 +140,16 @@
             // outline: 1px solid var(--color-primary);
             opacity: 1;
             background-color: var(--color-primary-30) !important;
+            :global([data-theme="dark"]) & {
+                background-color: #3e3e3e !important;
+            }
         }
 
         &:nth-child(even) {
             background-color: #f3f3f4;
+            :global([data-theme="dark"]) & {
+                background-color: #3e3e3e;
+            }
         }
 
         figure {
@@ -152,12 +183,18 @@
             font-size: 13px;
             margin-right: 12px;
             flex: 1;
+            :global([data-theme="dark"]) & {
+                color: var(--color-foreground);
+            }
         }
 
         .rag_item_meta {
             font-weight: 500;
             color: #6b7280; // gray-500
             font-size: 12px;
+            :global([data-theme="dark"]) & {
+                color: var(--color-gray-900);
+            }
         }
 
         .file_row_left {
@@ -169,6 +206,9 @@
         .file_label {
             color: #222;
             font-size: 13px;
+            :global([data-theme="dark"]) & {
+                color: var(--color-foreground);
+            }
         }
     }
 }
@@ -184,6 +224,9 @@
         line-height: 1.6;
         width: 100%;
         background-color: transparent;
+        :global([data-theme="dark"]) & {
+            color: var(--color-foreground);
+        }
     }
 }
 

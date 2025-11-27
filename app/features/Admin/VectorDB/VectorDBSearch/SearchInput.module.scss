@@ -75,6 +75,9 @@
     }
 }
 
+.section :global([data-theme="dark"]) .flex p, :global([data-theme="dark"]) .section .flex p {
+    color: var(--color-gray-900);
+}
 .dropdown {
     margin-bottom: 10px;
     padding: 8px;

@@ -90,6 +90,11 @@ type AdminSidebarProps = {
 const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
   const location = useLocation();
   const [openGroupName, setOpenGroupName] = useState<string | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('theme') : null;
+    if (saved === 'dark') return 'dark';
+    return 'light';
+  });
 
   const handleGroupClick = (name: string) => {
     if (openGroupName === name) {
@@ -107,6 +112,24 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
     );
     setOpenGroupName(group ? group.name : null);
   }, [location.pathname]);
+
+  // 테마 동기화
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+    } else {
+      root.removeAttribute('data-theme');
+    }
+    window.localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const setLight = () => {
+    setTheme('light');
+  };
+  const setDark = () => {
+    setTheme('dark');
+  };
 
   const renderItem = (item: AdminMenuItem) => {
     if (item.path && !item.subItem) {
@@ -166,11 +189,31 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
   };
 
   return (
-    <>
+    <div className={cx("admin_container")}>
       <nav className={cx("admin_nav")}>
         <div>{AdminMenuItems.map((item) => renderItem(item))}</div>
       </nav>
-    </>
+      <div className={cx("theme_toggle_wrap")}>
+        <button
+          type="button"
+          className={cx("theme_btn", { active: theme === 'light' })}
+          onClick={setLight}
+          aria-label="라이트 모드"
+          title="라이트 모드"
+        >
+          라이트
+        </button>
+        <button
+          type="button"
+          className={cx("theme_btn", { active: theme === 'dark' })}
+          onClick={setDark}
+          aria-label="다크 모드"
+          title="다크 모드"
+        >
+          다크
+        </button>
+      </div>
+    </div>
   );
 };
 
