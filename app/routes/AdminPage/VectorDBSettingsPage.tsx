@@ -13,7 +13,7 @@ const VectorDBSettingsPage = () => {
     mutateAsync: deleteAllVectors,
     isPending: isDeletingVectors,
   } = useMutation({
-    mutationFn: () => api.v1.ragDeleteDbEndpointV1AdminVectorDeleteAllPost(),
+    mutationFn: () => api.v1.ragDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost(),
   });
 
 
@@ -76,7 +76,7 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
       const startTime = Date.now();
       console.log("업로드 시작:", new Date().toISOString());
       
-      const res = await api.v1.uploadRawFileV1AdminVectorUploadFilePost({ files } as any);
+      const res = await api.v1.ragDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost({ files } as any);
       
       const uploadTime = Date.now();
       console.log("업로드 완료:", new Date().toISOString());
@@ -133,7 +133,7 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
       console.log("⚠️ 빈 PDF 파일의 경우 추출 시간이 오래 걸릴 수 있습니다.");
       const startTime = Date.now();
       
-      const res = await api.v1.ragExtractEndpointV1AdminVectorExtractPost();
+      const res = await api.v1.ragDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost();
       
       const extractTime = Date.now();
       console.log("PDF 추출 완료:", new Date().toISOString());
@@ -161,7 +161,7 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
       console.log("인제스트 시작:", new Date().toISOString());
       const startTime = Date.now();
       
-      const res = await api.v1.ragIngestEndpointV1AdminVectorUploadAllPost();
+      const res = await api.v1.ragDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost();
       
       const ingestTime = Date.now();
       console.log("인제스트 완료:", new Date().toISOString());

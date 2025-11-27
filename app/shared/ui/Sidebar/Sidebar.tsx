@@ -37,7 +37,7 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
     };
     return (
         <aside className={cx({ sidebar: true, sidebar_closed: !isOpen })}>
-            <SidebarHeader isOpen={isOpen} onToggle={onToggle || (() => {})} />
+            <SidebarHeader isOpen={isOpen} onToggle={onToggle || (() => {})} isAdmin={showAdminSidebar} />
             {showAdminSidebar ? <AdminSidebar isOpen={isOpen} /> : <UserSidebar isOpen={isOpen} />}
             {/* 임시 토글 버튼 */}
             <button
