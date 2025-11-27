@@ -6,22 +6,16 @@ import styles from './FileUpload.module.scss';
 import FileUploadButton from './FileUploadButton';
 
 const cx = classNames.bind(styles);
+
+
 type UploadedFile = {
-    title: string;
-    name: string;
-    location: string;
-    mime: string;
-    size?: number;
+    docId?: string; // ✅ 추가 - 서버에서 받은 문서 ID
+    title: string; // 화면 표시용    : "20250925_회의록.pdf"
+    location: string; // 파일경로       : "documents-info/20250925_회의록.pdf-xxx.json"
+    mime: string; // 파일 타입      : "application/pdf" or "image/jpeg"
+    size?: number; // 파일 크기      : bytes (optional)
 };
 
-const UUID_PATTERN =
-    /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
-
-const matchUuid = (value?: string): string | null => {
-    if (typeof value !== 'string') return null;
-    const match = value.match(UUID_PATTERN);
-    return match ? match[1] : null;
-};
 
 const FileUpload = ({
     stream,
@@ -48,40 +42,17 @@ const FileUpload = ({
             r.current[i] = el;
         };
 
-    // ❌ useEffect 제거! 상태는 부모에서 관리
-    const extractDocId = (file: UploadedFile): string | null => {
-        const uuidFromName = matchUuid(file.name);
-        if (uuidFromName) return uuidFromName;
-
-        const uuidFromLocation = matchUuid(file.location);
-        if (uuidFromLocation) return uuidFromLocation;
-
-        const SUFFIX = '.json';
-        const fileName = typeof file.name === 'string' ? file.name.split('/').pop() || file.name : '';
-
-        if (!fileName.endsWith(SUFFIX)) return null;
-
-        if (typeof file.title === 'string') {
-            const prefix = `${file.title}-`;
-            if (fileName.startsWith(prefix)) {
-                return fileName.slice(prefix.length, fileName.length - SUFFIX.length);
-            }
-        }
-        return null;
-    };
 
     const removePreview = (idx: number) => {
         const target = uploadedFiles[idx];
         if (!target) return;
 
-        const docId = extractDocId(target);
-        if (!docId) {
+        if (!target.docId) {
             alert('파일 정보를 찾을 수 없어 삭제할 수 없습니다.');
             return;
         }
-
         deleteDoc(
-            { docIds: [docId] },
+            { docIds:  [target.docId]  },
             {
                 onSuccess: () => {
                     console.log('✅ [FileUpload] 서버 삭제 성공');

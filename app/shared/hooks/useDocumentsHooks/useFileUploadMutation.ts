@@ -27,8 +27,8 @@ export type FileUploadResponse = {
     success?: boolean;
     error?: FileUploadError[] | string | null;
     documents?: Array<{
+        docId?: string;
         title?: string;
-        name?: string;
         location?: string;
         chunkSource?: string;
         url?: string;

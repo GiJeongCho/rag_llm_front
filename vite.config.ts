@@ -34,7 +34,7 @@ export default defineConfig({
         allowedHosts: true,
         proxy: {
             '/v1': {
-                target: 'http://localhost:3004',
+                target: 'http://localhost:3005',
                 changeOrigin: true,
                 secure: false,
             },
