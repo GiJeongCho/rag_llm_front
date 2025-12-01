@@ -1,7 +1,7 @@
 .addLabel {
     display: flex;
     justify-content: flex-end;
-    color: #777;
+    color: var(--color-gray-700);
     padding: 6px 10px;
     p {
         display: flex;
@@ -9,16 +9,16 @@
         gap: 5px;
         transition: 0.3s;
         &:hover {
-            color: black;
+            color: var(--color-black);
         }
         img {
             width: 16px;
             height: 16px;
-            filter: invert(50%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(90%);
+            filter: var(--icon-filter);
             transition: 0.3s;
         }
         &:hover img {
-            filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
+            filter: var(--icon-filter-hover);
         }
     }
 }
@@ -28,6 +28,10 @@
     border-radius: 8px;
     overflow: hidden;
     background: var(--color-white);
+    :global([data-theme="dark"]) & {
+        border: 1px solid #666666;
+    }
+
 }
 
 .tableHeader {
@@ -59,6 +63,10 @@
     padding: 10px 25px;
     border-top: 1px solid var(--color-gray-300);
     cursor: pointer;
+    :global([data-theme="dark"]) & {
+        background-color: var(--color-surface-hover2);
+        border-top: 1px solid #666;
+    }
 }
 
 .cellLabel {
@@ -86,6 +94,12 @@
     border: 1px solid transparent;
     background: #fff;
     cursor: pointer;
+    &:hover {
+        background-color: transparent;
+    }
+    &:hover .deleteIcon {
+        background-color: var(--color-black);
+    }
 }
 
 .deleteIcon {
@@ -95,9 +109,7 @@
     -webkit-mask: url("/cancel.png") no-repeat center;
     background: var(--color-gray-700);
     transition: 0.3s;
-    &:hover {
-        background-color: black;
-    }
+   
 }
 
 .rangeWrap {

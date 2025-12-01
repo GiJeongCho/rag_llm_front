@@ -51,8 +51,12 @@
     border-radius: 6px;
     color: #555555;
     transition: 0.3s;
+    
     &:nth-child(even) {
-        background-color: #f3f3f4;
+        background-color: var(--color-gray-100);
+        :global([data-theme="dark"]) & {
+            background-color: var(--color-surface-hover2);
+        }
     }
     &:hover {
         color: black;
@@ -66,6 +70,9 @@
     border: none;
     padding: 0;
     cursor: pointer;
+    &:hover {
+        background-color: transparent;
+    }
 }
 .meta {
     display: flex;
@@ -81,7 +88,7 @@
 }
 
 .small_btn.danger {
-    border-color: #ffc1c1;
+    border-color: #f10928;
     background: #ffe5e5;
     color: #b00020;
 }
@@ -96,6 +103,9 @@
     border: 1px solid transparent;
     background: transparent;
     cursor: pointer;
+   &:hover {
+    background-color: transparent;
+   }
 }
 
 .deleteIcon {
@@ -106,7 +116,7 @@
     background: var(--color-gray-700);
     transition: 0.3s;
     &:hover {
-        background-color: black;
+        background-color: var(--color-black);
     }
 }
 
@@ -118,12 +128,11 @@
         border-radius: var(--radius-sm);
         cursor: pointer;
         &.danger {
-            color: var(--color-secondary);
-            background-color: var(--color-secondary-50);
-            border: 1px solid var(--color-secondary) !important;
+            color: var(--color-white);
+            background-color: var(--color-secondary);
             transition: 0.3s;
             &:hover {
-                background-color: var(--color-secondary);
+                background-color: var(--color-secondary-hover);
                 color: var(--color-white);
             }
         }

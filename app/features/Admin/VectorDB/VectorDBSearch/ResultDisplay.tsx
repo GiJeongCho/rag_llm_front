@@ -95,12 +95,20 @@ const ResultDisplay = ({
                             const isDeleting = deletingKey === docKey || (deletingKeys ? deletingKeys.has(docKey) : false);
                             const isSelected = selectedKeys ? selectedKeys.has(docKey) : false;
                             return (
-                                <li key={`${doc.fileName}-${doc.taskType}-${idx}`} className={cx({ deleting: isDeleting, selected: isSelected })}>
+                                <li
+                                    key={`${doc.fileName}-${doc.taskType}-${idx}`}
+                                    className={cx({ deleting: isDeleting, selected: isSelected })}
+                                    onClick={() => {
+                                        if (!isBulkDeleting && !isDeleting) {
+                                            onToggleSelectKey && onToggleSelectKey(docKey, !isSelected);
+                                        }
+                                    }}>
                                     <div className={cx('file_row_left')}>
                                         <input
                                             type="checkbox"
                                             className={cx('customCheckbox')}
                                             checked={isSelected}
+                                            onClick={e => e.stopPropagation()}
                                             onChange={e => onToggleSelectKey && onToggleSelectKey(docKey, e.target.checked)}
                                             disabled={isBulkDeleting || isDeleting}
                                         />
@@ -111,7 +119,10 @@ const ResultDisplay = ({
                                     </div>
                                     {!isDeleting && (
                                         <figure
-                                            onClick={() => !isBulkDeleting && onDeleteFile?.(doc)}
+                                            onClick={e => {
+                                                e.stopPropagation();
+                                                if (!isBulkDeleting) onDeleteFile?.(doc);
+                                            }}
                                             style={{ pointerEvents: isBulkDeleting ? 'none' : undefined }}>
                                             <img src="/cancel.png" alt="삭제" />
                                         </figure>

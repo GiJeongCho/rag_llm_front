@@ -413,7 +413,7 @@ const [levelUploadState, setLevelUploadState] = useState<Record<string, LevelUpl
                                 }
 
                                 const maybePromise = onUploadSecurityLevelFiles({ files: [file], task: service, level: key });
-                                const finalizeSuccess = async () => {
+                                const finalizeSuccess = async (res?: any) => {
                                     if (isText) {
                                         // 텍스트는 즉시 파싱 반영 후 완료
                                         handleAddKeywordsFromFile(key);
@@ -430,20 +430,22 @@ const [levelUploadState, setLevelUploadState] = useState<Record<string, LevelUpl
                                         return;
                                     }
 
-                                    // 비텍스트(PDF 등)는 서버 반영 완료를 폴링으로 확인
-                                    const pendingBaseline = loadLevelPending(service)[key]?.baseline ?? levelInputs[key] ?? '';
-                                    const applied = await waitSecurityApplied(service, key, pendingBaseline);
-                                    const clearedFiles = { ...levelFiles, [key]: null };
-                                    setLevelFiles(clearedFiles);
-                                    const namesAfter = {
-                                        '1': clearedFiles['1']?.name ?? null,
-                                        '2': clearedFiles['2']?.name ?? null,
-                                        '3': clearedFiles['3']?.name ?? null,
-                                    };
-                                    const nextStateDone: Record<string, LevelUploadState> = { ...nextState, [key]: applied ? 'success' : 'error' };
-                                    setLevelUploadState(nextStateDone);
-                                    saveLevelState(service, nextStateDone, namesAfter);
-                                    clearLevelPending(service, key);
+                                    // 비텍스트(PDF 등): 서버가 security-levels를 즉시 변경하지 않을 수 있으므로
+                                    // 응답 성공을 기준으로 즉시 성공 처리하고 pending을 정리한다(중복 폴링 방지).
+                                    try {
+                                        const clearedFiles = { ...levelFiles, [key]: null };
+                                        setLevelFiles(clearedFiles);
+                                        const namesAfter = {
+                                            '1': clearedFiles['1']?.name ?? null,
+                                            '2': clearedFiles['2']?.name ?? null,
+                                            '3': clearedFiles['3']?.name ?? null,
+                                        };
+                                        const nextStateDone: Record<string, LevelUploadState> = { ...nextState, [key]: 'success' };
+                                        setLevelUploadState(nextStateDone);
+                                        saveLevelState(service, nextStateDone, namesAfter);
+                                    } finally {
+                                        clearLevelPending(service, key);
+                                    }
                                 };
                                 const finalizeError = () => {
                                     const errorState: Record<string, LevelUploadState> = { ...nextState, [key]: 'error' };
@@ -452,7 +454,7 @@ const [levelUploadState, setLevelUploadState] = useState<Record<string, LevelUpl
                                 };
 
                                 if (maybePromise && typeof (maybePromise as any).then === 'function') {
-                                    (maybePromise as Promise<any>).then(() => finalizeSuccess()).catch(finalizeError);
+                                    (maybePromise as Promise<any>).then((res) => finalizeSuccess(res)).catch(finalizeError);
                                 } else {
                                     finalizeSuccess().catch(finalizeError);
                                 }

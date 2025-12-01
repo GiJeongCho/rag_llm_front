@@ -74,6 +74,9 @@ td.circle {
     align-items: center;
     justify-content: center;
     transition: all 0.2s ease;
+    :global([data-theme="dark"]) & {
+      border: 1px solid #666666;
+  }
 
     &:checked {
       background-color: var(--color-primary);
