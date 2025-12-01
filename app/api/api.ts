@@ -18,6 +18,8 @@ export interface AttachmentType {
   mime: string;
   /** Contentstring */
   contentString: string;
+  /** Docid */
+  docId?: string | null;
 }
 
 /** Body_company_login_mock_company_login_post */

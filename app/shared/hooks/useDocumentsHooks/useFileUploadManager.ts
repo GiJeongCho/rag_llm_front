@@ -6,8 +6,8 @@ const MAX_TOTAL_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_FILE_COUNT = 10;
 
 type UploadedFile = {
+    docId?: string;
     title: string; // 화면 표시용    : "20250925_회의록.pdf"
-    name: string; // 백엔드 식별자   : "20250925_회의록.pdf-xxx.json"
     location: string; // 파일경로       : "documents-info/20250925_회의록.pdf-xxx.json"
     mime: string; // 파일 타입      : "application/pdf" or "image/jpeg"
     size?: number; // 파일 크기      : bytes (optional)
@@ -39,8 +39,8 @@ const useFileUploadManager = () => {
                 const uploadedSize = data?._uploadedSize;
 
                 const newFiles = docs.map((doc: any) => ({
+                    docId: doc?.docId,
                     title: doc?.title || doc?.chunkSource || doc?.name || '문서',
-                    name: doc?.location || doc?.name,
                     location: doc?.location || doc?.name,
                     mime: uploadedMime,
                     size: uploadedSize,
@@ -102,16 +102,17 @@ const useFileUploadManager = () => {
             name: f.title,
             mime: f.mime,
             contentString: f.location,
+            docId: f.docId,
         }));
     }, [uploadedFiles]);
 
     return {
-        uploadedFiles, // ✅ 읽기 전용으로 전달
+        uploadedFiles, 
         fileUploadKey,
         fileInputRef,
         upload,
         validateFiles,
-        removeFile, // ✅ 삭제 함수
+        removeFile,
         resetFiles,
         getAttachments,
     };
