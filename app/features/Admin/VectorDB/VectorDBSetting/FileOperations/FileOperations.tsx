@@ -251,7 +251,7 @@ useEffect(() => {
 
         <div className={cx("dropZoneContent")}> 
           <div className={cx("uploadIcon")}>
-            <img src="/upload.svg" alt="Upload Icon" />
+            <img src="/upload.png" alt="Upload Icon" />
           </div>
           <h3 className={cx("dropZoneTitle")}>
             {isLoading ? "처리 중..." : "Click to upload or drag and drop"}
@@ -282,7 +282,7 @@ useEffect(() => {
                   <span className={cx("statusDot", "uploading")} aria-label="업로드중" title="파일 업로드중 - 네트워크 전송" />
                 )}
                 {fileWithStatus.status === 'extracting' && (
-                  <span className={cx("statusDot", "extracting")} aria-label="추출중" title="텍스트 추출/파싱중중" />
+                  <span className={cx("statusDot", "extracting")} aria-label="추출중" title="텍스트 추출/파싱중" />
                 )}
                 {fileWithStatus.status === 'ingesting' && (
                   <span className={cx("statusDot", "ingesting")} aria-label="인제스트중" title="벡터 DB 저장중 - 텍스트를 벡터로 변환하여 저장" />

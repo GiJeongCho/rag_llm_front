@@ -62,20 +62,22 @@
     background: var(--color-white);
     color: var(--color-foreground);
     cursor: pointer;
-    color: #777;
+    color: var(--color-gray-700);
+    background-color: transparent;
     transition: 0.3s;
     &:hover {
-        color: black;
+        color: var(--color-black);
+        background-color: transparent;
     }
     img {
         width: 16px;
         height: 16px;
-        filter: invert(50%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(90%);
+        filter: var(--icon-filter);
         transition: 0.3s;
     }
 
     &:hover img {
-        filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
+        filter: var(--icon-filter-hover);
     }
 }
 

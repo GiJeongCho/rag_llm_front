@@ -16,7 +16,7 @@
         align-items: center;
         justify-content: space-between;
         .desc {
-            color: #7e7e7e;
+            color: var(--color-gray-700);
             font-size: 14px;
         }
 
@@ -45,6 +45,10 @@
         margin-top: var(--spacing-xl);
         overflow: auto;
         @include custom-scrollbar();
+        :global([data-theme="dark"]) & {
+            border: 1px solid #666666;
+            background-color: var(--color-surface-hover);
+        }
 
         .li_flex {
             display: grid;
@@ -77,7 +81,7 @@
                     &.even {
                         background: #f3f3f4;
                         :global([data-theme="dark"]) & {
-                            background: #3e3e3e;
+                            background: #505050;
                         }
                     }
                 }
@@ -116,6 +120,9 @@
                 color: var(--color-primary);
                 background: var(--color-primary-50);
                 opacity: 0.7;
+                :global([data-theme="dark"]) & {
+                    opacity: 0.8;
+                }
                 &.active {
                     background: var(--color-primary);
                     color: var(--color-white);
@@ -127,6 +134,7 @@
                 color: var(--color-secondary);
                 background: var(--color-secondary-50);
                 opacity: 0.7;
+          
                 &.active {
                     background: var(--color-secondary);
                     color: var(--color-white);
@@ -154,12 +162,11 @@
     width: 48%;
 
     &.deleteBtn {
-        border: 1px solid var(--color-primary);
         color: var(--color-white);
-        background-color: var(--color-primary);
+        background-color: var(--color-secondary);
         transition: 0.3s;
         &:hover {
-            background-color: var(--color-primary-dark);
+            background-color: var(--color-secondary-hover);
         }
     }
 }
@@ -168,8 +175,10 @@
     cursor: pointer;
     opacity: 0.5;
     transition: 0.3s;
+    filter: invert(40%) brightness(270%);
     &:hover {
         opacity: 1;
+        filter: var(--icon-filter-hover);
     }
 }
 

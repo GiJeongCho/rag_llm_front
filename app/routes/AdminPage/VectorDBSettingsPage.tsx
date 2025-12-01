@@ -38,6 +38,10 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
       api.v1
         .getSecurityLevelsV1AdminVectorSecurityLevelsGet()
         .then((r) => r.data),
+    // 과도한 재조회 방지: 포커스/마운트 시 자동 재조회 비활성화, 60초간 신선 처리
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 
   // 벡터 기본 설정 조회
@@ -53,134 +57,125 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
     error: settingsError,
   } = useVectorSettingMutation();
 
-  // 파일 업로드
-  const {
+
+// 보안 키워드 파일 업로드 (override-levels-upload)
+const {
+  mutate: uploadSecurityLevelFiles,
+  isPending: isUploadingSecurityFiles,
+  error: uploadSecurityFilesError,
+} = useMutation({
+  mutationFn: async (payload: { files: File[]; task: 'doc_gen'|'summary'|'qna'; level: string }) => {
+    const { files, task, level } = payload;
+    const form = new FormData();
+    for (const f of files) {
+      form.append("files", f);
+    }
+    // 필수 값: 서비스/레벨 지정
+    form.append("tasks", task);
+    form.append("level_for_tasks", level);
+    form.append("qna_level", "");
+    form.append("summary_level", "");
+    form.append("doc_gen_level", "");
+    return api.instance.post(`/v1/admin/vector/override-levels-upload`, form);
+    // api.v1.overrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost({ files, tasks: task, level_for_tasks: level, qna_level: "", summary_level: "", doc_gen_level: "" }).then(r => r.data)
+  },
+  onSuccess: (res) => {
+    console.log("보안 키워드 파일 업로드 성공:", res.data);
+  },
+  onError: (err) => {
+    console.error("보안 키워드 파일 업로드 실패:", err);
+  },
+});
+
+
+
+   // 파일 업로드(통합 인제스트 호출로 변경)
+   const {
     mutate: uploadFiles,
     isPending: isUploadingFiles,
     error: uploadError,
   } = useMutation({
     mutationFn: async (files: File[]) => {
-      console.log("업로드할 파일들:", files.map(f => ({ 
-        name: f.name, 
-        size: f.size, 
+      console.log("업로드할 파일들:", files.map(f => ({
+        name: f.name,
+        size: f.size,
         type: f.type,
         sizeMB: (f.size / (1024 * 1024)).toFixed(2) + 'MB'
       })));
-      
-      // 큰 파일 경고
-      const largeFiles = files.filter(f => f.size > 5 * 1024 * 1024); // 5MB 이상
+
+      const largeFiles = files.filter(f => f.size > 5 * 1024 * 1024);
       if (largeFiles.length > 0) {
         console.warn("큰 파일 감지:", largeFiles.map(f => `${f.name} (${(f.size / (1024 * 1024)).toFixed(2)}MB)`));
       }
-      
+
       const startTime = Date.now();
-      console.log("업로드 시작:", new Date().toISOString());
-      
-      const res = await api.v1.ragDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost({ files } as any);
-      
-      const uploadTime = Date.now();
-      console.log("업로드 완료:", new Date().toISOString());
-      console.log("업로드 소요시간:", (uploadTime - startTime) / 1000, "초");
-      console.log("업로드 응답:", res.data);
+      console.log("통합 인제스트 시작:", new Date().toISOString());
+
+      // 통합 API: 업로드+추출+인제스트
+      const res = await api.v1.ragFullIngestV1AdminVectorFullIngestPost({ files });
+
+      const endTime = Date.now();
+      console.log("통합 인제스트 완료:", new Date().toISOString());
+      console.log("총 소요시간:", (endTime - startTime) / 1000, "초");
+      console.log("응답:", res.data);
       return res;
     },
     onSuccess: (res) => {
-      console.log("파일 업로드 성공:", res.data);
-      // 업로드 성공 후 추출 실행
+      const d = res.data as any;
+      console.log("통합 인제스트 성공:", d);
+      alert(`모든 파일이 벡터 DB에 업로드되었습니다. (${d?.inserted_chunks ?? "?"}개 청크 삽입)`);
+
+      // 파일 목록 새로고침
+      if ((window as any).refreshVectorFiles) {
+        (window as any).refreshVectorFiles();
+      }
+
+      // UI 진행단계 유지를 위해 추출 단계 트리거(서버 호출 없음, 짧은 대기만)
       extract();
     },
     onError: (error) => {
-      console.error("파일 업로드 실패:", error);
+      console.error("통합 인제스트 실패:", error);
     },
   });
 
-  // 보안 키워드 파일 업로드 (override-levels-upload)
-  const {
-    mutate: uploadSecurityLevelFiles,
-    isPending: isUploadingSecurityFiles,
-    error: uploadSecurityFilesError,
-  } = useMutation({
-    mutationFn: async (payload: { files: File[]; task: 'doc_gen'|'summary'|'qna'; level: string }) => {
-      const { files, task, level } = payload;
-      const form = new FormData();
-      for (const f of files) {
-        form.append("files", f);
-      }
-      // 필수 값: 서비스/레벨 지정
-      form.append("tasks", task);
-      form.append("level_for_tasks", level);
-      form.append("qna_level", "");
-      form.append("summary_level", "");
-      form.append("doc_gen_level", "");
-      return api.instance.post(`/v1/admin/vector/override-levels-upload`, form);
-    },
-    onSuccess: (res) => {
-      console.log("보안 키워드 파일 업로드 성공:", res.data);
-    },
-    onError: (err) => {
-      console.error("보안 키워드 파일 업로드 실패:", err);
-    },
-  });
-
-  // PDF 추출
+  // PDF 추출(서버 호출 제거: 단계 표시만 짧게 유지)
   const {
     mutate: extract,
     isPending: isExtracting,
     error: extractError,
   } = useMutation({
     mutationFn: async () => {
-      console.log("PDF 추출 시작:", new Date().toISOString());
-      console.log("⚠️ 빈 PDF 파일의 경우 추출 시간이 오래 걸릴 수 있습니다.");
-      const startTime = Date.now();
-      
-      const res = await api.v1.ragDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost();
-      
-      const extractTime = Date.now();
-      console.log("PDF 추출 완료:", new Date().toISOString());
-      console.log("추출 소요시간:", (extractTime - startTime) / 1000, "초");
-      console.log("추출 응답:", res.data);
-      return res;
+      console.log("UI 추출 단계 표시 시작");
+      await new Promise((r) => setTimeout(r, 150)); // 짧은 단계 전환
+      console.log("UI 추출 단계 표시 종료");
+      return { ok: true };
     },
-    onSuccess: (res) => {
-      console.log("PDF 추출 성공:", res.data);
-      // 추출 성공 후 인제스트 실행
+    onSuccess: () => {
+      // UI 진행단계 유지를 위해 인제스트 단계 트리거(서버 호출 없음, 짧은 대기만)
       uploadAll();
     },
     onError: (error) => {
-      console.error("PDF 추출 실패:", error);
+      console.error("UI 추출 단계 표시 실패:", error);
     },
   });
 
-  // 인제스트(전체 업로드)
+  // 인제스트(서버 호출 제거: 단계 표시만 짧게 유지)
   const {
     mutate: uploadAll,
     isPending: isIngestingAll,
     error: ingestAllError,
   } = useMutation({
     mutationFn: async () => {
-      console.log("인제스트 시작:", new Date().toISOString());
-      const startTime = Date.now();
-      
-      const res = await api.v1.ragDeleteDbEndpointV1AdminVectorDeleteAllCollectionsPost();
-      
-      const ingestTime = Date.now();
-      console.log("인제스트 완료:", new Date().toISOString());
-      console.log("인제스트 소요시간:", (ingestTime - startTime) / 1000, "초");
-      console.log("인제스트 응답:", res.data);
-      return res;
+      console.log("UI 인제스트 단계 표시 시작");
+      await new Promise((r) => setTimeout(r, 150)); // 짧은 단계 전환
+      console.log("UI 인제스트 단계 표시 종료");
+      return { ok: true };
     },
-    onSuccess: (res) => {
-      const d = res.data as any;
-      console.log("인제스트 성공:", d);
-      alert(`모든 파일이 벡터 DB에 업로드되었습니다. (${d?.inserted_chunks ?? "?"}개 청크 삽입)`);
-      
-      // 파일 목록 새로고침
-      if ((window as any).refreshVectorFiles) {
-        (window as any).refreshVectorFiles();
-      }
+    onSuccess: () => {
+      // 실제 알림/리프레시는 업로드(onSuccess)에서 처리됨
     },
     onError: (error) => {
-      console.error("인제스트 실패:", error);
+      console.error("UI 인제스트 단계 표시 실패:", error);
     },
     onSettled: () => {
       // 성공/실패 상관없이 파이프라인 상태를 마무리하여 로딩 정체 방지
@@ -192,7 +187,6 @@ const updateSettingsWithReset = async (data: VectorSettingsBodyType) => {
       }
     },
   });
-
   // 보안 레벨 저장(단일 작업유형)
   const {
     mutate: saveSecurityOne,

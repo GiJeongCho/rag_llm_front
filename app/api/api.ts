@@ -18,6 +18,8 @@ export interface AttachmentType {
   mime: string;
   /** Contentstring */
   contentString: string;
+  /** Docid */
+  docId?: string | null;
 }
 
 /** Body_company_login_mock_company_login_post */
@@ -69,7 +71,7 @@ export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
    * Quantizationbits
    * QLORA 전용: 4 또는 8
    */
-  quantizationBits?: number | null;
+  quantizationBits?: string | null;
   /**
    * Startat
    * 예약 시작 ISO8601 (예: 2025-09-19T13:00:00)
@@ -1942,7 +1944,7 @@ export class Api<
      *
      * @tags Admin Document - RAG
      * @name OverrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost
-     * @summary -- 단일 파일 올리기
+     * @summary 파일 업로드 후 레벨 지정하여 바로 전처리 및 인제스트 (full-ingest 방식)
      * @request POST:/v1/admin/vector/override-levels-upload
      */
     overrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost: (
