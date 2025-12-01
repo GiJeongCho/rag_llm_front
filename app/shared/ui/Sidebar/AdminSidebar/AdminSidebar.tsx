@@ -193,7 +193,7 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
       <nav className={cx("admin_nav")}>
         <div>{AdminMenuItems.map((item) => renderItem(item))}</div>
       </nav>
-      <div className={cx("theme_toggle_wrap")}>
+      {/* <div className={cx("theme_toggle_wrap")}>
         <button
           type="button"
           className={cx("theme_btn", { active: theme === 'light' })}
@@ -212,7 +212,7 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
         >
           다크
         </button>
-      </div>
+      </div> */}
     </div>
   );
 };

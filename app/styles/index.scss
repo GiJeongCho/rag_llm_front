@@ -53,3 +53,13 @@ a:hover {
     background-color: var(--color-surface);
     color: var(--color-foreground);
 }
+
+/* 다크 모드에서 기본 버튼 배경/테두리를 일괄 어두운 회색으로 지정 (전역) */
+[data-theme="dark"] :where(button, input[type="button"], input[type="submit"], input[type="reset"]) {
+    background-color: #3a3836;
+    color: var(--color-foreground);
+    border: 1px solid var(--color-border);
+}
+[data-theme="dark"] :where(button, input[type="button"], input[type="submit"], input[type="reset"]):hover {
+    background-color: var(--color-surface-hover);
+}

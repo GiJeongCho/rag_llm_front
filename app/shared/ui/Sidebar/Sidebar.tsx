@@ -46,13 +46,7 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
         }
     }, [showAdminSidebar]);
 
-    // 관리자 영역을 벗어나면 전역 다크 테마 속성 제거(사용자 영역은 항상 라이트 유지)
-    useEffect(() => {
-        if (!showAdminSidebar) {
-            const root = document.documentElement;
-            root.removeAttribute('data-theme');
-        }
-    }, [showAdminSidebar]);
+    // 테마는 전역 토글에서 제어하므로 여기서 강제 해제하지 않음
 
     return (
         <aside className={cx({ sidebar: true, sidebar_closed: !isOpen })}>

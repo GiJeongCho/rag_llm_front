@@ -16,7 +16,7 @@
     margin-top: 8px;
 
     .securityCard {
-      border: 1px solid #e8e8e8;
+      border: 1px solid var(--color-border);
       border-radius: 10px;
       padding: 12px;
       height: 657px;
@@ -25,7 +25,7 @@
 
       :global([data-theme="dark"]) & {
         background: #4d4d4d;
-        border: 1px solid #7a7a7a;
+        // border: 1px solid #7a7a7a;
       }
 
       .serviceSelector {
@@ -87,7 +87,7 @@
           @include custom-scrollbar();
 
           :global([data-theme="dark"]) & {
-            border: 1px solid #7a7a7a;
+            border: 1px solid var(--color-border);
           }
 
           .levelHeader {
@@ -145,7 +145,6 @@
                   opacity: 0;
                   width: 0;
                   height: 0;
-                  
                 }
 
                 .fileLabel {
@@ -161,7 +160,6 @@
                   margin: 0;
 
                   &:hover {
-                    background: var(--color-surface-hover);
                     border-color: var(--color-primary);
                   }
                 }
@@ -169,7 +167,7 @@
 
               .addFromFileButton {
                 padding: 8px 16px;
-                background:var(--color-primary);
+                background: var(--color-primary);
                 color: #ffffff;
                 border: 1px solid var(--color-border);
                 border-radius: 7px;
@@ -184,7 +182,7 @@
                 }
 
                 &:disabled {
-                  background: var( --color-light-gray);
+                  background: var(--color-light-gray);
                   color: var(--color-gray-700);
                   cursor: not-allowed;
                 }
@@ -285,17 +283,18 @@
 
   &:hover {
     color: #000;
+    background-color: transparent;
   }
 
   img {
     width: 14px;
     height: 14px;
-    filter: invert(50%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(90%);
-    transition: 0.3s;
+    filter: var(--icon-filter);
+    transition: 0.5s;
   }
 
   &:hover img {
-    filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
+    filter: var(--icon-filter-hover);
   }
 }
 
@@ -307,23 +306,22 @@
   color: var(--color-foreground);
 }
 
-.statusWrap{
+.statusWrap {
   display: block;
   width: 100%;
   display: flex;
   justify-content: flex-start;
   .status {
-  font-size: 12px;
+    font-size: 12px;
 
-  &.uploading {
-    color: var(--color-primary);
+    &.uploading {
+      color: var(--color-primary);
+    }
+    &.success {
+      color: #00ad74;
+    }
+    &.error {
+      color: var(--color-secondary);
+    }
   }
-  &.success {
-    color: #00ad74;
-  }
-  &.error {
-    color: var(--color-secondary);
-  }
-}
-
 }

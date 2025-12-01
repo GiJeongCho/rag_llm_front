@@ -19,7 +19,7 @@
 
     --color-white: #ffffff;
     --color-white-op: #ffffff86;
-    --color-gray-100: #f5eeef;
+    --color-gray-100: #f1f1f1;
     --color-gray-300: #ebe9e6;
     --color-gray-500: #cfcfcf;
     --color-gray-700: #868e9b;
@@ -83,11 +83,12 @@
 [data-theme="dark"] {
     --color-background: var(--color-background-dark); /* #242221 */
     --color-foreground: #efefef;
-    --color-light-gray: #636363;
+    --color-light-gray: #525252;
 
     --color-muted: #2d2a29;
     --color-input: #3a3634;
     --color-border: #3f3b39;
+    --color-gray-100: #686868;
     --color-gray-300: #9b9b9b;
     --color-gray-500: #b3b3b3;
     --color-gray-700: #d4d4d4;
@@ -111,8 +112,8 @@
     --icon-filter-hover: invert(30%) brightness(500%);
 
 
-    --color-primary: #7411ff;
-    --color-primary-dark: #6815db;
+    --color-primary: #B783FF;
+    --color-primary-dark: rgb(132, 82, 202);
     --color-secondary: #ff1c64;
 
 

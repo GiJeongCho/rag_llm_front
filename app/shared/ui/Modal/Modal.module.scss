@@ -21,6 +21,12 @@
     overflow-y: auto;
     @include custom-scrollbar();
 
+    /* 다크 모드에서는 어두운 회색(테마 표면색)으로 전환 */
+    :global([data-theme="dark"]) & {
+        background: var(--color-surface) !important;
+        border: 1px solid var(--color-border);
+    }
+
     &.sm {
         width: 35rem;
         max-width: 90vw;
