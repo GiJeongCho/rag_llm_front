@@ -181,10 +181,8 @@ export interface ChatFeedbackRequestType {
 
 /** CompanyUserInfo */
 export interface CompanyUserInfoType {
-  /** Username */
-  username: string;
-  /** Password */
-  password: string;
+  /** Token */
+  token: string;
 }
 
 /** DeleteModelBody */
@@ -1944,7 +1942,7 @@ export class Api<
      *
      * @tags Admin Document - RAG
      * @name OverrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost
-     * @summary -- 단일 파일 올리기
+     * @summary 파일 업로드 후 레벨 지정하여 바로 전처리 및 인제스트 (full-ingest 방식)
      * @request POST:/v1/admin/vector/override-levels-upload
      */
     overrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost: (

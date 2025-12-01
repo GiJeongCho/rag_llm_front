@@ -2,6 +2,9 @@ import { type RouteConfig, index, layout, route } from '@react-router/dev/routes
 
 //TODO 레이아웃을 다음과 같이 전역으로 감쌀 수 있습니다.
 export default [
+    // 로그인 페이지는 Layout 바깥에 배치 (인증 체크 우회)
+    route('mock-company/login', 'routes/MockLoginPage/MockLoginPage.tsx'),
+
     layout('shared/ui/Layout/Layout.tsx', [
         index('routes/HomePage/HomePage.tsx'),
 

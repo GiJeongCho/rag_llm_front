@@ -14,12 +14,20 @@ const api = new Api({
 api.instance.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
         // 요청 전 처리 로직 (나중에 토큰 추가 등)
-        console.log('Request sent:', {
+        console.log('🚀 Request sent:', {
             method: config.method?.toUpperCase(),
             url: config.url,
             baseURL: config.baseURL,
             fullURL: `${config.baseURL}${config.url}`,
+            withCredentials: config.withCredentials, // ⭐ 쿠키 전송 설정 확인
         });
+        
+        // withCredentials가 항상 true인지 강제 확인
+        if (config.withCredentials !== true) {
+            console.warn('⚠️ withCredentials가 false입니다! 강제로 true로 설정합니다.');
+            config.withCredentials = true;
+        }
+        
         return config;
     },
     error => {
@@ -33,10 +41,11 @@ api.instance.interceptors.request.use(
 api.instance.interceptors.response.use(
     (response: AxiosResponse) => {
         // 응답 성공 처리
-        console.log('Response received:', {
+        console.log('✅ Response received:', {
             status: response.status,
             statusText: response.statusText,
             url: response.config.url,
+            setCookie: response.headers['set-cookie'], // ⭐ 쿠키 설정 확인
             data: response.data,
         });
         return response;
