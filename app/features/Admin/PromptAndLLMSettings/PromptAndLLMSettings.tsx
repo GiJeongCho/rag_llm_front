@@ -215,11 +215,7 @@ const PromptAndLLMSettings = () => {
           '';
     const userPromptPreview = isFreshPrompt
         ? ''
-        : selectedTemplate?.userPrompt ??
-          (selectedTemplate as any)?.user_prompt ??
-          activeTemplate?.userPrompt ??
-          (activeTemplate as any)?.user_prompt ??
-          '';
+        : selectedTemplate?.userPrompt ?? (selectedTemplate as any)?.user_prompt ?? activeTemplate?.userPrompt ?? (activeTemplate as any)?.user_prompt ?? '';
     const [docPrompt, setDocPrompt] = useState<string>('');
 
     // 유저 프롬프트 초기화: 템플릿에 userPrompt가 있고 현재 비어있다면 템플릿 값으로 초기화
@@ -501,8 +497,7 @@ const PromptAndLLMSettings = () => {
                                     const isDocGen = category === 'doc_gen';
                                     const selectedIdCandidate = isFreshPrompt
                                         ? undefined
-                                        : (selectedTemplate && (selectedTemplate as any).id) ??
-                                          (activeTemplate && (activeTemplate as any).id);
+                                        : (selectedTemplate && (selectedTemplate as any).id) ?? (activeTemplate && (activeTemplate as any).id);
                                     const selectedId = Number(selectedIdCandidate);
                                     const hasSelected = Number.isFinite(selectedId);
                                     let saved = false;
@@ -642,10 +637,9 @@ const PromptAndLLMSettings = () => {
                                                 }
                                             }
                                             for (const delId of toDelete) {
-                                                await api.v1.deleteDocGenPromptVariableV1DocGenTemplateTemplateIdVariableDelete(
-                                                    selectedId,
-                                                    { variable_id: delId } as any
-                                                );
+                                                await api.v1.deleteDocGenPromptVariableV1DocGenTemplateTemplateIdVariableDelete(selectedId, {
+                                                    variable_id: delId,
+                                                } as any);
                                             }
 
                                             // 생성/갱신 대상: UI에 있고, 서버에 없거나 내용이 달라진 키
@@ -657,16 +651,13 @@ const PromptAndLLMSettings = () => {
                                                 const uVal = (u as any)?.value ?? '';
                                                 const uReq = (u as any)?.required ?? null;
                                                 if (!s) {
-                                                    await api.v1.createDocGenPromptVariableV1DocGenTemplateTemplateIdVariablePost(
-                                                        selectedId,
-                                                        {
-                                                            key: k,
-                                                            value: uVal,
-                                                            description: uDesc,
-                                                            type: uType,
-                                                            required: uReq,
-                                                        } as any
-                                                    );
+                                                    await api.v1.createDocGenPromptVariableV1DocGenTemplateTemplateIdVariablePost(selectedId, {
+                                                        key: k,
+                                                        value: uVal,
+                                                        description: uDesc,
+                                                        type: uType,
+                                                        required: uReq,
+                                                    } as any);
                                                 } else {
                                                     const sType = (s as any)?.type;
                                                     const sDesc = (s as any)?.description ?? '';
@@ -680,21 +671,17 @@ const PromptAndLLMSettings = () => {
                                                     if (changed) {
                                                         const sid = Number((s as any)?.id);
                                                         if (Number.isFinite(sid)) {
-                                                            await api.v1.deleteDocGenPromptVariableV1DocGenTemplateTemplateIdVariableDelete(
-                                                                selectedId,
-                                                                { variable_id: sid } as any
-                                                            );
+                                                            await api.v1.deleteDocGenPromptVariableV1DocGenTemplateTemplateIdVariableDelete(selectedId, {
+                                                                variable_id: sid,
+                                                            } as any);
                                                         }
-                                                        await api.v1.createDocGenPromptVariableV1DocGenTemplateTemplateIdVariablePost(
-                                                            selectedId,
-                                                            {
-                                                                key: k,
-                                                                value: uVal,
-                                                                description: uDesc,
-                                                                type: uType,
-                                                                required: uReq,
-                                                            } as any
-                                                        );
+                                                        await api.v1.createDocGenPromptVariableV1DocGenTemplateTemplateIdVariablePost(selectedId, {
+                                                            key: k,
+                                                            value: uVal,
+                                                            description: uDesc,
+                                                            type: uType,
+                                                            required: uReq,
+                                                        } as any);
                                                     }
                                                 }
                                             }
@@ -714,18 +701,12 @@ const PromptAndLLMSettings = () => {
                                             if (!Number.isFinite(newId)) {
                                                 // 생성 응답에 id가 없으므로 목록에서 방금 생성한 템플릿을 찾아 id를 확보
                                                 const list = await api.v1.listDocGenTemplatesAllRouteV1DocGenTemplatesAllGet();
-                                                const templates = Array.isArray((list as any)?.data?.templates)
-                                                    ? (list as any).data.templates
-                                                    : [];
+                                                const templates = Array.isArray((list as any)?.data?.templates) ? (list as any).data.templates : [];
                                                 const found =
                                                     templates.find((t: any) => {
                                                         const nameOk = String(t?.name ?? '') === codeName;
-                                                        const sysOk =
-                                                            String(t?.systemPrompt ?? (t as any)?.system_prompt ?? '') ===
-                                                            String(systemPrompt);
-                                                        const userOk =
-                                                            String(t?.userPrompt ?? (t as any)?.user_prompt ?? '') ===
-                                                            String(userPrompt || '');
+                                                        const sysOk = String(t?.systemPrompt ?? (t as any)?.system_prompt ?? '') === String(systemPrompt);
+                                                        const userOk = String(t?.userPrompt ?? (t as any)?.user_prompt ?? '') === String(userPrompt || '');
                                                         return nameOk && sysOk && userOk;
                                                     }) || templates.find((t: any) => String(t?.name ?? '') === codeName);
                                                 const fid = Number((found as any)?.id);

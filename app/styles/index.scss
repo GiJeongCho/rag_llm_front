@@ -14,3 +14,52 @@
     background: var(--gradient-main);
     z-index: 9999;
 }
+
+/* 전역 배경/텍스트 색을 테마 토큰에 연결 */
+body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+}
+
+a {
+    color: var(--color-link);
+    text-decoration: none;
+}
+a:hover {
+    color: var(--color-link-hover);
+}
+
+/* 관리자 + 다크 모드에서 폼 컨트롤 기본값 오버라이드 */
+[data-theme="dark"][data-scope="admin"] :where(input, select, textarea) {
+    background-color: var(--color-input);
+    color: var(--color-foreground);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+[data-theme="dark"][data-scope="admin"] :where(input, select, textarea)::placeholder {
+    color: var(--color-gray-500);
+}
+[data-theme="dark"][data-scope="admin"] :where(input, select, textarea):hover {
+    background-color: var(--color-input);
+    border-color: var(--color-border);
+}
+[data-theme="dark"][data-scope="admin"] :where(input, select, textarea):focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(107, 14, 237, 0.25);
+}
+[data-theme="dark"][data-scope="admin"] select option {
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+}
+
+/* 다크 모드에서 기본 버튼 배경/테두리를 일괄 어두운 회색으로 지정 (전역) */
+[data-theme="dark"] :where(button, input[type="button"], input[type="submit"], input[type="reset"]) {
+    background-color: #3a3836;
+    color: var(--color-foreground);
+    border: 1px solid var(--color-border);
+}
+[data-theme="dark"] :where(button, input[type="button"], input[type="submit"], input[type="reset"]):hover {
+    background-color: var(--color-surface-hover);
+}

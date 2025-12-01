@@ -1,5 +1,5 @@
 import classNames from 'classnames/bind';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import UserSidebar from '~/features/User/Sidebar/UserSidebar';
 import AdminSidebar from './AdminSidebar/AdminSidebar';
@@ -35,9 +35,22 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
             navigate('/admin/user-management');
         }
     };
+
+    // 관리자 페이지 스코프를 문서 루트에 표시하여 전역 스타일에서 조건부 적용
+    useEffect(() => {
+        const root = document.documentElement;
+        if (showAdminSidebar) {
+            root.setAttribute('data-scope', 'admin');
+        } else {
+            root.removeAttribute('data-scope');
+        }
+    }, [showAdminSidebar]);
+
+    // 테마는 전역 토글에서 제어하므로 여기서 강제 해제하지 않음
+
     return (
         <aside className={cx({ sidebar: true, sidebar_closed: !isOpen })}>
-            <SidebarHeader isOpen={isOpen} onToggle={onToggle || (() => {})} />
+            <SidebarHeader isOpen={isOpen} onToggle={onToggle || (() => {})} isAdmin={showAdminSidebar} />
             {showAdminSidebar ? <AdminSidebar isOpen={isOpen} /> : <UserSidebar isOpen={isOpen} />}
             {/* 임시 토글 버튼 */}
             <button

@@ -8,7 +8,12 @@
     flex: 1 1 0%;
     border: 2px dashed var(--color-primary);
     border-radius: var(--radius-lg);
-    background: linear-gradient(0deg, rgba(226, 205, 255, 0.15) 0%, rgba(223, 200, 255, 0) 100%);
+    /* Light 기본 */
+    background: linear-gradient(0deg, rgba(226, 205, 255, 0.329) 0%, rgba(223, 200, 255, 0.041) 100%);
+    :global([data-theme="dark"]) & {
+        /* Dark 전용 */
+        background: linear-gradient(0deg, rgba(144, 82, 230, 0.733) 0%, rgba(219, 193, 255, 0.301) 100%);
+    }
 
     cursor: pointer;
     @include spacing(padding, lg);
@@ -17,7 +22,13 @@
     &:hover {
         border-color: var(--color-primary);
         background-color: rgba(130, 87, 230, 0.08);
+        :global([data-theme="dark"]) & {
+            /* Dark 전용 */
+            background: var( --color-primary-dark);
+        }
+    
     }
+
 
     &.drag_active {
         border-color: var(--color-primary);
@@ -61,6 +72,9 @@
                 color: var(--color-primary);
                 -webkit-mask-image: url('/public/upload.svg');
                 mask-image: url('/public/upload.svg');
+                :global([data-theme="dark"]) & {
+                    color: #ffffff;
+                }
             }
         }
     }

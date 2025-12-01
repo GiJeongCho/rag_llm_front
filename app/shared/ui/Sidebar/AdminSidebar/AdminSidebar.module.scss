@@ -6,11 +6,17 @@
     @include sidebar.sidebar_nav;
 }
 
+.admin_container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
 .admin_item {
     @include sidebar.shared_sidebar_item;
     border-radius: var(--radius-md);
     margin: 5px 0;
-    // &:hover,
+    &:hover,
     &:active,
     &.selected {
         background-color: var(--color-btn-hover);
@@ -71,5 +77,30 @@
     justify-content: center; // 글자 없어지면 아이콘 가운데 정렬
     span.sub_label {
         display: none;
+    }
+}
+
+.theme_toggle_wrap {
+    margin-top: auto;
+    padding: 0.75rem 0.5rem 0.25rem 0.5rem;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    gap: 0.5rem;
+}
+
+.theme_btn {
+    cursor: pointer;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+    border-radius: var(--radius-sm);
+    padding: 0.35rem 0.6rem;
+    font-size: 0.8rem;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+    &:hover {
+        background-color: var(--color-surface-hover);
+    }
+    &.active {
+        border-color: var(--color-primary);
     }
 }

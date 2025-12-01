@@ -33,6 +33,9 @@
     height: 100%;
     overflow: hidden;
     background-color: #ffffff60 !important;
+    :global([data-theme="dark"]) & {
+      background-color: #00000060 !important;
+    }
   }
 
   &_wrap {

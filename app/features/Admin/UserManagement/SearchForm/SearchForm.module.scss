@@ -1,13 +1,13 @@
 .search_form {
   width: 100%;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 20px;
   .userSearchTitle {
     margin-bottom: 10px;
   }
-
+ 
   .fields {
     display: grid;
     grid-template-columns: 1fr 1fr 2fr auto;
@@ -35,7 +35,7 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   padding: 0 12px;
-  background: var(--color-white);
+  background: var(--color-surface);
   transition: .3s;
   outline: none;
   &:focus{

@@ -10,6 +10,10 @@
     overflow: hidden;
 }
 
+h1{
+    font-weight: 700;
+}
+
 .sectionCard {
     // @import "../../../../styles/_mixins.scss";
 }
@@ -50,9 +54,9 @@ h3 {
 .promptSection {
     margin-top: 30px;
     padding: var(--spacing-xl);
-    border: 1px solid var(--color-gray-300);
+     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background-color: #fff !important;
+    background-color: var(--color-surface) !important;
     overflow: auto;
     @include custom-scrollbar();
 

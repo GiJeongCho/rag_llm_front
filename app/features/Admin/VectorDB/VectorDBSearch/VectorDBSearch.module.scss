@@ -12,10 +12,12 @@
   display: flex;
   gap: var(--spacing-xxxl);
   font-family: var(--font-sans);
-  background-color: var(--color-white-op);
   // padding: var(--spacing-xxl);
   height: 100vh;
   overflow: hidden;
+  // :global([data-theme="dark"]) & {
+  //   background-color: #00000060 !important;
+  // }
 }
 
 .main_panel {
@@ -33,14 +35,15 @@
       .title {
         font-size: 26px;
         font-weight: 600;
-        color: #000000;
-      }
+        color: var(--color-foreground);
+
+      } 
     }
 
     .result {
       width: 50%;
       min-width: 500px;
-      border-left: solid 1px var(--color-gray-500);
+      border-left: solid 1px var(--color-gray-300);
       padding: var(--spacing-xxl);
       background-color: var(--color-background);
     }

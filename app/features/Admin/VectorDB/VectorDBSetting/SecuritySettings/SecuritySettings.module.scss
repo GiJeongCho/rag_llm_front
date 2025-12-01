@@ -16,12 +16,17 @@
     margin-top: 8px;
 
     .securityCard {
-      border: 1px solid #e8e8e8;
+      border: 1px solid var(--color-border);
       border-radius: 10px;
       padding: 12px;
       height: 657px;
       display: flex;
       flex-direction: column;
+
+      :global([data-theme="dark"]) & {
+        background: #4d4d4d;
+        // border: 1px solid #7a7a7a;
+      }
 
       .serviceSelector {
         display: flex;
@@ -36,9 +41,10 @@
 
         .select {
           padding: 10px 6px;
-          border: 1px solid #ddd;
+          border: 1px solid var(--color-border);
           border-radius: 4px;
-          background: white;
+          background: var(--color-surface);
+          color: var(--color-foreground);
           flex: 1;
           outline: none;
           transition: 0.3s;
@@ -76,9 +82,13 @@
           border: 1px solid var(--color-gray-300);
           border-radius: 8px;
           padding: 12px;
-          background: #fafafa;
+          background: var(--color-surface-2);
           overflow: auto; // 여기에서만 스크롤
           @include custom-scrollbar();
+
+          :global([data-theme="dark"]) & {
+            border: 1px solid var(--color-border);
+          }
 
           .levelHeader {
             display: flex;
@@ -98,9 +108,10 @@
             .input {
               width: 100%;
               padding: 10px 8px;
-              border: 1px solid #ddd;
+              border: 1px solid var(--color-border);
               border-radius: 6px;
-              background: white;
+              background: var(--color-surface);
+              color: var(--color-foreground);
               outline: none;
               transition: 0.3s;
 
@@ -134,23 +145,21 @@
                   opacity: 0;
                   width: 0;
                   height: 0;
-                  
                 }
 
                 .fileLabel {
                   display: block;
                   padding: 8px 12px;
-                  border: 1px solid #ddd;
+                  border: 1px solid var(--color-border);
                   border-radius: 6px;
-                  background: #f8f9fa;
+                  background: var(--color-surface-2);
                   cursor: pointer;
                   font-size: 12px;
-                  color: #6c757d;
+                  color: var(--color-gray-900);
                   transition: 0.3s;
                   margin: 0;
 
                   &:hover {
-                    background: #e9ecef;
                     border-color: var(--color-primary);
                   }
                 }
@@ -158,9 +167,9 @@
 
               .addFromFileButton {
                 padding: 8px 16px;
-                background:var(--color-primary);
+                background: var(--color-primary);
                 color: #ffffff;
-                border: 1px solid #dee2e6;
+                border: 1px solid var(--color-border);
                 border-radius: 7px;
                 cursor: pointer;
                 font-size: 12px;
@@ -173,8 +182,8 @@
                 }
 
                 &:disabled {
-                  background: #f8f9fa;
-                  color: #adb5bd;
+                  background: var(--color-light-gray);
+                  color: var(--color-gray-700);
                   cursor: not-allowed;
                 }
               }
@@ -200,9 +209,9 @@
 
           .chip {
             padding: 5px 13px;
-            border: 1px solid #e5e7eb;
+            border: 1px solid var(--color-border);
             border-radius: 50px;
-            background: #fff;
+            background: var(--color-surface);
             font-size: 14px;
             white-space: nowrap;
             display: inline-block;
@@ -274,37 +283,45 @@
 
   &:hover {
     color: #000;
+    background-color: transparent;
   }
 
   img {
     width: 14px;
     height: 14px;
-    filter: invert(50%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(90%);
-    transition: 0.3s;
+    filter: var(--icon-filter);
+    transition: 0.5s;
   }
 
   &:hover img {
-    filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%);
+    filter: var(--icon-filter-hover);
   }
 }
 
-.statusWrap{
+/* 다크모드에서 텍스트/호버 대비 개선 */
+:global([data-theme="dark"]) .securityEditBtn {
+  color: var(--color-gray-900);
+}
+:global([data-theme="dark"]) .securityEditBtn:hover {
+  color: var(--color-foreground);
+}
+
+.statusWrap {
   display: block;
   width: 100%;
   display: flex;
   justify-content: flex-start;
   .status {
-  font-size: 12px;
+    font-size: 12px;
 
-  &.uploading {
-    color: var(--color-primary);
+    &.uploading {
+      color: var(--color-primary);
+    }
+    &.success {
+      color: #00ad74;
+    }
+    &.error {
+      color: var(--color-secondary);
+    }
   }
-  &.success {
-    color: #00ad74;
-  }
-  &.error {
-    color: var(--color-secondary);
-  }
-}
-
 }

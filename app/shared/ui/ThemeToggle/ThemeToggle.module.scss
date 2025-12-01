@@ -1,0 +1,47 @@
+@use "@styles/mixins" as *;
+
+.theme_toggle {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    // justify-content: flex-end; 
+    width: 80px;
+    height: 42px;
+    border-radius: 9999px;
+    padding: 5px;
+    box-sizing: border-box;
+    background: #e2d8f0; 
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    @include transition(background, 0.3s);
+
+    :global([data-theme="dark"]) & {
+        background: #452f65;
+        justify-content: flex-start;
+    }
+}
+
+.thumb {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    background: #b783ff;
+    display: grid;
+    place-items: center;
+    transform: translateX(0);
+    transform: translateX(0);
+    @include transition(transform, 0.35s ease-in-out);
+  
+    :global([data-theme="dark"]) .theme_toggle & {
+      transform: translateX(38px); // 오른쪽으로 이동
+    }
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
