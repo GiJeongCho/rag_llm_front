@@ -31,25 +31,33 @@ const MockLoginPage = () => {
         const response = await api.mockCompany.companyLoginMockCompanyLoginPost(data);
         console.log("✅ Mock 로그인 응답:", response);
         
-        // HTML 응답에서 JWT 토큰 추출
-        const htmlContent = response.data;
-        if (typeof htmlContent === 'string' && htmlContent.includes('token')) {
-          const tokenMatch = htmlContent.match(/'token':\s*'([^']+)'/);
+        const responseData = response.data;
+        let token: string | null = null;
+        
+        // 1. JSON 응답에서 토큰 추출
+        if (typeof responseData === 'object' && responseData.sso_token) {
+          token = responseData.sso_token;
+          console.log("🎫 JWT 토큰 추출 성공 (JSON)");
+        }
+        // 2. HTML 응답에서 토큰 추출
+        else if (typeof responseData === 'string' && responseData.includes('token')) {
+          const tokenMatch = responseData.match(/'token':\s*'([^']+)'/);
           if (tokenMatch && tokenMatch[1]) {
-            const token = tokenMatch[1];
-            console.log("🎫 JWT 토큰 추출 성공");
-            
-            // SSO 로그인 API 호출
-            console.log("🔐 SSO 로그인 시도 중...");
-            const ssoResponse = await api.v1.ssoLoginV1SsoLoginPost({ token });
-            console.log("✅ SSO 로그인 성공:", ssoResponse);
-            
-            return ssoResponse.data;
+            token = tokenMatch[1];
+            console.log("🎫 JWT 토큰 추출 성공 (HTML)");
           }
         }
         
-        // JSON 응답인 경우 (직접 로그인)
-        return response.data;
+        // 토큰이 있으면 SSO 로그인 실행
+        if (token) {
+          console.log("🔐 SSO 로그인 시도 중...");
+          const ssoResponse = await api.v1.ssoLoginV1SsoLoginPost({ token });
+          console.log("✅ SSO 로그인 성공:", ssoResponse);
+          return ssoResponse.data;
+        }
+        
+        // 토큰이 없으면 원본 응답 반환 (이미 세션이 생성된 경우)
+        return responseData;
       } catch (error: any) {
         console.error("❌ 로그인 에러:", {
           status: error?.response?.status,

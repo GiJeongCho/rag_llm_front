@@ -3131,21 +3131,6 @@ export class Api<
   };
   mockCompany = {
     /**
-     * @description 가짜 회사 로그인 페이지
-     *
-     * @tags TEST
-     * @name ShowCompanyLoginMockCompanyLoginGet
-     * @summary Show Company Login
-     * @request GET:/mock-company/login
-     */
-    showCompanyLoginMockCompanyLoginGet: (params: RequestParams = {}) =>
-      this.request<string, any>({
-        path: `/mock-company/login`,
-        method: "GET",
-        ...params,
-      }),
-
-    /**
      * @description 가짜 회사 로그인 처리
      *
      * @tags TEST
