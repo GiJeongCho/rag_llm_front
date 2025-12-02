@@ -26,62 +26,53 @@ const MockLoginPage = () => {
 
   const loginMutation = useMutation({
     mutationFn: async (data: BodyCompanyLoginMockCompanyLoginPostType) => {
-      console.log("🔐 로그인 시도:", data);
-      try {
-        const response = await api.mockCompany.companyLoginMockCompanyLoginPost(data);
-        console.log("✅ Mock 로그인 응답:", response);
-        
-        const responseData = response.data;
-        let token: string | null = null;
-        
-        // 1. JSON 응답에서 토큰 추출
-        if (typeof responseData === 'object' && responseData.sso_token) {
-          token = responseData.sso_token;
-          console.log("🎫 JWT 토큰 추출 성공 (JSON)");
-        }
-        // 2. HTML 응답에서 토큰 추출
-        else if (typeof responseData === 'string' && responseData.includes('token')) {
-          const tokenMatch = responseData.match(/'token':\s*'([^']+)'/);
-          if (tokenMatch && tokenMatch[1]) {
-            token = tokenMatch[1];
-            console.log("🎫 JWT 토큰 추출 성공 (HTML)");
-          }
-        }
-        
-        // 토큰이 있으면 SSO 로그인 실행
-        if (token) {
-          console.log("🔐 SSO 로그인 시도 중...");
-          const ssoResponse = await api.v1.ssoLoginV1SsoLoginPost({ token });
-          console.log("✅ SSO 로그인 성공:", ssoResponse);
-          return ssoResponse.data;
-        }
-        
-        // 토큰이 없으면 원본 응답 반환 (이미 세션이 생성된 경우)
-        return responseData;
-      } catch (error: any) {
-        console.error("❌ 로그인 에러:", {
-          status: error?.response?.status,
-          statusText: error?.response?.statusText,
-          data: error?.response?.data,
-          message: error?.message,
-        });
-        throw error;
+      // 1단계: Mock 회사 로그인 (JWT 토큰 받기)
+      const response = await api.mockCompany.companyLoginMockCompanyLoginPost(data);
+      const responseData = response.data;
+      let token: string | null = null;
+      
+      // JSON 응답에서 토큰 추출
+      if (typeof responseData === 'object' && responseData.sso_token) {
+        token = responseData.sso_token;
       }
+      // HTML 응답에서 토큰 추출
+      else if (typeof responseData === 'string' && responseData.includes('token')) {
+        const tokenMatch = responseData.match(/'token':\s*'([^']+)'/);
+        if (tokenMatch && tokenMatch[1]) {
+          token = tokenMatch[1];
+        }
+      }
+      
+      // 2단계: SSO 로그인 (세션 생성)
+      if (token) {
+        const ssoResponse = await api.v1.ssoLoginV1SsoLoginPost({ token });
+        return ssoResponse.data;
+      }
+      
+      return responseData;
     },
-    onSuccess: (data) => {
-      console.log("✅ 로그인 완료, 홈으로 리디렉션 중...", data);
+    onSuccess: () => {
       // 로그인 성공 시 홈으로 리디렉션
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 500);
+      window.location.href = "/";
     },
     onError: (err: any) => {
-      console.error("❌ 로그인 실패:", err);
-      const errorMessage = 
-        err?.response?.data?.detail || 
-        err?.response?.data?.message ||
-        err?.message ||
-        "로그인에 실패했습니다. 아이디와 비밀번호를 확인해주세요.";
+      // 에러 메시지 추출
+      let errorMessage = "로그인에 실패했습니다.";
+      
+      if (err?.response?.status === 401) {
+        errorMessage = "아이디 또는 비밀번호가 올바르지 않습니다.";
+      } else if (err?.response?.status === 403) {
+        errorMessage = "접근 권한이 없습니다.";
+      } else if (err?.response?.status >= 500) {
+        errorMessage = "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.";
+      } else if (err?.response?.data?.detail) {
+        errorMessage = err.response.data.detail;
+      } else if (err?.response?.data?.message) {
+        errorMessage = err.response.data.message;
+      } else if (err?.message) {
+        errorMessage = err.message;
+      }
+      
       setError(errorMessage);
     },
   });
