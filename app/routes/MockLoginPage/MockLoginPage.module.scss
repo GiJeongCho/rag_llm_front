@@ -1,0 +1,242 @@
+@use "@styles/mixins" as *;
+
+.mock-login {
+  @include flex-center;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  
+  &_card {
+    background-color: white;
+    @include card(xl);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    width: 90%;
+    max-width: 400px;
+    padding: var(--spacing-xl);
+    
+    :global([data-theme="dark"]) & {
+      background-color: var(--bg-secondary);
+    }
+  }
+  
+  &_header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+  }
+  
+  &_logo {
+    width: 120px;
+    height: auto;
+    margin-bottom: var(--spacing-md);
+    
+    :global([data-theme="dark"]) & {
+      content: url("/coreiq-logo-dark.svg");
+    }
+  }
+  
+  &_title {
+    font-size: 1.5rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-foreground);
+    margin-bottom: var(--spacing-xs);
+  }
+  
+  &_subtitle {
+    font-size: 0.875rem;
+    color: var(--color-gray-700);
+  }
+  
+  &_form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  
+  &_field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  &_label {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+  }
+  
+  &_input {
+    padding: var(--spacing-sm);
+    @include card(md);
+    border: 1px solid var(--color-border);
+    font-size: 0.95rem;
+    color: var(--color-foreground);
+    background-color: var(--color-white);
+    @include transition(all, 0.2s);
+    
+    &:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    &::placeholder {
+      color: var(--color-gray-500);
+    }
+  }
+  
+  &_error {
+    padding: var(--spacing-sm);
+    @include card(md);
+    background-color: #fee;
+    border: 1px solid #fcc;
+    font-size: 0.875rem;
+    color: #c33;
+    text-align: center;
+    
+    :global([data-theme="dark"]) & {
+      background-color: rgba(220, 38, 38, 0.2);
+      border-color: rgba(220, 38, 38, 0.4);
+      color: #fca5a5;
+    }
+  }
+  
+  &_button {
+    padding: var(--spacing-md);
+    @include card(md);
+    font-size: 0.95rem;
+    font-weight: var(--font-weight-bold);
+    color: white;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    cursor: pointer;
+    @include transition(all, 0.2s);
+    width: 100%;
+    
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    &:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &_divider {
+    position: relative;
+    text-align: center;
+    margin: var(--spacing-lg) 0;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background-color: var(--color-border);
+    }
+    
+    span {
+      position: relative;
+      background-color: white;
+      padding: 0 var(--spacing-md);
+      font-size: 0.875rem;
+      color: var(--color-gray-700);
+      
+      :global([data-theme="dark"]) & {
+        background-color: var(--color-surface);
+      }
+    }
+  }
+
+  &_test-accounts {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  &_test-title {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    margin-bottom: var(--spacing-sm);
+    text-align: center;
+  }
+
+  &_test-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  &_test-button {
+    padding: var(--spacing-sm) var(--spacing-md);
+    @include card(md);
+    border: 2px solid var(--color-border);
+    background-color: var(--color-white);
+    cursor: pointer;
+    @include transition(all, 0.2s);
+    width: 100%;
+    
+    &:hover:not(:disabled) {
+      border-color: #667eea;
+      background-color: rgba(102, 126, 234, 0.05);
+      transform: translateX(4px);
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &_test-button-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  &_test-username {
+    font-size: 0.95rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+  }
+
+  &_test-role {
+    font-size: 0.75rem;
+    color: var(--color-gray-700);
+    padding: var(--spacing-xxs) var(--spacing-sm);
+    background-color: var(--color-primary-30);
+    border-radius: var(--radius-sm);
+  }
+  
+  &_footer {
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--color-border);
+  }
+  
+  &_info {
+    font-size: 0.75rem;
+    color: var(--color-gray-700);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  &_dev-notice {
+    font-size: 0.7rem;
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+

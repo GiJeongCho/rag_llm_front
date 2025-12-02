@@ -1,5 +1,13 @@
 @use "@styles/mixins" as *;
 
+.layout-loading {
+  @include flex-center;
+  width: 100vw;
+  height: 100vh;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
 .layout {
   /* runtime variables */
   --sidebar-gap: 1.25rem;

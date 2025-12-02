@@ -1,5 +1,8 @@
 import classNames from 'classnames/bind';
 import styles from './HomePage.module.scss';
+import { useNavigate } from 'react-router';
+import { useSessionCheck } from '~/shared/hooks/useSessionCheck';
+import { useEffect } from 'react';
 
 const cx = classNames.bind(styles);
 
@@ -29,16 +32,20 @@ const navigationCards = [
         icon: '/main-summary.svg',
         alt: '문서 요약',
     },
-    {
-        title: '관리자',
-        description: '시스템 설정, 사용자 관리 및 서비스 운영 현황을 체계적으로 관리합니다.',
-        // path: "/admin",
-        icon: '/main-admin.svg',
-        alt: '관리자',
-    },
 ];
 
 const HomePage = () => {
+    const navigate = useNavigate();
+    const { user, isAdmin } = useSessionCheck();
+
+    // Admin은 자동으로 관리자 페이지로 리디렉션
+    useEffect(() => {
+        if (isAdmin) {
+            navigate('/admin/user-management', { replace: true });
+        }
+    }, [isAdmin, navigate]);
+    
+    // Admin은 여기까지 오지 않음 (리디렉션됨)
     return (
         <>
             <section className={cx('home')}>
