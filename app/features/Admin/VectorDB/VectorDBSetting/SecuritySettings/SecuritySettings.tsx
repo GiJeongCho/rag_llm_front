@@ -123,7 +123,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
                 onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
                 onDrop={handleDropFile(key)}
               >
-                {selectedFile ? selectedFile.name : "키워드 파일 선택"}
+                {selectedFile ? selectedFile.name : "파일 선택"}
               </label>
             </div>
             <button
@@ -132,7 +132,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
               onClick={() => onAddKeywordsFromFile(key)}
               disabled={!selectedFile || status === 'uploading'}
             >
-              키워드 파일로 추가하기
+              {`분류(level${key})에 추가`}
             </button>
             <div className={cx("statusWrap")}>
             

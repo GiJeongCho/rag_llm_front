@@ -12,6 +12,11 @@
 .sidebar_toggle {
   @include flex-center;
   cursor: pointer;
+  filter: var(--icon-filter);
+  transition: .3s;
+  &:hover {
+    filter: var(--icon-filter-hover);
+  }
 }
 
 .sidebar_logo_box {

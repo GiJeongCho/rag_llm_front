@@ -278,6 +278,7 @@ useEffect(() => {
                 {fileWithStatus.status === 'pending' && (
                   <span className={cx("statusDot", "pending")} aria-label="대기중" title="업로드 대기중" />
                 )}
+<<<<<<< Updated upstream
                 {fileWithStatus.status === 'uploading' && (
                   <span className={cx("statusDot", "uploading")} aria-label="업로드중" title="파일 업로드중 - 네트워크 전송" />
                 )}
@@ -286,6 +287,11 @@ useEffect(() => {
                 )}
                 {fileWithStatus.status === 'ingesting' && (
                   <span className={cx("statusDot", "ingesting")} aria-label="인제스트중" title="벡터 DB 저장중 - 텍스트를 벡터로 변환하여 저장" />
+=======
+                {fileWithStatus.status === 'processing' && (
+                  <span className={cx("statusDot", "processing")} aria-label="처리중" title="업로드 > 추출 > 벡터 DB 저장 진행중" />
+
+>>>>>>> Stashed changes
                 )}
                 {fileWithStatus.status === 'completed' && (
                   <span className={cx("statusCheck")} aria-label="완료" title="처리 완료">✓</span>
