@@ -20,8 +20,8 @@ const MockLoginPage = () => {
   // 프로덕션에서는 이 섹션을 제거하거나 환경변수로 제어
   const isDevelopment = import.meta.env.DEV;
   const quickLoginAccounts = isDevelopment ? [
-    { username: "admin", password: "admin123", role: "관리자" },
-    { username: "user", password: "user123", role: "일반 사용자" },
+    { username: "pps_admin", password: "admin1234", role: "관리자" },
+    { username: "ruah0807", password: "12345678", role: "일반 사용자" },
   ] : [];
 
   const loginMutation = useMutation({
