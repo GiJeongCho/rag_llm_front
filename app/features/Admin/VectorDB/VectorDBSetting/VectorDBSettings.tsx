@@ -496,14 +496,8 @@ const [levelUploadState, setLevelUploadState] = useState<Record<string, LevelUpl
                             files={files}
                             onFilesChange={setFiles}
                             onUploadFiles={handleUploadFiles}
-                            onExtract={onExtract}
-                            onIngestAll={onIngestAll}
                             isUploadingFiles={isUploadingFiles}
-                            isExtracting={isExtracting}
-                            isIngestingAll={isIngestingAll}
                             uploadError={uploadError}
-                            extractError={extractError}
-                            ingestAllError={ingestAllError}
                         />
                     </div>
                 </div>
