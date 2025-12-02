@@ -209,19 +209,11 @@ const FileOperations: React.FC<FileOperationsProps> = ({
                 {fileWithStatus.status === 'pending' && (
                   <span className={cx("statusDot", "pending")} aria-label="대기중" title="업로드 대기중" />
                 )}
-<<<<<<< HEAD
+
                 {fileWithStatus.status === 'processing' && (
                   <span className={cx("statusDot", "processing")} aria-label="처리중" title="업로드 > 추출 > 벡터 DB 저장 진행중" />
-=======
-                {fileWithStatus.status === 'uploading' && (
-                  <span className={cx("statusDot", "uploading")} aria-label="업로드중" title="파일 업로드중 - 네트워크 전송" />
-                )}
-                {fileWithStatus.status === 'extracting' && (
-                  <span className={cx("statusDot", "extracting")} aria-label="추출중" title="텍스트 추출/파싱중" />
-                )}
-                {fileWithStatus.status === 'ingesting' && (
-                  <span className={cx("statusDot", "ingesting")} aria-label="인제스트중" title="벡터 DB 저장중 - 텍스트를 벡터로 변환하여 저장" />
->>>>>>> admin4
+
+
                 )}
                 {fileWithStatus.status === 'completed' && (
                   <span className={cx("statusCheck")} aria-label="완료" title="처리 완료">✓</span>
