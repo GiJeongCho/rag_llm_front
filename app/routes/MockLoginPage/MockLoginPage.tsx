@@ -24,6 +24,7 @@ const MockLoginPage = () => {
     { username: "ruah0807", password: "12345678", role: "일반 사용자" },
   ] : [];
 
+ 
   const loginMutation = useMutation({
     mutationFn: async (data: BodyCompanyLoginMockCompanyLoginPostType) => {
       // 1단계: Mock 회사 로그인 (JWT 토큰 받기)
@@ -46,14 +47,21 @@ const MockLoginPage = () => {
       // 2단계: SSO 로그인 (세션 생성)
       if (token) {
         const ssoResponse = await api.v1.ssoLoginV1SsoLoginPost({ token });
-        return ssoResponse.data;
+        return ssoResponse.data; // ⭐ { message, user: { role, ... } }
       }
-      
       return responseData;
     },
-    onSuccess: () => {
-      // 로그인 성공 시 홈으로 리디렉션
-      window.location.href = "/";
+    onSuccess: (data) => {
+      // ⭐ role 기반 리디렉션
+      const role = data?.user?.role;
+      
+      if (role === "admin") {
+        // Admin은 관리자 페이지로
+        window.location.href = "/admin/user-management";
+      } else {
+        // User는 홈으로
+        window.location.href = "/";
+      }
     },
     onError: (err: any) => {
       // 에러 메시지 추출

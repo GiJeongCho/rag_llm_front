@@ -71,7 +71,7 @@ export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
    * Quantizationbits
    * QLORA 전용: 4 또는 8
    */
-  quantizationBits?: number | null;
+  quantizationBits?: string | null;
   /**
    * Startat
    * 예약 시작 ISO8601 (예: 2025-09-19T13:00:00)
@@ -1274,7 +1274,7 @@ export class Api<
      * @request GET:/v1/workspaces
      */
     listAllWorkspacesV1WorkspacesGet: (params: RequestParams = {}) =>
-      this.request<WorkspaceListResponseType, any>({
+      this.request<WorkspaceListResponseType, HTTPValidationErrorType>({
         path: `/v1/workspaces`,
         method: "GET",
         format: "json",
