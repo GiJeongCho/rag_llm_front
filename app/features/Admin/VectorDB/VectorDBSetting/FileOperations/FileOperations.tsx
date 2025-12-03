@@ -213,7 +213,6 @@ const FileOperations: React.FC<FileOperationsProps> = ({
                 {fileWithStatus.status === 'processing' && (
                   <span className={cx("statusDot", "processing")} aria-label="처리중" title="업로드 > 추출 > 벡터 DB 저장 진행중" />
 
-
                 )}
                 {fileWithStatus.status === 'completed' && (
                   <span className={cx("statusCheck")} aria-label="완료" title="처리 완료">✓</span>

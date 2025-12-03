@@ -150,13 +150,24 @@ const ResultDisplay = ({
                             <strong>에러:</strong> {ragError}
                         </div>
                     )}
+                    {!isRagLoading && !ragError && documents.length === 0 && question && (
+                        <div className={cx('empty_state')}>적절한 답변을 찾지 못했습니다. 검색어를 바꿔 다시 시도해 보세요.</div>
+                    )}
                     {!isRagLoading && !ragError && documents.length === 0 && (
                         <div style={{ padding: 10, color: '#666' }}>검색어를 입력하고 검색을 눌러 결과를 확인하세요.</div>
                     )}
                     {!isRagLoading && !ragError && documents.length > 0 && (
                         <ul className={cx('documents')}>
                             {documents.map((doc, idx) => {
-                                const displayName = (doc.path || doc.fileName || 'Unknown').replace(/\.txt$/i, '.pdf');
+                                // RAG 목록 렌더 부분의 displayName 계산 교체
+                                const displayName = (() => {
+                                    if (doc.fileName) return doc.fileName;
+                                    if (typeof doc.path === 'string') {
+                                        const last = doc.path.split('/').pop();
+                                        if (last) return last;
+                                    }
+                                    return 'Unknown';
+                                })().replace(/\.txt$/i, '.pdf');
                                 const pageText = typeof doc.page === 'number' ? `page=${doc.page}` : undefined;
                                 const scoreText = typeof doc.score === 'number' ? `score=${doc.score.toFixed(4)}` : undefined;
                                 const headerLine = [displayName, pageText, scoreText].filter(Boolean).join(' / ');

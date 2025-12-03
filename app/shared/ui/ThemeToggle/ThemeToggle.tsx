@@ -8,7 +8,9 @@ type ThemeMode = "light" | "dark";
 
 const STORAGE_KEY = "theme";
 
-const ThemeToggle = () => {
+type ThemeToggleProps = { vertical?: boolean };
+
+const ThemeToggle = ({vertical = false}: ThemeToggleProps) => {
   const [theme, setTheme] = useState<ThemeMode>("light");
 
   // 현재 테마 적용
@@ -57,7 +59,7 @@ const ThemeToggle = () => {
     <button
       type="button"
       aria-label="Toggle color theme"
-      className={cx("theme_toggle")}
+      className={cx("theme_toggle",{vertical})}
       onClick={handleToggle}
     >
       <span className={cx("thumb")}>
