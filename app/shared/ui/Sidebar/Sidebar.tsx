@@ -36,26 +36,6 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
         <aside className={cx({ sidebar: true, sidebar_closed: !isOpen })}>
             <SidebarHeader isOpen={isOpen} onToggle={onToggle || (() => {})} isAdmin={showAdminSidebar} />
             {showAdminSidebar ? <AdminSidebar isOpen={isOpen} /> : <UserSidebar isOpen={isOpen} />}
-            {/* 임시 토글 버튼 */}
-            <button
-                className={cx('temp_toggle_btn', { collapsed: !isOpen })}
-                onClick={() =>{
-                    if (location.pathname.startsWith('/admin')) {
-                        window.location.href = '/';
-                    } else {
-                        window.location.href = '/admin/user-management';
-                    }
-                }}
-                style={{
-                    position: 'absolute',
-                    bottom: '0.5rem',
-                    left: '12rem',
-                    width: '4rem',
-                    height: '2rem',
-                    borderRadius: '0.5rem',
-                }}>
-                {isOpen && <span>{showAdminSidebar ? 'USER' : 'ADMIN'}</span>}
-            </button>
         </aside>
     );
 };
