@@ -59,7 +59,6 @@ const VectorDBSearch = () => {
     const [isBulkDelete, setIsBulkDelete] = useState<boolean>(false);
     const [deletingKeys, setDeletingKeys] = useState<Set<string>>(new Set());
 
-
     const handleDeleteClick = (file: VectorFileType) => {
         setFileToDelete(file);
         setShowDeleteModal(true);
@@ -163,7 +162,7 @@ const VectorDBSearch = () => {
         } finally {
             setIsBulkDelete(false);
             setDeletingKeys(new Set());
-          }
+        }
     };
 
     const handleCancelBulkDelete = () => {
@@ -438,21 +437,51 @@ const VectorDBSearch = () => {
             setResultText(resultText);
 
             // RAG 결과 목록: hits 기반으로 파일/페이지/스코어/스니펫을 구성
+            // hits → ragDocs 매핑 부분 교체
             const hits = Array.isArray(response.data?.hits) ? response.data.hits : [];
             const ragDocs: VectorFileType[] = hits.map((hit: any) => {
-                const fileNameFromDocId: string | undefined = hit?.doc_id;
-                const fileNameFromPath: string | undefined = typeof hit?.path === 'string' ? hit.path.split('/').pop() : undefined;
-                const rawName = fileNameFromDocId || fileNameFromPath || 'Unknown';
+                const fromMeta =
+                    hit?.file_name ||
+                    hit?.filename ||
+                    hit?.name ||
+                    (hit?.metadata ? hit.metadata.fileName || hit.metadata.filename || hit.metadata.name : undefined);
+                const fromPath = typeof hit?.path === 'string' ? hit.path.split('/').pop() : undefined;
+
+                let rawName = fromMeta;
+                if (!rawName) {
+                    if (fromPath) {
+                        rawName = fromPath;
+                    } else if (hit?.doc_id) {
+                        rawName = hit.doc_id; // 최후 폴백: UUID 가능
+                    } else {
+                        rawName = 'Unknown';
+                    }
+                }
+
                 const cleanedName = typeof rawName === 'string' ? rawName.replace(/\.txt$/i, '').replace(/\.md$/i, '') : 'Unknown';
 
-                const scoreNum = typeof hit?.score === 'number' ? hit.score : Number.isNaN(Number(hit?.score)) ? undefined : Number(hit?.score);
+                let pageVal: number | undefined = undefined;
+                if (typeof hit?.page === 'number') {
+                    pageVal = hit.page;
+                } else if (typeof hit?.chunk_idx === 'number') {
+                    pageVal = hit.chunk_idx;
+                }
+
+                let scoreNum: number | undefined = undefined;
+                if (typeof hit?.score === 'number') {
+                    scoreNum = hit.score;
+                } else if (!Number.isNaN(Number(hit?.score))) {
+                    scoreNum = Number(hit?.score);
+                }
+
+                const snippetText = hit?.snippet || hit?.content || hit?.text || '';
 
                 return {
                     fileName: cleanedName,
                     taskType: selectedTaskType,
-                    page: typeof hit?.page === 'number' ? hit.page : hit?.chunk_idx,
+                    page: pageVal,
                     score: scoreNum,
-                    snippet: hit?.snippet || hit?.content || hit?.text || '',
+                    snippet: snippetText,
                     path: hit?.path,
                     docId: hit?.doc_id,
                 };
@@ -614,9 +643,8 @@ const VectorDBSearch = () => {
                                         onClick={handleConfirmBulkDelete}
                                         disabled={isBulkDelete}
                                         aria-busy={isBulkDelete}>
-                                            {isBulkDelete ? '삭제 중...' : '삭제'}
-
-                                        </button>
+                                        {isBulkDelete ? '삭제 중...' : '삭제'}
+                                    </button>
                                 </div>
                             </div>
                         </Modal>

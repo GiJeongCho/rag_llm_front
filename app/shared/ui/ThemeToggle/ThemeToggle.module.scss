@@ -22,6 +22,13 @@
         background: #452f65;
         justify-content: flex-start;
     }
+
+    &.vertical {
+        width: 42px;
+        height: 80px;
+        flex-direction: column;
+        justify-content: center; // dark 테마에서의 justify 오버라이드
+    }
 }
 
 .thumb {
@@ -32,11 +39,18 @@
     display: grid;
     place-items: center;
     transform: translateX(0);
-    transform: translateX(0);
     @include transition(transform, 0.35s ease-in-out);
-  
+
     :global([data-theme="dark"]) .theme_toggle & {
-      transform: translateX(38px); // 오른쪽으로 이동
+      transform: translateX(38px); // 가로 이동(기존)
+    }
+
+    :global([data-theme="dark"]) .theme_toggle.vertical & {
+      transform: translateY(18px); // 세로 이동(접힘)
+    }
+
+    .theme_toggle.vertical & {
+      transform: translateY(-18px); // 세로 라이트 모드 초기 위치
     }
 }
 

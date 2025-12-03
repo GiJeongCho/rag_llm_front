@@ -20,7 +20,7 @@ const Layout = () => {
           </div>
         </main>
       </div>
-      <ThemeToggle />
+      <ThemeToggle vertical={!open} />
     </div>
   );
 };

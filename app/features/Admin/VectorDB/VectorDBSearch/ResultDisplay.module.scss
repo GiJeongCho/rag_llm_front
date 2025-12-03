@@ -187,7 +187,7 @@
             margin-right: 12px;
             flex: 1;
             :global([data-theme="dark"]) & {
-                color: var(--color-foreground);
+                color: #fff;
             }
         }
 
@@ -355,4 +355,12 @@
 .documents.disabled {
     pointer-events: none;
     opacity: 0.6;
+}
+
+.empty_state {
+    padding: 10px;
+    color: var(--color-gray-900);
+    :global([data-theme="dark"]) & {
+        color: var(--color-foreground);
+    }
 }
