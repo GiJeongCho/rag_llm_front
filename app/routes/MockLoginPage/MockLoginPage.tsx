@@ -109,12 +109,12 @@ const MockLoginPage = () => {
     <div className={cx("mock-login")}>
       <div className={cx("mock-login_card")}>
         <div className={cx("mock-login_header")}>
-          <img 
+          {/* <img 
             src="/coreiq-logo-light.svg" 
             alt="CoreIQ Logo" 
             className={cx("mock-login_logo")}
-          />
-          <h1 className={cx("mock-login_title")}>CoreIQ 로그인</h1>
+          /> */}
+          <h1 className={cx("mock-login_title")}>Co. LOGIN</h1>
           <p className={cx("mock-login_subtitle")}>회사 계정으로 로그인하세요</p>
         </div>
 
