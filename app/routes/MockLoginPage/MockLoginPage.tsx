@@ -114,7 +114,7 @@ const MockLoginPage = () => {
             alt="CoreIQ Logo" 
             className={cx("mock-login_logo")}
           /> */}
-          <h1 className={cx("mock-login_title")}>Co. LOGIN</h1>
+          <h1 className={cx("mock-login_title")}>NIQ LOGIN</h1>
           <p className={cx("mock-login_subtitle")}>회사 계정으로 로그인하세요</p>
         </div>
 
@@ -210,4 +210,3 @@ const MockLoginPage = () => {
 };
 
 export default MockLoginPage;
-

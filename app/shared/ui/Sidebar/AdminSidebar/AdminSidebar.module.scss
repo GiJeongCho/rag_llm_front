@@ -1,4 +1,4 @@
- @use "@/shared/ui/Sidebar/Sidebar.module.scss" as sidebar;
+@use "@/shared/ui/Sidebar/Sidebar.module.scss" as sidebar;
 @use "@styles/mixins" as mixin;
 
 .admin_nav {
@@ -16,11 +16,13 @@
     @include sidebar.shared_sidebar_item;
     border-radius: var(--radius-md);
     margin: 5px 0;
-    &:active,&:hover,&:focus{
+    height: 37px;
+    &:active,
+    &:hover,
+    &:focus {
         background-color: var(--color-btn-hover2);
-        
     }
-   
+
     &.selected {
         background-color: var(--color-btn-hover);
     }
@@ -76,7 +78,6 @@
 }
 
 .sub_contents.collapsed {
-    
     justify-content: center; // 글자 없어지면 아이콘 가운데 정렬
     span.sub_label {
         display: none;
@@ -91,25 +92,32 @@
     margin-top: auto;
     padding: 0.75rem 0.5rem 0.25rem 0.5rem;
     border-top: 1px solid var(--color-border);
-    display: flex;
     gap: 0.5rem;
-    transition: flex-direction 0.45s cubic-bezier(.22,.61,.36,1);
+    transition: flex-direction 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
     will-change: flex-direction;
 }
 
 .theme_btn {
     cursor: pointer;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-surface);
+    background-color: transparent;
     color: var(--color-foreground);
     border-radius: var(--radius-sm);
     padding: 0.35rem 0.6rem;
     font-size: 0.8rem;
-    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+    border-color: transparent;
+
+    span {
+    }
     &:hover {
-        background-color: var(--color-surface-hover);
+        background-color: var(--color-btn-hover2);
     }
     &.active {
-        border-color: var(--color-primary);
     }
 }

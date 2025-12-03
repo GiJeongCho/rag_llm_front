@@ -1,7 +1,7 @@
 import classNames from 'classnames/bind';
 import { debounce } from 'lodash-es'; // 이 줄 추가
-import { useCallback, useState, type ChangeEvent } from 'react';
-import { useLocation } from 'react-router';
+import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import useNewWorkspaceMutation from './hooks/useNewWorkspaceMutation';
 import { useWorkspacesQAQuery } from './hooks/useWorkspacesQuery';
 import SidebarDocGen from './SidebarDocGen/SidebarDocGen';
@@ -17,12 +17,57 @@ type UserSidebarProps = {
 };
 const UserSidebar = ({ isOpen }: UserSidebarProps) => {
     const location = useLocation();
+    const navigate = useNavigate();
     const { data: workspacesQA } = useWorkspacesQAQuery();
     const createWorkspaceMutation = useNewWorkspaceMutation('qna');
     const createWorkspaceMutationDocGen = useNewWorkspaceMutation('doc_gen');
     const createWorkspaceMutationSummary = useNewWorkspaceMutation('summary');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [search, setSearch] = useState<string | null>(null);
+
+    // 테마 상태
+    type ThemeMode = 'light' | 'dark';
+    const [theme, setTheme] = useState<ThemeMode>('light');
+
+    const applyTheme = (mode: ThemeMode) => {
+        const root = document.documentElement;
+        if (mode === 'dark') {
+            root.setAttribute('data-theme', 'dark');
+        } else {
+            root.removeAttribute('data-theme');
+        }
+    };
+
+    useEffect(() => {
+        const stored = (window.localStorage.getItem('theme') as ThemeMode) || null;
+        let initial: ThemeMode = 'light';
+        if (stored === 'dark') {
+            initial = 'dark';
+        } else if (stored === 'light') {
+            initial = 'light';
+        } else {
+            const hasDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (hasDark) {
+                initial = 'dark';
+            } else {
+                initial = 'light';
+            }
+        }
+        setTheme(initial);
+        applyTheme(initial);
+    }, []);
+
+    const handleToggleTheme = () => {
+        let next: ThemeMode = 'light';
+        if (theme === 'light') {
+            next = 'dark';
+        } else {
+            next = 'light';
+        }
+        setTheme(next);
+        window.localStorage.setItem('theme', next);
+        applyTheme(next);
+    };
 
     const handleCreateQA = (name: string) => {
         createWorkspaceMutation.mutate(name, {
@@ -63,6 +108,18 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
         }, 300),
         [setSearch]
     );
+
+    const handleGoAdmin = () => {
+        navigate('/admin/user-management');
+    };
+
+    let themeIcon = '/lightmode.svg';
+    let themeLabel = '라이트 모드';
+    if (theme === 'dark') {
+        themeIcon = '/darkmode.svg';
+        themeLabel = '다크 모드';
+    }
+
     return (
         <>
             <div className={cx('user_search', { collapsed: !isOpen })}>
@@ -98,6 +155,39 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
                     onClick={handleCreateDocGen}
                     disabled={createWorkspaceMutation.isPending}
                 />
+
+                {/* 관리자 이동 */}
+                <button
+                    type="button"
+                    className={cx('user_item', { collapsed: !isOpen })}
+                    onClick={handleGoAdmin}
+                    title="관리자"
+                >
+                    <span
+                        className={cx('icon_mask_md')}
+                        style={{ WebkitMaskImage: 'url(/admin.svg)', maskImage: 'url(/admin.svg)' }}
+                    />
+                    <span className={cx('user_label_wrap', { collapsed: !isOpen })}>
+                        <span>관리자</span>
+                    </span>
+                </button>
+
+                {/* 테마 전환 */}
+                <button
+                    type="button"
+                    className={cx('user_item', { collapsed: !isOpen })}
+                    onClick={handleToggleTheme}
+                    title={themeLabel}
+                    aria-label={themeLabel}
+                >
+                    <span
+                        className={cx('icon_mask_md')}
+                        style={{ WebkitMaskImage: `url(${themeIcon})`, maskImage: `url(${themeIcon})` }}
+                    />
+                    <span className={cx('user_label_wrap', { collapsed: !isOpen })}>
+                        <span>{themeLabel}</span>
+                    </span>
+                </button>
             </nav>
         </>
     );
