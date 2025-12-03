@@ -35,6 +35,17 @@ const navigationCards = [
 ];
 
 const HomePage = () => {
+    const navigate = useNavigate();
+    const { user, isAdmin } = useSessionCheck();
+
+    // Admin은 자동으로 관리자 페이지로 리디렉션
+    useEffect(() => {
+        if (isAdmin) {
+            navigate('/admin/user-management', { replace: true });
+        }
+    }, [isAdmin, navigate]);
+    
+    // Admin은 여기까지 오지 않음 (리디렉션됨)
     return (
         <>
             <section className={cx('home')}>

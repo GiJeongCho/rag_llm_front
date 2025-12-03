@@ -19,7 +19,7 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
     const { isAdmin } = useSessionCheck();
 
     // admin 경로 이거나 수동으로 admin 모드일 때 AdminSidebar 표시
-    const showAdminSidebar = location.pathname.startsWith('/admin');
+    const showAdminSidebar = isAdmin && location.pathname.startsWith('/admin');
     
     // 관리자 페이지 스코프를 문서 루트에 표시하여 전역 스타일에서 조건부 적용
     useEffect(() => {
@@ -36,28 +36,26 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
         <aside className={cx({ sidebar: true, sidebar_closed: !isOpen })}>
             <SidebarHeader isOpen={isOpen} onToggle={onToggle || (() => {})} isAdmin={showAdminSidebar} />
             {showAdminSidebar ? <AdminSidebar isOpen={isOpen} /> : <UserSidebar isOpen={isOpen} />}
-            {/* 임시 토글 버튼
-            {isAdmin && (
-                <button
-                    className={cx('temp_toggle_btn', { collapsed: !isOpen })}
-                    onClick={() =>{
-                        if (location.pathname.startsWith('/admin')) {
-                            window.location.href = '/';
-                        } else {
-                            window.location.href = '/admin/user-management';
-                        }
-                    }}
-                    style={{
-                        position: 'absolute',
-                        bottom: '0.5rem',
-                        left: '12rem',
-                        width: '4rem',
-                        height: '2rem',
-                        borderRadius: '0.5rem',
-                    }}>
-                    {isOpen && <span>{showAdminSidebar ? 'USER' : 'ADMIN'}</span>}
-                </button>
-            )} */}
+            {/* 임시 토글 버튼 */}
+            <button
+                className={cx('temp_toggle_btn', { collapsed: !isOpen })}
+                onClick={() =>{
+                    if (location.pathname.startsWith('/admin')) {
+                        window.location.href = '/';
+                    } else {
+                        window.location.href = '/admin/user-management';
+                    }
+                }}
+                style={{
+                    position: 'absolute',
+                    bottom: '0.5rem',
+                    left: '12rem',
+                    width: '4rem',
+                    height: '2rem',
+                    borderRadius: '0.5rem',
+                }}>
+                {isOpen && <span>{showAdminSidebar ? 'USER' : 'ADMIN'}</span>}
+            </button>
         </aside>
     );
 };
