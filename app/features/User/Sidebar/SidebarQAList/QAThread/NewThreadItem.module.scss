@@ -5,7 +5,7 @@
 }
 .threads_item {
     @include mixins.truncate;
-    padding: 0.4rem 0.5rem;
+    padding: 0.4rem 0;
 
     .inline_input {
         @include sidebar.sub_list_item;
@@ -24,7 +24,7 @@
 .threads_new {
     @include mixins.sidebar-item(balanced);
     @include sidebar.hover-effect;
-    padding: 0.5rem 0.5rem;
+    // padding: 0.5rem 0.5rem;
     color: var(--color-gray-900);
     transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
 

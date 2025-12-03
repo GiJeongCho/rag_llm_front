@@ -30,7 +30,7 @@
 
 .user_nav {
     @include sidebar.sidebar_nav;
-    gap: 0;
+    gap: 0.5rem;
     .user_item {
         @include mixin.flex-row;
         padding: 0.5rem 0.5rem;
@@ -45,8 +45,9 @@
         }
         &.collapsed {
             //사이드바 접힐 경우
-            gap: 0.5rem;
+            display: flex;
             justify-content: center; // 중앙 정렬 추가
+            flex-direction: column;
         }
         &:hover,
         &:active,

@@ -14,7 +14,7 @@
     text-align: left;
     font-size: var(--font-size-sm);
     transition: background-color 0.15s ease;
-
+    color: var(--color-gray-900);
     &:hover {
         background-color: var(--color-background);
     }
