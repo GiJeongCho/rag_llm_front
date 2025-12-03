@@ -3,7 +3,7 @@ import Sidebar from "~/shared/ui/Sidebar/Sidebar";
 import styles from "./Layout.module.scss";
 import classNames from "classnames/bind";
 import { Outlet } from "react-router";
-import ThemeToggle from "../ThemeToggle/ThemeToggle";
+import { useSessionCheck } from "~/shared/hooks/useSessionCheck";
 
 const cx = classNames.bind(styles);
 
@@ -20,7 +20,6 @@ const Layout = () => {
           </div>
         </main>
       </div>
-      <ThemeToggle vertical={!open} />
     </div>
   );
 };

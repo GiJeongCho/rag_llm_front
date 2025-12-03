@@ -181,10 +181,8 @@ export interface ChatFeedbackRequestType {
 
 /** CompanyUserInfo */
 export interface CompanyUserInfoType {
-  /** Username */
-  username: string;
-  /** Password */
-  password: string;
+  /** Token */
+  token: string;
 }
 
 /** DeleteModelBody */
@@ -1276,7 +1274,7 @@ export class Api<
      * @request GET:/v1/workspaces
      */
     listAllWorkspacesV1WorkspacesGet: (params: RequestParams = {}) =>
-      this.request<WorkspaceListResponseType, any>({
+      this.request<WorkspaceListResponseType, HTTPValidationErrorType>({
         path: `/v1/workspaces`,
         method: "GET",
         format: "json",
@@ -3132,21 +3130,6 @@ export class Api<
       }),
   };
   mockCompany = {
-    /**
-     * @description 가짜 회사 로그인 페이지
-     *
-     * @tags TEST
-     * @name ShowCompanyLoginMockCompanyLoginGet
-     * @summary Show Company Login
-     * @request GET:/mock-company/login
-     */
-    showCompanyLoginMockCompanyLoginGet: (params: RequestParams = {}) =>
-      this.request<string, any>({
-        path: `/mock-company/login`,
-        method: "GET",
-        ...params,
-      }),
-
     /**
      * @description 가짜 회사 로그인 처리
      *

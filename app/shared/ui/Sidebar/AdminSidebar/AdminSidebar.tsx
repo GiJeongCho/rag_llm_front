@@ -193,26 +193,55 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
       <nav className={cx("admin_nav")}>
         <div>{AdminMenuItems.map((item) => renderItem(item))}</div>
       </nav>
-      {/* <div className={cx("theme_toggle_wrap", {collapsed: !isOpen})}>
+      <div className={cx("theme_toggle_wrap", {collapsed: !isOpen})}>
+        {/* 사용자 페이지로 이동 */}
+        <Link
+          to="/"
+          className={cx("admin_item", { collapsed: !isOpen })}
+          title="사용자"
+        >
+          <span
+            className={cx("icon_mask_md")}
+            style={{ WebkitMaskImage: 'url(/admin.svg)', maskImage: 'url(/admin.svg)' }}
+          />
+          <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
+            <span className={cx("admin_label")}>사용자</span>
+          </span>
+        </Link>
+
+        {/* 테마 전환 버튼 - 아이콘 + 텍스트 */}
         <button
           type="button"
-          className={cx("theme_btn", { active: theme === 'light' })}
-          onClick={setLight}
-          aria-label="라이트 모드"
-          title="라이트 모드"
+          className={cx("admin_item", "theme_btn", { collapsed: !isOpen })}
+          onClick={() => {
+            if (theme === 'light') {
+              setDark();
+            } else {
+              setLight();
+            }
+          }}
+          aria-label={theme === 'dark' ? '다크 모드' : '라이트 모드'}
+          title={theme === 'dark' ? '다크 모드' : '라이트 모드'}
         >
-          라이트
+          {(() => {
+            let icon = '/lightmode.svg';
+            if (theme === 'dark') {
+              icon = '/darkmode.svg';
+            }
+            return (
+              <span
+                className={cx("icon_mask_md")}
+                style={{ WebkitMaskImage: `url(${icon})`, maskImage: `url(${icon})` }}
+              />
+            );
+          })()}
+          <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
+            <span className={cx("admin_label")}>
+              {theme === 'dark' ? '다크 모드' : '라이트 모드'}
+            </span>
+          </span>
         </button>
-        <button
-          type="button"
-          className={cx("theme_btn", { active: theme === 'dark' })}
-          onClick={setDark}
-          aria-label="다크 모드"
-          title="다크 모드"
-        >
-          다크
-        </button>
-      </div> */}
+      </div>
     </div>
   );
 };
