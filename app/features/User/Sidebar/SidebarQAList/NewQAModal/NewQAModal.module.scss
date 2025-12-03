@@ -22,8 +22,9 @@
     border: 1.5px solid var(--color-border);
     border-radius: var(--radius-md);
     color: var(--color-foreground);
-    background: var(--color-white);
+    background: var(--color-input);
     transition: border-color 0.2s ease;
+  
 
     &:focus {
         outline: none;

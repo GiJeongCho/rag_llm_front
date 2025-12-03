@@ -220,13 +220,13 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
               setLight();
             }
           }}
-          aria-label={theme === 'dark' ? '다크 모드' : '라이트 모드'}
-          title={theme === 'dark' ? '다크 모드' : '라이트 모드'}
+          aria-label={theme === 'dark' ? '라이트 모드' : '다크 모드'}
+          title={theme === 'dark' ? '라이트 모드' : '다크 모드'}
         >
           {(() => {
-            let icon = '/lightmode.svg';
+            let icon = '/darkmode.svg';
             if (theme === 'dark') {
-              icon = '/darkmode.svg';
+              icon = '/lightmode.svg';
             }
             return (
               <span
@@ -237,7 +237,7 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
           })()}
           <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
             <span className={cx("admin_label")}>
-              {theme === 'dark' ? '다크 모드' : '라이트 모드'}
+              {theme === 'dark' ? '라이트 모드' : '다크 모드'}
             </span>
           </span>
         </button>

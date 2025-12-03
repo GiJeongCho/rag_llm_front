@@ -12,13 +12,13 @@
   @include spacing(gap, sm);
 
   &_title {
-    font-size: 2rem;
+    font-size: 2.2rem;
     @include gradient-text;
   }
 
   &_desc {
     font-size: 1.7rem;
-    color: #758091;
+    color: var(--color-gray-900);
     font-weight: var(--font-weight-semibold);
     padding-bottom: 3rem;
   }
@@ -37,7 +37,12 @@
     max-width: 18rem;
     flex-direction: column;
     border: 2px solid var(--color-base);
-    background-color: transparent;
+    background-color: white;
+    transition: 0.3s;
+
+    :global([data-theme="dark"]) & {
+      background-color: #474747;
+    }
 
     &_header {
       font-size: 1.4rem;
