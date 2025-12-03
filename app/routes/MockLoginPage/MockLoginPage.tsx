@@ -51,17 +51,9 @@ const MockLoginPage = () => {
       }
       return responseData;
     },
-    onSuccess: (data) => {
-      // ⭐ role 기반 리디렉션
-      const role = data?.user?.role;
-      
-      if (role === "admin") {
-        // Admin은 관리자 페이지로
-        window.location.href = "/admin/user-management";
-      } else {
-        // User는 홈으로
-        window.location.href = "/";
-      }
+    onSuccess: () => {
+         window.location.href = "/";
+
     },
     onError: (err: any) => {
       // 에러 메시지 추출
