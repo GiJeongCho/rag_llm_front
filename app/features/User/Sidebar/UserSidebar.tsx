@@ -15,6 +15,7 @@ const cx = classNames.bind(styles);
 type UserSidebarProps = {
     isOpen: boolean;
 };
+
 const UserSidebar = ({ isOpen }: UserSidebarProps) => {
     const location = useLocation();
     const navigate = useNavigate();
@@ -102,6 +103,7 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
     };
     const isSummaryActive = location.pathname.includes('/summary');
     const isDocGenActive = location.pathname.includes('/doc-gen');
+
     const handleSearch = useCallback(
         debounce((e: ChangeEvent<HTMLInputElement>) => {
             setSearch(e.target.value);
@@ -113,11 +115,11 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
         navigate('/admin/user-management');
     };
 
-    let themeIcon = '/lightmode.svg';
-    let themeLabel = '라이트 모드';
+    let themeIcon = '/darkmode.svg';
+    let themeLabel = '다크 모드';
     if (theme === 'dark') {
-        themeIcon = '/darkmode.svg';
-        themeLabel = '다크 모드';
+        themeIcon = '/lightmode.svg';
+        themeLabel = '라이트 모드';
     }
 
     return (
@@ -125,8 +127,7 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
             <div className={cx('user_search', { collapsed: !isOpen })}>
                 <input className={cx('input_primary')} placeholder="Search" name="search" onChange={handleSearch} />
                 <button className={cx('btn_primary_border')} onClick={() => setIsModalOpen(true)}>
-                    <img src="/side-plus.png" alt="+" width={16} height={16} />
-            
+                    <img src="/side-plus.svg" alt="+"  />
                     New workspaces
                 </button>
                 <NewQAModal
