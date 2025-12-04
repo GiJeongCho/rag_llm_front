@@ -3,7 +3,6 @@
 
 .threads_wrap {
     @include sidebar.sidebar_list_wrap;
-    // @include sidebar.sub_list_item;
 }
 .threads_item {
     @include sidebar.sub_list_item;

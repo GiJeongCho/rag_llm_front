@@ -38,7 +38,6 @@ export const useSessionCheck = () => {
     }
     if (isError) {
       // 세션이 없거나 만료된 경우 로그인 페이지로 리디렉션
-    //   window.location.href = "http://localhost:3004/mock-company/login";
       window.location.href = "/mock-company/login";
     }
   }, [isError, error, data]);

@@ -1,11 +1,7 @@
-// app/shared/ui/AdminLayout/AdminLayout.tsx
 import { Outlet, useNavigate } from "react-router";
 import { useEffect } from "react";
 import { useSessionCheck } from "~/shared/hooks/useSessionCheck";
-import classNames from "classnames/bind";
 import Loading from "../Loading/Loading";
-
-// const cx = classNames.bind(styles);
 
 /**
  * Admin 전용 Layout

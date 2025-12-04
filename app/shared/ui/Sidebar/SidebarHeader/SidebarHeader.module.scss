@@ -5,7 +5,7 @@
   @include spacing(gap, sm);
   &.collapsed {
     @include flex-column;
-    @include spacing(gap, md);
+    @include spacing(gap, xl);
   }
 }
 

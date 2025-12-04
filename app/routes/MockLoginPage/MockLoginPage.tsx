@@ -51,17 +51,9 @@ const MockLoginPage = () => {
       }
       return responseData;
     },
-    onSuccess: (data) => {
-      // ⭐ role 기반 리디렉션
-      const role = data?.user?.role;
-      
-      if (role === "admin") {
-        // Admin은 관리자 페이지로
-        window.location.href = "/admin/user-management";
-      } else {
-        // User는 홈으로
-        window.location.href = "/";
-      }
+    onSuccess: () => {
+         window.location.href = "/";
+
     },
     onError: (err: any) => {
       // 에러 메시지 추출
@@ -114,7 +106,7 @@ const MockLoginPage = () => {
             alt="CoreIQ Logo" 
             className={cx("mock-login_logo")}
           /> */}
-          <h1 className={cx("mock-login_title")}>NIQ LOGIN</h1>
+          <h1 className={cx("mock-login_title")}>Co. LOGIN</h1>
           <p className={cx("mock-login_subtitle")}>회사 계정으로 로그인하세요</p>
         </div>
 
@@ -210,3 +202,4 @@ const MockLoginPage = () => {
 };
 
 export default MockLoginPage;
+
