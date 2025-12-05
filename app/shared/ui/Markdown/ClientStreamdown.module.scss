@@ -323,14 +323,14 @@
     .reasoning_summary {
         cursor: pointer;
         font-size: 0.78rem;
-        color: rgba(0, 0, 0, 0.5);
+        color: var(--color-gray-700);
         user-select: none;
         list-style: none;
         display: flex;
         align-items: center;
         gap: 1.5rem;
         &:hover {
-            color: rgba(0, 0, 0, 0.7);
+            color: var(--color-gray-900);
         }
 
         &::-webkit-details-marker {
@@ -363,20 +363,20 @@
         padding-top: 0.5rem;
         font-size: 0.78rem;
         line-height: 1.6;
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--color-gray-700);
         white-space: pre-wrap;
-        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        border-top: 1px solid var(--color-gray-100);
     }
 
-    .reasoning_content {
-        margin-top: 0.5rem;
-        padding-top: 0.5rem;
-        font-size: 0.78rem;
-        line-height: 1.6;
-        color: rgba(0, 0, 0, 0.45);
-        white-space: pre-wrap;
-        border-top: 1px solid rgba(0, 0, 0, 0.05);
-    }
+    // .reasoning_content {
+    //     margin-top: 0.5rem;
+    //     padding-top: 0.5rem;
+    //     font-size: 0.78rem;
+    //     line-height: 1.6;
+    //     color: rgba(0, 0, 0, 0.45);
+    //     white-space: pre-wrap;
+    //     border-top: 1px solid rgba(0, 0, 0, 0.05);
+    // }
     .sources_wrapper {
         display: flex;
         width: 100%;

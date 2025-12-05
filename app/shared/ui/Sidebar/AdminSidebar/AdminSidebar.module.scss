@@ -17,14 +17,20 @@
     border-radius: var(--radius-md);
     margin: 5px 0;
     height: 37px;
+    // color: var(--color-gray-900);
+    color: var(--color-gray-900) !important;
+    transition: .3s;
     &:active,
     &:hover,
     &:focus {
         background-color: var(--color-btn-hover2);
+        color: var(--color-black) !important ;
+        
     }
 
     &.selected {
         background-color: var(--color-btn-hover);
+        color: var(--color-black) !important ;
     }
     &.collapsed {
         justify-content: center; // 접힘 시 가로 가운데

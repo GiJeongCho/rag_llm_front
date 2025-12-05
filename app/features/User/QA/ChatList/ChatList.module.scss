@@ -1,4 +1,4 @@
-@use '@styles/mixins' as *;
+@use "@styles/mixins" as *;
 
 .chat_list {
     @include custom-scrollbar();
@@ -34,8 +34,12 @@
         @include spacing(padding, sm);
         border-radius: var(--radius);
         border-bottom-right-radius: 0;
-        background: var(--color-background);
+        background: #ede7f8;
         color: var(--text-primary);
+
+        :global([data-theme="dark"]) & {
+            background: #504f53;
+        }
     }
 }
 
