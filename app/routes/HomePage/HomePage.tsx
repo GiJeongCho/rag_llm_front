@@ -28,17 +28,29 @@ const navigationCards = [
     {
         title: '문서 요약',
         description: '긴 텍스트를 핵심 내용 위주로 간결하게 요약해 시간을 절약합니다.',
-        // path: "/summary",
         icon: '/main-summary.svg',
         alt: '문서 요약',
     },
+    
 ];
 
+const adminCard ={
+    title: '관리자',
+    description: '시스템 설정, 사용자 관리 및 서비스 운영 현황을 체계적으로 관리합니다.',
+    path: "/admin/user-management",
+    icon: '/main-admin.svg',
+    alt: '관리자',
+};
+
+
 const HomePage = () => {
+    const navigate = useNavigate();
+    const { user, isAdmin } = useSessionCheck();
+
     return (
         <>
             <section className={cx('home')}>
-                <p className={cx('home_title')}>안녕하세요 {/*{`${user.name}`} */}님!</p>
+                <p className={cx('home_title')}>안녕하세요 {`${user?.department}`} 소속 {`${user?.name} ${user?.position} `}님!</p>
                 <p className={cx('home_desc')}>원하시는것을 선택하시면 도와드리겠습니다.</p>
                 <nav className={cx('home_card_wrap')}>
                     {navigationCards.map(card => (
@@ -54,6 +66,22 @@ const HomePage = () => {
                         </div>
                         // </Link>
                     ))}
+                    {/* 관리자만 보이는 카드 */}
+                    {isAdmin && (
+                        <div 
+                            className={cx('home_card')} 
+                            onClick={() => navigate(adminCard.path)}
+                            style={{ cursor: 'pointer' }}
+                        >
+                            <div className={cx('home_card_wrap')}>
+                                <div className={cx('home_card_header')}>{adminCard.title}</div>
+                                <div className={cx('home_card_body')}>{adminCard.description}</div>
+                            </div>
+                            <div className={cx('home_card_button')}>
+                                <img src={adminCard.icon} alt={adminCard.alt} />
+                            </div>
+                        </div>
+                    )}
                 </nav>
             </section>
         </>

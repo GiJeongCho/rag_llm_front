@@ -19,7 +19,7 @@ const Sidebar = ({ isOpen = true, onToggle }: SidebarProps) => {
     const { isAdmin } = useSessionCheck();
 
     // admin 경로 이거나 수동으로 admin 모드일 때 AdminSidebar 표시
-    const showAdminSidebar = location.pathname.startsWith('/admin');
+    const showAdminSidebar = isAdmin && location.pathname.startsWith('/admin');
     
     // 관리자 페이지 스코프를 문서 루트에 표시하여 전역 스타일에서 조건부 적용
     useEffect(() => {
