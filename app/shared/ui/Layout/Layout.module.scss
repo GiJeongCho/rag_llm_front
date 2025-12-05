@@ -35,7 +35,7 @@
 
   &_main {
     @include card(xl);
-    box-shadow: 0 0 10px 10px rgba(95, 95, 95, 0.1);
+    box-shadow: 0 0 5px 5px rgba(95, 95, 95, 0.089);
     @include flex-center;
     flex: 1; // 부모의 남은 공간을 모두 차지
     height: 100%;
@@ -53,7 +53,7 @@
     overflow: auto; // wrap에서도 스크롤하지 않음
     display: flex;
     flex-direction: column;
-    background-color: #ffffff4d !important;
+    background-color: #ffffff36 !important;
    
     @include custom-scrollbar();
   }

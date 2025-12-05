@@ -120,7 +120,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         <>
             {!chats.length && !pendingUser && (
                 <div className={cx('chat_null')}>
-                    <h2>Welcome to the CoreIQ </h2>
+                    <h2>Welcome to the NIQ </h2>
                     <p className={cx('chat_null_description')}>준비되면 메시지를 입력해주세요.</p>
                 </div>
             )}

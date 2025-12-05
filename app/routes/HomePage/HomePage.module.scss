@@ -37,11 +37,31 @@
     max-width: 18rem;
     flex-direction: column;
     border: 2px solid var(--color-base);
-    background-color: white;
+    background-color: var(--color-surface);
     transition: 0.3s;
+    position: relative;
+    isolation: isolate;
 
-    :global([data-theme="dark"]) & {
-      background-color: #474747;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      padding: 3px;
+      background: var(--gradient-main);
+      background-size: 250% 250%;
+      opacity: 0;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      @include transition(opacity, 0.2s, cubic-bezier(0.22, 0.61, 0.36, 1));
+      z-index: 0;
+      pointer-events: none;
     }
 
     &_header {
@@ -62,11 +82,28 @@
       }
     }
     &:hover {
-      background-color: color-mix(in srgb, var(--color-base) 7%, transparent);
-      border: 2px solid var(--color-base);
+      background-color: var(--color-primary-30);
+      border-color: transparent;
       cursor: pointer;
       @include hover-elevate(-1px);
       @include transition(all, 0.2s, cubic-bezier(0.22, 0.61, 0.36, 1));
+
+      &::before {
+        opacity: 1;
+        animation: home-card-gradient-move 3s linear infinite;
+      }
     }
+  }
+}
+
+@keyframes home-card-gradient-move {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
   }
 }

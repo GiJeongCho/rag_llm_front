@@ -54,15 +54,15 @@ async function waitSecurityApplied(
     return false;
 }
 
-// NEW: 서버에서 접두사('#' 등)가 빠져 오는 경우를 대비해 표시용 보정
+// 표시/저장용: 파이프(|) 구분 문자열로 변환(공백 포함 태그 지원)
 const toPrefixedDisplay = (value: string | string[]) => {
     const tokens = Array.isArray(value)
         ? value
         : String(value || '')
-              .split(/\s+/)
+              .split(/[\s,]+/)
               .map(s => s.trim())
               .filter(Boolean);
-    return tokens.map(t => (t.startsWith('@') || t.startsWith('#') ? t : `#${t}`)).join(' ');
+    return tokens.join(' | ');
 };
 
 // ==== Presentational component only ====
@@ -294,10 +294,12 @@ const [levelUploadState, setLevelUploadState] = useState<Record<string, LevelUpl
     // app/features/Admin/VectorDB/VectorDBSetting/VectorDBSettings.tsx 내 handleSaveSecurity
     const handleSaveSecurity = () => {
         const toTokens = (raw: string): string[] => {
-            return (raw || '')
-                .split(/\s+/)
-                .map(s => s.trim())
-                .filter(Boolean);
+            const src = String(raw || '');
+            if (src.includes('|')) {
+                return src.split('|').map(s => s.trim()).filter(Boolean);
+            }
+            // 호환: 과거 공백/콤마 분리 방식
+            return src.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
         };
 
         onSaveSecurity(service, {
@@ -348,16 +350,16 @@ const [levelUploadState, setLevelUploadState] = useState<Record<string, LevelUpl
         reader.onload = e => {
             const content = e.target?.result as string;
             if (content) {
-                // 파일 내용을 공백으로 분리하여 키워드로 변환
-                const keywords = content
-                    .split(/\s+/)
+                // 파일 내용을 공백/콤마로 분리해 개별 키워드 배열 생성
+                const keywordsArr = content
+                    .split(/[\s,]+/)
                     .map(s => s.trim())
-                    .filter(Boolean)
-                    .join(' ');
+                    .filter(Boolean);
 
-                // 기존 키워드에 추가 (공백으로 구분)
-                const current = levelInputs[key] || '';
-                const combined = current ? `${current} ${keywords}` : keywords;
+                // 기존 키워드에 파이프(|)로 추가
+                const current = (levelInputs[key] || '').trim();
+                const addition = keywordsArr.join(' | ');
+                const combined = current ? `${current} | ${addition}` : addition;
                 setLevelInputs(prev => ({ ...prev, [key]: combined }));
 
                 // 파일 선택 해제

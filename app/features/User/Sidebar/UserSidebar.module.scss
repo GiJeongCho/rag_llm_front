@@ -40,6 +40,7 @@
         border: none;
         align-items: center;
         gap: 0.5rem;
+        transition: .3s;
         > img {
             @include mixin.icon-size(md);
         }
@@ -54,6 +55,7 @@
         &.selected {
             background-color: var(--color-btn-hover);
             border-radius: var(--radius-md);
+            color: var(--color-black);
         }
     }
     .user_label_wrap {
@@ -84,7 +86,7 @@
 
     &:hover {
         @include mixin.hover-elevate(-1px);
-        background-color: var(--color-primary-10);
+        background-color: var(--color-primary-30);
     }
 }
 .icon_mask_md {

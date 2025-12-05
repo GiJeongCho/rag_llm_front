@@ -1,5 +1,5 @@
-@use '@styles/variables' as *;
-@use '@styles/mixins' as *;
+@use "@styles/variables" as *;
+@use "@styles/mixins" as *;
 
 .context_menu_item {
     display: flex;
@@ -34,10 +34,15 @@
 
     &_icon {
         @include icon-size(lg);
+        filter: var(--icon-filter-hover);
     }
 
     &_label {
         flex: 1;
         justify-content: start;
     }
+}
+
+.context_menu_item:last-child .context_menu_item_icon {
+    filter: none;
 }
