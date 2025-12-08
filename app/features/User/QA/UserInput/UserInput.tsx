@@ -66,7 +66,7 @@ const UserInput = ({ isStreaming, onSendMessage, onStopStreaming, showIntroShado
 
     return (
         <>
-        <div className={cx('user_input_container', { intro_shadow: showIntroShadow })}>
+        <div className={cx('user_input_container', { intro_shadow: showIntroShadow, intro_mode: showIntroShadow })}>
         {showIntroShadow && <div className={cx('glow')} aria-hidden="true" />}
             <div className={cx('user_input')} aria-busy={isStreaming || fileManager.upload.isPending}>
                 <div className={cx('header')}>
