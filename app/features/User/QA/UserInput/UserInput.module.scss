@@ -8,6 +8,12 @@
     margin-top: auto;
     display: block;
     position: sticky;
+    transition: transform 0.45s cubic-bezier(.22,.61,.36,1);
+    will-change: transform;
+
+    &.intro_mode {
+        transform: translateY(-37vh); 
+    }
 }
 
 .glow {

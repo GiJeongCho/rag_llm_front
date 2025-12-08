@@ -1,12 +1,14 @@
 @use "@styles/mixins" as *;
 
-.chat_list {
+.chat_list_container {
     @include custom-scrollbar();
-    max-width: 1000px;
+    // max-width: 1000px;
     width: 100%;
     min-height: 0;
     list-style: none;
-    padding: 3rem 1rem;
+    // padding: 3rem 1rem;
+    display: flex;
+    justify-content: center;
 
     --fade-size: var(--spacing-xl, 24px);
 
@@ -19,6 +21,13 @@
     );
     mask-size: 100% 100%;
     mask-repeat: no-repeat;
+}
+.chat_list {
+    list-style: none;
+    max-width: 1000px;
+    width: 100%;
+    padding: 3rem 1rem;
+    min-height: 0;
 }
 
 .item + .item {
@@ -86,6 +95,10 @@
     width: 100%;
     height: 100%;
     text-align: center;
+    padding-bottom: 8rem;
+    position: relative;
+    z-index: 9999999;
+    pointer-events: none; // 입력창과 겹칠 때 클릭 방지
 }
 
 .chat_null_description {
