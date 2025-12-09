@@ -7,10 +7,12 @@ import UserLLMSetting from '~/features/User/QASetting/UserLLMSetting';
 import UserVectorSearchSetting from '~/features/User/QASetting/UserVectorSearchSetting';
 import Loading from '~/shared/ui/Loading/Loading';
 import styles from './QASettingPage.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
 const QASettingPage = () => {
+    const { tx } = useI18n();
     const { slug } = useParams();
     const { data: workspaceData, isLoading, isError } = useWorkspaceDetailQuery(slug);
 
@@ -85,10 +87,10 @@ const QASettingPage = () => {
 
     return (
         <div className={cx('container')}>
-            <header>설정</header>
+            <header>{tx('설정', 'Settings')}</header>
             <section className={cx('wrapper')}>
                 <div className={cx('content')}>
-                    <h3>Q&A LLM 설정</h3>
+                    <h3>{tx('Q&A LLM 설정', 'Q&A LLM Settings')}</h3>
                     <main>
                         <UserLLMSetting
                             provider={provider}
@@ -105,7 +107,7 @@ const QASettingPage = () => {
                     </main>
                 </div>
                 <div className={cx('content')}>
-                    <h3>벡터 데이터베이스</h3>
+                    <h3>{tx('벡터 데이터베이스', 'Vector Database')}</h3>
                     <main>
                         <UserVectorSearchSetting
                             workspaceSlug={slug}
@@ -122,10 +124,10 @@ const QASettingPage = () => {
             </section>
             <div className={cx('btn_container')}>
                 <button className={cx('custom-btn')} onClick={handleReset} disabled={updateMutation.isPending}>
-                    설정 초기화
+                    {tx('설정 초기화', 'Reset Settings')}
                 </button>
                 <button className={cx('custom-btn-primary')} onClick={handleUpdate} disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? '업데이트 중...' : '설정 업데이트'}
+                    {updateMutation.isPending ? tx('업데이트 중...', 'Updating...') : tx('설정 업데이트', 'Update Settings')}
                 </button>
             </div>
         </div>

@@ -1,5 +1,6 @@
 import styles from "./UsersTable.module.scss";
 import classNames from "classnames/bind";
+import useI18n from "~/shared/hooks/useI18n";
 import type { UserOutType } from "~/api/api";
 
 const cx = classNames.bind(styles);
@@ -11,6 +12,7 @@ export interface UsersTableProps {
 }
 
 const UsersTable = ({ items, selectedIds, onToggleSelect }: UsersTableProps) => {
+    const { tx } = useI18n();
     return (
         <div className={cx("table_wrap")}>
             <table className={cx("table")}>
@@ -18,13 +20,13 @@ const UsersTable = ({ items, selectedIds, onToggleSelect }: UsersTableProps) => 
                     <tr>
                         <th />
                         <th>ID</th>
-                        <th>이름</th>
-                        <th>부서</th>
-                        <th>직급</th>
-                        <th>권한</th>
-                        <th>생성일자</th>
-                        <th>보안등급</th>
-                        <th>퇴사일</th>
+                        <th>{tx('이름', 'Name')}</th>
+                        <th>{tx('부서', 'Department')}</th>
+                        <th>{tx('직급', 'Position')}</th>
+                        <th>{tx('권한', 'Role')}</th>
+                        <th>{tx('생성일자', 'Created')}</th>
+                        <th>{tx('보안등급', 'Security')}</th>
+                        <th>{tx('퇴사일', 'Retired')}</th>
                         {/* <th /> */}
                     </tr>
                 </thead>

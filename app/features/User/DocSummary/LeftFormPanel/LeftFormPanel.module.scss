@@ -22,6 +22,7 @@
     list-style: none;
     padding: 0;
     margin: 0;
+    list-style: none
 }
 
 .pill_btn {
@@ -47,12 +48,15 @@
 .pill_btn.active {
     color: var(--color-foreground) !important;
     border: 2px solid var(--color-primary) !important;
+    background-color: var(--color-primary-30) !important;
 
     &:hover {
         color: var(--color-foreground) !important;
         border-color: var(--color-primary) !important;
+       
     }
 }
+
 
 /* 반응형 */
 @media (max-width: 1024px) {

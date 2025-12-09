@@ -9,6 +9,8 @@ import NewQAModal from './SidebarQAList/NewQAModal/NewQAModal';
 import QAList from './SidebarQAList/SidebarQAList';
 import SidebarSummary from './SidebarSummary/SidebarSummary';
 import styles from './UserSidebar.module.scss';
+import LanguageMenu from '~/shared/ui/LanguageMenu/LanguageMenu';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -17,6 +19,7 @@ type UserSidebarProps = {
 };
 
 const UserSidebar = ({ isOpen }: UserSidebarProps) => {
+    const { tx } = useI18n();
     const location = useLocation();
     const navigate = useNavigate();
     const { data: workspacesQA } = useWorkspacesQAQuery();
@@ -116,10 +119,10 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
     };
 
     let themeIcon = '/darkmode.svg';
-    let themeLabel = '다크 모드';
+    let themeLabel = tx('다크 모드', 'Dark mode');
     if (theme === 'dark') {
         themeIcon = '/lightmode.svg';
-        themeLabel = '라이트 모드';
+        themeLabel = tx('라이트 모드', 'Light mode');
     }
 
     return (
@@ -169,7 +172,7 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
                         style={{ WebkitMaskImage: 'url(/admin.svg)', maskImage: 'url(/admin.svg)' }}
                     />
                     <span className={cx('user_label_wrap', { collapsed: !isOpen })}>
-                        <span>관리자</span>
+                        <span>{tx('관리자', 'Admin')}</span>
                     </span>
                 </button>
 
@@ -189,6 +192,9 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
                         <span>{themeLabel}</span>
                     </span>
                 </button>
+
+                {/* 언어 전환 */}
+                <LanguageMenu variant="user" collapsed={!isOpen} />
             </nav>
         </>
     );

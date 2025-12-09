@@ -3,6 +3,7 @@ import { type ReactNode } from 'react';
 import ContextMenu from '~/shared/ui/ContextMenu/ContextMenu';
 import ContextMenuItem from '~/shared/ui/ContextMenu/ContextMenuItem';
 import styles from './ThreadDropdown.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -13,6 +14,7 @@ type ThreadDropdownProps = {
 };
 
 const ThreadDropdown = ({ trigger, onRename, onDelete }: ThreadDropdownProps) => {
+    const { tx } = useI18n();
     return (
         <ContextMenu trigger={trigger} position="right start" className={cx('thread_dropdown')}>
             {({ close }) => (
@@ -23,7 +25,7 @@ const ThreadDropdown = ({ trigger, onRename, onDelete }: ThreadDropdownProps) =>
                             close();
                             onRename();
                         }}>
-                        이름바꾸기
+                        {tx('이름바꾸기', 'Rename')}
                     </ContextMenuItem>
 
                     <ContextMenuItem
@@ -33,7 +35,7 @@ const ThreadDropdown = ({ trigger, onRename, onDelete }: ThreadDropdownProps) =>
                             close();
                             onDelete();
                         }}>
-                        삭제
+                        {tx('삭제', 'Delete')}
                     </ContextMenuItem>
                 </>
             )}

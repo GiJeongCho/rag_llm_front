@@ -3,6 +3,7 @@ import React, { useMemo, useState, useRef } from 'react';
 import Modal from '../../../../../shared/ui/Modal/Modal';
 import styles from './SecuritySettings.module.scss';
 import classNames from 'classnames/bind';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -38,6 +39,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
     onAddKeywordsFromFile,
     levelUploadState,
 }) => {
+    const { tx } = useI18n();
     const [editing, setEditing] = useState<boolean>(true);
     const [drafts, setDrafts] = useState<Record<string, string>>({
         '1': '',
@@ -86,7 +88,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
 
     const renderChips = (raw: string, key: string) => {
         const tokens = parseTokens(raw);
-        if (tokens.length === 0) return <span className={cx('chipEmpty')}>키워드 없음</span>;
+        if (tokens.length === 0) return <span className={cx('chipEmpty')}>{tx('키워드 없음', 'No keywords')}</span>;
 
         return (
             <div className={cx('chipsWrap')}>
@@ -176,7 +178,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
                                 value={drafts[key] ?? ''}
                                 onChange={handleDraftChange(key)}
                                 onKeyDown={handleDraftKeyDown(key)}
-                                placeholder="태그를 입력하세요"
+                                placeholder={tx('태그를 입력하세요', 'Enter tags')}
                                 className={cx('chipInput', { invalid })}
                                 onFocus={() => setFocusedKey(key)}
                                 onBlur={() => setFocusedKey(prev => (prev === key ? null : prev))}
@@ -185,7 +187,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
                         {focusedKey === key ? (
                             <div className={cx('hintOverlay')}>
                                 <p className={cx('hintText')}>
-                                    쉼표 또는 엔터를 입력하면 태그가 등록됩니다. 등록된 태그는 클릭하거나 백스페이스 키를 눌러 삭제할 수 있습니다.
+                                    {tx('쉼표 또는 엔터를 입력하면 태그가 등록됩니다. 등록된 태그는 클릭하거나 백스페이스 키를 눌러 삭제할 수 있습니다.', 'Press comma or Enter to add tags. Click a tag or press Backspace to remove the last tag.')}
                                 </p>
                             </div>
                         ) : null}
@@ -208,7 +210,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
                                     e.stopPropagation();
                                 }}
                                 onDrop={handleDropFile(key)}>
-                                {selectedFile ? selectedFile.name : '파일 선택'}
+                                {selectedFile ? selectedFile.name : tx('파일 선택', 'Choose file')}
                             </label>
                         </div>
                         <button
@@ -216,12 +218,12 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
                             className={cx('addFromFileButton')}
                             onClick={() => onAddKeywordsFromFile(key)}
                             disabled={!selectedFile || status === 'uploading'}>
-                            {`분류(level${key})에 추가`}
+                            {tx(`분류(level${key})에 추가`, `Add to level ${key}`)}
                         </button>
                         <div className={cx('statusWrap')}>
-                            {status === 'uploading' && <span className={cx('status', 'uploading')}>업로드 중입니다. 잠시 기다려주세요.</span>}
-                            {status === 'success' && <span className={cx('status', 'success')}>추가 완료</span>}
-                            {status === 'error' && <span className={cx('status', 'error')}>추가 실패</span>}
+                            {status === 'uploading' && <span className={cx('status', 'uploading')}>{tx('업로드 중입니다. 잠시 기다려주세요.', 'Uploading... Please wait.')}</span>}
+                            {status === 'success' && <span className={cx('status', 'success')}>{tx('추가 완료', 'Added')}</span>}
+                            {status === 'error' && <span className={cx('status', 'error')}>{tx('추가 실패', 'Failed')}</span>}
                         </div>
                     </div>
                 </div>
@@ -327,21 +329,21 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
     return (
         <section className={cx('securitySection')}>
             <div className={cx('flex')}>
-                <h2 className={cx('sectionTitle')}>보안 설정</h2>
+                <h2 className={cx('sectionTitle')}>{tx('보안 설정', 'Security settings')}</h2>
                 <button type="button" className={cx('securityEditBtn')} onClick={() => setEditing(true)}>
                     <img src="/edit.svg" alt="edit" />
-                    키워드 수정&추가
+                    {tx('키워드 수정&추가', 'Edit/Add keywords')}
                 </button>
             </div>
 
             <div className={cx('securityGrid')}>
                 <div className={cx('securityCard')}>
                     <div className={cx('serviceSelector')}>
-                        <label className={cx('label')}>서비스별 설정</label>
+                        <label className={cx('label')}>{tx('서비스별 설정', 'Per-service settings')}</label>
                         <select value={service} onChange={e => attemptChangeService(e.target.value as 'doc_gen' | 'summary' | 'qna')} className={cx('select')}>
-                            <option value="doc_gen">문서생성</option>
-                            <option value="summary">요약</option>
-                            <option value="qna">질의응답</option>
+                            <option value="doc_gen">{tx('문서생성', 'Doc generation')}</option>
+                            <option value="summary">{tx('요약', 'Summarization')}</option>
+                            <option value="qna">{tx('질의응답', 'Q&A')}</option>
                         </select>
                     </div>
 
@@ -350,23 +352,23 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
                     {editing ? (
                         <div className={cx('buttonGroup')}>
                             <button onClick={handleClickSave} disabled={isSavingSecurity || !isSecurityReady || !canSave} className={cx('saveButton')}>
-                                {isSavingSecurity ? '저장 중...' : '보안 설정 저장'}
+                                {isSavingSecurity ? tx('저장 중...', 'Saving...') : tx('보안 설정 저장', 'Save security settings')}
                             </button>
                         </div>
                     ) : null}
 
-                    {securityError ? <p className={cx('error')}>에러: {securityError.message}</p> : null}
+                    {securityError ? <p className={cx('error')}>{tx('에러', 'Error')}: {securityError.message}</p> : null}
                 </div>
             </div>
 
-            <Modal isOpen={unsavedModalOpen} onClose={cancelChange} title="저장하지 않은 변경사항이 있습니다." size="sm">
-                <p style={{ marginBottom: 12 }}>키워드를 저장하지 않았습니다. 변경 사항을 저장하지 않고 이동하시겠습니까?</p>
+            <Modal isOpen={unsavedModalOpen} onClose={cancelChange} title={tx('저장하지 않은 변경사항이 있습니다.', 'Unsaved changes')} size="sm">
+                <p style={{ marginBottom: 12 }}>{tx('키워드를 저장하지 않았습니다. 변경 사항을 저장하지 않고 이동하시겠습니까?', 'You have unsaved keywords. Move without saving?')}</p>
                 <div className={cx('modalActions')}>
                     <button type="button" className={cx('saveButton')} onClick={confirmDiscardAndChange}>
-                        저장하지 않고 이동
+                        {tx('저장하지 않고 이동', 'Move without saving')}
                     </button>
                     <button type="button" className={cx('cnacleButton')} onClick={cancelChange}>
-                        취소
+                        {tx('취소', 'Cancel')}
                     </button>
                 </div>
             </Modal>

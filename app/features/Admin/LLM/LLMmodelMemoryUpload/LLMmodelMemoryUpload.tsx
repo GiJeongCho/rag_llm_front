@@ -5,10 +5,12 @@ import { useModelLoadMutation, useModelUnloadMutation, useModelDeleteMutation } 
 import Modal from '~/shared/ui/Modal/Modal';
 import Loading from '~/shared/ui/Loading/Loading';
 import styles from './LLMmodelMemoryUpload.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
 const LLMmodelMemoryUpload = () => {
+    const { tx } = useI18n();
     const [category, setCategory] = useState<'all' | 'base' | 'qna' | 'doc_gen' | 'summary'>('all');
     const [subCategory, setSubcategory] = useState<'business_trip' | 'meeting' | 'report' | undefined>(undefined);
     const { data, isLoading, isError } = useModelListQuery(category, subCategory);
@@ -93,29 +95,29 @@ const LLMmodelMemoryUpload = () => {
     if (isLoading)
         return (
             <div className={cx('loadingWrapper')}>
-                <Loading message="모델 목록을 불러오는 중..." />
+                <Loading message={tx('모델 목록을 불러오는 중...', 'Loading model list...')} />
             </div>
         );
-    if (isError) return <div style={{ padding: 16 }}>모델 목록을 불러오지 못했습니다.</div>;
+    if (isError) return <div style={{ padding: 16 }}>{tx('모델 목록을 불러오지 못했습니다.', 'Failed to load model list.')}</div>;
 
     return (
         <div className={cx('container')}>
-            <h1 className={cx('title')}>LLM 모델 메모리 업로드</h1>
+            <h1 className={cx('title')}>{tx('LLM 모델 메모리 업로드', 'LLM model memory upload')}</h1>
             <div className={cx('descFlex')}>
-                <p className={cx('desc')}>등록된 모델 목록을 조회하고 실행 할 수 있습니다. 로드 버튼을 누르면 메모리가 업로드 됩니다.</p>
+                <p className={cx('desc')}>{tx('등록된 모델 목록을 조회하고 실행 할 수 있습니다. 로드 버튼을 누르면 메모리가 업로드 됩니다.', 'View and operate registered models. Press Load to upload memory.')}</p>
                 <div className={cx('selectFlex')}>
                     <select className={cx('select')} value={category} onChange={handleChange}>
                         <option value="all">all</option>
                         <option value="qna">QnA</option>
-                        <option value="doc_gen">문서생성</option>
-                        <option value="summary">문서요약</option>
+                        <option value="doc_gen">{tx('문서생성', 'Doc generation')}</option>
+                        <option value="summary">{tx('문서요약', 'Summarization')}</option>
                         <option value="base">base</option>
                     </select>
                     <select className={cx('select')} value={subCategory ?? ''} onChange={handleChange}>
-                        <option value="">서브카테고리(선택)</option>
-                        <option value="business_trip">출장 관련</option>
-                        <option value="meeting">회의록</option>
-                        <option value="report">보고서</option>
+                        <option value="">{tx('서브카테고리(선택)', 'Subcategory (optional)')}</option>
+                        <option value="business_trip">{tx('출장 관련', 'Business trips')}</option>
+                        <option value="meeting">{tx('회의록', 'Meeting minutes')}</option>
+                        <option value="report">{tx('보고서', 'Report')}</option>
                     </select>
                 </div>
             </div>
@@ -124,11 +126,11 @@ const LLMmodelMemoryUpload = () => {
                 <div className={cx('list_title')}>
                     <ul>
                         <li className={cx('li_flex')}>
-                            <div>모델명</div>
-                            <div>종류</div>
-                            <div>로드/언로드</div>
-                            <div>생성일</div>
-                            <div>모델 삭제</div>
+                            <div>{tx('모델명', 'Model')}</div>
+                            <div>{tx('종류', 'Type')}</div>
+                            <div>{tx('로드/언로드', 'Load/Unload')}</div>
+                            <div>{tx('생성일', 'Created')}</div>
+                            <div>{tx('모델 삭제', 'Delete')}</div>
                         </li>
                     </ul>
                 </div>
@@ -146,17 +148,17 @@ const LLMmodelMemoryUpload = () => {
                                 (modelLoadMutation.isPending && modelLoadMutation.variables?.modelName === item.name) ||
                                 (modelUnloadMutation.isPending && modelUnloadMutation.variables?.modelName === item.name);
 
-                            let loadLabel = '로드';
-                            let unloadLabel = '언로드';
+                            let loadLabel = tx('로드', 'Load');
+                            let unloadLabel = tx('언로드', 'Unload');
                             if (isLoadingThis) {
-                                loadLabel = '처리중...';
-                                unloadLabel = '처리중...';
+                                loadLabel = tx('처리중...', 'Processing...');
+                                unloadLabel = tx('처리중...', 'Processing...');
                             }
 
                             return (
                                 <li key={String(item.id || item.name)} className={cx('li_flex', { even: isEven })}>
                                     <div>{item.name}</div>
-                                    <div>{item.isFineTuned ? '미세 조정 모델' : '기본 모델'}</div>
+                                    <div>{item.isFineTuned ? tx('미세 조정 모델', 'Fine-tuned model') : tx('기본 모델', 'Base model')}</div>
                                     <div>
                                         <div className={cx('btnGroup')} aria-busy={isLoadingThis}>
                                             <button
@@ -180,7 +182,7 @@ const LLMmodelMemoryUpload = () => {
                                     <div>{item.createdAt || '-'}</div>
                                     <div className={cx('cancleBtn')} onClick={() => openDeleteConfirm(item.name)}>
                                         <figure>
-                                            <img src="/cancel.png" alt="삭제" />
+                                            <img src="/cancel.png" alt={tx('삭제', 'Delete')} />
                                         </figure>
                                     </div>
                                 </li>
@@ -188,7 +190,7 @@ const LLMmodelMemoryUpload = () => {
                         })}
                         {list.length === 0 && (
                             <li className={cx('li_flex')}>
-                                <div>표시할 모델이 없습니다.</div>
+                                <div>{tx('표시할 모델이 없습니다.', 'No models to display.')}</div>
                                 <div />
                                 <div />
                                 <div />
@@ -198,19 +200,20 @@ const LLMmodelMemoryUpload = () => {
                 </div>
             </div>
 
-            <Modal isOpen={isDeleteOpen} onClose={closeDeleteConfirm} title="모델 삭제" size="sm">
+            <Modal isOpen={isDeleteOpen} onClose={closeDeleteConfirm} title={tx('모델 삭제', 'Delete model')} size="sm">
                 <div style={{ padding: 8 }}>
                     <p style={{ marginBottom: 16, fontSize: 16 }}>
                         {deleteTargetName ? (
                             <>
-                                "{deleteTargetName}" 모델을 정말{' '}
-                                <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>삭제</span>
-                                하시겠습니까?
+                                "{deleteTargetName}" {tx('모델을 정말', 'model - are you sure you want to')}{' '}
+                                <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>{tx('삭제', 'delete')}</span>
+                                {tx('하시겠습니까?', '?')}
                             </>
                         ) : (
                             <>
-                                이 모델을 정말 <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>삭제</span>
-                                하시겠습니까?
+                                {tx('이 모델을 정말', 'Are you sure you want to')}{' '}
+                                <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>{tx('삭제', 'delete')}</span>
+                                {tx('하시겠습니까?', '?')}
                             </>
                         )}
                     </p>
@@ -221,10 +224,10 @@ const LLMmodelMemoryUpload = () => {
                             className={cx('modalBtn', 'deleteBtn')}
                             onClick={handleConfirmDelete}
                             disabled={modelDeleteMutation.isPending}>
-                            {modelDeleteMutation.isPending ? '삭제 중...' : '삭제'}
+                            {modelDeleteMutation.isPending ? tx('삭제 중...', 'Deleting...') : tx('삭제', 'Delete')}
                         </button>
                         <button type="button" className={cx('modalBtn')} onClick={closeDeleteConfirm}>
-                            취소
+                            {tx('취소', 'Cancel')}
                         </button>
                     </div>
                 </div>

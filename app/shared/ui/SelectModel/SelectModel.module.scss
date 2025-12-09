@@ -25,6 +25,8 @@
     align-items: center;
     // border-radius: var(--radius-lg);
     gap: var(--spacing-sm);
+    
+    
 
     &:hover:not(:disabled) {
         border-radius: var(--radius-lg);
@@ -70,6 +72,7 @@
     overflow: auto;
     z-index: 100;
     @include custom-scrollbar();
+    
 }
 
 .option {

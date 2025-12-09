@@ -3,6 +3,7 @@ import classNames from "classnames/bind";
 import styles from "./ServiceModelSettings.module.scss";
 import { useDocGenTemplatesAll, useQaTemplatesAll, useSummaryTemplatesAll } from "../../../PromptAndLLMSettings/hooks/useTemplateQueries";
 import { useModelListQuery } from "~/shared/hooks/useModelListQuery";
+import useI18n from "~/shared/hooks/useI18n";
 
 const cx = classNames.bind(styles);
 
@@ -16,6 +17,7 @@ type Props = {
 };
 
 const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, onAvailableModels, defaultModel, currentModel }: Props) => {
+    const { tx } = useI18n();
     const [task, setTask] = useState("문서생성");
     const [subTask, setSubTask] = useState("출장계획서");
     const [model, setModel] = useState("");
@@ -98,12 +100,12 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, onAvailab
     const sysPromptOptions = useMemo(() => {
         const options: Array<{ value: string; label: string; systemPrompt: string }> = [];
         // 기본 옵션
-        options.push({ value: "none", label: "프롬프트 없음", systemPrompt: "" });
+        options.push({ value: "none", label: tx("프롬프트 없음", "No prompt"), systemPrompt: "" });
         const list = Array.isArray(activeTemplates) ? activeTemplates : [];
         const truncate = (s: string, n: number) => (s && s.length > n ? s.slice(0, n) + "..." : (s || ""));
         for (const t of list) {
             const val = String(t?.id ?? t?.name ?? Math.random().toString(36).slice(2));
-            const name = String(t?.name ?? `템플릿 ${val}`);
+            const name = String(t?.name ?? tx(`템플릿 ${val}`, `Template ${val}`));
             const sys = String((t?.systemPrompt ?? (t as any)?.system_prompt ?? ""));
             const label = sys ? `${name} — ${truncate(sys, 80)}` : name;
             options.push({ value: val, label, systemPrompt: sys });
@@ -207,45 +209,45 @@ const ServiceModelSettings = ({ models, onApply, onSystemPromptChange, onAvailab
     return (
         <section className={cx('section')} aria-labelledby="service-model-settings-title">
             <h2 id="service-model-settings-title" className={cx('section_title')}>
-                서비스별 모델 설정
+                {tx("서비스별 모델 설정", "Service-specific model settings")}
             </h2>
-            <p className={cx('description')}>여러 모델의 응답을 비교하고, 학습 시 저장된 성능 점수(ROUGE)를 확인할 수 있습니다.</p>
+            <p className={cx('description')}>{tx("여러 모델의 응답을 비교하고, 학습 시 저장된 성능 점수(ROUGE)를 확인할 수 있습니다.", "Compare responses of multiple models and check stored performance scores (ROUGE).")}</p>
             <div className={cx('flex')}>
                 <div className={cx('field')}>
-                    <label className={cx('label')}>태스크 선택</label>
+                    <label className={cx('label')}>{tx("태스크 선택", "Select task")}</label>
                     <select className={cx('select')} value={task} onChange={e => handleTaskChange(e.target.value)}>
-                        <option value="문서생성">문서생성</option>
-                        <option value="문서요약">문서요약</option>
-                        <option value="질의응답">질의응답</option>
+                        <option value="문서생성">{tx("문서생성", "Doc generation")}</option>
+                        <option value="문서요약">{tx("문서요약", "Summarization")}</option>
+                        <option value="질의응답">{tx("질의응답", "Q&A")}</option>
                     </select>
                 </div>
 
                 {task === "문서생성" && (
                     <div className={cx("field")}>
-                        <label className={cx("label")}>세부 태스크</label>
+                        <label className={cx("label")}>{tx("세부 태스크", "Sub task")}</label>
                         <select className={cx("select")} value={subTask} onChange={(e) => handleSubTaskChange(e.target.value)}>
-                            <option value="출장계획서">출장계획서</option>
-                            <option value="회의록">회의록</option>
-                            <option value="보고서">보고서</option>
+                            <option value="출장계획서">{tx("출장계획서", "Business trip plan")}</option>
+                            <option value="회의록">{tx("회의록", "Meeting minutes")}</option>
+                            <option value="보고서">{tx("보고서", "Report")}</option>
                         </select>
                     </div>
                 )}
 
                 <div className={cx("field")}>
-                    <label className={cx("label")}>모델 선택</label>
+                    <label className={cx("label")}>{tx("모델 선택", "Select model")}</label>
                     <select className={cx("select")} value={model} onChange={(e) => handleModelChange(e.target.value)}>
                         {loadedModelOptions.map((m) => (
                             <option key={`svc-model-${m}`} value={m}>{m}</option>
                         ))}
                         {loadedModelOptions.length === 0 && (
-                            <option value="" disabled>로드된 모델 없음</option>
+                            <option value="" disabled>{tx("로드된 모델 없음", "No loaded models")}</option>
                         )}
                     </select>
                 </div>
             </div>
             <div className={cx('card_header')}>
                 <div>
-                    <div className={cx("card_title")} id="sys-select-title">시스템 프롬프트 선택</div>
+                    <div className={cx("card_title")} id="sys-select-title">{tx("시스템 프롬프트 선택", "Select system prompt")}</div>
                     <select
                         className={cx("prompt_select")}
                         value={sysPromptKey}

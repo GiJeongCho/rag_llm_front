@@ -3,6 +3,7 @@ import "./styles/index.scss";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { isRouteErrorResponse, useRouteError } from "react-router";
+import { I18nProvider } from "~/shared/lib/i18n/I18nProvider";
 
 export function ErrorBoundary() {
   const error = useRouteError();
@@ -71,11 +72,13 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/*TODO AppLayout은 routes.ts로 옮겼어요 */}
-      {isLoading && <div className="loading-bar" />}
-      {/*<AppLayout>*/}
-      <Outlet />
-      {/*</AppLayout>*/}
+      <I18nProvider>
+        {/*TODO AppLayout은 routes.ts로 옮겼어요 */}
+        {isLoading && <div className="loading-bar" />}
+        {/*<AppLayout>*/}
+        <Outlet />
+        {/*</AppLayout>*/}
+      </I18nProvider>
     </QueryClientProvider>
   );
 }

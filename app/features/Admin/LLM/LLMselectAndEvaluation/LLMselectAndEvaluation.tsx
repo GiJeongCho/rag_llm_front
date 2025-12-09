@@ -6,10 +6,12 @@ import styles from './LLMselectAndEvaluation.module.scss';
 import PerformanceCards from './PerformanceCards/PerformanceCards';
 import ServiceModelSettings from './ServiceModelSettings/ServiceModelSettings';
 import SystemPromptAndReference from './SystemPromptAndReference/SystemPromptAndReference';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
 const LLMselectAndEvaluation = () => {
+    const { tx } = useI18n();
     const { data: modelList } = useModelListQuery('all', 'business_trip');
     const modelNames = (modelList ?? []).map(m => m.name);
     const DEFAULT_MODEL = 'Qwen2.5-7B-Instruct-1M';
@@ -117,7 +119,7 @@ const LLMselectAndEvaluation = () => {
 
     return (
         <div className={cx('container')}>
-            <h1 className={cx('title')}>서비스별 LLM 선택 및 평가</h1>
+            <h1 className={cx('title')}>{tx('서비스별 LLM 선택 및 평가', 'LLM selection & evaluation by service')}</h1>
 
             <ServiceModelSettings
                 models={filteredModels}
@@ -151,11 +153,11 @@ const LLMselectAndEvaluation = () => {
             />
             <PerformanceCards items={runItems.map(({ title, rouge, acc, body }) => ({ title, rouge, acc, body }))} onSetDefaultModel={handleSetDefaultModel} />
 
-            <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="기본 모델 설정 완료" size="sm">
+            <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={tx('기본 모델 설정 완료', 'Default model set')} size="sm">
                 <div style={{ padding: '25px 0', fontSize: 16 }}>
                     <p>
-                        현재 {getTaskDisplayName(selectedValues.task)}-{getSubTaskDisplayName(selectedValues.subTask)}에서{' '}
-                        <span style={{ color: 'var(--color-primary)', display: "inline-block"  }}> {selectedValues.model}</span>을 기본 모델로 설정되었습니다.
+                        {tx('현재', 'Current')} {getTaskDisplayName(selectedValues.task)}-{getSubTaskDisplayName(selectedValues.subTask)}{tx('에서', ' |')}{' '}
+                        <span style={{ color: 'var(--color-primary)', display: "inline-block"  }}> {selectedValues.model}</span>{tx('을 기본 모델로 설정되었습니다.', ' is set as the default model.')}
                     </p>
                 </div>
             </Modal>

@@ -27,9 +27,13 @@
         @include spacing(margin-bottom, md);
     }
     main {
-        background-color: white;
+        background-color: #fff;
         border-radius: 15px;
         @include spacing(padding, xxl);
+
+        :global([data-theme="dark"]) & {
+            background-color: var( --color-surface-2);
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import styles from "./SearchInput.module.scss";
 import classNames from "classnames/bind";
+import useI18n from "~/shared/hooks/useI18n";
 const cx = classNames.bind(styles);
 
 interface SearchInputProps {
@@ -15,6 +16,7 @@ interface SearchInputProps {
 }
 
 const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecute, onFileSearch, isRagLoading, isTyping, onStopSearch }: SearchInputProps) => {
+    const { tx } = useI18n();
     const [selectedTaskType, setSelectedTaskType] = useState("doc_gen");
     const [fileSearchTerm, setFileSearchTerm] = useState("");
     const [question, setQuestion] = useState("");
@@ -28,10 +30,10 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
     return (
         <div className={cx("section")}>
             <label htmlFor="search" className={cx("label")}>
-                검색
+                {tx("검색", "Search")}
             </label>
             <div className={cx("flex")}>
-                <p>검색할 질문을 입력하세요.</p>
+                <p>{tx("검색할 질문을 입력하세요.", "Enter your question to search.")}</p>
                 <div className={cx("checkbox_group")}>
                     <label>
                         <input
@@ -40,7 +42,7 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
                             onChange={() => onSearchTypeChange("rag")}
                             className={cx("customCheckbox")}
                         />
-                        RAG 검색
+                        {tx("RAG 검색", "RAG search")}
                     </label>
                     <label>
                         <input
@@ -49,7 +51,7 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
                             onChange={() => onSearchTypeChange("file")}
                             className={cx("customCheckbox")}
                         />
-                        파일 검색 및 삭제
+                        {tx("파일 검색 및 삭제", "File search & delete")}
                     </label>
                 </div>
             </div>
@@ -64,8 +66,8 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
                         onTaskTypeChange?.(e.target.value);
                     }}
                 >
-                    <option value="doc_gen">문서생성</option>
-                    <option value="summary">문서요약</option>
+                    <option value="doc_gen">{tx("문서생성", "Doc generation")}</option>
+                    <option value="summary">{tx("문서요약", "Summarization")}</option>
                     <option value="qna">QnA</option>
                 </select>
             )}
@@ -73,11 +75,11 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
 
             {searchType === "file" && (
                 <div className={cx("fileSearchBox")}>
-                    <label htmlFor="fileSearch">문서 검색</label>
+                    <label htmlFor="fileSearch">{tx("문서 검색", "File search")}</label>
                     <input
                         id="fileSearch"
                         type="text"
-                        placeholder="검색어 입력"
+                        placeholder={tx("검색어 입력", "Enter keyword")}
                         className={cx("fileSearchInput")}
                         value={fileSearchTerm}
                         onChange={(e) => setFileSearchTerm(e.target.value)}
@@ -88,14 +90,14 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
                         className={cx("fileSearchBtn")}
                         onClick={() => onFileSearch?.(fileSearchTerm)}
                     >
-                        검색
+                        {tx("검색", "Search")}
                     </button>
                 </div>
             )}
 
             <textarea
                 id="search"
-                placeholder="부정청탁에 대해서 알려줘."
+                placeholder={tx("부정청탁에 대해서 알려줘.", "Tell me about improper solicitation.")}
                 className={cx("searchInput")}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
@@ -110,7 +112,7 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
                         onClick={onStopSearch}
                         
                     >
-                        중지
+                        {tx("중지", "Stop")}
                     </button>
                 ) : (
                     <button
@@ -118,7 +120,7 @@ const SearchInput = ({ searchType, onSearchTypeChange, onTaskTypeChange, onExecu
                         className={cx("execBtn")}
                         onClick={() => onExecute?.(question)}
                     >
-                        실행
+                        {tx("실행", "Execute")}
                     </button>
                 )}
             </div>

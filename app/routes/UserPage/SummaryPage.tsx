@@ -10,6 +10,7 @@ import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
 import Loading from '~/shared/ui/Loading/Loading';
 import SelectModel from '~/shared/ui/SelectModel/SelectModel';
 import styles from './DocSummary.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -19,6 +20,8 @@ const cx = classNames.bind(styles);
  * - 마크업 직접 포함 (중간 컴포넌트 제거)
  */
 const SummaryPage = () => {
+    const { tx } = useI18n();
+
     const { slug } = useParams();
 
     // 가드: slug 없으면 종료
@@ -51,13 +54,13 @@ const SummaryPage = () => {
         return <Loading size="md" variant="gradient_circle" className="fullpage" />;
     }
 
-    if (modelsError) return <div>모델을 불러올 수 없습니다.</div>;
+    if (modelsError) return <div>{tx('모델을 불러올 수 없습니다.', 'Failed to load models.')}</div>;
 
     return (
         <section className={cx('wrap')}>
             <div className={cx('left')}>
                 <div className={cx('header')}>
-                    <h2 className={cx('panel_header')}>텍스트 요약</h2>
+                    <h2 className={cx('panel_header')}>{tx('문서 요약', 'Document summarization')}</h2>
                     <div className={cx('combobox_primary')}>
                         <SelectModel
                             options={loadedModels}
@@ -66,19 +69,19 @@ const SummaryPage = () => {
                             getLabel={m => m.name}
                             getKey={m => m.id}
                             size="md"
-                            ariaLabel="모델 선택"
+                            ariaLabel={tx('모델 선택', 'Select model')}
                             disabled={isStreaming}
                         />
                     </div>
                 </div>
                 <form className={cx('form')} onSubmit={e => e.preventDefault()}>
                     <div className={cx('panel_body')}>
-                        <CustomTextArea value={systemPrompt} onChange={setSystemPrompt} label="시스템 프롬프트" disabled={isStreaming} />
+                        <CustomTextArea value={systemPrompt} onChange={setSystemPrompt} label={tx('시스템 프롬프트', 'System prompt')} disabled={isStreaming} />
                         <CustomTextArea
                             value={originalText}
                             onChange={setOriginalText}
-                            label="텍스트 원문"
-                            placeholder="텍스트를 입력하거나 문서를 업로드하세요."
+                            label={tx('텍스트 원문', 'Source text')}
+                            placeholder={tx('텍스트를 입력하거나 문서를 업로드하세요.', 'Enter text or upload a document.')}
                             disabled={isStreaming}
                         />
                         <CustomInput
@@ -86,16 +89,16 @@ const SummaryPage = () => {
                             value={userPrompt}
                             onChange={setUserPrompt}
                             layout="column"
-                            label="요약 요청사항"
-                            placeholder="요약 요청사항을 입력해주세요."
+                            label={tx('요약 요청사항', 'Summary instructions')}
+                            placeholder={tx('요약 요청사항을 입력해주세요.', 'Enter instructions for summarization.')}
                             disabled={isStreaming}
                         />
                         <FileUploadSection.Component workspaceSlug={slug} />
                         <ActionButtons
-                            primaryLabel="실행하기 →"
+                            primaryLabel={tx('실행하기 →', 'Run →')}
                             onPrimary={handleSubmit}
                             onCancel={stopSummary}
-                            cancelLabel={isStreaming ? '중지' : '초기화'}
+                            cancelLabel={isStreaming ? tx('중지', 'Stop') : tx('초기화', 'Reset')}
                             primaryDisabled={isStreaming}
                         />
                     </div>
@@ -104,7 +107,7 @@ const SummaryPage = () => {
             <div className={cx('right')}>
                 <div className={cx('panel_body')}>
                     <ResultPanel
-                        title="요약 결과"
+                        title={tx('요약 결과', 'Summary result')}
                         data={displayText}
                         slug={slug}
                         category="summary"

@@ -6,6 +6,7 @@ import { useDeleteManager } from '../../hooks/useDeleteManager';
 import useInlineRename from '../../hooks/useInlineRename';
 import ThreadDropdown from './ThreadDropdown';
 import styles from "./ThreadCommon.module.scss"
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -20,13 +21,12 @@ const ThreadItem = ({ workspaceSlug, thread }: ThreadItemProps) => {
     const rename = useInlineRename();
     const deleteManager = useDeleteManager();
     const isEditing = rename.isEditingThread(workspaceSlug, thread.thread_slug);
+    const { tx } = useI18n();
     return (
         <>
             <div className={cx('threads_wrap')}>
                 {!isEditing && (
-                    <Link
-                        to={`/workspace/${workspaceSlug}/thread/${thread.thread_slug}/chats`}
-                        className={cx({ threads_item: true, selected: isActive })}>
+                    <Link to={`/workspace/${workspaceSlug}/thread/${thread.thread_slug}/chats`} className={cx({ threads_item: true, selected: isActive })}>
                         {thread.name}
                     </Link>
                 )}
@@ -39,23 +39,28 @@ const ThreadItem = ({ workspaceSlug, thread }: ThreadItemProps) => {
                             onChange={rename.onChange}
                             onKeyDown={rename.onKeyDown}
                             onBlur={rename.onBlur}
-                            aria-label="쓰레드 이름 변경"
+                            aria-label={tx('스레드 이름 변경', 'Rename thread')}
                         />
                     </div>
                 )}
                 <ThreadDropdown
                     trigger={
                         <div className={cx('img_wrap')}>
-                            <img src="/workspace-setting.svg" alt="setting" />
+                            <img src="/workspace-setting.svg" alt={tx('설정', 'Settings')} />
                         </div>
                     }
                     onRename={() => rename.startThreadRename(workspaceSlug, thread.thread_slug, thread.name)}
                     onDelete={() => deleteManager.requestDelete('thread', workspaceSlug, thread.thread_slug)}
                 />
             </div>
-            <Modal isOpen={rename.isConfirmOpen} onClose={rename.cancel} title="이름 변경" subtitle="수정하시겠습니까?" size="sm">
+            <Modal
+                isOpen={rename.isConfirmOpen}
+                onClose={rename.cancel}
+                title={tx('이름 변경', 'Rename thread')}
+                subtitle={tx('수정하시겠습니까?', 'Are you sure you want to rename this thread?')}
+                size="sm">
                 <ActionButtons
-                    primaryLabel="확인"
+                    primaryLabel={tx('확인', 'Confirm')}
                     onPrimary={rename.confirm}
                     onCancel={rename.cancel}
                     primaryDisabled={rename.isSubmitting}
@@ -67,11 +72,14 @@ const ThreadItem = ({ workspaceSlug, thread }: ThreadItemProps) => {
             <Modal
                 isOpen={deleteManager.isDeleteModalOpen}
                 onClose={deleteManager.cancelDelete}
-                title="스레드 삭제"
-                subtitle="정말 삭제하시겠습니까?"
+                title={tx('스레드 삭제', 'Delete thread')}
+                subtitle={tx(
+                    '정말 삭제하시겠습니까?',
+                    'Are you sure you want to delete this thread? This action cannot be undone.'
+                )}
                 size="sm">
                 <ActionButtons
-                    primaryLabel="삭제"
+                    primaryLabel={tx('삭제', 'Delete')}
                     onPrimary={deleteManager.confirmDelete}
                     onCancel={deleteManager.cancelDelete}
                     primaryDisabled={deleteManager.isPending}

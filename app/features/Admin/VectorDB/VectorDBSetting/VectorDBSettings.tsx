@@ -15,6 +15,7 @@ import {
 } from '~/shared/lib/persistUpload';
 import { saveLevelPending } from '~/shared/lib/persistUpload';
 import api from '~/api';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -126,6 +127,7 @@ const VectorDBSettings = ({
   initialSecurity,
   defaultSettings,
 }: VectorDBSettingsProps) => {
+    const { tx } = useI18n();
     // ---- Settings form ----
     const [embeddingModel, setEmbeddingModel] = useState<string>(defaultSettings.embeddingModel ?? 'qwen3_0_6b');
     const [searchType, setSearchType] = useState<NonNullable<VectorSettingsBodyType['searchType']>>((defaultSettings.searchType as any) ?? 'hybrid');
@@ -371,9 +373,11 @@ const [levelUploadState, setLevelUploadState] = useState<Record<string, LevelUpl
 
     return (
         <div className={cx('container')}>
-            <h1 className={cx('title')}>보안설정 및 벡터DB 저장</h1>
+            <h1 className={cx('title')}>{tx('보안설정 및 벡터DB 저장', 'Security settings & Vector DB ingestion')}</h1>
             <p className={cx('title_desc')}>
-                파일 저장시 <span>“파일명_날짜.확장자”</span> 형태로 저장하는 것을 추천드립니다.
+                {tx('파일 저장시', 'When saving files, we recommend the pattern')}{' '}
+                <span>{tx('"파일명_날짜.확장자"', '"filename_date.extension"')}</span>{' '}
+                {tx('형태로 저장하는 것을 추천드립니다.', '')}
             </p>
 
             <div className={cx('mainContent')}>
@@ -480,7 +484,7 @@ const [levelUploadState, setLevelUploadState] = useState<Record<string, LevelUpl
                     />
 
                     <div className={cx("uploadSectio")}>
-                        <h2 className={cx("sectionTitle")}>파일 업로드</h2>
+                        <h2 className={cx("sectionTitle")}>{tx('파일 업로드', 'File upload')}</h2>
                         <FileOperations
                         files={files}
                         onFilesChange={setFiles}

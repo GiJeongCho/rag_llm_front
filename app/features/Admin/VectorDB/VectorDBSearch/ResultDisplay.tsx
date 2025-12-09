@@ -1,5 +1,6 @@
 import styles from './ResultDisplay.module.scss';
 import classNames from 'classnames/bind';
+import useI18n from '~/shared/hooks/useI18n';
 const cx = classNames.bind(styles);
 
 interface VectorFileType {
@@ -60,13 +61,14 @@ const ResultDisplay = ({
     onStopSearch,
     isBulkDeleting,
 }: ResultDisplayProps) => {
+    const { tx } = useI18n();
     return (
         <div className={cx('result_panel', mode)}>
-            <h1 className={cx('title')}>조회 결과</h1>
+            <h1 className={cx('title')}>{tx('조회 결과', 'Results')}</h1>
 
             {mode === 'file' && (
                 <>
-                    <h2 className={cx('subtitle')}>파일 목록</h2>
+                    <h2 className={cx('subtitle')}>{tx('파일 목록', 'Files')}</h2>
                     <div className={cx('toolbar')}>
                         <label className={cx('left')}>
                             <input
@@ -76,7 +78,7 @@ const ResultDisplay = ({
                                 className={cx('customCheckbox')}
                                 disabled={isBulkDeleting}
                             />
-                            <span className={cx('count')}>{selectedKeys ? selectedKeys.size : 0}개 선택됨</span>
+                            <span className={cx('count')}>{tx(`${selectedKeys ? selectedKeys.size : 0}개 선택됨`, `${selectedKeys ? selectedKeys.size : 0} selected`)}</span>
                         </label>
                         <div className={cx('right')}>
                             <button
@@ -84,7 +86,7 @@ const ResultDisplay = ({
                                 onClick={() => onDeleteSelectedFiles && onDeleteSelectedFiles()}
                                 disabled={!selectedKeys || selectedKeys.size === 0 || isBulkDeleting}>
                                 <img src="/trash.svg" alt="trash" className={cx('trashBtn')} />
-                                {isBulkDeleting ? '삭제 중...' : '삭제'}
+                                {isBulkDeleting ? tx('삭제 중...', 'Deleting...') : tx('삭제', 'Delete')}
                             </button>
                         </div>
                     </div>
@@ -115,7 +117,7 @@ const ResultDisplay = ({
                                         <span className={cx('file_label')}>
                                             {doc.fileName} [{doc.taskType}]
                                         </span>
-                                        {isDeleting && <span className={cx('deleting_indicator')}>삭제 중...</span>}
+                                        {isDeleting && <span className={cx('deleting_indicator')}>{tx('삭제 중...', 'Deleting...')}</span>}
                                     </div>
                                     {!isDeleting && (
                                         <figure
@@ -124,7 +126,7 @@ const ResultDisplay = ({
                                                 if (!isBulkDeleting) onDeleteFile?.(doc);
                                             }}
                                             style={{ pointerEvents: isBulkDeleting ? 'none' : undefined }}>
-                                            <img src="/cancel.png" alt="삭제" />
+                                            <img src="/cancel.png" alt={tx('삭제', 'Delete')} />
                                         </figure>
                                     )}
                                 </li>
@@ -136,25 +138,25 @@ const ResultDisplay = ({
 
             {mode === 'rag' && (
                 <>
-                    <h2 className={cx('subtitle')}>RAG 서칭 결과</h2>
+                    <h2 className={cx('subtitle')}>{tx('RAG 서칭 결과', 'RAG search results')}</h2>
                     <p className={cx('rag_item_description')}>
-                        <span>파일명/page/score</span> 을 확인 하실 수 있습니다.
+                        <span>{tx('파일명/page/score', 'filename/page/score')}</span> {tx('을 확인 하실 수 있습니다.', 'are displayed.')}
                     </p>
                     {isRagLoading && (
                         <div style={{ textAlign: 'left', padding: 0, marginTop: 10 }}>
-                            <div>RAG 검색 중입니다 잠시 기다려주세요.</div>
+                            <div>{tx('RAG 검색 중입니다 잠시 기다려주세요.', 'Searching RAG... Please wait.')}</div>
                         </div>
                     )}
                     {!isRagLoading && ragError && (
                         <div style={{ color: 'red', padding: 10 }}>
-                            <strong>에러:</strong> {ragError}
+                            <strong>{tx('에러', 'Error')}:</strong> {ragError}
                         </div>
                     )}
                     {!isRagLoading && !ragError && documents.length === 0 && question && (
-                        <div className={cx('empty_state')}>적절한 답변을 찾지 못했습니다. 검색어를 바꿔 다시 시도해 보세요.</div>
+                        <div className={cx('empty_state')}>{tx('적절한 답변을 찾지 못했습니다. 검색어를 바꿔 다시 시도해 보세요.', 'No suitable answer found. Try different keywords.')}</div>
                     )}
                     {!isRagLoading && !ragError && documents.length === 0 && (
-                        <div style={{ padding: 10, color: '#666' }}>검색어를 입력하고 검색을 눌러 결과를 확인하세요.</div>
+                        <div style={{ padding: 10, color: '#666' }}>{tx('검색어를 입력하고 검색을 눌러 결과를 확인하세요.', 'Enter a query and press search to see results.')}</div>
                     )}
                     {!isRagLoading && !ragError && documents.length > 0 && (
                         <ul className={cx('documents')}>

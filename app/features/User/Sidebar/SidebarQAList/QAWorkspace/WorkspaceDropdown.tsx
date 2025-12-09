@@ -3,6 +3,7 @@ import { type ReactNode } from 'react';
 import ContextMenu from '~/shared/ui/ContextMenu/ContextMenu';
 import ContextMenuItem from '~/shared/ui/ContextMenu/ContextMenuItem';
 import styles from './WorkspaceDropdown.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -15,6 +16,7 @@ type WorkspaceDropdownProps = {
 };
 
 const WorkspaceDropdown = ({ trigger, onUpload, onRename, onSettings, onDelete }: WorkspaceDropdownProps) => {
+    const { tx } = useI18n();
     return (
         <ContextMenu trigger={trigger} position="right start" className={cx('workspace_dropdown')}>
             {({ close }) => (
@@ -25,7 +27,7 @@ const WorkspaceDropdown = ({ trigger, onUpload, onRename, onSettings, onDelete }
                             close();
                             onUpload();
                         }}>
-                        문서 업로드
+                        {tx('문서 업로드', 'Upload document')}
                     </ContextMenuItem>
 
                     <ContextMenuItem
@@ -34,7 +36,7 @@ const WorkspaceDropdown = ({ trigger, onUpload, onRename, onSettings, onDelete }
                             close();
                             onRename();
                         }}>
-                        이름바꾸기
+                        {tx('이름바꾸기', 'Rename')}
                     </ContextMenuItem>
 
                     <ContextMenuItem
@@ -43,7 +45,7 @@ const WorkspaceDropdown = ({ trigger, onUpload, onRename, onSettings, onDelete }
                             close();
                             onSettings();
                         }}>
-                        세팅
+                        {tx('세팅', 'Settings')}
                     </ContextMenuItem>
 
                     <ContextMenuItem
@@ -53,7 +55,7 @@ const WorkspaceDropdown = ({ trigger, onUpload, onRename, onSettings, onDelete }
                             close();
                             onDelete();
                         }}>
-                        삭제
+                        {tx('삭제', 'Delete')}
                     </ContextMenuItem>
                 </>
             )}

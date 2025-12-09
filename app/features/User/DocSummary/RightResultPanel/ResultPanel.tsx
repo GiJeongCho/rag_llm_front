@@ -7,6 +7,7 @@ import styles from './ResultPanel.module.scss';
 import NextIcon from '/public/next.svg';
 import PrevIcon from '/public/prev.svg';
 const cx = classNames.bind(styles);
+import useI18n from '~/shared/hooks/useI18n';
 
 type ResultPanelProps = {
     title?: string;
@@ -40,7 +41,8 @@ const ResultPanel = ({
     const [autoFollow, setAutoFollow] = useState(true);
     const prevTotalPagesRef = useRef(1);
     const [feedbackSubmitted, setFeedbackSubmitted] = useState(false); // 추가
-
+    const { tx } = useI18n();
+    
     // 피드백 mutation
     const feedbackMutation = useChatFeedbackMutation({
         slug: slug || '',
@@ -251,7 +253,7 @@ const ResultPanel = ({
                 {data ? (
                     <ClientStreamdown showAvatar={false}>{currentPageData}</ClientStreamdown>
                 ) : (
-                    <p className={cx('muted')}>요약 결과가 여기에 표시됩니다.</p>
+                    <p className={cx('muted')}>{tx('요약 결과가 여기에 표시됩니다.', 'The summary result will be displayed here.')}</p>
                 )}
             </article>
 

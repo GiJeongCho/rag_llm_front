@@ -1,6 +1,7 @@
 import styles from "./Labels.module.scss";
 import classNames from "classnames/bind";
 import { useMemo, useState } from "react";
+import useI18n from "~/shared/hooks/useI18n";
 
 const cx = classNames.bind(styles);
 
@@ -42,6 +43,7 @@ const splitRange = (value: string): { start: string; end: string } => {
 
 // CHANGED: component now accepts optional callbacks for delete/type/description changes.
 const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, onAddLabel, onRename }: Props) => {
+    const { tx } = useI18n();
     const itemsMap = useMemo(() => new Map(items.map((it) => [it.name, it.value])), [items]);
     const isReserved = (name: string) => name === "내용 및 요청 사항" || name === "내용 및 요청사항";
     const [editingNameFor, setEditingNameFor] = useState<string | null>(null);
@@ -62,7 +64,7 @@ const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, 
     const handleAdd = () => {
         if (!onAddLabel) return;
         // generate unique default name
-        const base = "새 레이블";
+        const base = tx("새 레이블", "New label");
         let candidate = base;
         let idx = 1;
         const nameSet = new Set(items.map((i) => i.name));
@@ -121,7 +123,7 @@ const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, 
                 <textarea
                     rows={2}
                     value={label.value}
-                    placeholder="내용을 입력하세요"
+                    placeholder={tx("내용을 입력하세요", "Enter content")}
                     onChange={(e) => onChange(label.name, e.target.value)}
                     className={cx("textarea")}
                 />
@@ -146,7 +148,7 @@ const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, 
             <input
                 type={label.type === "number" ? "number" : "text"}
                 value={label.value}
-                placeholder="값을 입력하세요"
+                placeholder={tx("값을 입력하세요", "Enter value")}
                 onChange={(e) => onChange(label.name, e.target.value)}
                 className={cx("inputText")}
             />
@@ -157,16 +159,16 @@ const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, 
         <div>
             <div className={cx("addLabel")}>
                 <p onClick={handleAdd}>
-                    <img src="/plus.svg" alt="" /> <span>레이블 추가</span></p>
+                    <img src="/plus.svg" alt="" /> <span>{tx("레이블 추가", "Add label")}</span></p>
             </div>
             <div className={cx("labelsCard")}>
                 <div className={cx("tableHeader")}>
-                    <div>레이블</div>
-                    <div>타입</div>
-                    <div>예제 입력</div>
-                    <div>설명</div>
+                    <div>{tx("레이블", "Label")}</div>
+                    <div>{tx("타입", "Type")}</div>
+                    <div>{tx("예제 입력", "Example input")}</div>
+                    <div>{tx("설명", "Description")}</div>
                     <div className={cx("headerDelete")}>
-                        <span>삭제</span>
+                        <span>{tx("삭제", "Delete")}</span>
                     </div>
                 </div>
                 <div className={cx("rows")}>
@@ -201,11 +203,11 @@ const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, 
                                     }}
                                     className={cx("typeSelect")}
                                 >
-                                    <option value="text">텍스트</option>
-                                    <option value="textarea">멀티라인</option>
-                                    <option value="date">날짜</option>
-                                    <option value="date-range">기간</option>
-                                    <option value="number">숫자</option>
+                                    <option value="text">{tx("텍스트", "Text")}</option>
+                                    <option value="textarea">{tx("멀티라인", "Multiline")}</option>
+                                    <option value="date">{tx("날짜", "Date")}</option>
+                                    <option value="date-range">{tx("기간", "Date range")}</option>
+                                    <option value="number">{tx("숫자", "Number")}</option>
                                 </select>
                             </div>
 
@@ -217,7 +219,7 @@ const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, 
                                 <input
                                     type="text"
                                     value={label.description ?? ""}
-                                    placeholder="설명을 입력하세요"
+                                    placeholder={tx("설명을 입력하세요", "Enter description")}
                                     onChange={(e) => {
                                         if (onChangeDescription) {
                                             onChangeDescription(label.name, e.target.value);
@@ -236,7 +238,7 @@ const Labels = ({ items, onChange, onDelete, onChangeType, onChangeDescription, 
                                 <button
                                     type="button"
                                     className={cx("cellDelete")}
-                                    aria-label="삭제"
+                                    aria-label={tx("삭제", "Delete")}
                                     onClick={() => {
                                         if (onDelete) onDelete(label.name);
                                     }}

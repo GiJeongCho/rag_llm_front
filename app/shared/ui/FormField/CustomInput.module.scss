@@ -14,8 +14,8 @@
 
     .group_title {
         font-weight: 700;
-        min-width: 5rem; // 라벨 최소 너비 보장
-        width: 5rem; // 라벨 최소 너비 보장
+        min-width: 10rem; // 라벨 최소 너비 보장
+        width: 10rem; // 라벨 최소 너비 보장
     }
 
     .input {
@@ -47,6 +47,23 @@
     &.error {
         border-color: #ef4444;
         box-shadow: 0 0 0 1px #ef4444;
+    }
+
+    // Improve visibility of date inputs (especially in dark mode)
+    &[type="date"] {
+        color: var(--color-foreground);
+
+        // WebKit-specific date input parts
+        &::-webkit-datetime-edit,
+        &::-webkit-datetime-edit-year-field,
+        &::-webkit-datetime-edit-month-field,
+        &::-webkit-datetime-edit-day-field {
+            color: var(--color-foreground);
+        }
+        &::-webkit-calendar-picker-indicator {
+            filter: var(--icon-filter);
+            opacity: .9;
+        }
     }
 }
 

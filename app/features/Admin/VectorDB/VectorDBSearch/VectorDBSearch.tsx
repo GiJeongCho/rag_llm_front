@@ -11,6 +11,7 @@ import { useTypingEffect } from './hooks/useTypingEffect';
 
 import api from '../../../../api';
 import Modal from '../../../../shared/ui/Modal/Modal';
+import useI18n from '~/shared/hooks/useI18n';
 import Loading from '~/shared/ui/Loading/Loading';
 
 const cx = classNames.bind(styles);
@@ -27,6 +28,7 @@ interface VectorFileType {
 }
 
 const VectorDBSearch = () => {
+    const { tx } = useI18n();
     const [searchType, setSearchType] = useState<'rag' | 'file'>('rag');
     const [vectorFiles, setVectorFiles] = useState<VectorFileType[]>([]);
     const [allVectorFiles, setAllVectorFiles] = useState<VectorFileType[]>([]);
@@ -86,7 +88,7 @@ const VectorDBSearch = () => {
             setIsDeletingInModal(false);
         } catch (error) {
             console.error('파일 삭제 실패:', error);
-            alert('삭제 중 오류가 발생했습니다.');
+            alert(tx('삭제 중 오류가 발생했습니다.', 'Failed to delete file.'));
             setDeletingKey(null);
             setIsDeletingInModal(false);
         }
@@ -560,7 +562,7 @@ const VectorDBSearch = () => {
             <div className={cx('main_panel')}>
                 <div className={cx('flex')}>
                     <div className={cx('right')}>
-                        <h1 className={cx('title')}>벡터 DB 조회</h1>
+                        <h1 className={cx('title')}>{tx('벡터 DB 조회', 'Vector DB search')}</h1>
                         <div className={cx('selector')}>
                             <SearchMethodSelector value={searchMode} onChange={setSearchMode} />
                             <TopKSelector
@@ -568,7 +570,7 @@ const VectorDBSearch = () => {
                                 onChange={setTopK}
                                 minValue={reRanktopN}
                                 isInvalid={isTopKInvalid}
-                                invalidText="rerankTopN보다 크거나 같아야 합니다."
+                                invalidText={tx('rerankTopN보다 크거나 같아야 합니다.', 'Must be >= rerankTopN')}
                             />
                             <RerankTopN value={reRanktopN} onChange={setReRanktopN} />
                             <UserSecurityLevelSelector value={securityLevel} onChange={setSecurityLevel} />
@@ -609,52 +611,52 @@ const VectorDBSearch = () => {
                             isSearchCancelled={isSearchCancelled}
                             onStopSearch={handleStopSearch}
                         />
-                        <Modal isOpen={showDeleteModal} onClose={handleCancelDelete} title="파일 삭제 확인">
+                        <Modal isOpen={showDeleteModal} onClose={handleCancelDelete} title={tx('파일 삭제 확인', 'Confirm delete file')}>
                             <div>
                                 <p style={{ fontSize: 16 }}>
-                                    <strong>{fileToDelete?.fileName}</strong> [{fileToDelete?.taskType}] 파일을 정말{' '}
-                                    <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>삭제</span>하시겠습니까?
+                                    <strong>{fileToDelete?.fileName}</strong> [{fileToDelete?.taskType}] {tx('파일을 정말', 'Are you sure you want to')}{' '}
+                                    <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>{tx('삭제', 'delete')}</span>{tx('하시겠습니까?', '?')}
                                 </p>
                                 <button className={cx('fileDeleteCancleBtn', 'modalBtn')} onClick={handleCancelDelete} disabled={isDeletingInModal}>
-                                    취소
+                                    {tx('취소', 'Cancel')}
                                 </button>
                                 <button
                                     className={cx('fileDeleteBtn', 'modalBtn')}
                                     onClick={handleConfirmDelete}
                                     disabled={isDeletingInModal}
                                     aria-busy={isDeletingInModal}>
-                                    {isDeletingInModal ? '삭제 중...' : '삭제'}
+                                    {isDeletingInModal ? tx('삭제 중...', 'Deleting...') : tx('삭제', 'Delete')}
                                 </button>
                             </div>
                         </Modal>
 
-                        <Modal isOpen={showBulkDeleteModal} onClose={handleCancelBulkDelete} title="파일 다중 삭제 확인">
+                        <Modal isOpen={showBulkDeleteModal} onClose={handleCancelBulkDelete} title={tx('파일 다중 삭제 확인', 'Confirm bulk delete')}>
                             <div>
                                 <p style={{ fontSize: 16 }}>
-                                    선택된 <strong>{selectedKeys.size}</strong>개 파일을 정말{' '}
-                                    <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>삭제</span>하시겠습니까?
+                                    {tx('선택된', 'Selected')} <strong>{selectedKeys.size}</strong>{tx('개 파일을 정말', ' files. Are you sure you want to')}{' '}
+                                    <span style={{ color: '#e60a50', fontWeight: 'bold', display: 'inline-block' }}>{tx('삭제', 'delete')}</span>{tx('하시겠습니까?', '?')}
                                 </p>
                                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
                                     <button className={cx('fileDeleteCancleBtn', 'modalBtn')} onClick={handleCancelBulkDelete}>
-                                        취소
+                                        {tx('취소', 'Cancel')}
                                     </button>
                                     <button
                                         className={cx('fileDeleteBtn', 'modalBtn')}
                                         onClick={handleConfirmBulkDelete}
                                         disabled={isBulkDelete}
                                         aria-busy={isBulkDelete}>
-                                        {isBulkDelete ? '삭제 중...' : '삭제'}
+                                        {isBulkDelete ? tx('삭제 중...', 'Deleting...') : tx('삭제', 'Delete')}
                                     </button>
                                 </div>
                             </div>
                         </Modal>
 
-                        <Modal isOpen={showTopKInvalidModal} onClose={() => setShowTopKInvalidModal(false)} title="설정 값 확인">
+                        <Modal isOpen={showTopKInvalidModal} onClose={() => setShowTopKInvalidModal(false)} title={tx('설정 값 확인', 'Invalid setting')}>
                             <div>
-                                <p style={{ fontSize: 14 }}>retrieverTopK는 rerankTopN보다 크거나 같아야 합니다.</p>
+                                <p style={{ fontSize: 14 }}>{tx('retrieverTopK는 rerankTopN보다 크거나 같아야 합니다.', 'retrieverTopK must be >= rerankTopN.')}</p>
                                 <div className={cx('retrieverTopKInvalidModalContent')}>
                                     <button className={cx('retrieverTopKInvalidModalBtn')} onClick={() => setShowTopKInvalidModal(false)}>
-                                        확인
+                                        {tx('확인', 'OK')}
                                     </button>
                                 </div>
                             </div>
