@@ -49,6 +49,9 @@ const CustomTextArea = ({
         textarea.style.height = `${newHeight}px`;
     }, [value, autoResize, minHeight, maxHeight]);
 
+    // value가 undefined면 uncontrolled, 아니면 controlled
+    const isControlled = value !== undefined;
+
     return (
         <Field className={cx('group', className)}>
             <Label className={cx('group_title')} htmlFor={name}>
@@ -58,7 +61,7 @@ const CustomTextArea = ({
                 ref={textareaRef}
                 className={cx('textarea', { auto_resize: autoResize })}
                 name={name}
-                value={value ?? ''}
+                {...(isControlled ? { value } : {})}
                 placeholder={placeholder}
                 onChange={onChange ? e => onChange(e.target.value) : undefined}
                 disabled={disabled}

@@ -45,7 +45,7 @@ const TemplateVariables = ({ template, exampleValues, onVariableChange, classNam
                     key={variable.key}
                     name={variable.key}
                     label={variable.key || ''}
-                    placeholder={exampleValues[variable.key] || ''}
+                    placeholder={variable.description || ''}
                     onChange={value => onVariableChange(variable.key!, value)}
                 />
             );
@@ -57,7 +57,7 @@ const TemplateVariables = ({ template, exampleValues, onVariableChange, classNam
                 name={variable.key}
                 variableType={variable.type}
                 label={variable.key || ''}
-                placeholder={exampleValues[variable.key] || ''}
+                placeholder={variable.description || ''}
                 onChange={value => onVariableChange(variable.key!, value)}
                 layout="row"
             />

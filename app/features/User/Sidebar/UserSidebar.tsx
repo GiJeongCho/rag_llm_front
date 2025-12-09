@@ -144,16 +144,16 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
             </nav>
 
             <nav className={cx('user_nav')}>
-                <SidebarSummary
-                    isCollapsed={!isOpen}
-                    isActive={isSummaryActive}
-                    onClick={handleCreateSummary}
-                    disabled={createWorkspaceMutation.isPending}
-                />
                 <SidebarDocGen
                     isCollapsed={!isOpen}
                     isActive={isDocGenActive}
                     onClick={handleCreateDocGen}
+                    disabled={createWorkspaceMutation.isPending}
+                />
+                <SidebarSummary
+                    isCollapsed={!isOpen}
+                    isActive={isSummaryActive}
+                    onClick={handleCreateSummary}
                     disabled={createWorkspaceMutation.isPending}
                 />
 

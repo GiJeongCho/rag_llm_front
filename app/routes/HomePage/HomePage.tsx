@@ -2,7 +2,9 @@ import classNames from 'classnames/bind';
 import styles from './HomePage.module.scss';
 import { useNavigate } from 'react-router';
 import { useSessionCheck } from '~/shared/hooks/useSessionCheck';
-import { useEffect } from 'react';
+import { useState } from 'react';
+import NewQAModal from '~/features/User/Sidebar/SidebarQAList/NewQAModal/NewQAModal';
+import useNewWorkspaceMutation from '~/features/User/Sidebar/hooks/useNewWorkspaceMutation';
 
 const cx = classNames.bind(styles);
 
@@ -14,7 +16,6 @@ const navigationCards = [
     {
         title: 'Q&A',
         description: '질문을 이해하고 관련 답변을 빠르고 정확하게 제공합니다.',
-        // path: "/qa",
         icon: '/main-qa.svg',
         alt: 'Q&A',
     },
@@ -46,6 +47,53 @@ const adminCard ={
 const HomePage = () => {
     const navigate = useNavigate();
     const { user, isAdmin } = useSessionCheck();
+    const [isQAModalOpen, setIsQAModalOpen] = useState(false);
+    const createWorkspaceMutation = useNewWorkspaceMutation('qna');
+    const createDocGenMutation = useNewWorkspaceMutation('doc_gen');
+    const createSummaryMutation = useNewWorkspaceMutation('summary');
+
+    const handleCreateQA = (name: string) => {
+        createWorkspaceMutation.mutate(name, {
+            onSuccess: () => {
+                setIsQAModalOpen(false);
+            },
+            onError: error => {
+                console.error('워크스페이스 생성 실패:', error);
+            },
+        });
+    };
+
+    const handleCreateDocGen = () => {
+        createDocGenMutation.mutate('auto-doc-gen', {
+            onError: error => {
+                console.error('Doc Generation 워크스페이스 생성 실패:', error);
+            },
+        });
+    };
+
+    const handleCreateSummary = () => {
+        createSummaryMutation.mutate('auto-summary', {
+            onError: error => {
+                console.error('Summary 워크스페이스 생성 실패:', error);
+            },
+        });
+    };
+
+    const isLoading = createWorkspaceMutation.isPending || createDocGenMutation.isPending || createSummaryMutation.isPending;
+
+    const handleCardClick = (title: string) => {
+        if (isLoading) return;
+        
+        if (title === 'Q&A') {
+            setIsQAModalOpen(true);
+        }
+        if (title === '문서 생성') {
+            handleCreateDocGen();
+        }
+        if (title === '문서 요약') {
+            handleCreateSummary();
+        }
+    };
 
     return (
         <>
@@ -54,8 +102,12 @@ const HomePage = () => {
                 <p className={cx('home_desc')}>원하시는것을 선택하시면 도와드리겠습니다.</p>
                 <nav className={cx('home_card_wrap')}>
                     {navigationCards.map(card => (
-                        // <Link key={card.path} className={cx('home_card')} to={card.path}>
-                        <div className={cx('home_card')}>
+                        <div 
+                            key={card.title}
+                            className={cx('home_card')}
+                            onClick={() => handleCardClick(card.title)}
+                            style={{ cursor: 'pointer' }}
+                        >
                             <div className={cx('home_card_wrap')}>
                                 <div className={cx('home_card_header')}>{card.title}</div>
                                 <div className={cx('home_card_body')}>{card.description}</div>
@@ -64,7 +116,6 @@ const HomePage = () => {
                                 <img src={card.icon} alt={card.alt} />
                             </div>
                         </div>
-                        // </Link>
                     ))}
                     {/* 관리자만 보이는 카드 */}
                     {isAdmin && (
@@ -84,6 +135,14 @@ const HomePage = () => {
                     )}
                 </nav>
             </section>
+
+            <NewQAModal
+                isOpen={isQAModalOpen}
+                onClose={() => setIsQAModalOpen(false)}
+                onSubmit={handleCreateQA}
+                size="md"
+                isLoading={createWorkspaceMutation.isPending}
+            />
         </>
     );
 };

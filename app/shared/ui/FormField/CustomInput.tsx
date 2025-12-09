@@ -38,6 +38,9 @@ const CustomInput = ({ name, type = 'text', variableType, label, description, pl
 
     // console.log('label:', label, 'value:', type, 'defaultValue:', defaultValue);
 
+    // value가 undefined면 uncontrolled, 아니면 controlled
+    const isControlled = value !== undefined;
+
     return (
         <Field className={cx('field', layout)}>
             <Label className={cx('group_title')} htmlFor={name}>
@@ -46,7 +49,7 @@ const CustomInput = ({ name, type = 'text', variableType, label, description, pl
             {description && <Description className={cx('input_key')}>{description}</Description>}
             <Input
                 className={cx('input')}
-                value={value ?? ''}
+                {...(isControlled ? { value } : {})}
                 name={name}
                 placeholder={placeholder}
                 onChange={onChange ? e => onChange(e.target.value) : undefined}
