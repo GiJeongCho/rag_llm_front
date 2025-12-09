@@ -1,9 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import useFileUploadMutation from './useFileUploadMutation';
+import { MAX_TOTAL_SIZE, MAX_FILE_COUNT, formatFileSize} from '~/shared/lib/fileUploadConstants';
 
-// 🎯 검증 상수
-const MAX_TOTAL_SIZE = 10 * 1024 * 1024; // 10MB
-const MAX_FILE_COUNT = 10;
 
 type UploadedFile = {
     docId?: string;
@@ -11,14 +9,6 @@ type UploadedFile = {
     location: string; // 파일경로       : "documents-info/20250925_회의록.pdf-xxx.json"
     mime: string; // 파일 타입      : "application/pdf" or "image/jpeg"
     size?: number; // 파일 크기      : bytes (optional)
-};
-
-const formatFileSize = (bytes: number): string => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
 };
 
 /**

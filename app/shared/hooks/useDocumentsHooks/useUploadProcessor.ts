@@ -82,6 +82,10 @@ export const useUploadProcessor = (workspaceSlug?: string, enabled?: boolean) =>
                 onError: (error) => {
                     // 전체 실패
                     const errorMsg = error.message || '업로드 중 오류가 발생했습니다';
+                    console.error('🔴 [useUploadProcessor] 업로드 오류:', error);
+                    // 🎯 사용자에게 alert 표시
+                    alert(errorMsg);
+                    
                     setItems(prev => 
                         prev.map(p => targetIds.has(p.id) 
                             ? { ...p, status: 'error', errorMessage: errorMsg } 

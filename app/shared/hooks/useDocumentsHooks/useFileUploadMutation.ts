@@ -1,16 +1,8 @@
 import { useMutation, type UseMutationOptions } from '@tanstack/react-query';
 import api from '~/api';
 import type { BodyUploadEndpointV1DocumentUploadPostType } from '~/api/api';
+import { MAX_FILE_SIZE, formatFileSize } from '~/shared/lib/fileUploadConstants';
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-
-const formatFileSize = (bytes: number): string => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
-};
 export type FileUploadVariables = {
     files: File[];
     workspaces?: string[] | null;
