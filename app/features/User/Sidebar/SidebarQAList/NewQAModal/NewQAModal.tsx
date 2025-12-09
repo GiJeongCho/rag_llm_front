@@ -3,6 +3,7 @@ import classNames from "classnames/bind";
 import Modal from "~/shared/ui/Modal/Modal";
 import styles from "./NewQAModal.module.scss";
 import ActionButtons from "~/shared/ui/Button/ActionButtons";
+import useI18n from "~/shared/hooks/useI18n";
 
 const cx = classNames.bind(styles);
 
@@ -21,6 +22,7 @@ const NewQAModal = ({
   isLoading = false,
   size = "md",
 }: NewQAModalProps) => {
+  const { tx } = useI18n();
   const [workspaceName, setWorkspaceName] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -40,20 +42,20 @@ const NewQAModal = ({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="새 워크스페이스"
+      title={tx("새 워크스페이스", "New workspace")}
       size={size}
     >
       <form onSubmit={handleSubmit} className={cx("workspace_form")}>
         <div className={cx("form_group")}>
           <label htmlFor="workspace-name" className={cx("form_label")}>
-            워크스페이스 이름
+            {tx("워크스페이스 이름", "Workspace name")}
           </label>
           <input
             id="workspace-name"
             type="text"
             value={workspaceName}
             onChange={(e) => setWorkspaceName(e.target.value)}
-            placeholder="새 워크스페이스"
+            placeholder={tx("새 워크스페이스", "Enter workspace name")}
             className={cx("form_input")}
             autoFocus
             disabled={isLoading}
@@ -61,7 +63,7 @@ const NewQAModal = ({
         </div>
 
         <ActionButtons
-          primaryLabel="생성"
+          primaryLabel={tx("생성", "Create")}
           onCancel={handleClose}
           primaryDisabled={!workspaceName.trim() || isLoading}
           primaryLoading={isLoading}

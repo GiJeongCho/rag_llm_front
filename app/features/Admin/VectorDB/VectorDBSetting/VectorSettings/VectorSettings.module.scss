@@ -29,10 +29,12 @@
 .settingGroup {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
 }
 
 .embeddingLabel {
+    
 }
 
 .label {
@@ -51,7 +53,7 @@
     transition: 0.3s;
 
     &.wide {
-        width: 89%;
+        width: 83%;
     }
 
     &.medium {
@@ -73,7 +75,7 @@
     transition: 0.3s;
 
     &.small {
-        width: 160px;
+        width: 130px;
     }
 
     &:focus {

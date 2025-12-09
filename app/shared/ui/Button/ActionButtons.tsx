@@ -1,6 +1,7 @@
 // app/shared/ui/Button/ActionButtons.tsx
 import classNames from 'classnames/bind';
 import styles from './ActionButtons.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -27,17 +28,23 @@ const ActionButtons = ({
     primaryLoadingLabel,
     primaryType = 'button',
     showCancel = true,
-    cancelLabel = '취소',
+    cancelLabel,
     onCancel,
     cancelDisabled = false,
     className,
     primaryAutoFocus = false,
 }: ActionButtonsProps) => {
-    let primaryText = primaryLabel;
-    if (primaryLoading) {
-        primaryText = primaryLoadingLabel ?? `${primaryLabel} 중...`;
-    }
+    const { tx } = useI18n();
 
+    const resolvedCancelLabel = cancelLabel ?? tx('취소', 'Cancel');
+
+    const resolvedPrimaryLoadingLabel = primaryLoadingLabel ?? tx('{label} 중...', '{label}...').replace('{label}', primaryLabel);
+
+    let primaryText = primaryLabel;
+
+    if (primaryLoading) {
+        primaryText = resolvedPrimaryLoadingLabel;
+    }
     const shouldRenderCancel = !!onCancel && showCancel;
 
     return (
@@ -47,7 +54,7 @@ const ActionButtons = ({
             </button>
             {shouldRenderCancel && (
                 <button type="button" className={cx('btn_ghost')} onClick={onCancel} disabled={cancelDisabled}>
-                    {cancelLabel}
+                    {resolvedCancelLabel}
                 </button>
             )}
         </div>

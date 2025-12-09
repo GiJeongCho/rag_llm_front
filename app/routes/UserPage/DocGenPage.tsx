@@ -26,6 +26,7 @@ import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
 import Loading from '~/shared/ui/Loading/Loading';
 import SelectModel from '~/shared/ui/SelectModel/SelectModel';
 import styles from './DocSummary.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -83,13 +84,14 @@ const DocGenPage = () => {
         return <Loading size="lg" variant="gradient_circle" className="fullpage" />;
     }
 
+    const { tx } = useI18n();
     // if (modelsError) return <div>모델을 불러올 수 없습니다.</div>;
 
     return (
         <div className={cx('wrap')}>
             <div className={cx('left')}>
                 <div className={cx('header')}>
-                    <h2 className={cx('panel_header')}>문서 생성</h2>
+                    <h2 className={cx('panel_header')}>{tx('문서 생성', 'Document generation')}</h2>
                     <div className={cx('combobox_primary')}>
                         <SelectModel
                             options={loadedModels}
@@ -102,21 +104,22 @@ const DocGenPage = () => {
                         />
                     </div>
                 </div>
+                
                 <div className={cx('panel_body')}>
                     <form className={cx('form')} onSubmit={e => e.preventDefault()}>
                         <TemplateSelector.Component selectedTask={selectedTask} onTaskChange={handleTaskChange} templates={templatesData?.templates} />
-                        <CustomTextArea value={systemPrompt} onChange={setSystemPrompt} label="시스템 프롬프트" />
+                        <CustomTextArea value={systemPrompt} onChange={setSystemPrompt} label={tx('시스템 프롬프트', 'System prompt')} />
                         <div>
-                            <CustomInput name="userPrompt" value={userPrompt} onChange={setUserPrompt} layout="row" label="유저 프롬프트" />
+                            <CustomInput name="userPrompt" value={userPrompt} onChange={setUserPrompt} layout="row" label={tx('유저 프롬프트', 'User prompt')} />
                             <TemplateVariables template={selectedTemplate} exampleValues={variableValues} onVariableChange={handleVariableChange} />
                         </div>
                         <FileUploadSection.Component workspaceSlug={slug} />
 
                         <ActionButtons
-                            primaryLabel={isStreaming ? '생성 중...' : '실행하기 →'}
+                            primaryLabel={isStreaming ? tx('생성 중...', 'Generating...') : tx('실행하기 →', 'Run →')}
                             onPrimary={isStreaming ? stopDocGen : handleSubmit}
                             onCancel={isStreaming ? stopDocGen : handleReset}
-                            cancelLabel={isStreaming ? '중지' : '초기화'}
+                            cancelLabel={isStreaming ? tx('중지', 'Stop') : tx('초기화', 'Reset')}
                             primaryDisabled={isStreaming}
                         />
                     </form>
@@ -126,7 +129,7 @@ const DocGenPage = () => {
             <div className={cx('right')}>
                 <div className={cx('panel_body')}>
                     <ResultPanel
-                        title="문서 생성 결과"
+                        title={tx('문서 생성 결과', 'Document generation result')}
                         data={displayText}
                         slug={slug}
                         category="doc_gen"

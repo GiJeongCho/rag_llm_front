@@ -1,6 +1,7 @@
 import styles from "./SystemPromptSettings.module.scss";
 import classNames from "classnames/bind";
 import { useEffect, useState } from "react";
+import useI18n from "~/shared/hooks/useI18n";
 
 const cx = classNames.bind(styles);
 
@@ -18,6 +19,7 @@ type Props = {
 };
 
 const SystemPromptSettings = ({ value, onShowList, readOnly, systemPromptPreview, templateBadgeLabel, onChangeText, isFresh, showPreview = true, docPromptValue, onChangeDocPrompt }: Props) => {
+    const { tx } = useI18n();
     const handleChangePrompt = () => {
 
     };
@@ -53,11 +55,11 @@ const SystemPromptSettings = ({ value, onShowList, readOnly, systemPromptPreview
             <div>
                 <div>
                     <div className={cx("header")}>
-                        <div className={cx("title")}>시스템 프롬프트 설정</div>
+                        <div className={cx("title")}>{tx("시스템 프롬프트 설정", "System prompt settings")}</div>
                         <div className={cx("actions")}>
                             <button type="button" className={cx("button")} onClick={onShowList}>
                                 <img src="/edit.svg" alt="" />
-                                <span>프롬프트 목록</span>
+                                <span>{tx("프롬프트 목록", "Prompt list")}</span>
                             </button>
                         </div>
 
@@ -65,7 +67,7 @@ const SystemPromptSettings = ({ value, onShowList, readOnly, systemPromptPreview
                     <textarea
                         className={cx("sys_textarea")}
                         rows={3}
-                        placeholder="시스템 프롬프트를 입력하세요"
+                        placeholder={tx("시스템 프롬프트를 입력하세요", "Enter system prompt")}
                         value={text}
                         onChange={(e) => {
                             if (readOnly) return;
@@ -76,14 +78,14 @@ const SystemPromptSettings = ({ value, onShowList, readOnly, systemPromptPreview
                     />
                 </div>
                 <div className={cx("header")}>
-                    <div className={cx("title")}>유저 프롬프트 설정</div>
+                    <div className={cx("title")}>{tx("유저 프롬프트 설정", "User prompt settings")}</div>
                     <div className={cx("actions")}>{/* user prompt actions (kept empty) */}</div>
                 </div>
             </div>
             <textarea
                 className={cx("textarea")}
                 rows={8}
-                placeholder="유저 프롬프트를 입력하세요"
+                placeholder={tx("유저 프롬프트를 입력하세요", "Enter user prompt")}
                 value={userText}
                 onChange={(e) => {
                     if (readOnly) return;

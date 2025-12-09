@@ -1,6 +1,7 @@
 import classNames from 'classnames/bind';
 import { useEffect, useState } from 'react';
 import styles from './ScheduleSection.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -27,6 +28,7 @@ const ScheduleSection = ({
     statusText,
     active,
 }: ScheduleSectionProps) => {
+    const { tx } = useI18n();
     const [date, setDate] = useState('');
     const [time, setTime] = useState('20시');
     const [minute, setMinute] = useState('00');
@@ -84,16 +86,16 @@ const ScheduleSection = ({
         <section className={cx('section')} aria-labelledby="schedule-title">
             <div className={cx('wrap')}>
                 <h2 id="schedule-title" className={cx('title')}>
-                    파인튜닝 예약
+                    {tx('파인튜닝 예약', 'Schedule fine-tuning')}
                 </h2>
                 <div className={cx('grid2')}>
                     <div className={cx('field')}>
-                        <label className={cx('label')}>날짜</label>
+                        <label className={cx('label')}>{tx('날짜', 'Date')}</label>
                         <input className={cx('input')} type="date" value={date} onChange={e => handleDateChange(e.target.value)} />
                     </div>
                     <div></div>
                     <div className={cx('field')}>
-                        <label className={cx('label')}>시간</label>
+                        <label className={cx('label')}>{tx('시간', 'Hour')}</label>
                         <select className={cx('select')} value={time} onChange={e => handleTimeChange(e.target.value)}>
                             <option>1시</option>
                             <option>2시</option>
@@ -122,14 +124,14 @@ const ScheduleSection = ({
                         </select>
                     </div>
                     <div className={cx('field')}>
-                        <label className={cx('label')}>분</label>
+                        <label className={cx('label')}>{tx('분', 'Minute')}</label>
                         <input
                             className={cx('input')}
                             type="number"
                             min={0}
                             max={59}
                             value={minute}
-                            placeholder="0~59"
+                            placeholder={tx('0~59', '0~59')}
                             onChange={e => {
                                 const v = e.target.value;
                                 setMinute(v);
@@ -152,7 +154,7 @@ const ScheduleSection = ({
                             onStartAtChange(iso);
                             if (onLaunchSchedule) onLaunchSchedule();
                         }}>
-                        {active ? '진행 중...' : '파인튜닝 예약'}
+                        {active ? tx('진행 중...', 'In progress...') : tx('파인튜닝 예약', 'Schedule fine-tuning')}
                     </button>
                     <button
                         className={cx('btn')}
@@ -164,10 +166,10 @@ const ScheduleSection = ({
                             onStartAtChange('');
                             if (onLaunchNow) onLaunchNow();
                         }}>
-                        {active ? '진행 중...' : '파인튜닝 즉시 시작'}
+                        {active ? tx('진행 중...', 'In progress...') : tx('파인튜닝 즉시 시작', 'Start fine-tuning now')}
                     </button>
                 </div>
-                {isDone && <div className={cx('progress-done')}>파인튜닝 완료</div>}
+                {isDone && <div className={cx('progress-done')}>{tx('파인튜닝 완료', 'Fine-tuning completed')}</div>}
             </div>
             <div className={cx('progress-container')}>
                 <span className={cx('progress-title')}>{shownStatus}</span>

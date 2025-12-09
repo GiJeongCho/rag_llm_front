@@ -1,0 +1,23 @@
+@use '@styles/mixins' as *;
+@use '@/shared/ui/Sidebar/Sidebar.module.scss' as sidebar;
+
+.menu_trigger_user {
+  @include sidebar.shared_sidebar_item;
+  background: transparent;
+}
+
+.menu_trigger_admin {
+  @include sidebar.shared_sidebar_item;
+  background: transparent;
+}
+
+.label_wrap {
+  @include sidebar.sidebar_label_wrap;
+}
+
+.icon {
+  @include icon-size(md);
+  filter: var(--icon-filter);
+}
+
+

@@ -14,6 +14,7 @@
 
   &:hover {
     color: var(--color-foreground);
+background-color: transparent;
   }
 
   &:focus {
@@ -30,6 +31,7 @@
   /* 비활성화 상태에서 호버 색상 변경 무력화 */
   &:disabled:hover {
     color: var(--color-muted-foreground) !important;
+   
   }
 
   &:disabled .icon.file_upload {
@@ -38,6 +40,7 @@
     filter: grayscale(1);
     opacity: 0.6;
     cursor: not-allowed;
+
   }
 }
 .icon.file_upload {

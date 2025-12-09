@@ -5,6 +5,7 @@ import useChatFeedbackMutation from '~/shared/hooks/useChatFeedbackMutation';
 import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
 import ResponseActions from '~/shared/ui/ResponseAction/ResponseActions';
 import { useSessionCheck } from '~/shared/hooks/useSessionCheck';
+import useI18n from '~/shared/hooks/useI18n';
 import styles from './ChatList.module.scss';
 
 const cx = classNames.bind(styles);
@@ -35,6 +36,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
     const { slug } = useParams();
     // console.log('📌 slug:', slug);
     const { user } = useSessionCheck();
+    const { tx } = useI18n();
 
     const allMessages = useMemo(() => {
         const messages = [...chats];
@@ -75,17 +77,17 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
 
     const emptyRandomText = useMemo(() => {
         const candidates: string[] = [];
-        candidates.push('준비되면 메시지를 입력해주세요.');
-        candidates.push('무엇을 도와드릴까요?');
-        candidates.push('무슨 작업을 하고 계신가요?');
-        candidates.push('무엇을 함께 해결해볼까요?');
-        candidates.push('궁금한 점을 말씀해주세요.');
+        candidates.push(tx('준비되면 메시지를 입력해주세요.', 'Type a message when you are ready.'));
+        candidates.push(tx('무엇을 도와드릴까요?', 'How can I help?'));
+        candidates.push(tx('무슨 작업을 하고 계신가요?', 'What are you working on?'));
+        candidates.push(tx('무엇을 함께 해결해볼까요?', "What shall we solve together?"));
+        candidates.push(tx('궁금한 점을 말씀해주세요.', 'Ask me anything.'));
         if (user && user.name) {
-            candidates.push(`${user.name}님, 좋은 하루예요!`);
-            candidates.push(`${user.name}님, 시작할 준비 되셨나요?`);
-            candidates.push(`${user.name}님, 편하게 말씀해 주세요 🙂`);
-            candidates.push(`${user.name}님과 함께 문제를 해결해드릴게요.`);
-            candidates.push(`${user.name}님, 오늘 어떤 도움을 드리면 될까요?`);
+            candidates.push(tx(`${user.name}님, 좋은 하루예요!😄`, `Have a great day, ${user.name}!😄`));
+            candidates.push(tx(`${user.name}님, 시작할 준비 되셨나요?`, `Ready to start, ${user.name}?`));
+            candidates.push(tx(`${user.name}님, 편하게 말씀해 주세요 🙂`, `Feel free to ask, ${user.name} 🙂`));
+            candidates.push(tx(`${user.name}님과 함께 문제를 해결해드릴게요.`, `Let's solve it together, ${user.name}.`));
+            candidates.push(tx(`${user.name}님, 오늘 어떤 도움을 드리면 될까요?`, `How can I assist you today, ${user.name}?`));
         }
         const index = Math.floor(Math.random() * candidates.length);
         return candidates[index];

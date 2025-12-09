@@ -1,6 +1,7 @@
 import classNames from "classnames/bind";
 import styles from "./TaskSection.module.scss";
 import { useState } from "react";
+import useI18n from "~/shared/hooks/useI18n";
 
 const cx = classNames.bind(styles);
 
@@ -9,6 +10,7 @@ type Props = {
 };
 
 const TaskSection = ({ onChange }: Props) => {
+    const { tx } = useI18n();
     const [task, setTask] = useState("문서생성");
     const [subTask, setSubTask] = useState("출장계획서");
 
@@ -24,23 +26,23 @@ const TaskSection = ({ onChange }: Props) => {
 
     return (
         <section className={cx("section")} aria-labelledby="task-section-title">
-            <h2 id="task-section-title" className={cx("title")}>테스크 선택</h2>
+            <h2 id="task-section-title" className={cx("title")}>{tx("테스크 선택", "Select task")}</h2>
 
             <div className={cx("field")}>
-                <label className={cx("label")}>테스크</label>
+                <label className={cx("label")}>{tx("테스크", "Task")}</label>
                 <select className={cx("select")} value={task} onChange={(e) => handleTask(e.target.value)}>
-                    <option value="doc_gen">문서생성</option>
-                    <option value="summary">문서요약</option>
+                    <option value="doc_gen">{tx("문서생성", "Doc generation")}</option>
+                    <option value="summary">{tx("문서요약", "Summarization")}</option>
                     <option value="qna">QnA</option>
                 </select>
             </div>
             <div className={cx("field")}>
-                <label className={cx("label")}>세부 테스크</label>
+                <label className={cx("label")}>{tx("세부 테스크", "Sub task")}</label>
                 <select className={cx("select")} value={subTask} onChange={(e) => handleSubTask(e.target.value)}>
-                    <option value="">(선택안함)</option>
-                    <option value="travel_plan">출장계획서</option>
-                    <option value="report">보고서</option>
-                    <option value="meeting_minutes">회의록</option>
+                    <option value="">{tx("(선택안함)", "(None)")}</option>
+                    <option value="travel_plan">{tx("출장계획서", "Business trip plan")}</option>
+                    <option value="report">{tx("보고서", "Report")}</option>
+                    <option value="meeting_minutes">{tx("회의록", "Meeting minutes")}</option>
                 </select>
             </div>
 

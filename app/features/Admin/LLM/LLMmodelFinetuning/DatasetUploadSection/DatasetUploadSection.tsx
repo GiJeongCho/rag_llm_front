@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Dropzone from '~/shared/ui/Dropzone/Dropzone';
 import styles from './DatasetUploadSection.module.scss';
 import { loadFineTuneState, saveFineTuneState } from '~/shared/lib/persistUpload';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -19,6 +20,7 @@ type ListedItem = {
 };
 
 const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
+    const { tx } = useI18n();
     const [items, setItems] = useState<ListedItem[]>([]);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
@@ -90,10 +92,10 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
     return (
         <section className={cx('section')} aria-labelledby="dataset-upload-title">
             <h2 id="dataset-upload-title" className={cx('title')}>
-                Dataset 업로드
+                {tx('Dataset 업로드', 'Upload dataset')}
             </h2>
             <p className={cx('desc')}>
-                파인튜닝 시 더 많은 데이터를 사용할수록 일반화 성능이 높아집니다. 가능하다면 전체 데이터를 활용하세요.
+                {tx('파인튜닝 시 더 많은 데이터를 사용할수록 일반화 성능이 높아집니다. 가능하다면 전체 데이터를 활용하세요.', 'More data can improve generalization; use as much as possible.')}
             </p>
             <div className={cx('dz_container')}>
                 <Dropzone
