@@ -2,9 +2,10 @@ import classNames from 'classnames/bind';
 import { useEffect, useRef, useState } from 'react';
 import useNewThreadMutation from '../../hooks/useNewThreadMutation';
 import styles from './NewThreadItem.module.scss';
+import commonStyles from './ThreadCommon.module.scss';
 
 const cx = classNames.bind(styles);
-
+const commonCx = classNames.bind(commonStyles);
 type NewThreadItemProps = {
     workspaceSlug: string;
 };
@@ -90,11 +91,11 @@ const NewThreadItem = ({ workspaceSlug }: NewThreadItemProps) => {
 
     if (isCreating) {
         return (
-            <div className={cx('threads_wrap')}>
-                <div className={cx('threads_item', 'creating')}>
+            <div className={commonCx('threads_wrap')}>
+                <div className={commonCx('threads_item', 'creating')}>
                     <input
                         ref={inputRef}
-                        className={cx('inline_input')}
+                        className={commonCx('inline_input')}
                         placeholder="새 스레드 이름..."
                         value={threadName}
                         onChange={handleChange}

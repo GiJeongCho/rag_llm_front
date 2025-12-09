@@ -5,7 +5,7 @@ import Modal from '~/shared/ui/Modal/Modal';
 import { useDeleteManager } from '../../hooks/useDeleteManager';
 import useInlineRename from '../../hooks/useInlineRename';
 import ThreadDropdown from './ThreadDropdown';
-import styles from './ThreadItem.module.scss';
+import styles from "./ThreadCommon.module.scss"
 
 const cx = classNames.bind(styles);
 
