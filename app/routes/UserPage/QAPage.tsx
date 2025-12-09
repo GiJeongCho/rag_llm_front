@@ -47,6 +47,7 @@ const QAPage = () => {
                 isStreaming={chatStream.isStreaming}
                 onSendMessage={chatStream.sendMessage}
                 onStopStreaming={chatStream.stopStreaming}
+                showIntroShadow={chats.length === 0 && !chatStream.pendingUser && !chatStream.isStreaming}
             />
         </div>
     );

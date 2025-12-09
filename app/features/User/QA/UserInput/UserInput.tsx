@@ -18,9 +18,10 @@ type UserInputProps = {
     isStreaming: boolean;
     onSendMessage: (message: string, payload: StreamChatRequestType) => void;
     onStopStreaming: () => void;
+    showIntroShadow?: boolean;
 };
 
-const UserInput = ({ isStreaming, onSendMessage, onStopStreaming }: UserInputProps) => {
+const UserInput = ({ isStreaming, onSendMessage, onStopStreaming, showIntroShadow = false }: UserInputProps) => {
     const [message, setMessage] = useState(''); //1. 텍스트 입력만 로컬 상태로 관리
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const { data: modelsData, isLoading: isLoadingModels, isError: isErrorModels } = useModelListQuery('qna');
@@ -65,6 +66,8 @@ const UserInput = ({ isStreaming, onSendMessage, onStopStreaming }: UserInputPro
 
     return (
         <>
+        <div className={cx('user_input_container', { intro_shadow: showIntroShadow, intro_mode: showIntroShadow })}>
+        {showIntroShadow && <div className={cx('glow')} aria-hidden="true" />}
             <div className={cx('user_input')} aria-busy={isStreaming || fileManager.upload.isPending}>
                 <div className={cx('header')}>
                     <SelectModel
@@ -119,6 +122,8 @@ const UserInput = ({ isStreaming, onSendMessage, onStopStreaming }: UserInputPro
                         </button>
                     )}
                 </div>
+            </div>
+
             </div>
             <div className={cx('divider')} />
         </>

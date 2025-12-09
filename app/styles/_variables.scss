@@ -3,15 +3,16 @@
     --color-primary: #6b0eed;
     --color-primary-dark: #5313ac;
     --color-primary-hover: #f9f4ff;
-    --color-primary-50: #e8ddf8;
+    --color-primary-50: #ddc9fd;
     --color-primary-30: #f8f4ff;
-    --color-primary-0: #f5eeff;
+    --color-primary-0: #faf6ff;
     --color-secondary: #e60a50;
     --color-secondary-hover: #be003c;
     --color-secondary-50: #ffe9f0;
     --color-light-gray: #f5f5f5;
 
     --color-background: #f5f4f3;
+    // --color-background: #eae8f0;
     --color-background-dark: #242221;
     --color-foreground: #222222;
     --color-muted: #f8f9fa;
@@ -25,12 +26,13 @@
     --color-gray-500: #cfcfcf;
     --color-gray-700: #868e9b;
     --color-gray-900: #5e6268;
+    --color-gray-1000: #484a4e;
     --color-base: #758091;
     --color-black: #000000;
 
     /* 상호작용/상태 */
-    --color-btn-hover: #d0d4df;
-    --color-btn-hover2: #e4e5eb;
+    --color-btn-hover: #d3d0df;
+    --color-btn-hover2: #d3d0df;
     --color-surface: #ffffff;
     --color-surface-2: #f7f7f7;
     --color-surface-hover: #ececec;
@@ -40,9 +42,15 @@
     --gradient-main: linear-gradient(130deg, #e60a50 0%, #da4ee6 25%, #7816e0 54%, #105ada 75%, #03439a 100%);
     --gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
 
+    /* 앱 배경: f5f4f3 + 옅은 퍼플이 살짝 번지는 레이어드 라디얼 그라데이션 */
+    --background-gradient-soft:
+        radial-gradient(60% 50% at 85% 12%, rgba(153, 102, 255, 0.164) 0%, rgba(153, 102, 255, 0.00) 60%),
+        radial-gradient(55% 55% at 23% 75%, rgba(153, 102, 255, 0.12) 0%, rgba(153, 102, 255, 0.00) 65%),
+        linear-gradient(180deg, #f5f4f3 0%, #f5f4f3 100%);
+
     /* 타이포그래피 */
-    --font-sans: 'Pretendard', sans-serif;
-    --font-sans-point: 'Raleway', sans-serif;
+    --font-sans: "Pretendard", sans-serif;
+    --font-sans-point: "Raleway", sans-serif;
     --font-weight-normal: 400;
     --font-weight-semibold: 600;
     --font-weight-bold: 800;
@@ -76,7 +84,6 @@
     --icon-filter: invert(40%) brightness(100%);
     --icon-filter-hover: invert(30%) brightness(0%);
 
-
     /* 레이아웃 */
     --radius: 0.5rem;
     --radius-sm: 0.35rem;
@@ -92,17 +99,19 @@
     --color-light-gray: #525252;
 
     --color-muted: #414141;
-    --color-input: #3a3634;
+    --color-input: #302c2b;
     --color-border: #3f3b39;
     --color-gray-100: #5c5c5c;
     --color-gray-300: #9b9b9b;
     --color-gray-500: #b3b3b3;
     --color-gray-700: #d4d4d4;
     --color-gray-900: #dfdfdf;
+    --color-gray-1000: #ececec;
     --color-black: #ffffff;
+    --color-white: #000000;
 
-    --color-btn-hover: #494745;
-    --color-btn-hover2: #302e2d;
+    --color-btn-hover: #403d49;
+    --color-btn-hover2: #2a282e;
     --color-surface: #2b2827;
     --color-surface-2: #312e2d;
     --color-surface-hover: #3a3836;
@@ -114,16 +123,22 @@
     /* 필요 시 프라이머리 대비 조정 */
     --color-primary-hover: #2b2341;
 
-
     // 이미지 다크모드
     --icon-filter: invert(40%) brightness(140%);
     --icon-filter-hover: invert(30%) brightness(500%);
 
-
-    --color-primary: #B783FF;
+    --color-primary: #b783ff;
+    --color-primary-50: rgb(97, 83, 121);
+    --color-primary-30: #2a2138;
     --color-primary-dark: rgb(132, 82, 202);
     --color-secondary: #ff1c64;
     --color-secondary-hover: #ca0342;
 
+    --gradient-brand: linear-gradient(90deg, #2e9aff 0%, #ff447f 85%);
 
+    /* 다크모드용 배경 그라데이션 (톤만 미묘하게 강조) */
+    --background-gradient-soft:
+        radial-gradient(60% 50% at 80% 10%, rgba(118, 54, 207, 0.438) 0%, rgba(183, 131, 255, 0) 60%),
+        radial-gradient(55% 55% at 23% 75%, rgba(100, 44, 179, 0.164) 0%, rgba(183, 131, 255, 0.00) 65%),
+        linear-gradient(180deg, #242221 0%, #242221 100%);
 }

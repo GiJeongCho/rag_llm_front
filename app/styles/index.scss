@@ -17,7 +17,7 @@
 
 /* 전역 배경/텍스트 색을 테마 토큰에 연결 */
 body {
-    background-color: var(--color-background);
+    background: var(--background-gradient-soft);
     color: var(--color-foreground);
 }
 

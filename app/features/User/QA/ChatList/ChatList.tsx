@@ -4,6 +4,7 @@ import { useParams } from 'react-router';
 import useChatFeedbackMutation from '~/shared/hooks/useChatFeedbackMutation';
 import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
 import ResponseActions from '~/shared/ui/ResponseAction/ResponseActions';
+import { useSessionCheck } from '~/shared/hooks/useSessionCheck';
 import styles from './ChatList.module.scss';
 
 const cx = classNames.bind(styles);
@@ -26,13 +27,14 @@ type Props = {
     streaming?: string;
     isStreaming?: boolean;
     selectedModelName?: string; // 추후 제거
-    streamingSources?:any[];
+    streamingSources?: any[];
 };
 
 const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelName = 'unknown', streamingSources }: Props) => {
     const listRef = useRef<HTMLUListElement | null>(null);
     const { slug } = useParams();
     // console.log('📌 slug:', slug);
+    const { user } = useSessionCheck();
 
     const allMessages = useMemo(() => {
         const messages = [...chats];
@@ -71,6 +73,24 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         },
     });
 
+    const emptyRandomText = useMemo(() => {
+        const candidates: string[] = [];
+        candidates.push('준비되면 메시지를 입력해주세요.');
+        candidates.push('무엇을 도와드릴까요?');
+        candidates.push('무슨 작업을 하고 계신가요?');
+        candidates.push('무엇을 함께 해결해볼까요?');
+        candidates.push('궁금한 점을 말씀해주세요.');
+        if (user && user.name) {
+            candidates.push(`${user.name}님, 좋은 하루예요!`);
+            candidates.push(`${user.name}님, 시작할 준비 되셨나요?`);
+            candidates.push(`${user.name}님, 편하게 말씀해 주세요 🙂`);
+            candidates.push(`${user.name}님과 함께 문제를 해결해드릴게요.`);
+            candidates.push(`${user.name}님, 오늘 어떤 도움을 드리면 될까요?`);
+        }
+        const index = Math.floor(Math.random() * candidates.length);
+        return candidates[index];
+    }, [user?.name]);
+
     const handleLikeMessage = (chatId: string | number | undefined) => {
         console.log('👍 handleLikeMessage 호출됨, chatId:', chatId);
 
@@ -108,7 +128,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         if (msg.role === 'user') return text;
         const isStreamingMsg = msg.id === 'streaming-assistant';
         const duration = !isStreamingMsg ? msg.reasoningDuration : undefined;
-        const sources = msg.sources || []; 
+        const sources = msg.sources || [];
         return (
             <ClientStreamdown showAvatar={true} reasoningDuration={duration} sources={sources}>
                 {text}
@@ -120,44 +140,47 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         <>
             {!chats.length && !pendingUser && (
                 <div className={cx('chat_null')}>
-                    <h2>Welcome to the CoreIQ </h2>
-                    <p className={cx('chat_null_description')}>준비되면 메시지를 입력해주세요.</p>
+                    <h2>Welcome to the NIQ </h2>
+                    <p className={cx('chat_null_description')}>{emptyRandomText}</p>
                 </div>
             )}
-            {allMessages.length > 0 && (
-                <ul className={cx('chat_list')} ref={listRef}>
-                    {allMessages.map((msg, idx) => {
-                        const isUser = msg.role === 'user';
-                        const isStreamingMsg = msg.id === 'streaming-assistant' || msg.id === 'pending-user';
-                        const timeDisplay =
-                            msg.sentAt &&
-                            new Date(msg.sentAt).toLocaleTimeString('ko-KR', {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                hour12: false,
-                            });
-                        return (
-                            <li key={msg.id ?? idx} className={cx('item', isUser && 'user', !isUser && 'assistant')}>
-                                <div className={cx('bubble')}>
-                                    <div className={cx('content')}>{renderContent(msg)}</div>
-                                    <div className={cx('bubble_footer')}>
-                                        {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
-                                        {!isUser && !isStreamingMsg && (
-                                            <ResponseActions
-                                                content={msg.content ?? ''}
-                                                messageId={msg.chatId}
-                                                feedback={msg.feedback}
-                                                onLike={handleLikeMessage}
-                                                onDislike={handleDislikeMessage}
-                                            />
-                                        )}
+
+            <div className={cx('chat_list_container')}>
+                {allMessages.length > 0 && (
+                    <ul className={cx('chat_list')} ref={listRef}>
+                        {allMessages.map((msg, idx) => {
+                            const isUser = msg.role === 'user';
+                            const isStreamingMsg = msg.id === 'streaming-assistant' || msg.id === 'pending-user';
+                            const timeDisplay =
+                                msg.sentAt &&
+                                new Date(msg.sentAt).toLocaleTimeString('ko-KR', {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    hour12: false,
+                                });
+                            return (
+                                <li key={msg.id ?? idx} className={cx('item', isUser && 'user', !isUser && 'assistant')}>
+                                    <div className={cx('bubble')}>
+                                        <div className={cx('content')}>{renderContent(msg)}</div>
+                                        <div className={cx('bubble_footer')}>
+                                            {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
+                                            {!isUser && !isStreamingMsg && (
+                                                <ResponseActions
+                                                    content={msg.content ?? ''}
+                                                    messageId={msg.chatId}
+                                                    feedback={msg.feedback}
+                                                    onLike={handleLikeMessage}
+                                                    onDislike={handleDislikeMessage}
+                                                />
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            </li>
-                        );
-                    })}
-                </ul>
-            )}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            </div>
         </>
     );
 };

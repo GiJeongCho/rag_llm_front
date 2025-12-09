@@ -1,4 +1,4 @@
-@use '@styles/mixins' as *;
+@use "@styles/mixins" as *;
 
 .message_actions {
     @include flex-row;
@@ -15,13 +15,18 @@
     background: transparent;
     border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease;
+    transition:
+        background-color 0.2s ease,
+        transform 0.1s ease;
 
     img {
         width: var(--icon-md);
         height: var(--icon-md);
         opacity: 0.6;
-        transition: opacity 0.2s ease, filter 0.2s ease;
+        transition:
+            opacity 0.2s ease,
+            filter 0.2s ease;
+        filter: var(--icon-filter);
     }
 
     &:hover:not(:disabled) {
@@ -29,6 +34,7 @@
 
         img {
             opacity: 1;
+            filter: var(--icon-filter-hover);
         }
     }
 
@@ -46,7 +52,6 @@
         opacity: 0.4;
 
         img {
-            opacity: 0.6;
         }
     }
 }
@@ -74,6 +79,7 @@
 .dislike_btn.active {
     img {
         opacity: 1;
-        filter: brightness(0) saturate(100%) invert(45%) sepia(40%) saturate(5996%) hue-rotate(241deg) brightness(98%) contrast(94%);
+        filter: brightness(0) saturate(100%) invert(45%) sepia(40%) saturate(5996%) hue-rotate(241deg) brightness(98%)
+            contrast(94%);
     }
 }
