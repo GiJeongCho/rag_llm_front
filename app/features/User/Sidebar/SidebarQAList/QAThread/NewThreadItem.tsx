@@ -2,6 +2,7 @@ import classNames from 'classnames/bind';
 import { useEffect, useRef, useState } from 'react';
 import useNewThreadMutation from '../../hooks/useNewThreadMutation';
 import styles from './NewThreadItem.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -10,6 +11,7 @@ type NewThreadItemProps = {
 };
 
 const NewThreadItem = ({ workspaceSlug }: NewThreadItemProps) => {
+    const { tx } = useI18n();
     const [isCreating, setIsCreating] = useState(false);
     const [threadName, setThreadName] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
@@ -54,7 +56,7 @@ const NewThreadItem = ({ workspaceSlug }: NewThreadItemProps) => {
                 },
                 onError: error => {
                     console.error('[NewThreadItem] create error', error);
-                    alert('스레드 생성 중 오류가 발생했습니다.');
+                    alert(tx('스레드 생성 중 오류가 발생했습니다.', 'Failed to create thread.'));
                 },
             }
         );
@@ -95,13 +97,13 @@ const NewThreadItem = ({ workspaceSlug }: NewThreadItemProps) => {
                     <input
                         ref={inputRef}
                         className={cx('inline_input')}
-                        placeholder="새 스레드 이름..."
+                        placeholder={tx('새 스레드 이름...', 'New thread name...')}
                         value={threadName}
                         onChange={handleChange}
                         onKeyDown={handleKeyDown}
                         onBlur={handleBlur}
                         disabled={createThreadMutation.isPending}
-                        aria-label="새 스레드 이름"
+                        aria-label={tx('새 스레드 이름', 'New thread name')}
                     />
                 </div>
             </div>

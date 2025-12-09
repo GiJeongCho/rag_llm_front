@@ -1,5 +1,6 @@
 import styles from './TopKSelector.module.scss';
 import classNames from 'classnames/bind';
+import useI18n from '~/shared/hooks/useI18n';
 const cx = classNames.bind(styles);
 
 interface TopKSelectorProps {
@@ -11,6 +12,7 @@ interface TopKSelectorProps {
 }
 
 const TopKSelector = ({ value, onChange, minValue, isInvalid, invalidText }: TopKSelectorProps) => {
+    const { tx } = useI18n();
     let min = 5;
     if (typeof minValue === 'number') {
         if (minValue > min) {
@@ -23,7 +25,7 @@ const TopKSelector = ({ value, onChange, minValue, isInvalid, invalidText }: Top
             <label htmlFor="retrieverTopK" className={cx('label')}>
             retrieverTopK
             </label>
-            <p>1차 검색에서 가져오는 문서 수</p>
+            <p>{tx('1차 검색에서 가져오는 문서 수', 'Number of documents retrieved initially')}</p>
             <input
                 id="topk"
                 type="number"
@@ -37,7 +39,7 @@ const TopKSelector = ({ value, onChange, minValue, isInvalid, invalidText }: Top
             />
             {isInvalid && (
                 <p id="topk-helper" className={cx('helper')}>
-                    {invalidText || 'rerankTopN보다 크거나 같아야 합니다.'}
+                    {invalidText || tx('rerankTopN보다 크거나 같아야 합니다.', 'Must be >= rerankTopN')}
                 </p>
             )}
         </div>

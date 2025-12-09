@@ -1,5 +1,6 @@
 import styles from "../UserSidebar.module.scss";
 import classNames from "classnames/bind";
+import useI18n from "~/shared/hooks/useI18n";
 
 const cx = classNames.bind(styles);
 
@@ -18,6 +19,7 @@ const SidebarDocGen = ({
   disabled = false,
   className,
 }: SidebarDocGenProps) => {
+  const { tx } = useI18n();
   return (
     <button
       type="button"
@@ -37,7 +39,9 @@ const SidebarDocGen = ({
         }}
       />
       <span className={cx("user_label_wrap", { collapsed: isCollapsed })}>
-        <span className={cx("user_label")}>문서 생성</span>
+        <span className={cx("user_label")}>
+          {tx('문서 생성', 'Document generation')}
+        </span>
       </span>
     </button>
   );

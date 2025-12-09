@@ -5,6 +5,7 @@ import api from '~/api';
 import Modal from '~/shared/ui/Modal/Modal';
 import { useListPrompts } from '../hooks/usePromptMutations';
 import styles from './PromptList.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -24,6 +25,7 @@ type Props = {
 };
 
 const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: Props) => {
+    const { tx } = useI18n();
     // Normalize category for API (map common UI values to backend expected keys)
     const normalizedCategory = (category ?? 'doc_gen') && String(category ?? 'doc_gen');
     const apiCategory = (() => {
@@ -57,24 +59,24 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
     return (
         <div className={cx('wrap')}>
             <div className={cx('header')}>
-                <h2 className={cx('title')}>시스템 프롬프트 목록</h2>
+                <h2 className={cx('title')}>{tx('시스템 프롬프트 목록', 'System prompt list')}</h2>
                 <div>
                     {onAdd && (
                         <button type="button" className={cx('button')} onClick={onAdd}>
                             <span className={cx('icon', 'iconAdd')} />
-                            <span>프롬프트 추가</span>
+                            <span>{tx('프롬프트 추가', 'Add prompt')}</span>
                         </button>
                     )}
                     {onClose && (
                         <button type="button" className={cx('button')} onClick={onClose}>
-                            닫기
+                            {tx('닫기', 'Close')}
                         </button>
                     )}
                 </div>
             </div>
 
             {itemsToRender.length === 0 ? (
-                <div className={cx('empty')}>등록된 프롬프트가 없습니다.</div>
+                <div className={cx('empty')}>{tx('등록된 프롬프트가 없습니다.', 'No prompts registered.')}</div>
             ) : (
                 <ul className={cx('list')}>
                     {itemsToRender.map((p: any) => {
@@ -85,13 +87,13 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
                                 {clickable ? (
                                     <button type="button" className={cx('item_btn')} onClick={() => onSelect && onSelect(p)}>
                                         <div className={cx('meta')}>
-                                            <div className={cx('name')}>{p.title || p.name || `프롬프트 #${p.id}`}</div>
+                                            <div className={cx('name')}>{p.title || p.name || tx(`프롬프트 #${p.id}`, `Prompt #${p.id}`)}</div>
                                             <div className={cx('sub')}>{preview}</div>
                                         </div>
                                     </button>
                                 ) : (
                                     <div className={cx('meta')}>
-                                        <div className={cx('name')}>{p.title || p.name || `프롬프트 #${p.id}`}</div>
+                                        <div className={cx('name')}>{p.title || p.name || tx(`프롬프트 #${p.id}`, `Prompt #${p.id}`)}</div>
                                         <div className={cx('sub')}>{preview}</div>
                                     </div>
                                 )}
@@ -99,7 +101,7 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
                                     <button
                                         type="button"
                                         className={cx('cellDelete')}
-                                        aria-label="삭제"
+                                        aria-label={tx('삭제', 'Delete')}
                                         onClick={() => setToDeleteId(p.id)}>
                                         <span className={cx('deleteIcon')} />
                                     </button>
@@ -110,13 +112,15 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
                 </ul>
             )}
 
-            <Modal isOpen={toDeleteId !== null} onClose={() => setToDeleteId(null)} title="삭제 확인" size="sm">
+            <Modal isOpen={toDeleteId !== null} onClose={() => setToDeleteId(null)} title={tx('삭제 확인', 'Confirm deletion')} size="sm">
                 <div style={{ paddingTop: 8, fontSize: 16 }}>
-                    정말 <span style={{ color: '#e60a50', fontWeight: 'bold', display: "inline-block" }}>삭제</span>하시겠습니까?
+                    {tx('정말', 'Are you sure you want to')}{' '}
+                    <span style={{ color: '#e60a50', fontWeight: 'bold', display: "inline-block" }}>{tx('삭제', 'delete')}</span>
+                    {tx('하시겠습니까?', '?')}
                 </div>
                 <div className={cx('modalBtn')} style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
                     <button type="button" className={cx('small_btn')} onClick={() => setToDeleteId(null)}>
-                        취소
+                        {tx('취소', 'Cancel')}
                     </button>
                     <button
                         type="button"
@@ -145,7 +149,7 @@ const PromptList = ({ category, templates, onSelect, onAdd, onClose, enabled }: 
                                 setToDeleteId(null);
                             }
                         }}>
-                        삭제
+                        {tx('삭제', 'Delete')}
                     </button>
                     {/* <button type="button" className={cx("cellDelete")} aria-label="삭제" onClick={async () => {
             if (toDeleteId === null) return;

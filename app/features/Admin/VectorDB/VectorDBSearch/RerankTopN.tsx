@@ -1,5 +1,6 @@
 import styles from "./RerankTopN.module.scss";
 import classNames from "classnames/bind";
+import useI18n from "~/shared/hooks/useI18n";
 const cx = classNames.bind(styles);
 
 
@@ -9,10 +10,11 @@ interface RerankTopNSelectorProps {
 }
 
 const RerankTopN = ({ value, onChange }: RerankTopNSelectorProps) => {
+    const { tx } = useI18n();
     return(
         <div className={cx("section")}>
             <label htmlFor="topk" className={cx("label")}>rerankTopN</label>
-            <p>재정렬(랭킹)해서 골라낼 문서 수</p>
+            <p>{tx("재정렬(랭킹)해서 골라낼 문서 수", "Number of documents after re-ranking")}</p>
             <input
             id="rerankTopN"
             type="number"

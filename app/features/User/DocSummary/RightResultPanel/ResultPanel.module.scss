@@ -49,7 +49,7 @@
     flex-shrink: 0; // ← 절대 줄어들지 않음
     flex-grow: 0; // ← 절대 늘어나지 않음
     min-height: 50px;
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--color-balck);
     backdrop-filter: blur(8px);
     border-top: 1px solid var(--color-border, #e5e7eb);
     display: flex;
@@ -67,7 +67,6 @@
 
 .pager_btn {
     border: none;
-    background: #fff;
     border-radius: 8px;
     padding: 4px 8px;
     cursor: pointer;
@@ -75,13 +74,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    background-color: transparent;
+    img{
+        filter: var(--icon-filter);
+    }
 
     &:hover:not(:disabled) {
         background: var(--color-background, #f5f4f3);
     }
 
     &:disabled {
-        opacity: 0.5;
         cursor: not-allowed;
     }
 }

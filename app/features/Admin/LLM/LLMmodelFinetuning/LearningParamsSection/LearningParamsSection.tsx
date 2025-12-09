@@ -3,6 +3,7 @@ import styles from "./LearningParamsSection.module.scss";
 import { useState } from "react";
 import Modal from "~/shared/ui/Modal/Modal";
 import api from "~/api";
+import useI18n from "~/shared/hooks/useI18n";
 
 const cx = classNames.bind(styles);
 
@@ -13,6 +14,7 @@ type Props = {
 };
 
 const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions }: Props) => {
+    const { tx } = useI18n();
     const [baseModel, setBaseModel] = useState("");
     const [modelName, setModelName] = useState("");
     const [systemPrompt, setSystemPrompt] = useState("You are a helpful assistant.");
@@ -61,10 +63,10 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
     return (
         <section className={cx("section")} aria-labelledby="learn-params-title">
             <h2 id="learn-params-title" className={cx("title")}>
-                기본 학습 파라미터
+                {tx("기본 학습 파라미터", "Basic training parameters")}
             </h2>
             <div className={cx("field")}>
-                <label className={cx("label")}>학습 대상 모델</label>
+                <label className={cx("label")}>{tx("학습 대상 모델", "Base model")}</label>
                 <select
                     className={cx("select")}
                     value={baseModel}
@@ -74,7 +76,7 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
                         if (onChange) onChange({ baseModelName: v, saveModelName: modelName, systemPrompt });
                     }}
                 >
-                    <option value="">학습 대상 모델을 선택해주세요.</option>
+                    <option value="">{tx("학습 대상 모델을 선택해주세요.", "Select a base model")}</option>
                     {(Array.isArray(baseModelOptions) ? baseModelOptions : []).map((m) => (
                         <option key={`finetune-base-${m}`} value={m}>{m}</option>
                     ))}
@@ -82,13 +84,13 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
             </div>
             <div className={cx("field")}>
                 <div>
-                    <label className={cx("label")}>모델 이름</label>
-                    <p>공백 없이 입력해주세요.</p>
+                    <label className={cx("label")}>{tx("모델 이름", "Model name")}</label>
+                    <p>{tx("공백 없이 입력해주세요.", "No spaces allowed.")}</p>
                 </div>
-                <input className={cx("input")} value={modelName} onChange={(e) => { const v = e.target.value; setModelName(v); if (onChange) onChange({ baseModelName: baseModel, saveModelName: v, systemPrompt }); }} placeholder="저장할 모델 이름을 입력해주세요." />
+                <input className={cx("input")} value={modelName} onChange={(e) => { const v = e.target.value; setModelName(v); if (onChange) onChange({ baseModelName: baseModel, saveModelName: v, systemPrompt }); }} placeholder={tx("저장할 모델 이름을 입력해주세요.", "Enter a name for the tuned model.")} />
             </div>
             <div className={cx("field")}>
-                <label className={cx("label")}>시스템 프롬프트</label>
+                <label className={cx("label")}>{tx("시스템 프롬프트", "System prompt")}</label>
                 <select
                     className={cx("select")}
                     value={systemPrompt}
@@ -98,7 +100,7 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
                         if (onChange) onChange({ baseModelName: baseModel, saveModelName: modelName, systemPrompt: v });
                     }}
                 >
-                    <option value="">프롬프트를 선택해주세요.</option>
+                    <option value="">{tx("프롬프트를 선택해주세요.", "Select a prompt")}</option>
                     {(Array.isArray(systemPromptOptions) ? systemPromptOptions : []).map((opt) => (
                         <option key={`finetune-sys-${opt.value}`} value={opt.systemPrompt}>{opt.label}</option>
                     ))}
@@ -106,15 +108,15 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
             </div>
             <div className={cx("field")}>
                 <div>
-                    <label className={cx("label", "dataset_down_label")}>Dataset 다운로드</label>
-                    <p>빈 칸으로 입력 시 파일 목록이 나옵니다.</p>
+                    <label className={cx("label", "dataset_down_label")}>{tx("Dataset 다운로드", "Download dataset")}</label>
+                    <p>{tx("빈 칸으로 입력 시 파일 목록이 나옵니다.", "Leave empty to list files.")}</p>
                 </div>
 
                 <div className={cx("dataset_down")}>
                     <input
                         type="text"
                         className={cx("dataset_down_input")}
-                        placeholder="다운로드할 파일명을 입력해주세요.   ex) feedback_qna_p0.csv"
+                        placeholder={tx("다운로드할 파일명을 입력해주세요.   ex) feedback_qna_p0.csv", "Enter a filename to download.   ex) feedback_qna_p0.csv")}
                         value={datasetName}
                         onChange={(e) => setDatasetName(e.target.value)}
                     />
@@ -200,11 +202,11 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
                                 setNotFoundOpen(true);
                             }
                         }}
-                    >저장</button>
+                    >{tx("저장", "Download")}</button>
                 </div>
                 <div className={cx("dataset_list", { open: showDatasetList })}>
                     {isDatasetLoading && (
-                        <div style={{ padding: 8, fontSize: 14 }}>불러오는 중...</div>
+                        <div style={{ padding: 8, fontSize: 14 }}>{tx("불러오는 중...", "Loading...")}</div>
                     )}
                     {!isDatasetLoading && (
                         <ul>
@@ -213,7 +215,7 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
                                     key={`ds-${idx}`}
                                     onClick={() => downloadByFileName(fname)}
                                     role="button"
-                                    aria-label={`다운로드 ${fname}`}
+                                    aria-label={tx(`다운로드 ${fname}`, `Download ${fname}`)}
                                     tabIndex={0}
                                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); downloadByFileName(fname); } }}
                                 >
@@ -221,7 +223,7 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
                                 </li>
                             ))}
                             {datasetList.length === 0 && (
-                                <p>표시할 파일이 없습니다.</p>
+                                <p>{tx("표시할 파일이 없습니다.", "No files to display.")}</p>
                             )}
                         </ul>
                     )}
@@ -236,16 +238,16 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
             <Modal
                 isOpen={notFoundOpen}
                 onClose={() => setNotFoundOpen(false)}
-                title="파일을 찾을 수 없습니다"
+                title={tx("파일을 찾을 수 없습니다", "File not found")}
                 size="sm"
             >
                 <div style={{ fontSize: 16 }}>
-                    없는 파일입니다: {notFoundFile}
+                    {tx("없는 파일입니다:", "File not found:")} {notFoundFile}
                     <p className={cx("notFoundModal_ex")}> ex) feedback_qna_p0.csv</p>
                 </div>
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
                     <button className={cx("dataset_down_btn")} onClick={() => setNotFoundOpen(false)}>
-                        확인
+                        {tx("확인", "OK")}
                     </button>
                 </div>
             </Modal>

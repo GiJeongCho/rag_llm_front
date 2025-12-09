@@ -25,6 +25,21 @@
     @include input-field(primary, compact);
     @include card(sm);
     font-family: var(--font-family-sans);
+
+    // ensure date parts visible in dark mode as well
+    &[type="date"] {
+        color: var(--color-foreground);
+        &::-webkit-datetime-edit,
+        &::-webkit-datetime-edit-year-field,
+        &::-webkit-datetime-edit-month-field,
+        &::-webkit-datetime-edit-day-field {
+            color: var(--color-foreground);
+        }
+        &::-webkit-calendar-picker-indicator {
+            filter: var(--icon-filter);
+            opacity: .9;
+        }
+    }
 }
 
 .duration_separator {

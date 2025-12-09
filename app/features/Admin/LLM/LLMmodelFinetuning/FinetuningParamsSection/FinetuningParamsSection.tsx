@@ -1,6 +1,7 @@
 import classNames from "classnames/bind";
 import styles from "./FinetuningParamsSection.module.scss";
 import { useEffect, useState } from "react";
+import useI18n from "~/shared/hooks/useI18n";
 
 const cx = classNames.bind(styles);
 
@@ -16,6 +17,7 @@ type Props = {
 };
 
 const FinetuningParamsSection = ({ onChange }: Props) => {
+    const { tx } = useI18n();
     const [batchSize, setBatchSize] = useState(4);
     const [epochs, setEpochs] = useState(3);
     const [learningRate, setLearningRate] = useState(0.0002);
@@ -42,13 +44,13 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
     return (
         <section className={cx("section")} aria-labelledby="finetune-params-title">
             <h2 id="finetune-params-title" className={cx("title")}>
-                파인튜닝 파라미터
+                {tx("파인튜닝 파라미터", "Fine-tuning parameters")}
             </h2>
 
             <div className={cx("field")}>
                 <div>
                     <label className={cx("label")}>Batch size</label>
-                    <p>한 번에 학습에 넣는 데이터 묶음 크기</p>
+                    <p>{tx("한 번에 학습에 넣는 데이터 묶음 크기", "Number of samples per batch")}</p>
                 </div>
                 <input
                     className={cx("input")}
@@ -62,7 +64,7 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
                         const n = Number(onlyDigits);
                         setBatchSize(n);
                         if (Number.isNaN(n) || n < 4 || n > 5000) {
-                            setBatchError("배치 사이즈를 올리면 사용할 메모리 양은 늘어나지만 데이터가 모델에 한번에 학습되는 양이 늘어서 성능이 향상됩니다.");
+                            setBatchError(tx("배치 사이즈를 올리면 사용할 메모리 양은 늘어나지만 데이터가 모델에 한번에 학습되는 양이 늘어서 성능이 향상됩니다.", "Larger batch sizes consume more memory but can improve performance."));
                         } else {
                             setBatchError(null);
                         }
@@ -74,7 +76,7 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
             <div className={cx("field")}>
                 <div>
                     <label className={cx("label")}>Epochs</label>
-                    <p>데이터 전체를 반복 학습하는 횟수</p>
+                    <p>{tx("데이터 전체를 반복 학습하는 횟수", "Number of passes over the full dataset")}</p>
                 </div>
                 <input
                     className={cx("input")}
@@ -88,7 +90,7 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
                         const n = Number(onlyDigits);
                         setEpochs(n);
                         if (Number.isNaN(n) || n < 1 || n > 1000) {
-                            setEpochsError("학습횟수입니다. 학습횟수가 많으면 학습시간이 늘어납니다. (얼리스타핑 키고 에포크 많이 줘도 됩니다. 아니라면 3정도를 추천합니다.");
+                            setEpochsError(tx("학습횟수입니다. 학습횟수가 많으면 학습시간이 늘어납니다. (얼리스타핑 키고 에포크 많이 줘도 됩니다. 아니라면 3정도를 추천합니다.", "Higher epochs increase training time; 3 is a good default."));
                         } else {
                             setEpochsError(null);
                         }
@@ -100,7 +102,7 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
             <div className={cx("field")}>
                 <div>
                     <label className={cx("label")}>Learning rate</label>
-                    <p>모델의 학습 세밀도를 조절하는 값.</p>
+                    <p>{tx("모델의 학습 세밀도를 조절하는 값.", "Controls the step size at each update.")}</p>
                 </div>
                 <input
                     className={cx("input")}
@@ -117,10 +119,10 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
                         setLearningRateInput(filtered);
                         if (!filtered || filtered === ".") { setLrError(null); return; }
                         const n = Number(filtered);
-                        if (Number.isNaN(n)) { setLrError("너무 크면 제대로 된 학습을 하지 못합니다. 너무 작으면 최적점을 찾아가는데 속도가 느립니다. (0.0002~0.00001 사이 추천)"); return; }
+                        if (Number.isNaN(n)) { setLrError(tx("너무 크면 제대로 된 학습을 하지 못합니다. 너무 작으면 최적점을 찾아가는데 속도가 느립니다. (0.0002~0.00001 사이 추천)", "Too high hinders learning; too low slows convergence. (Recommend 0.0002~0.00001)")); return; }
                         setLearningRate(n);
                         if (n > 0.01 || n < 0.00000001) {
-                            setLrError("너무 크면 제대로 된 학습을 하지 못합니다. 너무 작으면 최적점을 찾아가는데 속도가 느립니다. (0.0002~0.00001 사이 추천)");
+                            setLrError(tx("너무 크면 제대로 된 학습을 하지 못합니다. 너무 작으면 최적점을 찾아가는데 속도가 느립니다. (0.0002~0.00001 사이 추천)", "Too high hinders learning; too low slows convergence. (Recommend 0.0002~0.00001)"));
                         } else {
                             setLrError(null);
                         }
@@ -132,7 +134,7 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
             <div className={cx("field")}>
                 <div>
                     <label className={cx("label")}>Tuning type</label>
-                    <p>모델을 어떤 방식으로 학습할지 선택하세요.</p>
+                    <p>{tx("모델을 어떤 방식으로 학습할지 선택하세요.", "Choose how to fine-tune the model.")}</p>
                 </div>
                 <select className={cx("select")} value={tuningType} onChange={(e) => setTuningType(e.target.value)}>
                     <option>QLORA</option>
@@ -142,8 +144,8 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
             </div>
             <div className={cx("field")}>
                 <div>
-                    <label className={cx("label")}>N비트 양자화</label>
-                    <p>vram 사용 절감에 bit를 선택하세요.</p>
+                    <label className={cx("label")}>{tx("N비트 양자화", "N-bit quantization")}</label>
+                    <p>{tx("vram 사용 절감에 bit를 선택하세요.", "Select bits to reduce VRAM usage.")}</p>
                 </div>
                 <select className={cx("select")} value={nbits} onChange={(e) => setNbits(e.target.value)}>
                     <option>8</option>
@@ -153,7 +155,7 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
             <div className={cx("field")}>
                 <div>
                     <label className={cx("label")}>gradientAccumulationSteps</label>
-                    <p>미니배치 N번 누적 후 1회 업데이트. 값이 커질수록 VRAM은 줄지만 업데이트가 드물어져 성능이 낮아질 수 있습니다.</p>
+                    <p>{tx("미니배치 N번 누적 후 1회 업데이트. 값이 커질수록 VRAM은 줄지만 업데이트가 드물어져 성능이 낮아질 수 있습니다.", "Accumulate gradients N times before one update; larger values lower VRAM but may hurt performance.")}</p>
                 </div>
                 <input
                     className={cx("input")}
@@ -167,7 +169,7 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
                         const n = Number(onlyDigits);
                         setGradientAccumulationStepsError(String(n));
                         if (Number.isNaN(n) || n < 1 || n > 32) {
-                            setGradientAccumulationStepsError("여러 마이크로배치의 기울기를 모아 한 번에 업데이트하는 누적 횟수입니다. 값을 키우면 작은 마이크로배치를 써 피크 VRAM을 낮출 수 있으나 업데이트 빈도가 줄어 수렴이 느려지거나 성능이 저하될 수 있습니다. ");
+                            setGradientAccumulationStepsError(tx("여러 마이크로배치의 기울기를 모아 한 번에 업데이트하는 누적 횟수입니다. 값을 키우면 작은 마이크로배치를 써 피크 VRAM을 낮출 수 있으나 업데이트 빈도가 줄어 수렴이 느려지거나 성능이 저하될 수 있습니다. ", "Accumulate multiple micro-batches to reduce peak VRAM; too high may slow convergence."));
                         } else {
                             setGradientAccumulationStepsError(null);
                         }
@@ -178,8 +180,8 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
             </div>
             <div className={cx("field")}>
                 <div>
-                    <label className={cx("label")}>과적합 방지</label>
-                    <p>훈련이 3회 이상 나아지지 않으면 멈춤.</p>
+                    <label className={cx("label")}>{tx("과적합 방지", "Early stopping")}</label>
+                    <p>{tx("훈련이 3회 이상 나아지지 않으면 멈춤.", "Stop if no improvement for 3 checks.")}</p>
                 </div>
                 <div
                     className={cx("toggle", { on: overfitGuard })}

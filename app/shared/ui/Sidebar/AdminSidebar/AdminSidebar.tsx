@@ -2,6 +2,8 @@ import styles from "./AdminSidebar.module.scss";
 import classNames from "classnames/bind";
 import { Link, useLocation } from "react-router";
 import { useState, useEffect } from "react";
+import LanguageMenu from "~/shared/ui/LanguageMenu/LanguageMenu";
+import useI18n from "~/shared/hooks/useI18n";
 
 const cx = classNames.bind(styles);
 
@@ -88,6 +90,7 @@ type AdminSidebarProps = {
 };
 
 const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
+  const { tx } = useI18n();
   const location = useLocation();
   const [openGroupName, setOpenGroupName] = useState<string | null>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -139,11 +142,11 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
           key={item.name}
           to={item.path}
           className={cx("admin_item", { collapsed: !isOpen, selected: isActive })}
-          title={item.name}
+          title={tx(item.name, item.name /* default en fallback = same */)}
         >
           <span className={cx("icon_mask_md")} style={{ WebkitMaskImage: `url(${item.icon})`, maskImage: `url(${item.icon})` }} />
           <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
-            <span className={cx("admin_label")}>{item.name}</span>
+            <span className={cx("admin_label")}>{tx(item.name, translateAdmin(item.name))}</span>
           </span>
         </Link>
       );
@@ -154,12 +157,12 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
       <div key={item.name} className={cx("menu_item_wrapper")}>
         <div
           className={cx("admin_item", { collapsed: !isOpen, selected: isGroupOpen })}
-          title={item.name}
+          title={tx(item.name, translateAdmin(item.name))}
           onClick={() => handleGroupClick(item.name)}
         >
           <span className={cx("icon_mask_md")} style={{ WebkitMaskImage: `url(${item.icon})`, maskImage: `url(${item.icon})` }} />
           <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
-            <span className={cx("admin_label")}>{item.name}</span>
+            <span className={cx("admin_label")}>{tx(item.name, translateAdmin(item.name))}</span>
           </span>
         </div>
         {isGroupOpen && (
@@ -177,7 +180,7 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
                     })}
                   >
                     <span className={cx("icon_mask_sm")} style={{ WebkitMaskImage: `url(${sub.icon})`, maskImage: `url(${sub.icon})` }} />
-                    <span className={cx("sub_label")}>{sub.name}</span>
+                    <span className={cx("sub_label")}>{tx(sub.name, translateAdmin(sub.name))}</span>
                   </Link>
                 </div>
               );
@@ -198,14 +201,14 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
         <Link
           to="/"
           className={cx("admin_item", { collapsed: !isOpen })}
-          title="사용자"
+          title={tx("사용자", "User")}
         >
           <span
             className={cx("icon_mask_md")}
             style={{ WebkitMaskImage: 'url(/admin.svg)', maskImage: 'url(/admin.svg)' }}
           />
           <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
-            <span className={cx("admin_label")}>사용자</span>
+            <span className={cx("admin_label")}>{tx("사용자", "User")}</span>
           </span>
         </Link>
 
@@ -220,8 +223,8 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
               setLight();
             }
           }}
-          aria-label={theme === 'dark' ? '라이트 모드' : '다크 모드'}
-          title={theme === 'dark' ? '라이트 모드' : '다크 모드'}
+          aria-label={theme === 'dark' ? tx('라이트 모드', 'Light mode') : tx('다크 모드', 'Dark mode')}
+          title={theme === 'dark' ? tx('라이트 모드', 'Light mode') : tx('다크 모드', 'Dark mode')}
         >
           {(() => {
             let icon = '/darkmode.svg';
@@ -237,13 +240,46 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
           })()}
           <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
             <span className={cx("admin_label")}>
-              {theme === 'dark' ? '라이트 모드' : '다크 모드'}
+              {theme === 'dark' ? tx('라이트 모드', 'Light mode') : tx('다크 모드', 'Dark mode')}
             </span>
           </span>
         </button>
+
+        {/* 언어 전환 */}
+        <LanguageMenu variant="admin" collapsed={!isOpen} />
       </div>
     </div>
   );
 };
 
 export default AdminSidebar;
+
+// 간단한 한국어 → 영어 매핑
+function translateAdmin(ko: string): string {
+  switch (ko) {
+    case '사용자 관리':
+      return 'User Management';
+    case '보안 설정 및 벡터 DB 관리':
+      return 'Security & Vector DB';
+    case '벡터 DB 설정':
+      return 'Vector DB Settings';
+    case '벡터 DB 조회':
+      return 'Vector DB Search';
+    case '프롬프트 및 LLM 서비스 설정':
+      return 'Prompts & LLM Settings';
+    case 'LLM 모델':
+      return 'LLM Models';
+    case 'LLM 모델별 세부 설정':
+      return 'LLM Model Details';
+    case '모델 관리':
+      return 'Model Management';
+    case '서비스별 LLM 선택 및 평가':
+      return 'LLM Selection & Evaluation';
+    case 'LLM 모델 파인튜닝':
+      return 'LLM Model Fine-tuning';
+    case 'ERP 관리':
+      return 'ERP Management';
+    default:
+      return ko;
+  }
+}

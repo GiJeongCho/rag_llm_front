@@ -12,11 +12,13 @@ import type { FineTuneRequestType } from "~/api";
 import { useModelListQuery } from "~/shared/hooks/useModelListQuery";
 import { useDocGenTemplatesAll, useQaTemplatesAll, useSummaryTemplatesAll } from "../../PromptAndLLMSettings/hooks/useTemplateQueries";
 import { loadFineTuneState, saveFineTuneState } from "~/shared/lib/persistUpload";
+import useI18n from "~/shared/hooks/useI18n";
 
 
 const cx = classNames.bind(styles);
 
 const LLMmodelFinetuning = () => {
+    const { tx } = useI18n();
     const [startNow, setStartNow] = useState(false);
     const [startAt, setStartAt] = useState<string>("");
     const [jobId, setJobId] = useState<string>("");
@@ -38,7 +40,7 @@ const LLMmodelFinetuning = () => {
             setLaunching(true);
 
             if (!baseModelName || !saveModelName) {
-                alert("모델 이름을 입력하세요.");
+                alert(tx("모델 이름을 입력하세요.", "Please enter the model name."));
                 return;
             }
 
@@ -158,7 +160,7 @@ const LLMmodelFinetuning = () => {
 
     return (
         <div className={cx("container")}>
-            <h1 className={cx("title")}>LLM 모델 파인튜닝</h1>
+            <h1 className={cx("title")}>{tx("LLM 모델 파인튜닝", "LLM model fine-tuning")}</h1>
 
             <div className={cx("flex")}>
                 <div className={cx("left")}>

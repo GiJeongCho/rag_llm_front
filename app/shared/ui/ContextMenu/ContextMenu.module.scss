@@ -6,13 +6,18 @@
     display: inline-block;
 
     &_trigger {
-        background: none;
+        background: transparent;
         border: none;
         padding: 0;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
+        // 다크모드에서도 버튼 기본 hover 배경을 제거
+        &:hover,
+        &:active {
+            background: transparent !important;
+        }
 
         &:focus {
             outline: none;

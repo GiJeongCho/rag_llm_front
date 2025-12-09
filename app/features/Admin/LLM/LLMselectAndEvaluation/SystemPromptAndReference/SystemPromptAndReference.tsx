@@ -8,6 +8,7 @@ import ModelPickersAndTest from '../ModelPickersAndTest/ModelPickersAndTest';
 import styles from './SystemPromptAndReference.module.scss';
 import { useEnsureEvalMutation } from '../../hooks/useEnsureEvalMutation';
 import { saveEvalFiles, loadEvalFiles, type EvalUploadedFile } from '~/shared/lib/persistUpload';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -27,6 +28,7 @@ type Props = {
 };
 
 const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel, systemPrompt: systemPromptProp, task, subTask, promptId, onRunStart, onModelResult, availableModels }: Props) => {
+    const { tx } = useI18n();
     const [userPrompt, setUserPrompt] = useState('');
     const [files, setFiles] = useState<UploadedFile[]>([]);
     const [validationOpen, setValidationOpen] = useState(false);
@@ -203,11 +205,11 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
     }, []);
     const handleRunTest = async (models: { m1?: string; m2?: string; m3?: string }) => {
         const missing: string[] = [];
-        if (typeof promptId !== 'number') missing.push('시스템 프롬프트');
-        if (!task || task.trim().length === 0) missing.push('태스크');
-        if (normalizeCategory(task) === 'doc_gen' && (!subTask || subTask.trim().length === 0)) missing.push('세부 태스크');
+        if (typeof promptId !== 'number') missing.push(tx('시스템 프롬프트', 'System prompt'));
+        if (!task || task.trim().length === 0) missing.push(tx('태스크', 'Task'));
+        if (normalizeCategory(task) === 'doc_gen' && (!subTask || subTask.trim().length === 0)) missing.push(tx('세부 태스크', 'Sub task'));
         if (missing.length > 0) {
-            setValidationMsg(`${missing.join(', ')}가(이) 선택되지 않았습니다.`);
+            setValidationMsg(`${missing.join(', ')}${tx('가(이) 선택되지 않았습니다.', ' not selected.')}`);
             setValidationOpen(true);
             return;
         }
@@ -257,26 +259,26 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
     return (
         <>
         <section className={cx("section")} aria-labelledby="sys-prompt-title">
-            <h2 id="sys-prompt-title" className={cx("section_title")}><span>{headingSubject} </span>모델평가</h2>
+            <h2 id="sys-prompt-title" className={cx("section_title")}><span>{headingSubject} </span>{tx('모델평가', 'Model evaluation')}</h2>
 
             <div className={cx('card')} aria-labelledby="sys-select-title">
                 <div className={cx('sysprompt_wrap')}>
                     <div className={cx('upload_title')} id="sysprompt-title">
-                        시스템 프롬프트
+                        {tx('시스템 프롬프트', 'System prompt')}
                     </div>
                     <div className={cx('sysprompt')}>
-                        {systemPromptProp || '기본 프롬프트'}
+                        {systemPromptProp || tx('기본 프롬프트', 'Default prompt')}
                     </div>
                 </div>
 
                 <div className={cx('prompt_input_wrap')}>
                     <label className={cx('label')} htmlFor="prompt-input">
-                        프롬프트 입력
+                        {tx('프롬프트 입력', 'User prompt')}
                     </label>
                     <textarea
                         id="prompt-input"
                         className={cx('prompt_textarea')}
-                        placeholder="[출장계획서 내용...] 이하, 이것을 틀에 맞게 작성해줘."
+                        placeholder={tx('[출장계획서 내용...] 이하, 이것을 틀에 맞게 작성해줘.', 'Enter prompt...')}
                         value={userPrompt}
                         onChange={e => {
                             setUserPrompt(e.target.value);
@@ -289,10 +291,10 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                 <div className={cx('upload_wrap')} aria-labelledby="upload-title">
                     <div className={cx('upload_header')}>
                         <div className={cx('upload_title')} id="upload-title">
-                            참조 파일 업로드
+                            {tx('참조 파일 업로드', 'Upload reference files')}
                         </div>
                         <div className={cx('upload_meta')}>
-                            <span>총 {totalCount}개</span>
+                            <span>{tx('총', 'Total')} {totalCount}{tx('개', '')}</span>
                             <span className={cx('divider')} />
                             <span>{humanReadableSize}</span>
                         </div>
@@ -304,7 +306,7 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                         </div>
 
                         {files.length > 0 && (
-                            <ul className={cx('file_list')} aria-label="업로드된 파일 목록">
+                            <ul className={cx('file_list')} aria-label={tx('업로드된 파일 목록', 'Uploaded files')}>
                                 {files.map(f => (
                                     <li key={f.id} className={cx('file_item')}>
                                         <div className={cx('file_info')}>
@@ -340,9 +342,9 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                     <ul>
                         {Object.entries(results).map(([model, r]) => {
                             let label = '';
-                            if (r.status === 'running') label = '실행 중';
-                            if (r.status === 'success') label = '완료';
-                            if (r.status === 'error') label = '오류';
+                            if (r.status === 'running') label = tx('실행 중', 'Running');
+                            if (r.status === 'success') label = tx('완료', 'Done');
+                            if (r.status === 'error') label = tx('오류', 'Error');
                             return (
                                 <li key={model}>
                                     <strong>{model}</strong>: {label}
@@ -353,9 +355,9 @@ const SystemPromptAndReference = ({ onChangePrompt, onUploadFiles, serviceModel,
                 </div>
             </div>
         </section>
-        <Modal isOpen={validationOpen} onClose={() => setValidationOpen(false)} title="입력 값 확인" size="sm">
+        <Modal isOpen={validationOpen} onClose={() => setValidationOpen(false)} title={tx('입력 값 확인', 'Invalid input')} size="sm">
             <div style={{ padding: '12px 0', fontSize: 15 }}>
-                {validationMsg || '필수 입력 값을 확인하세요.'}
+                {validationMsg || tx('필수 입력 값을 확인하세요.', 'Please check required fields.')}
             </div>
         </Modal>
         </>

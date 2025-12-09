@@ -12,12 +12,14 @@ import { useCreateUserMutation } from './hooks/useCreateUserMutation';
 import { useCheckUsernameAvailability } from './hooks/useCheckUsernameAvailability';
 import { useUpdateUserMutation } from './hooks/useUpdateUserMutation';
 import { useAdminUsersListQuery } from './hooks/useAdminUsersListQuery';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
 const DEFAULT_PAGE_SIZE = 20;
 
 const UserManagement = () => {
+    const { tx } = useI18n();
     const [filters, setFilters] = useState<{ department?: string; position?: string; q?: string } | undefined>();
     const [page, setPage] = useState<number>(1);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
@@ -210,7 +212,7 @@ const UserManagement = () => {
 
     return (
         <div className={cx('container')}>
-            <h1 className={cx('title')}>사용자 관리</h1>
+            <h1 className={cx('title')}>{tx('사용자 관리', 'User Management')}</h1>
 
             <SearchForm onSubmit={handleSubmitSearch} />
 
@@ -229,12 +231,12 @@ const UserManagement = () => {
 
             {isLoading && (
                 <div className={cx('status')} style={{ padding: 16 }}>
-                    로딩 중...
+                    {tx('로딩 중...', 'Loading...')}
                 </div>
             )}
             {isError && (
                 <div className={cx('status')} style={{ padding: 16 }}>
-                    목록을 불러오지 못했습니다.
+                    {tx('목록을 불러오지 못했습니다.', 'Failed to load list.')}
                 </div>
             )}
 
@@ -245,19 +247,19 @@ const UserManagement = () => {
                 </>
             )}
 
-            <Modal isOpen={isWarningOpen} onClose={() => setIsWarningOpen(false)} title="이미 퇴사 처리된 사용자">
-                <div style={{ padding: 12, fontSize: 16 }}>이미 퇴사 처리된 사용자가 선택되어 있어요. 재직자만 선택한 뒤 다시 시도해 주세요.</div>
+            <Modal isOpen={isWarningOpen} onClose={() => setIsWarningOpen(false)} title={tx('이미 퇴사 처리된 사용자', 'Already retired users')}>
+                <div style={{ padding: 12, fontSize: 16 }}>{tx('이미 퇴사 처리된 사용자가 선택되어 있어요. 재직자만 선택한 뒤 다시 시도해 주세요.', 'You selected users who are already retired. Please select only active users and try again.')}</div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
                     <button className={cx('okBtn')} onClick={() => setIsWarningOpen(false)}>
-                        확인
+                        {tx('확인', 'OK')}
                     </button>
                 </div>
             </Modal>
 
-            <Modal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} title="퇴사 처리">
+            <Modal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} title={tx('퇴사 처리', 'Mark as retired')}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        <p>퇴사일(미입력 시 서버 현재시각 적용):</p>
+                        <p>{tx('퇴사일(미입력 시 서버 현재시각 적용):', 'Retired at (optional, server time if empty):')}</p>
                         <input
                             type="datetime-local"
                             value={retiredAtInput}
@@ -272,16 +274,16 @@ const UserManagement = () => {
                             className={cx('quitBtn', 'okQuitBtn')}
                             style={{ padding: 8, height: '40px' }}
                             disabled={bulkDelete.isPending}>
-                            퇴사 처리
+                            {tx('퇴사 처리', 'Confirm')}
                         </button>
                         <button onClick={() => setIsDeleteOpen(false)} className={cx('quitBtn')} style={{ padding: 8, height: '40px' }}>
-                            취소
+                            {tx('취소', 'Cancel')}
                         </button>
                     </div>
                 </div>
             </Modal>
 
-            <Modal isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} title="사용자 추가" size="md">
+            <Modal isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} title={tx('사용자 추가', 'Add user')} size="md">
 
             <form
         onSubmit={e => {
@@ -298,7 +300,7 @@ const UserManagement = () => {
                                 background: createRole === 'user' ? 'var(--color-primary)' : undefined,
                                 color: createRole === 'user' ? '#fff' : undefined,
                             }}>
-                            사용자
+                            {tx('사용자', 'User')}
                         </button>
                         <button
                             onClick={() => setCreateRole('admin')}
@@ -307,7 +309,7 @@ const UserManagement = () => {
                                 background: createRole === 'admin' ? 'var(--color-primary)' : undefined,
                                 color: createRole === 'admin' ? '#fff' : undefined,
                             }}>
-                            관리자
+                            {tx('관리자', 'Admin')}
                         </button>
                     </div>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -321,7 +323,7 @@ const UserManagement = () => {
                                         setCreateUsername(e.target.value);
                                         setUsernameCheck('idle');
                                     }}
-                                    placeholder="아이디를 입력하세요."
+                                    placeholder={tx('아이디를 입력하세요.', 'Enter ID')}
                                     required 
                                 />
                                 <button
@@ -334,13 +336,13 @@ const UserManagement = () => {
                                     className={cx('status', 'idBtn')}
                                     style={{ padding: 6 }}
                                     disabled={!createUsername || checkUsername.isPending}>
-                                    중복 확인
+                                    {tx('중복 확인', 'Check')}
                                 </button>
                             </div>
-                            <p className={cx('desc')}>6자~20자의 영문 혹은 영문과 숫자를 조합</p>
+                            <p className={cx('desc')}>{tx('6자~20자의 영문 혹은 영문과 숫자를 조합', '6-20 alphanumeric characters')}</p>
                         </div>
-                        {usernameCheck === 'ok' && <p style={{ color: '#2e7d32', fontSize: 12 }}>사용 가능한 아이디입니다.</p>}
-                        {usernameCheck === 'duplicated' && <p style={{ color: '#d32f2f', fontSize: 12 }}>이미 사용 중인 아이디입니다.</p>}
+                        {usernameCheck === 'ok' && <p style={{ color: '#2e7d32', fontSize: 12 }}>{tx('사용 가능한 아이디입니다.', 'Available ID')}</p>}
+                        {usernameCheck === 'duplicated' && <p style={{ color: '#d32f2f', fontSize: 12 }}>{tx('이미 사용 중인 아이디입니다.', 'ID already in use')}</p>}
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <p>이름</p>
@@ -353,9 +355,9 @@ const UserManagement = () => {
                                     setNameError(null);
                                     return;
                                 }
-                                setNameError(NAME_DEPT_REGEX.test(v) ? null : '이름은 영문/한글(공백 포함)만 입력할 수 있습니다.');
+                                setNameError(NAME_DEPT_REGEX.test(v) ? null : tx('이름은 영문/한글(공백 포함)만 입력할 수 있습니다.', 'Name must be Korean/English letters and spaces only.'));
                             }}
-                            placeholder="이름을 입력하세요."
+                            placeholder={tx('이름을 입력하세요.', 'Enter name')}
                             required 
                         />
                         {nameError && <small style={{ color: '#e21c1c', fontSize: 12 }}>{nameError}</small>}
@@ -371,16 +373,16 @@ const UserManagement = () => {
                                     setDeptError(null);
                                     return;
                                 }
-                                setDeptError(NAME_DEPT_REGEX.test(v) ? null : '부서는 영문/한글(공백 포함)만 입력할 수 있습니다.');
+                                setDeptError(NAME_DEPT_REGEX.test(v) ? null : tx('부서는 영문/한글(공백 포함)만 입력할 수 있습니다.', 'Department must be Korean/English letters and spaces only.'));
                             }}
-                            placeholder="부서를 입력하세요."
+                            placeholder={tx('부서를 입력하세요.', 'Enter department')}
                             required 
                         />
                         {deptError && <small style={{ color: '#e21c1c', fontSize: 12 }}>{deptError}</small>}
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <p>직급</p>
-                        <input value={createPosition} onChange={e => setCreatePosition(e.target.value)} placeholder="직급을 입력하세요." required />
+                        <input value={createPosition} onChange={e => setCreatePosition(e.target.value)} placeholder={tx('직급을 입력하세요.', 'Enter position')} required />
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <p>보안등급</p>
@@ -392,17 +394,17 @@ const UserManagement = () => {
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <p>비밀번호</p>
-                        <input type="password" value={createPassword} onChange={e => setCreatePassword(e.target.value)} placeholder="비밀번호를 입력하세요." required />
-                        <p className={cx('desc')}>8자~20자의 영문/숫자/특수문자(공백제외)를 조합</p>
+                        <input type="password" value={createPassword} onChange={e => setCreatePassword(e.target.value)} placeholder={tx('비밀번호를 입력하세요.', 'Enter password')} required />
+                        <p className={cx('desc')}>{tx('8자~20자의 영문/숫자/특수문자(공백제외)를 조합', '8-20 characters; letters/numbers/special, no spaces')}</p>
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <p>비밀번호 확인</p>
-                        <input type="password" value={createPassword2} onChange={e => setCreatePassword2(e.target.value)} placeholder="비밀번호 확인" required />
+                        <input type="password" value={createPassword2} onChange={e => setCreatePassword2(e.target.value)} placeholder={tx('비밀번호 확인', 'Confirm password')} required />
                         {createPassword2.length > 0 &&
                             (createPassword === createPassword2 ? (
-                                <p style={{ color: '#249c2aff', fontSize: 12 }}>비밀번호가 일치합니다.</p>
+                                <p style={{ color: '#249c2aff', fontSize: 12 }}>{tx('비밀번호가 일치합니다.', 'Passwords match.')}</p>
                             ) : (
-                                <p style={{ color: '#e21c1cff', fontSize: 12 }}>비밀번호가 일치하지 않습니다.</p>
+                                <p style={{ color: '#e21c1cff', fontSize: 12 }}>{tx('비밀번호가 일치하지 않습니다.', 'Passwords do not match.')}</p>
                             ))}
                     </label>
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }} className={cx('okCancleBtn')}>
@@ -411,7 +413,7 @@ const UserManagement = () => {
                             className={cx('status')}
                             style={{ padding: 8 }}
                             disabled={createUser.isPending || usernameCheck === 'duplicated' || !!nameError || !!deptError}>
-                            추가
+                            {tx('추가', 'Add')}
                         </button>
                         <button
                             onClick={() => {
@@ -420,7 +422,7 @@ const UserManagement = () => {
                             }}
                             className={cx('status')}
                             style={{ padding: 8 }}>
-                            취소
+                            {tx('취소', 'Cancel')}
                         </button>
                     </div>
                 </div>
@@ -428,16 +430,16 @@ const UserManagement = () => {
                 </form>
             </Modal>
 
-            <Modal isOpen={isEditGuardOpen} onClose={() => setIsEditGuardOpen(false)} title="변경 안내">
-                <div style={{ padding: 12 }}>두 명 이상 선택되어 있습니다. 사용자 변경은 한 명씩만 가능합니다.</div>
+            <Modal isOpen={isEditGuardOpen} onClose={() => setIsEditGuardOpen(false)} title={tx('변경 안내', 'Edit guidance')}>
+                <div style={{ padding: 12 }}>{tx('두 명 이상 선택되어 있습니다. 사용자 변경은 한 명씩만 가능합니다.', 'Multiple users selected. You can edit one user at a time.')}</div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
                     <button className={cx('okBtn')} onClick={() => setIsEditGuardOpen(false)}>
-                        확인
+                        {tx('확인', 'OK')}
                     </button>
                 </div>
             </Modal>
 
-            <Modal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} title="사용자 정보 변경" size="md">
+            <Modal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} title={tx('사용자 정보 변경', 'Edit user info')} size="md">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }} className={cx('userCreateModal')}>
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between' }} className={cx('userOrAdminBtn')}>
                         <button
@@ -447,7 +449,7 @@ const UserManagement = () => {
                                 background: createRole === 'user' ? 'var(--color-primary)' : undefined,
                                 color: createRole === 'user' ? '#fff' : undefined,
                             }}>
-                            사용자
+                            {tx('사용자', 'User')}
                         </button>
                         <button
                             onClick={() => setCreateRole('admin')}
@@ -456,7 +458,7 @@ const UserManagement = () => {
                                 background: createRole === 'admin' ? 'var(--color-primary)' : undefined,
                                 color: createRole === 'admin' ? '#fff' : undefined,
                             }}>
-                            관리자
+                            {tx('관리자', 'Admin')}
                         </button>
                     </div>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -467,14 +469,14 @@ const UserManagement = () => {
                                     value={createUsername}
                                     className={cx('idInput')}
                                     onChange={e => setCreateUsername(e.target.value)}
-                                    placeholder="아이디"
+                                    placeholder={tx('아이디', 'ID')}
                                     disabled
                                 />
                                 <button className={cx('status', 'idBtn')} style={{ padding: 6 }} disabled>
-                                    중복 확인
+                                    {tx('중복 확인', 'Check')}
                                 </button>
                             </div>
-                            <p className={cx('desc')}>아이디는 변경할 수 없습니다.</p>
+                            <p className={cx('desc')}>{tx('아이디는 변경할 수 없습니다.', 'ID cannot be changed.')}</p>
                         </div>
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -488,9 +490,9 @@ const UserManagement = () => {
                                     setNameError(null);
                                     return;
                                 }
-                                setNameError(NAME_DEPT_REGEX.test(v) ? null : '이름은 영문/한글(공백 포함)만 입력할 수 있습니다.');
+                                setNameError(NAME_DEPT_REGEX.test(v) ? null : tx('이름은 영문/한글(공백 포함)만 입력할 수 있습니다.', 'Name must be Korean/English letters and spaces only.'));
                             }}
-                            placeholder="이름을 입력하세요."
+                            placeholder={tx('이름을 입력하세요.', 'Enter name')}
                         />
                         {nameError && <small style={{ color: '#e21c1c', fontSize: 12 }}>{nameError}</small>}
                     </label>
@@ -505,15 +507,15 @@ const UserManagement = () => {
                                     setDeptError(null);
                                     return;
                                 }
-                                setDeptError(NAME_DEPT_REGEX.test(v) ? null : '부서는 영문/한글(공백 포함)만 입력할 수 있습니다.');
+                                setDeptError(NAME_DEPT_REGEX.test(v) ? null : tx('부서는 영문/한글(공백 포함)만 입력할 수 있습니다.', 'Department must be Korean/English letters and spaces only.'));
                             }}
-                            placeholder="부서를 입력하세요."
+                            placeholder={tx('부서를 입력하세요.', 'Enter department')}
                         />
                         {deptError && <small style={{ color: '#e21c1c', fontSize: 12 }}>{deptError}</small>}
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <p>직급</p>
-                        <input value={createPosition} onChange={e => setCreatePosition(e.target.value)} placeholder="직급을 입력하세요." />
+                        <input value={createPosition} onChange={e => setCreatePosition(e.target.value)} placeholder={tx('직급을 입력하세요.', 'Enter position')} />
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <p>보안등급</p>
@@ -524,17 +526,17 @@ const UserManagement = () => {
                         </select>
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        <p>비밀번호 (변경 시에만 입력)</p>
-                        <input type="password" value={createPassword} onChange={e => setCreatePassword(e.target.value)} placeholder="새 비밀번호" />
+                        <p>{tx('비밀번호 (변경 시에만 입력)', 'Password (only if changing)')}</p>
+                        <input type="password" value={createPassword} onChange={e => setCreatePassword(e.target.value)} placeholder={tx('새 비밀번호', 'New password')} />
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <p>비밀번호 확인</p>
-                        <input type="password" value={createPassword2} onChange={e => setCreatePassword2(e.target.value)} placeholder="비밀번호 확인" />
+                        <input type="password" value={createPassword2} onChange={e => setCreatePassword2(e.target.value)} placeholder={tx('비밀번호 확인', 'Confirm password')} />
                         {createPassword2.length > 0 &&
                             (createPassword === createPassword2 ? (
-                                <p style={{ color: '#249c2aff', fontSize: 12 }}>비밀번호가 일치합니다.</p>
+                                <p style={{ color: '#249c2aff', fontSize: 12 }}>{tx('비밀번호가 일치합니다.', 'Passwords match.')}</p>
                             ) : (
-                                <p style={{ color: '#e21c1cff', fontSize: 12 }}>비밀번호가 일치하지 않습니다.</p>
+                                <p style={{ color: '#e21c1cff', fontSize: 12 }}>{tx('비밀번호가 일치하지 않습니다.', 'Passwords do not match.')}</p>
                             ))}
                     </label>
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }} className={cx('okCancleBtn')}>
@@ -543,7 +545,7 @@ const UserManagement = () => {
                             className={cx('status')}
                             style={{ padding: 8 }}
                             disabled={updateUser.isPending || (createPassword2.length > 0 && createPassword !== createPassword2)}>
-                            변경
+                            {tx('변경', 'Update')}
                         </button>
                         <button
                             onClick={() => {
@@ -552,7 +554,7 @@ const UserManagement = () => {
                             }}
                             className={cx('status')}
                             style={{ padding: 8 }}>
-                            취소
+                            {tx('취소', 'Cancel')}
                         </button>
                     </div>
                 </div>

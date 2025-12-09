@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import styles from "./FileOperations.module.scss";
 import classNamesBind from "classnames/bind";
+import useI18n from "~/shared/hooks/useI18n";
 import api from "~/api";
 import type { RoutersAdminManageVatorDBApiDeleteFilesBodyType } from "~/api/api";
 import { savePipeline, loadPipeline, updatePipeline, clearPipeline, type PersistedVectorPipeline } from "~/shared/lib/persistUpload";
@@ -31,6 +32,7 @@ const FileOperations: React.FC<FileOperationsProps> = ({
   isUploadingFiles,
   uploadError,
 }) => {
+  const { tx } = useI18n();
   const isLoading = isUploadingFiles;
   
   // 파일별 상태 추적
@@ -185,11 +187,11 @@ const FileOperations: React.FC<FileOperationsProps> = ({
             <img src="/upload.png" alt="Upload Icon" />
           </div>
           <h3 className={cx("dropZoneTitle")}>
-            {isLoading ? "처리 중..." : "Click to upload or drag and drop"}
+            {isLoading ? tx("처리 중...", "Processing...") : "Click to upload or drag and drop"}
           </h3>
           <p className={cx("dropZoneSubtitle")}> 
             {isLoading
-              ? "파일 업로드, 추출, 벡터 DB 저장을 진행 중입니다..." 
+              ? tx("파일 업로드, 추출, 벡터 DB 저장을 진행 중입니다...", "Uploading, extracting and saving to Vector DB...") 
               : "supports PDF files"}
           </p>
         </div>
@@ -207,18 +209,18 @@ const FileOperations: React.FC<FileOperationsProps> = ({
               </div>
               <span className={cx("fileActions")}>
                 {fileWithStatus.status === 'pending' && (
-                  <span className={cx("statusDot", "pending")} aria-label="대기중" title="업로드 대기중" />
+                  <span className={cx("statusDot", "pending")} aria-label={tx("대기중", "Pending")} title={tx("업로드 대기중", "Waiting to upload")} />
                 )}
 
                 {fileWithStatus.status === 'processing' && (
-                  <span className={cx("statusDot", "processing")} aria-label="처리중" title="업로드 > 추출 > 벡터 DB 저장 진행중" />
+                  <span className={cx("statusDot", "processing")} aria-label={tx("처리중", "Processing")} title={tx("업로드 > 추출 > 벡터 DB 저장 진행중", "Uploading > Extracting > Saving to Vector DB")} />
 
                 )}
                 {fileWithStatus.status === 'completed' && (
-                  <span className={cx("statusCheck")} aria-label="완료" title="처리 완료">✓</span>
+                  <span className={cx("statusCheck")} aria-label={tx("완료", "Completed")} title={tx("처리 완료", "Completed")}>✓</span>
                 )}
                 {fileWithStatus.status === 'error' && (
-                  <span className={cx("statusError")} aria-label="에러" title={fileWithStatus.error || "처리 실패"}>✗</span>
+                  <span className={cx("statusError")} aria-label={tx("에러", "Error")} title={fileWithStatus.error || tx("처리 실패", "Failed")}>✗</span>
                 )}
                 <button
                   type="button"
@@ -227,8 +229,8 @@ const FileOperations: React.FC<FileOperationsProps> = ({
                     e.stopPropagation();
                     removeFile(idx);
                   }}
-                  aria-label="파일 삭제"
-                  title="삭제"
+                  aria-label={tx("파일 삭제", "Delete file")}
+                  title={tx("삭제", "Delete")}
                 >
                   ×
                 </button>
@@ -240,10 +242,10 @@ const FileOperations: React.FC<FileOperationsProps> = ({
 
       {uploadError && (
         <div className={cx("error")}>
-          <p>처리 에러: {uploadError.message}</p>
+          <p>{tx("처리 에러", "Processing error")}: {uploadError.message}</p>
           <p className={cx("errorDetail")}>
-            파일 업로드, 추출 또는 벡터 DB 저장에 실패했습니다. 
-            파일 형식과 크기를 확인하고 서버 상태를 점검해주세요.
+            {tx("파일 업로드, 추출 또는 벡터 DB 저장에 실패했습니다.", "Failed to upload, extract, or save to Vector DB.")} 
+            {tx("파일 형식과 크기를 확인하고 서버 상태를 점검해주세요.", "Please check the file type/size and server status.")}
           </p>
         </div>
       )}

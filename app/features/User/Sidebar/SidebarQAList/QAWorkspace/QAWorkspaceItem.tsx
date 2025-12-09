@@ -9,6 +9,7 @@ import useInlineRename from '../../hooks/useInlineRename';
 import QADocUploadModal from './QADocUploadModal/QADocUploadModal';
 import styles from './QAWorkspaceItem.module.scss';
 import WorkspaceDropdown from './WorkspaceDropdown';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -19,6 +20,7 @@ type QAWorkspaceItemProps = {
 };
 
 const QAWorkspaceItem = ({ workspace, isActive, onWorkspaceClick }: QAWorkspaceItemProps) => {
+    const { tx } = useI18n();
     const rename = useInlineRename();
     const deleteManager = useDeleteManager();
     const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -45,7 +47,7 @@ const QAWorkspaceItem = ({ workspace, isActive, onWorkspaceClick }: QAWorkspaceI
                             onChange={rename.onChange}
                             onKeyDown={rename.onKeyDown}
                             onBlur={rename.onBlur}
-                            aria-label="워크스페이스 이름 변경"
+                            aria-label={tx('워크스페이스 이름 변경', 'Rename workspace')}
                         />
                     )}
                 </div>
@@ -67,9 +69,9 @@ const QAWorkspaceItem = ({ workspace, isActive, onWorkspaceClick }: QAWorkspaceI
                 />
             </div>
 
-            <Modal isOpen={rename.isConfirmOpen} onClose={rename.cancel} title="이름 변경" subtitle="수정하시겠습니까?" size="sm">
+            <Modal isOpen={rename.isConfirmOpen} onClose={rename.cancel} title={tx('이름 변경', 'Rename')} subtitle={tx('수정하시겠습니까?', 'Apply changes?')} size="sm">
                 <ActionButtons
-                    primaryLabel="확인"
+                    primaryLabel={tx('확인', 'OK')}
                     onPrimary={rename.confirm}
                     onCancel={rename.cancel}
                     primaryDisabled={rename.isSubmitting}
@@ -80,11 +82,11 @@ const QAWorkspaceItem = ({ workspace, isActive, onWorkspaceClick }: QAWorkspaceI
             <Modal
                 isOpen={deleteManager.isDeleteModalOpen}
                 onClose={deleteManager.cancelDelete}
-                title="워크스페이스 삭제"
-                subtitle="정말 삭제하시겠습니까?"
+                title={tx('워크스페이스 삭제', 'Delete workspace')}
+                subtitle={tx('정말 삭제하시겠습니까?', 'Are you sure you want to delete?')}
                 size="sm">
                 <ActionButtons
-                    primaryLabel="삭제"
+                    primaryLabel={tx('삭제', 'Delete')}
                     onPrimary={deleteManager.confirmDelete}
                     onCancel={deleteManager.cancelDelete}
                     primaryDisabled={deleteManager.isPending}

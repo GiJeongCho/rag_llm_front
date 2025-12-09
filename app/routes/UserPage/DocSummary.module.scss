@@ -11,11 +11,18 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: end;
+    margin-top: 1rem;
+
     .combobox_primary {
         justify-self: end;
         margin-bottom: 0;
         border-bottom: 1px solid var(--color-border, #e2e8f0);
     }
+.panel_header{
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+    
 }
 
 .panel_body {

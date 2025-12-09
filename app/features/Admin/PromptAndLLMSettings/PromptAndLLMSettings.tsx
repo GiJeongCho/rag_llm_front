@@ -15,6 +15,7 @@ import SystemPromptSettings from './SystemPromptSettings/SystemPromptSettings';
 import TaskSelector from './TaskSelector/TaskSelector';
 import { useCreatePrompt, useListPrompts } from './hooks/usePromptMutations';
 import { useDocGenTemplatesAll, useQaTemplatesAll, useSummaryTemplatesAll } from './hooks/useTemplateQueries';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -57,6 +58,7 @@ const mapSubtaskToCode = (label: string): string | null => {
 };
 
 const PromptAndLLMSettings = () => {
+    const { tx } = useI18n();
     // 기본값을 QnA로 설정하여 새로고침 시 선택 상태와 내부 상태가 일치하도록 함
     const [task, setTask] = useState('QnA');
     const [subTask, setSubTask] = useState('');
@@ -354,10 +356,10 @@ const PromptAndLLMSettings = () => {
 
     return (
         <div className={cx('container')}>
-            <h1>프롬프트 및 LLM 서비스 설정</h1>
+            <h1>{tx('프롬프트 및 LLM 서비스 설정', 'Prompt & LLM service settings')}</h1>
 
             <div>
-                <label className={cx('LLMlabel')}>LLM 서비스 설정</label>
+                <label className={cx('LLMlabel')}>{tx('LLM 서비스 설정', 'LLM service settings')}</label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
                     <TaskSelector task={task} setTask={handleChangeTask} />
                     {showSubTask && <SubTaskSelector subTask={subTask} setSubTask={handleChangeSubTask} />}
@@ -480,7 +482,7 @@ const PromptAndLLMSettings = () => {
                                 setDocPrompt('');
                                 setBaseline({ system: '', user: '', items: nextItems });
                             }}>
-                            새 프롬프트
+                            {tx('새 프롬프트', 'New prompt')}
                         </button>
                         <button
                             className={cx('saveBtn')}
@@ -739,17 +741,17 @@ const PromptAndLLMSettings = () => {
                                     setSaving(false);
                                 }
                             }}>
-                            저장
+                            {tx('저장', 'Save')}
                         </button>
                     </div>
                 )}
             </div>
 
-            <Modal isOpen={isUnsavedConfirmOpen} onClose={() => setIsUnsavedConfirmOpen(false)} title="저장되지 않은 변경사항" size="sm">
-                <div style={{ fontSize: 16 }}>작성 중인 내용이 저장되지 않았습니다. 계속 진행하시겠습니까?</div>
+            <Modal isOpen={isUnsavedConfirmOpen} onClose={() => setIsUnsavedConfirmOpen(false)} title={tx('저장되지 않은 변경사항', 'Unsaved changes')} size="sm">
+                <div style={{ fontSize: 16 }}>{tx('작성 중인 내용이 저장되지 않았습니다. 계속 진행하시겠습니까?', 'You have unsaved changes. Continue?')}</div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
                     <button className={cx('unSaveCancleBtn')} onClick={() => setIsUnsavedConfirmOpen(false)}>
-                        취소
+                        {tx('취소', 'Cancel')}
                     </button>
                     <button
                         className={cx('unSaveOkBtn')}
@@ -809,34 +811,34 @@ const PromptAndLLMSettings = () => {
                             setSystemPromptDraft('');
                             setDocPrompt('');
                         }}>
-                        계속
+                        {tx('계속', 'Continue')}
                     </button>
                 </div>
             </Modal>
 
-            <Modal isOpen={isSubTaskRequiredOpen} onClose={() => setIsSubTaskRequiredOpen(false)} title="세부 테스크 선택 필요" size="sm">
-                <div style={{ fontSize: 16 }}>문서생성 저장을 위해 세부 테스크를 선택해주세요.</div>
+            <Modal isOpen={isSubTaskRequiredOpen} onClose={() => setIsSubTaskRequiredOpen(false)} title={tx('세부 테스크 선택 필요', 'Sub task required')} size="sm">
+                <div style={{ fontSize: 16 }}>{tx('문서생성 저장을 위해 세부 테스크를 선택해주세요.', 'Please select a sub task to save Doc generation.')}</div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
                     <button className={cx('unSaveOkBtn')} onClick={() => setIsSubTaskRequiredOpen(false)}>
-                        확인
+                        {tx('확인', 'OK')}
                     </button>
                 </div>
             </Modal>
 
-            <Modal isOpen={isEmptyInputOpen} onClose={() => setIsEmptyInputOpen(false)} title="입력 내용 없음" size="sm">
-                <div style={{ fontSize: 16 }}>저장할 내용이 없습니다. 항목을 입력하거나 템플릿을 선택해주세요.</div>
+            <Modal isOpen={isEmptyInputOpen} onClose={() => setIsEmptyInputOpen(false)} title={tx('입력 내용 없음', 'No input to save')} size="sm">
+                <div style={{ fontSize: 16 }}>{tx('저장할 내용이 없습니다. 항목을 입력하거나 템플릿을 선택해주세요.', 'Nothing to save. Enter fields or select a template.')}</div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
                     <button className={cx('unSaveOkBtn')} onClick={() => setIsEmptyInputOpen(false)}>
-                        확인
+                        {tx('확인', 'OK')}
                     </button>
                 </div>
             </Modal>
 
-            <Modal isOpen={isSaveSuccessOpen} onClose={() => setIsSaveSuccessOpen(false)} title="저장 완료" size="sm">
-                <div style={{ fontSize: 16 }}>변경사항이 저장되었습니다.</div>
+            <Modal isOpen={isSaveSuccessOpen} onClose={() => setIsSaveSuccessOpen(false)} title={tx('저장 완료', 'Saved')} size="sm">
+                <div style={{ fontSize: 16 }}>{tx('변경사항이 저장되었습니다.', 'Your changes have been saved.')}</div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
                     <button className={cx('unSaveOkBtn')} onClick={() => setIsSaveSuccessOpen(false)}>
-                        확인
+                        {tx('확인', 'OK')}
                     </button>
                 </div>
             </Modal>
