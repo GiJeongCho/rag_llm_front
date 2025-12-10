@@ -1324,6 +1324,37 @@ export class Api<
       }),
 
     /**
+     * @description docId를 통해 파일의 정확한 위치(User/Admin/Test)를 찾아 반환합니다. docId가 없으면 filename으로 모든 경로를 검색합니다.
+     *
+     * @tags Document
+     * @name DownloadEndpointV1DocumentDownloadGet
+     * @summary 파일 다운로드 (모든 경로 지원)
+     * @request GET:/v1/document/download
+     */
+    downloadEndpointV1DocumentDownloadGet: (
+      query?: {
+        /**
+         * Docid
+         * 문서 ID
+         */
+        docId?: string | null;
+        /**
+         * Filename
+         * 파일 이름
+         */
+        filename?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/document/download`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * No description
      *
      * @tags Workspace

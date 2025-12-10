@@ -319,6 +319,7 @@
         flex: 1;
         border-radius: 0.25rem;
     }
+    
 
     .reasoning_summary {
         cursor: pointer;
@@ -338,6 +339,9 @@
         }
         &::marker {
             display: none;
+        }
+        :global([data-theme="dark"]) & {
+            color: var(--color-gray-300);
         }
     }
     // open 상태일 때: up 아이콘만 표시
@@ -366,17 +370,11 @@
         color: var(--color-gray-700);
         white-space: pre-wrap;
         border-top: 1px solid var(--color-gray-100);
+        :global([data-theme="dark"]) & {
+            color: var(--color-gray-300);
+        }
     }
 
-    // .reasoning_content {
-    //     margin-top: 0.5rem;
-    //     padding-top: 0.5rem;
-    //     font-size: 0.78rem;
-    //     line-height: 1.6;
-    //     color: rgba(0, 0, 0, 0.45);
-    //     white-space: pre-wrap;
-    //     border-top: 1px solid rgba(0, 0, 0, 0.05);
-    // }
     .sources_wrapper {
         display: flex;
         width: 100%;
@@ -413,6 +411,16 @@
         font-size: 0.75rem;
         color: var(--color-gray-700);
         border-radius: 0.25rem;
+        :global([data-theme="dark"]) & {
+            color: var(--color-gray-300);
+        }
+        &:hover {
+            cursor: pointer;
+            color: rgba(0, 0, 0, 0.7);
+            :global([data-theme="dark"]) & {
+                color: var(--color-gray-700);
+            }
+        }
     }
 
     .sources_section[open] .icon_open {
@@ -433,7 +441,6 @@
     }
 
     .sources_summary {
-        cursor: pointer;
         font-size: 0.78rem;
         color: rgba(0, 0, 0, 0.5);
         user-select: none;
@@ -443,6 +450,7 @@
         gap: 1rem;
         width: 100%;
         &:hover {
+            cursor: pointer;
             color: rgba(0, 0, 0, 0.7);
         }
 
@@ -451,6 +459,9 @@
         }
         &::marker {
             display: none;
+        }
+        :global([data-theme="dark"]) & {
+            color: var(--color-gray-300);
         }
     }
 }
