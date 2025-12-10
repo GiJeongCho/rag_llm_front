@@ -23,7 +23,7 @@ const useSummaryStreamMutation = ({ slug, onController, onChunk, onMessage, onDo
         mutationKey: ['summary-stream', slug],
         mutationFn: async (data: SummaryRequestType) => {
             const base = api.instance.defaults.baseURL || '';
-            const url = `${base}/v1/workspace/${slug}/summary/stream`;
+            const url = `${base === '/' ? '' : base}/v1/workspace/${slug}/summary/stream`;
 
             const controller = new AbortController();
             onController?.(controller);

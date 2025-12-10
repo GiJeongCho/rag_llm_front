@@ -26,7 +26,7 @@ const useStreamChatStream = ({ slug, threadSlug, category = 'qna', onController,
             }
 
             const base = api.instance.defaults.baseURL || '';
-            const url = `${base}/v1/workspace/${slug}/thread/${threadSlug}/stream-chat?category=${encodeURIComponent(category)}`;
+            const url = `${base === '/' ? '' : base}/v1/workspace/${slug}/thread/${threadSlug}/stream-chat?category=${encodeURIComponent(category)}`;
 
             const controller = new AbortController();
             onController?.(controller);
