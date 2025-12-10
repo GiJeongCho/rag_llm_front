@@ -1,4 +1,4 @@
-@use '@styles/_mixins.scss' as *;
+@use "@styles/_mixins.scss" as *;
 /* ===== 좌측 폼 패널 ===== */
 
 .empty {
@@ -22,7 +22,7 @@
     list-style: none;
     padding: 0;
     margin: 0;
-    list-style: none
+    list-style: none;
 }
 
 .pill_btn {
@@ -53,10 +53,8 @@
     &:hover {
         color: var(--color-foreground) !important;
         border-color: var(--color-primary) !important;
-       
     }
 }
-
 
 /* 반응형 */
 @media (max-width: 1024px) {

@@ -31,6 +31,7 @@
 .user_nav {
     @include sidebar.sidebar_nav;
     gap: 0.5rem;
+    
     .user_item {
         @include mixin.flex-row;
         padding: 0.5rem 0.5rem;
@@ -58,6 +59,16 @@
             color: var(--color-black);
         }
     }
+
+    // 사용자 메뉴 상단 구분선 (아이템 패딩을 무시하고 좌우로 가득 차도록 음수 마진 사용)
+    .user_nav_separator{
+        width: 100%;
+        border-top: 1px solid var(--color-border);
+        padding-top: 12px;
+        margin-left: -0.5rem;
+        margin-right: -0.5rem;
+    }
+
     .user_label_wrap {
         @include sidebar.sidebar_label_wrap;
     }

@@ -36,7 +36,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
     const { slug } = useParams();
     // console.log('📌 slug:', slug);
     const { user } = useSessionCheck();
-    const { tx } = useI18n();
+    const { tx, lang } = useI18n();
 
     const allMessages = useMemo(() => {
         const messages = [...chats];
@@ -91,7 +91,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         }
         const index = Math.floor(Math.random() * candidates.length);
         return candidates[index];
-    }, [user?.name]);
+    }, [user?.name, lang]);
 
     const handleLikeMessage = (chatId: string | number | undefined) => {
         console.log('👍 handleLikeMessage 호출됨, chatId:', chatId);
@@ -162,21 +162,57 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                                 });
                             return (
                                 <li key={msg.id ?? idx} className={cx('item', isUser && 'user', !isUser && 'assistant')}>
-                                    <div className={cx('bubble')}>
-                                        <div className={cx('content')}>{renderContent(msg)}</div>
-                                        <div className={cx('bubble_footer')}>
-                                            {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
-                                            {!isUser && !isStreamingMsg && (
-                                                <ResponseActions
-                                                    content={msg.content ?? ''}
-                                                    messageId={msg.chatId}
-                                                    feedback={msg.feedback}
-                                                    onLike={handleLikeMessage}
-                                                    onDislike={handleDislikeMessage}
-                                                />
-                                            )}
-                                        </div>
-                                    </div>
+                                    {(() => {
+                                        if (!isUser) {
+                                            return (
+                                                <div className={cx('bubble')}>
+                                                    <div className={cx('content')}>{renderContent(msg)}</div>
+                                                    <div className={cx('bubble_footer')}>
+                                                        {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
+                                                        {!isUser && !isStreamingMsg && (
+                                                            <ResponseActions
+                                                                content={msg.content ?? ''}
+                                                                messageId={msg.chatId}
+                                                                feedback={msg.feedback}
+                                                                onLike={handleLikeMessage}
+                                                                onDislike={handleDislikeMessage}
+                                                            />
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        }
+
+                                        // 사용자 아바타 표시 (UserProfileMenu와 동일 키 사용)
+                                        const AVATAR_KEY = 'user_avatar_index';
+                                        const AVATAR_TEXT_ONLY_KEY = 'user_avatar_text_only';
+                                        let avatarIndex = 1;
+                                        const saved = window.localStorage.getItem(AVATAR_KEY);
+                                        if (saved) {
+                                            const n = Number(saved);
+                                            if (!Number.isNaN(n) && n >= 1 && n <= 11) avatarIndex = n;
+                                        }
+                                        const initialOnly = window.localStorage.getItem(AVATAR_TEXT_ONLY_KEY) === 'true';
+                                        const firstInitial = (user?.name && user.name.length > 0) ? user.name[0] : 'U';
+
+                                        return (
+                                            <div className={cx('user_row')}>
+                                                <div className={cx('bubble')}>
+                                                    <div className={cx('content')}>{renderContent(msg)}</div>
+                                                    <div className={cx('bubble_footer')}>
+                                                        {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
+                                                    </div>
+                                                </div>
+                                                <div className={cx('user_avatar')}>
+                                                    {initialOnly ? (
+                                                        <div className={cx('avatar_initial_sm')}>{firstInitial}</div>
+                                                    ) : (
+                                                        <img className={cx('avatar_img_sm')} src={`/userpicture${avatarIndex}.png`} alt="me" />
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
                                 </li>
                             );
                         })}

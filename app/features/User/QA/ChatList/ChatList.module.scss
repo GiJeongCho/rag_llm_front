@@ -34,10 +34,16 @@
     @include spacing(padding-top, xxl);
 }
 
+.user_row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: .5rem;
+}
 .user .bubble {
     @include flex-end;
     flex-direction: column;
-    padding-left: 18rem;
+    padding-left: 0;
 
     .content {
         @include spacing(padding, sm);
@@ -50,6 +56,27 @@
             background: #504f53;
         }
     }
+}
+
+.user_avatar {
+    flex-shrink: 0;
+}
+.avatar_img_sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+}
+.avatar_initial_sm {
+    @include flex-center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-muted);
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: 0 1px 4px rgba(0,0,0,.15);
 }
 
 .streaming_indicator {
