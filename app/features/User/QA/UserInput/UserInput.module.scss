@@ -11,6 +11,13 @@
     transition: transform 0.45s cubic-bezier(.22,.61,.36,1);
     will-change: transform;
 
+    mask-image: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0) 0,
+        rgba(0, 0, 0, 1) var(--fade-size),
+        rgba(0, 0, 0, 1) calc(100% - var(--fade-size)),
+        rgba(0, 0, 0, 0) 100%
+    );
     &.intro_mode {
         transform: translateY(-37vh); 
     }
@@ -67,6 +74,9 @@
         var(--gradient-main);
 
     border-radius: var(--radius-xl);
+    
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
 
     :global([data-theme="dark"]) & {
         background: linear-gradient(0deg, rgba(112, 112, 112, 0.288), rgba(110, 110, 110, 0.336)),
