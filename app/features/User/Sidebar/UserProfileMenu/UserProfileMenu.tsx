@@ -6,6 +6,7 @@ import { useNavigate, useLocation } from 'react-router';
 import { useSessionCheck } from '~/shared/hooks/useSessionCheck';
 import useI18n from '~/shared/hooks/useI18n';
 import LanguageMenu from '~/shared/ui/LanguageMenu/LanguageMenu';
+import { useAvatar } from '~/shared/hooks/useAvatar';
 
 const cx = classNames.bind(styles);
 
@@ -82,30 +83,12 @@ const UserProfileMenu = ({ collapsed = false }: UserProfileMenuProps) => {
     };
 
     // 아바타
-    const [avatarIndex, setAvatarIndex] = useState<number>(() => {
-        const saved = window.localStorage.getItem(AVATAR_KEY);
-        if (saved) {
-            const n = Number(saved);
-            if (!Number.isNaN(n) && n >= 1 && n <= AVATAR_MAX) {
-                return n;
-            }
-        }
-        return 1;
-    });
-    const [initialOnly, setInitialOnly] = useState<boolean>(() => {
-        const saved = window.localStorage.getItem(AVATAR_TEXT_ONLY_KEY);
-        if (saved === 'true') {
-            return true;
-        }
-        return false;
-    });
+    const { avatarIndex, initialOnly, setAvatarIndex, setInitialOnly } = useAvatar();
     const [spinning, setSpinning] = useState(false);
 
     const onAvatarClick = () => {
         if (initialOnly) {
-            // 이니셜 모드에서 다시 클릭 시 이미지 모드로 복원
             setInitialOnly(false);
-            window.localStorage.setItem(AVATAR_TEXT_ONLY_KEY, 'false');
             setSpinning(true);
             window.setTimeout(() => setSpinning(false), 600);
             return;
@@ -115,7 +98,6 @@ const UserProfileMenu = ({ collapsed = false }: UserProfileMenuProps) => {
             next = 1;
         }
         setAvatarIndex(next);
-        window.localStorage.setItem(AVATAR_KEY, String(next));
         setSpinning(true);
         window.setTimeout(() => {
             setSpinning(false);
@@ -124,7 +106,6 @@ const UserProfileMenu = ({ collapsed = false }: UserProfileMenuProps) => {
 
     const onCloseAvatar = () => {
         setInitialOnly(true);
-        window.localStorage.setItem(AVATAR_TEXT_ONLY_KEY, 'true');
     };
 
     const goAdminOrUser = () => {
@@ -142,6 +123,11 @@ const UserProfileMenu = ({ collapsed = false }: UserProfileMenuProps) => {
         }
         return tx('관리자', 'Admin');
     }, [location.pathname, tx]);
+
+    let adminUserIcon = '/admin.svg';
+    if (location.pathname.startsWith('/admin')) {
+        adminUserIcon = '/user.svg';
+    }
 
     // Trigger
     const renderTriggerLabel = () => {
@@ -201,7 +187,7 @@ const UserProfileMenu = ({ collapsed = false }: UserProfileMenuProps) => {
 
                     <div className={cx('menu_list')}>
                         <button type="button" className={cx('menu_item')} onClick={goAdminOrUser}>
-                            <span className={cx('icon_mask_md')} style={{ WebkitMaskImage: 'url(/admin.svg)', maskImage: 'url(/admin.svg)' }} />
+                            <span className={cx('icon_mask_md')} style={{ WebkitMaskImage: `url(${adminUserIcon})`, maskImage: `url(${adminUserIcon})` }} />
                             <span className={cx('menu_label')}>{adminUserLabel}</span>
                         </button>
 

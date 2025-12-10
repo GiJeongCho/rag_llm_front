@@ -9,6 +9,7 @@
     // padding: 3rem 1rem;
     display: flex;
     justify-content: center;
+    padding-bottom: 10rem;
 
     --fade-size: var(--spacing-xl, 24px);
 
@@ -28,6 +29,8 @@
     width: 100%;
     padding: 3rem 1rem;
     min-height: 0;
+       padding-bottom: 10rem;
+  
 }
 
 .item + .item {
@@ -36,9 +39,10 @@
 
 .user_row {
     display: flex;
-    align-items: flex-end;
+    // align-items: flex-end;
     justify-content: flex-end;
-    gap: .5rem;
+    gap: 0.5rem;
+    // border: 1px solid #000;
 }
 .user .bubble {
     @include flex-end;
@@ -48,7 +52,7 @@
     .content {
         @include spacing(padding, sm);
         border-radius: var(--radius);
-        border-bottom-right-radius: 0;
+        border-top-right-radius: 0;
         background: #ede7f8;
         color: var(--text-primary);
 
@@ -62,11 +66,11 @@
     flex-shrink: 0;
 }
 .avatar_img_sm {
-    width: 32px;
-    height: 32px;
+    width: 25px;
+    height: 25px;
     border-radius: 50%;
     object-fit: cover;
-    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 .avatar_initial_sm {
     @include flex-center;
@@ -76,7 +80,7 @@
     background: var(--color-muted);
     color: var(--color-foreground);
     font-weight: var(--font-weight-semibold);
-    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
 .streaming_indicator {

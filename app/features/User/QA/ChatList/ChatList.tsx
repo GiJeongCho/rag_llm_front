@@ -7,6 +7,7 @@ import ResponseActions from '~/shared/ui/ResponseAction/ResponseActions';
 import { useSessionCheck } from '~/shared/hooks/useSessionCheck';
 import useI18n from '~/shared/hooks/useI18n';
 import styles from './ChatList.module.scss';
+import { useAvatar } from '~/shared/hooks/useAvatar';
 
 const cx = classNames.bind(styles);
 
@@ -37,6 +38,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
     // console.log('📌 slug:', slug);
     const { user } = useSessionCheck();
     const { tx, lang } = useI18n();
+    const { avatarIndex, initialOnly } = useAvatar();
 
     const allMessages = useMemo(() => {
         const messages = [...chats];
@@ -184,15 +186,6 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                                         }
 
                                         // 사용자 아바타 표시 (UserProfileMenu와 동일 키 사용)
-                                        const AVATAR_KEY = 'user_avatar_index';
-                                        const AVATAR_TEXT_ONLY_KEY = 'user_avatar_text_only';
-                                        let avatarIndex = 1;
-                                        const saved = window.localStorage.getItem(AVATAR_KEY);
-                                        if (saved) {
-                                            const n = Number(saved);
-                                            if (!Number.isNaN(n) && n >= 1 && n <= 11) avatarIndex = n;
-                                        }
-                                        const initialOnly = window.localStorage.getItem(AVATAR_TEXT_ONLY_KEY) === 'true';
                                         const firstInitial = (user?.name && user.name.length > 0) ? user.name[0] : 'U';
 
                                         return (
