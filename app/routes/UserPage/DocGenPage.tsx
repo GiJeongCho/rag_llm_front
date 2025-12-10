@@ -37,6 +37,7 @@ const cx = classNames.bind(styles);
  */
 const DocGenPage = () => {
     const { slug } = useParams();
+    const { tx } = useI18n();
     if (!slug) return null;
     const { data: modelsData, isLoading: modelsLoading } = useModelListQuery('doc_gen');
     const loadedModels = modelsData?.filter(model => model.loaded) || [];
@@ -56,7 +57,7 @@ const DocGenPage = () => {
         setUserPrompt,
         setVariableValues,
     }); // 태스크 변경 핸들러
-
+    
     const { displayText, chatId, isStreaming, startDocGen, stopDocGen, reset } = useDocGenStreamManager({ slug }); // 스트리밍
     const { documents, removeServerDocument } = useServerDocuments(slug, true); // 문서
     const { handleSubmit } = useDocGenSubmit({
@@ -84,7 +85,6 @@ const DocGenPage = () => {
         return <Loading size="lg" variant="gradient_circle" className="fullpage" />;
     }
 
-    const { tx } = useI18n();
     // if (modelsError) return <div>모델을 불러올 수 없습니다.</div>;
 
     return (
