@@ -190,6 +190,9 @@ const PromptAndLLMSettings = () => {
 
     // API 템플릿을 현재 선택과 매칭
     const activeTemplate = useMemo(() => {
+        // 목록이 닫혀 있을 때는 캐시된 템플릿으로 자동 선택되지 않도록 방지
+        if (!showList) return undefined;
+
         if (isDocGen) {
             // 서브태스크 이름/코드로 템플릿 선택 (name 매칭)
             const name = subTask || '';
@@ -205,7 +208,7 @@ const PromptAndLLMSettings = () => {
             return list[0];
         }
         return undefined;
-    }, [isDocGen, subTask, docGenTemplates, category, qaTemplates, summaryTemplates]);
+    }, [showList, isDocGen, subTask, docGenTemplates, category, qaTemplates, summaryTemplates]);
 
     // 시스템/유저 프리뷰 텍스트: 선택된 템플릿 우선 (snake/camel 모두 수용)
     const systemPromptPreview = isFreshPrompt

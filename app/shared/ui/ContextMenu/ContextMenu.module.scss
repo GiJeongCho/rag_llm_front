@@ -1,9 +1,10 @@
-@use '@styles/variables' as *;
-@use '@styles/mixins' as *;
+@use "@styles/variables" as *;
+@use "@styles/mixins" as *;
 
 .context_menu {
     position: relative;
     display: inline-block;
+    
 
     &_trigger {
         background: transparent;
@@ -14,9 +15,14 @@
         align-items: center;
         justify-content: center;
         // 다크모드에서도 버튼 기본 hover 배경을 제거
-        &:hover,
-        &:active {
-            background: transparent !important;
+        &:hover {
+            background: transparent;
+        }
+        :global([data-theme="dark"]) & {
+            background: transparent;
+        }
+        :global([data-theme="dark"]) &:hover {
+            background: transparent;
         }
 
         &:focus {
@@ -31,10 +37,16 @@
         padding: 4px;
         min-width: 180px;
         z-index: 1000;
+        padding: 20px 20px 15px 20px ;
+        border: 1px solid var(--color-border);
 
-        // 애니메이션
         transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
         transform-origin: top;
+
+        :global([data-theme="dark"]) & {
+            background: var(--color-background);
+            box-shadow: var(--shadow-lg);
+        }
 
         &[data-closed] {
             opacity: 0;

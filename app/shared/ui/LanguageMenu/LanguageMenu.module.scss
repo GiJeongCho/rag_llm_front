@@ -1,23 +1,64 @@
-@use '@styles/mixins' as *;
-@use '@/shared/ui/Sidebar/Sidebar.module.scss' as sidebar;
+@use "@styles/mixins" as *;
+@use "@/shared/ui/Sidebar/Sidebar.module.scss" as sidebar;
 
 .menu_trigger_user {
-  @include sidebar.shared_sidebar_item;
-  background: transparent;
+    // 프로필 메뉴 내부 버튼 스타일과 일치하도록 최소한의 스타일만 유지
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    width: 100%;
 }
 
 .menu_trigger_admin {
-  @include sidebar.shared_sidebar_item;
-  background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    width: 100%;
 }
 
 .label_wrap {
-  @include sidebar.sidebar_label_wrap;
+    @include sidebar.sidebar_label_wrap;
 }
 
 .icon {
-  @include icon-size(md);
-  filter: var(--icon-filter);
+    @include icon-size(md);
+    filter: var(--icon-filter);
 }
 
+.menu_panel {
+  padding: 10px !important;
+}
 
+.menu_option_btn {
+  padding: 0.5rem 0.5rem;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: space-between;
+  border-radius: var(--radius-sm);
+
+  &:hover {
+    background: var(--color-btn-hover);
+    border-radius: var(--radius-md);
+  }
+}
+
+.check {
+  width: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-foreground);
+  opacity: .9;
+}

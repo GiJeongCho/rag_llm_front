@@ -7,6 +7,7 @@ import ResponseActions from '~/shared/ui/ResponseAction/ResponseActions';
 import { useSessionCheck } from '~/shared/hooks/useSessionCheck';
 import useI18n from '~/shared/hooks/useI18n';
 import styles from './ChatList.module.scss';
+import { useAvatar } from '~/shared/hooks/useAvatar';
 
 const cx = classNames.bind(styles);
 
@@ -36,7 +37,8 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
     const { slug } = useParams();
     // console.log('📌 slug:', slug);
     const { user } = useSessionCheck();
-    const { tx } = useI18n();
+    const { tx, lang } = useI18n();
+    const { avatarIndex, initialOnly } = useAvatar();
 
     const allMessages = useMemo(() => {
         const messages = [...chats];
@@ -91,7 +93,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         }
         const index = Math.floor(Math.random() * candidates.length);
         return candidates[index];
-    }, [user?.name]);
+    }, [user?.name, lang]);
 
     const handleLikeMessage = (chatId: string | number | undefined) => {
         console.log('👍 handleLikeMessage 호출됨, chatId:', chatId);
@@ -162,21 +164,48 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                                 });
                             return (
                                 <li key={msg.id ?? idx} className={cx('item', isUser && 'user', !isUser && 'assistant')}>
-                                    <div className={cx('bubble')}>
-                                        <div className={cx('content')}>{renderContent(msg)}</div>
-                                        <div className={cx('bubble_footer')}>
-                                            {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
-                                            {!isUser && !isStreamingMsg && (
-                                                <ResponseActions
-                                                    content={msg.content ?? ''}
-                                                    messageId={msg.chatId}
-                                                    feedback={msg.feedback}
-                                                    onLike={handleLikeMessage}
-                                                    onDislike={handleDislikeMessage}
-                                                />
-                                            )}
-                                        </div>
-                                    </div>
+                                    {(() => {
+                                        if (!isUser) {
+                                            return (
+                                                <div className={cx('bubble')}>
+                                                    <div className={cx('content')}>{renderContent(msg)}</div>
+                                                    <div className={cx('bubble_footer')}>
+                                                        {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
+                                                        {!isUser && !isStreamingMsg && (
+                                                            <ResponseActions
+                                                                content={msg.content ?? ''}
+                                                                messageId={msg.chatId}
+                                                                feedback={msg.feedback}
+                                                                onLike={handleLikeMessage}
+                                                                onDislike={handleDislikeMessage}
+                                                            />
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        }
+
+                                        // 사용자 아바타 표시 (UserProfileMenu와 동일 키 사용)
+                                        const firstInitial = (user?.name && user.name.length > 0) ? user.name[0] : 'U';
+
+                                        return (
+                                            <div className={cx('user_row')}>
+                                                <div className={cx('bubble')}>
+                                                    <div className={cx('content')}>{renderContent(msg)}</div>
+                                                    <div className={cx('bubble_footer')}>
+                                                        {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
+                                                    </div>
+                                                </div>
+                                                <div className={cx('user_avatar')}>
+                                                    {initialOnly ? (
+                                                        <div className={cx('avatar_initial_sm')}>{firstInitial}</div>
+                                                    ) : (
+                                                        <img className={cx('avatar_img_sm')} src={`/userpicture${avatarIndex}.png`} alt="me" />
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
                                 </li>
                             );
                         })}

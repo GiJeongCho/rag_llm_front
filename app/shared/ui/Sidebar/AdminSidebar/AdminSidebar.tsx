@@ -2,8 +2,8 @@ import styles from "./AdminSidebar.module.scss";
 import classNames from "classnames/bind";
 import { Link, useLocation } from "react-router";
 import { useState, useEffect } from "react";
-import LanguageMenu from "~/shared/ui/LanguageMenu/LanguageMenu";
 import useI18n from "~/shared/hooks/useI18n";
+import UserProfileMenu from "~/features/User/Sidebar/UserProfileMenu/UserProfileMenu";
 
 const cx = classNames.bind(styles);
 
@@ -56,11 +56,11 @@ const AdminMenuItems: AdminMenuItem[] = [
     name: "LLM 모델",
     icon: "/admin-sidebar-llm.svg",
     subItem: [
-      {
-        name: "LLM 모델별 세부 설정",
-        path: "/admin/llm-detail-settings",
-        icon: "/admin-sidebar-LLMmedelSetting.svg",
-      },
+      // {
+      //   name: "LLM 모델별 세부 설정",
+      //   path: "/admin/llm-detail-settings",
+      //   icon: "/admin-sidebar-LLMmedelSetting.svg",
+      // },
       {
         name: "모델 관리",
         path: "/admin/LLM-memory-upload",
@@ -78,11 +78,11 @@ const AdminMenuItems: AdminMenuItem[] = [
       },
     ],
   },
-  {
-    name: "ERP 관리",
-    path: "",
-    icon: "/admin-sidebar-ERP.svg",
-  },
+  // {
+  //   name: "ERP 관리",
+  //   path: "",
+  //   icon: "/admin-sidebar-ERP.svg",
+  // },
 ];
 
 type AdminSidebarProps = {
@@ -93,11 +93,6 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
   const { tx } = useI18n();
   const location = useLocation();
   const [openGroupName, setOpenGroupName] = useState<string | null>(null);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('theme') : null;
-    if (saved === 'dark') return 'dark';
-    return 'light';
-  });
 
   const handleGroupClick = (name: string) => {
     if (openGroupName === name) {
@@ -115,24 +110,6 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
     );
     setOpenGroupName(group ? group.name : null);
   }, [location.pathname]);
-
-  // 테마 동기화
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.setAttribute('data-theme', 'dark');
-    } else {
-      root.removeAttribute('data-theme');
-    }
-    window.localStorage.setItem('theme', theme);
-  }, [theme]);
-
-  const setLight = () => {
-    setTheme('light');
-  };
-  const setDark = () => {
-    setTheme('dark');
-  };
 
   const renderItem = (item: AdminMenuItem) => {
     if (item.path && !item.subItem) {
@@ -197,56 +174,7 @@ const AdminSidebar = ({ isOpen }: AdminSidebarProps) => {
         <div>{AdminMenuItems.map((item) => renderItem(item))}</div>
       </nav>
       <div className={cx("theme_toggle_wrap", {collapsed: !isOpen})}>
-        {/* 사용자 페이지로 이동 */}
-        <Link
-          to="/"
-          className={cx("admin_item", { collapsed: !isOpen })}
-          title={tx("사용자", "User")}
-        >
-          <span
-            className={cx("icon_mask_md")}
-            style={{ WebkitMaskImage: 'url(/admin.svg)', maskImage: 'url(/admin.svg)' }}
-          />
-          <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
-            <span className={cx("admin_label")}>{tx("사용자", "User")}</span>
-          </span>
-        </Link>
-
-        {/* 테마 전환 버튼 - 아이콘 + 텍스트 */}
-        <button
-          type="button"
-          className={cx("admin_item", "theme_btn", { collapsed: !isOpen })}
-          onClick={() => {
-            if (theme === 'light') {
-              setDark();
-            } else {
-              setLight();
-            }
-          }}
-          aria-label={theme === 'dark' ? tx('라이트 모드', 'Light mode') : tx('다크 모드', 'Dark mode')}
-          title={theme === 'dark' ? tx('라이트 모드', 'Light mode') : tx('다크 모드', 'Dark mode')}
-        >
-          {(() => {
-            let icon = '/darkmode.svg';
-            if (theme === 'dark') {
-              icon = '/lightmode.svg';
-            }
-            return (
-              <span
-                className={cx("icon_mask_md")}
-                style={{ WebkitMaskImage: `url(${icon})`, maskImage: `url(${icon})` }}
-              />
-            );
-          })()}
-          <span className={cx("admin_label_wrap", { collapsed: !isOpen })}>
-            <span className={cx("admin_label")}>
-              {theme === 'dark' ? tx('라이트 모드', 'Light mode') : tx('다크 모드', 'Dark mode')}
-            </span>
-          </span>
-        </button>
-
-        {/* 언어 전환 */}
-        <LanguageMenu variant="admin" collapsed={!isOpen} />
+        <UserProfileMenu collapsed={!isOpen} />
       </div>
     </div>
   );
