@@ -9,6 +9,8 @@
     // padding: 3rem 1rem;
     display: flex;
     justify-content: center;
+    padding-bottom: 10rem;
+
     --fade-size: var(--spacing-xl, 24px);
 }
 .chat_list {
@@ -17,21 +19,30 @@
     width: 100%;
     padding: 3rem 1rem;
     min-height: 0;
+       padding-bottom: 10rem;
+  
 }
 
 .item + .item {
     @include spacing(padding-top, xxl);
 }
 
+.user_row {
+    display: flex;
+    // align-items: flex-end;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    // border: 1px solid #000;
+}
 .user .bubble {
     @include flex-end;
     flex-direction: column;
-    padding-left: 18rem;
+    padding-left: 0;
 
     .content {
         @include spacing(padding, sm);
         border-radius: var(--radius);
-        border-bottom-right-radius: 0;
+        border-top-right-radius: 0;
         background: #ede7f8;
         color: var(--text-primary);
 
@@ -39,6 +50,27 @@
             background: #504f53;
         }
     }
+}
+
+.user_avatar {
+    flex-shrink: 0;
+}
+.avatar_img_sm {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+.avatar_initial_sm {
+    @include flex-center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-muted);
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
 .streaming_indicator {

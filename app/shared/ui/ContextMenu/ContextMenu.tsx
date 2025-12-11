@@ -12,18 +12,20 @@ type ContextMenuRenderProps = {
 type ContextMenuProps = {
     trigger: ReactNode;
     children: ReactNode | ((props: ContextMenuRenderProps) => ReactNode);
-    position?: 'bottom' | 'bottom start' | 'bottom end' | 'right' | 'right start' | 'right end';
+    position?: 'top' | 'top start' | 'top end' | 'bottom' | 'bottom start' | 'bottom end' | 'right' | 'right start' | 'right end';
     className?: string;
+    triggerClassName?: string;
+    panelClassName?: string;
 };
 
-const ContextMenu = ({ trigger, children, position = 'bottom start', className }: ContextMenuProps) => {
+const ContextMenu = ({ trigger, children, position = 'bottom start', className, triggerClassName, panelClassName }: ContextMenuProps) => {
     return (
         <Popover className={cx('context_menu', className)}>
             {({ close }) => (
                 <>
-                    <PopoverButton className={cx('context_menu_trigger')}>{trigger}</PopoverButton>
+                    <PopoverButton className={cx('context_menu_trigger', triggerClassName)}>{trigger}</PopoverButton>
 
-                    <PopoverPanel anchor={position} className={cx('context_menu_panel')} transition>
+                    <PopoverPanel anchor={position} className={`${cx('context_menu_panel')} ${panelClassName || ''}`} transition>
                         <div className={cx('context_menu_content')}>{typeof children === 'function' ? children({ close }) : children}</div>
                     </PopoverPanel>
                 </>

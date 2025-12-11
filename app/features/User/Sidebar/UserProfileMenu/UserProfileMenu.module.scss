@@ -1,0 +1,200 @@
+@use "@styles/mixins" as mixin;
+
+.profile_trigger {
+    @include mixin.flex-row;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+
+    
+    // 트리거 호버 시 배경 제거 (라이트/다크 공통)
+    &:hover { background-color: transparent; }
+    &.collapsed {
+        justify-content: center;
+        flex-direction: column;
+    }
+}
+
+.label_area {
+    @include mixin.flex-column;
+    min-width: 0;
+}
+.name {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    line-height: 1.2;
+}
+.role {
+    font-size: 0.85rem;
+    color: var(--color-secondary-foreground);
+}
+
+// Avatar styles
+.avatar_initial {
+    @include mixin.flex-center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-muted);
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    &.large {
+        width: 56px;
+        height: 56px;
+        font-size: 1.25rem;
+    }
+}
+.avatar_img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    &.large {
+        width: 56px;
+        height: 56px;
+    }
+}
+
+@keyframes spin360 {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+.spinning {
+    animation: spin360 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+// Panel
+.panel {
+    @include mixin.flex-column;
+    gap: 0.75rem;
+    width: 210px;
+}
+.panel_header {
+    position: relative;
+    @include mixin.flex-row;
+    gap: 0.75rem;
+    align-items: center;
+    
+}
+.profile_menu {
+
+    &:hover{
+        background-color: transparent;
+    }
+}
+.close_btn {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    width: 23px;
+    height: 23px;
+    border: none;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+.close_icon {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    line-height: 16px;
+    font-size: 17px;
+    color: var(--color-foreground);
+    opacity: 0.9;
+}
+.avatar_button {
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    &:hover { background: transparent; }
+    position: relative;
+    z-index: 1;
+
+    .avatar_img{
+        // 그림자
+        box-shadow: -2px 6px 7px rgba(122, 122, 122, 0.63);
+
+        :global([data-theme="dark"]) & {
+            box-shadow: -2px 6px 8px rgba(122, 122, 122, 0.445);
+        }
+    }
+}
+.user_meta {
+    @include mixin.flex-column;
+    gap: 0.125rem;
+}
+.user_id {
+    font-size: 0.8rem;
+    color: var(--color-secondary-foreground);
+}
+.user_name {
+    font-weight: var(--font-weight-semibold);
+}
+
+.divider {
+    height: 1px;
+    border: none;
+    background: var(--color-border);
+}
+
+.menu_list {
+    @include mixin.flex-column;
+    gap: 0.25rem;
+}
+.menu_item {
+    @include mixin.flex-row;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    border: none;
+    color: var(--color-foreground);
+    padding: 0.5rem 0.25rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+    width: 100%;
+    justify-content: flex-start;
+    &:hover {
+        background: var(--color-btn-hover);
+    }
+}
+.menu_label {
+    display: inline-flex;
+    align-items: center;
+}
+.language_icon {
+    width: 24px;
+    height: 24px;
+    filter: var(--icon-filter);
+}
+.icon_mask_md {
+    @include mixin.icon_mask(md);
+}
+
+.panel_footer {
+    margin-top: 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-border);
+    @include mixin.flex-column;
+}
+.footer_name {
+    font-weight: var(--font-weight-semibold);
+}
+.footer_role {
+    color: var(--color-secondary-foreground);
+    font-size: 0.9rem;
+}
