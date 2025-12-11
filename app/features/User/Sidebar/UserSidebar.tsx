@@ -87,54 +87,13 @@ const UserSidebar = ({ isOpen }: UserSidebarProps) => {
             <nav className={cx('user_workspaces')}>{workspacesQA && <QAList workspaces={workspacesQA} isCollapsed={!isOpen} search={search} />}</nav>
 
             <nav className={cx('user_nav')}>
-                <SidebarSummary
-                    isCollapsed={!isOpen}
-                    isActive={isSummaryActive}
-                    onClick={handleCreateSummary}
-                    disabled={createWorkspaceMutation.isPending}
-                />
-                <SidebarDocGen
-                    isCollapsed={!isOpen}
-                    isActive={isDocGenActive}
-                    onClick={handleCreateDocGen}
-                    disabled={createWorkspaceMutation.isPending}
-                />
-
-                {/* 관리자 이동 */}
-                <button
-                    type="button"
-                    className={cx('user_item', { collapsed: !isOpen })}
-                    onClick={handleGoAdmin}
-                    title="관리자"
-                >
-                    <span
-                        className={cx('icon_mask_md')}
-                        style={{ WebkitMaskImage: 'url(/admin.svg)', maskImage: 'url(/admin.svg)' }}
-                    />
-                    <span className={cx('user_label_wrap', { collapsed: !isOpen })}>
-                        <span>{tx('관리자', 'Admin')}</span>
-                    </span>
-                </button>
-
-                {/* 테마 전환 */}
-                <button
-                    type="button"
-                    className={cx('user_item', { collapsed: !isOpen })}
-                    onClick={handleToggleTheme}
-                    title={themeLabel}
-                    aria-label={themeLabel}
-                >
-                    <span
-                        className={cx('icon_mask_md')}
-                        style={{ WebkitMaskImage: `url(${themeIcon})`, maskImage: `url(${themeIcon})` }}
-                    />
-                    <span className={cx('user_label_wrap', { collapsed: !isOpen })}>
-                        <span>{themeLabel}</span>
-                    </span>
-                </button>
-
-                {/* 언어 전환 */}
-                <LanguageMenu variant="user" collapsed={!isOpen} />
+                <SidebarSummary isCollapsed={!isOpen} isActive={isSummaryActive} onClick={handleCreateSummary} disabled={createWorkspaceMutation.isPending} />
+                <SidebarDocGen isCollapsed={!isOpen} isActive={isDocGenActive} onClick={handleCreateDocGen} disabled={createWorkspaceMutation.isPending} />
+                <div className={cx('user_nav_separator')}>
+                    {' '}
+                    {/* 내 정보 (프로필) */}
+                    <UserProfileMenu collapsed={!isOpen} />
+                </div>
             </nav>
         </>
     );
