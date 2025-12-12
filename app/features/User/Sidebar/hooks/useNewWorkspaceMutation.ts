@@ -31,13 +31,6 @@ const useNewWorkspaceMutation = (category: string) => {
       }
       const workspaceData: NewWorkspaceBodyType = {
         name: effectiveName,
-        similarityThreshold: 0.25,
-        temperature: 0.7,
-        chatHistory: 20,
-        systemPrompt: "",
-        queryRefusalResponse: "There is no information about this topic.",
-        chatMode: "chat",
-        topN: 4,
       };
       console.log({ workspaceData });
       return api.v1

@@ -382,38 +382,6 @@ export interface NewThreadResponseType {
 export interface NewWorkspaceBodyType {
   /** Name */
   name: string;
-  /**
-   * Similaritythreshold
-   * @default 0.25
-   */
-  similarityThreshold?: number | null;
-  /**
-   * Temperature
-   * @default 0.7
-   */
-  temperature?: number | null;
-  /**
-   * Chathistory
-   * @default 20
-   */
-  chatHistory?: number | null;
-  /**
-   * Systemprompt
-   * @default ""
-   */
-  systemPrompt?: string | null;
-  /**
-   * Queryrefusalresponse
-   * @default "There is no information about this topic."
-   */
-  queryRefusalResponse?: string | null;
-  /** Chatmode */
-  chatMode?: string | null;
-  /**
-   * Topn
-   * @default 4
-   */
-  topN?: number | null;
 }
 
 /** NewWorkspaceResponse */
@@ -1706,7 +1674,7 @@ export class Api<
       }),
 
     /**
-     * @description ./storage/embedding-models 폴더 내의 모델 폴더명들을 반환. - embedding_ 접두사가 있으면 제거 (예: embedding_bge_m3 → bge_m3)
+     * @description ./storage/models/embedding 폴더 내의 모델 폴더명들을 반환. - embedding_ 접두사가 있으면 제거 (예: embedding_bge_m3 → bge_m3)
      *
      * @tags Admin Document - RAG
      * @name ListEmbeddingModelsV1AdminVectorEmbeddingModelsGet
@@ -1973,7 +1941,7 @@ export class Api<
      *
      * @tags Admin Document - RAG
      * @name OverrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost
-     * @summary 파일 업로드 후 레벨 지정하여 바로 전처리 및 인제스트 (full-ingest 방식)
+     * @summary 파일 업로드 후 레벨 지정하여 바로 전처리 및 인제스트 (통합 업로드 방식)
      * @request POST:/v1/admin/vector/override-levels-upload
      */
     overrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost: (
