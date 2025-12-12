@@ -114,6 +114,12 @@ const UserManagement = () => {
             setIsWarningOpen(true);
             return;
         }
+
+        const now = new Date();
+        const offset = now.getTimezoneOffset() * 60000;
+        const localIso = new Date(now.getTime() - offset).toISOString().slice(0, 16);
+        setRetiredAtInput(localIso);
+
         setIsDeleteOpen(true);
     };
 
@@ -409,13 +415,14 @@ const UserManagement = () => {
                     </label>
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }} className={cx('okCancleBtn')}>
                         <button
-                            onClick={handleSubmitCreate}
+                            type="submit"
                             className={cx('status')}
                             style={{ padding: 8 }}
                             disabled={createUser.isPending || usernameCheck === 'duplicated' || !!nameError || !!deptError}>
                             {tx('추가', 'Add')}
                         </button>
                         <button
+                            type="button"
                             onClick={() => {
                                 setIsCreateOpen(false);
                                 resetCreateForm();

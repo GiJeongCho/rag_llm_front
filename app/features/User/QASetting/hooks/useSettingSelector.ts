@@ -35,7 +35,6 @@ export const useLLMProvider = (initialValue: string = 'huggingface') => {
 
 export const VECTOR_SEARCH_MODE_OPTIONS: ListboxOptionType<string>[] = [
     { value: 'hybrid', label: '하이브리드 검색' },
-    { value: 'keyword', label: '키워드 검색' },
     { value: 'semantic', label: '유사도 검색' },
 ];
 
