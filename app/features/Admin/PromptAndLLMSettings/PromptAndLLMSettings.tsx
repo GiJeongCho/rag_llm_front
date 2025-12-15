@@ -20,31 +20,31 @@ import useI18n from '~/shared/hooks/useI18n';
 const cx = classNames.bind(styles);
 
 // type 추가
-const initialItemsFor = (subTask: string): LabelItem[] => {
+const initialItemsFor = (subTask: string, tx: (ko: string, en: string) => string): LabelItem[] => {
     if (subTask === '출장계획서' || subTask === 'business_trip') {
         return [
-            { name: '제목', value: '', type: 'text' },
-            { name: '일정', value: '', type: 'date-range' },
-            { name: '작성자', value: '', type: 'text' },
-            { name: '출장지', value: '', type: 'text' },
-            { name: '내용 및 요청 사항', value: '', multiline: true, type: 'textarea' },
+            { name: tx('제목', 'Title'), value: '', type: 'text' },
+            { name: tx('일정', 'Schedule'), value: '', type: 'date-range' },
+            { name: tx('작성자', 'Writer'), value: '', type: 'text' },
+            { name: tx('출장지', 'Destination'), value: '', type: 'text' },
+            { name: tx('내용 및 요청 사항', 'Content and request'), value: '', multiline: true, type: 'textarea' },
         ];
     }
     if (subTask === '보고서' || subTask === 'report') {
         return [
-            { name: '제목', value: '', type: 'text' },
-            { name: '보고 일시', value: '', type: 'date-range' },
-            { name: '작성자', value: '', type: 'text' },
-            { name: '내용 및 요청사항', value: '', multiline: true, type: 'textarea' },
+            { name: tx('제목', 'Title'), value: '', type: 'text' },
+            { name: tx('보고 일시', 'Report date'), value: '', type: 'date-range' },
+            { name: tx('작성자', 'Writer'), value: '', type: 'text' },
+            { name: tx('내용 및 요청사항', 'Content and request'), value: '', multiline: true, type: 'textarea' },
         ];
     }
     if (subTask === '회의록' || subTask === 'meeting') {
         return [
-            { name: '제목', value: '', type: 'text' },
-            { name: '회의일시', value: '', type: 'date-range' },
-            { name: '작성자', value: '', type: 'text' },
-            { name: '참여자', value: '', type: 'text' },
-            { name: '내용 및 요청 사항', value: '', multiline: true, type: 'textarea' },
+            { name: tx('제목', 'Title'), value: '', type: 'text' },
+            { name: tx('회의일시', 'Meeting date'), value: '', type: 'date-range' },
+            { name: tx('작성자', 'Writer'), value: '', type: 'text' },
+            { name: tx('참여자', 'Participants'), value: '', type: 'text' },
+            { name: tx('내용 및 요청 사항', 'Content and request'), value: '', multiline: true, type: 'textarea' },
         ];
     }
     return [];
@@ -58,7 +58,7 @@ const mapSubtaskToCode = (label: string): string | null => {
 };
 
 const PromptAndLLMSettings = () => {
-    const { tx } = useI18n();
+    const { lang, tx } = useI18n();
     // 기본값을 QnA로 설정하여 새로고침 시 선택 상태와 내부 상태가 일치하도록 함
     const [task, setTask] = useState('QnA');
     const [subTask, setSubTask] = useState('');
@@ -121,7 +121,7 @@ const PromptAndLLMSettings = () => {
         }
         setSubTask(value);
         setSelectedTemplate(null);
-        const nextItems = initialItemsFor(value);
+        const nextItems = initialItemsFor(value, tx);
         setItems(nextItems);
         setIsFreshPrompt(true);
         setSystemPromptDraft('');
@@ -140,7 +140,7 @@ const PromptAndLLMSettings = () => {
         setSelectedTemplate(null);
         setSubTask('');
         let nextItems: LabelItem[] = [];
-        if (value === 'doc_gen') nextItems = initialItemsFor('');
+        if (value === 'doc_gen') nextItems = initialItemsFor('', tx);
         setItems(nextItems);
         setIsFreshPrompt(true);
         setSystemPromptDraft('');
@@ -304,12 +304,12 @@ const PromptAndLLMSettings = () => {
     }, [isDocGen, activeTemplate, selectedTemplate, isFreshPrompt]);
 
     // 태스크가 문서생성이 아닌 경우 선택 템플릿 초기화
-    useEffect(() => {
-        if (!isDocGen && selectedTemplate) {
-            setSelectedTemplate(null);
-        }
-    }, [isDocGen, selectedTemplate]);
-    const createPrompt = useCreatePrompt('doc_gen', subtaskCode);
+    // useEffect(() => {
+    //     if (!isDocGen && selectedTemplate) {
+    //         setSelectedTemplate(null);
+    //     }
+    // }, [isDocGen, selectedTemplate]);
+    // const createPrompt = useCreatePrompt('doc_gen', subtaskCode);
 
     // PromptList에 전달할 템플릿: 로딩중이거나 없다면 undefined로 전달하여
     // PromptList가 자체적으로 API를 호출하도록 함(빈 배열을 전달하면 호출이 비활성화됨).
@@ -356,6 +356,48 @@ const PromptAndLLMSettings = () => {
               userPrompt?: string | null;
               variables?: Array<{ type: string; key: string; description: string; value?: string | null }>;
           }>;
+
+    // 기본 라벨명 → 키 매핑
+    const labelKeyFromName = (name: string): 'title' | 'schedule' | 'writer' | 'destination' | 'participants' | 'content' | null => {
+        const n = String(name).trim();
+        if (n === '제목' || n === 'Title') return 'title';
+        if (n === '일정' || n === 'Schedule' || n === '보고 일시' || n === 'Report date' || n === '회의일시' || n === 'Meeting date') return 'schedule';
+        if (n === '작성자' || n === 'Writer') return 'writer';
+        if (n === '출장지' || n === 'Destination') return 'destination';
+        if (n === '참여자' || n === 'Participants') return 'participants';
+        if (n === '내용 및 요청 사항' || n === '내용 및 요청사항' || n === 'Content and request') return 'content';
+        return null;
+    };
+
+    // 키 → 현재 언어 라벨명
+    const nameFromKey = (key: ReturnType<typeof labelKeyFromName>, subTask: string) => {
+        if (!key) return '';
+        if (key === 'title') return tx('제목', 'Title');
+        if (key === 'schedule') {
+            if (subTask === '보고서' || subTask === 'report') return tx('보고 일시', 'Report date');
+            if (subTask === '회의록' || subTask === 'meeting') return tx('회의일시', 'Meeting date');
+            return tx('일정', 'Schedule');
+        }
+        if (key === 'writer') return tx('작성자', 'Writer');
+        if (key === 'destination') return tx('출장지', 'Destination');
+        if (key === 'participants') return tx('참여자', 'Participants');
+        if (key === 'content') return tx('내용 및 요청 사항', 'Content and request');
+        return '';
+    };
+
+    // 언어 변경 시 기본 라벨만 재라벨링
+    useEffect(() => {
+        if (!isDocGen) return;
+        setItems(prev => {
+            return prev.map(it => {
+                const key = labelKeyFromName(it.name);
+                if (!key) return it; // 커스텀 라벨은 유지
+                const nextName = nameFromKey(key, subTask);
+                if (!nextName || nextName === it.name) return it;
+                return { ...it, name: nextName };
+            });
+        });
+    }, [lang, isDocGen, subTask]);
 
     return (
         <div className={cx('container')}>
@@ -474,7 +516,7 @@ const PromptAndLLMSettings = () => {
                                         nextItems = base.map(it => ({ ...it, value: '' }));
                                         setItems(nextItems);
                                     } else {
-                                        nextItems = initialItemsFor(subTask);
+                                        nextItems = initialItemsFor(subTask, tx);
                                         setItems(nextItems);
                                     }
                                 } else {
@@ -750,7 +792,11 @@ const PromptAndLLMSettings = () => {
                 )}
             </div>
 
-            <Modal isOpen={isUnsavedConfirmOpen} onClose={() => setIsUnsavedConfirmOpen(false)} title={tx('저장되지 않은 변경사항', 'Unsaved changes')} size="sm">
+            <Modal
+                isOpen={isUnsavedConfirmOpen}
+                onClose={() => setIsUnsavedConfirmOpen(false)}
+                title={tx('저장되지 않은 변경사항', 'Unsaved changes')}
+                size="sm">
                 <div style={{ fontSize: 16 }}>{tx('작성 중인 내용이 저장되지 않았습니다. 계속 진행하시겠습니까?', 'You have unsaved changes. Continue?')}</div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
                     <button className={cx('unSaveCancleBtn')} onClick={() => setIsUnsavedConfirmOpen(false)}>
@@ -764,7 +810,7 @@ const PromptAndLLMSettings = () => {
                             if (nextSub !== null) {
                                 setSubTask(nextSub);
                                 setSelectedTemplate(null);
-                                setItems(initialItemsFor(nextSub));
+                                setItems(initialItemsFor(nextSub, tx));
                                 setIsFreshPrompt(true);
                                 setSystemPromptDraft('');
                                 setDocPrompt('');
@@ -777,7 +823,7 @@ const PromptAndLLMSettings = () => {
                                 setSelectedTemplate(null);
                                 setSubTask('');
                                 if (nextTask === 'doc_gen') {
-                                    setItems(initialItemsFor(''));
+                                    setItems(initialItemsFor('', tx));
                                 } else {
                                     setItems([]);
                                 }
@@ -805,7 +851,7 @@ const PromptAndLLMSettings = () => {
                                     const cleared = base.map(it => ({ ...it, value: '' }));
                                     setItems(cleared);
                                 } else {
-                                    setItems(initialItemsFor(subTask));
+                                    setItems(initialItemsFor(subTask, tx));
                                 }
                             } else {
                                 setItems([]);
@@ -819,7 +865,11 @@ const PromptAndLLMSettings = () => {
                 </div>
             </Modal>
 
-            <Modal isOpen={isSubTaskRequiredOpen} onClose={() => setIsSubTaskRequiredOpen(false)} title={tx('세부 테스크 선택 필요', 'Sub task required')} size="sm">
+            <Modal
+                isOpen={isSubTaskRequiredOpen}
+                onClose={() => setIsSubTaskRequiredOpen(false)}
+                title={tx('세부 테스크 선택 필요', 'Sub task required')}
+                size="sm">
                 <div style={{ fontSize: 16 }}>{tx('문서생성 저장을 위해 세부 테스크를 선택해주세요.', 'Please select a sub task to save Doc generation.')}</div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
                     <button className={cx('unSaveOkBtn')} onClick={() => setIsSubTaskRequiredOpen(false)}>
@@ -829,7 +879,9 @@ const PromptAndLLMSettings = () => {
             </Modal>
 
             <Modal isOpen={isEmptyInputOpen} onClose={() => setIsEmptyInputOpen(false)} title={tx('입력 내용 없음', 'No input to save')} size="sm">
-                <div style={{ fontSize: 16 }}>{tx('저장할 내용이 없습니다. 항목을 입력하거나 템플릿을 선택해주세요.', 'Nothing to save. Enter fields or select a template.')}</div>
+                <div style={{ fontSize: 16 }}>
+                    {tx('저장할 내용이 없습니다. 항목을 입력하거나 템플릿을 선택해주세요.', 'Nothing to save. Enter fields or select a template.')}
+                </div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
                     <button className={cx('unSaveOkBtn')} onClick={() => setIsEmptyInputOpen(false)}>
                         {tx('확인', 'OK')}
