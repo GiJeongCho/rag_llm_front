@@ -1,5 +1,5 @@
 import classNames from 'classnames/bind';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import useChatFeedbackMutation from '~/shared/hooks/useChatFeedbackMutation';
 import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
@@ -21,6 +21,34 @@ type Msg = {
     sources?: any[];
     feedback?: boolean | null;
 };
+
+// 유저 메시지 길이 제한 및 더보기 처리 컴포넌트
+const UserMessageContent = ({ text }: { text: string }) => {
+    const { tx } = useI18n();
+    const [isExpanded, setIsExpanded] = useState(false);
+    const MAX_LENGTH = 1000; // 최대 표시 길이
+
+    if (!text || text.length <= MAX_LENGTH) {
+        return <>{text}</>;
+    }
+
+    return (
+        <>
+            <div>{isExpanded ? text : `${text.slice(0, MAX_LENGTH)}...`}</div>
+            <button
+                type="button"
+                className={cx('expand_btn')}
+                onClick={e => {
+                    e.stopPropagation();
+                    setIsExpanded(!isExpanded);
+                }}
+            >
+                {isExpanded ? tx('접기', 'Collapse') : tx('더보기', 'Show more')}
+            </button>
+        </>
+    );
+};
+
 
 //스트리밍 버블 표시 조건
 type Props = {
@@ -129,7 +157,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
 
     const renderContent = (msg: Msg) => {
         const text = msg.content ?? '';
-        if (msg.role === 'user') return text;
+        if (msg.role === 'user') return <UserMessageContent text={text} />;
         const isStreamingMsg = msg.id === 'streaming-assistant';
         const duration = !isStreamingMsg ? msg.reasoningDuration : undefined;
         const sources = msg.sources || [];
