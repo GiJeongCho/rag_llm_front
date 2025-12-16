@@ -9,6 +9,8 @@ import SelectModel from '~/shared/ui/SelectModel/SelectModel';
 import useModelSelector from '../hooks/useModelSelector';
 import FileUpload from './UploadTempFiles/FileUpload';
 import styles from './UserInput.module.scss';
+import { useParams } from 'react-router'; 
+import { useWorkspacesQAQuery } from '~/features/User/Sidebar/hooks/useWorkspacesQuery';
 
 const cx = classNames.bind(styles);
 
@@ -22,9 +24,15 @@ type UserInputProps = {
 };
 
 const UserInput = ({ isStreaming, onSendMessage, onStopStreaming, showIntroShadow = false }: UserInputProps) => {
+    const { slug } = useParams();
+    const { data: workspaces } = useWorkspacesQAQuery(); 
+
+    const currentWorkspace = workspaces?.find(w => w.slug === slug);
+    const provider = currentWorkspace?.provider as 'openai' | 'anthropic' | 'gemini' | 'huggingface' | undefined;
+
     const [message, setMessage] = useState(''); //1. 텍스트 입력만 로컬 상태로 관리
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-    const { data: modelsData, isLoading: isLoadingModels, isError: isErrorModels } = useModelListQuery('qna');
+    const { data: modelsData, isLoading: isLoadingModels, isError: isErrorModels } = useModelListQuery('qna', undefined, provider);
     const loadedModels = modelsData?.filter(model => model.loaded) || []; // 로드된 모델만 필터링
     const { selectedModel, setSelectedModel, modelError, validateModel } = useModelSelector(loadedModels); //2. 모델 선택 로직 분리
     const fileManager = useFileUploadManager(); // 3. 파일 업로드 로직 분리
