@@ -7,6 +7,7 @@ import CustomTextArea from '~/shared/ui/FormField/CustomTextArea';
 import styles from './UserLLMSetting.module.scss';
 import { LLM_PROVIDER_OPTIONS } from './hooks/useSettingSelector';
 import useI18n from '~/shared/hooks/useI18n';
+import ApiKeyInput from './ApiKeyInput';
 
 const cx = classNames.bind(styles);
 
@@ -21,6 +22,12 @@ type UserLLMSettingProps = {
     setSystemPrompt: (value: string) => void;
     queryRefusalResponse: string;
     setQueryRefusalResponse: (value: string) => void;
+    openaiApiKey: string;
+    setOpenaiApiKey: (value: string) => void;
+    anthropicApiKey: string;
+    setAnthropicApiKey: (value: string) => void;
+    geminiApiKey: string;
+    setGeminiApiKey: (value: string) => void;
 };
 
 const UserLLMSetting = ({
@@ -34,6 +41,12 @@ const UserLLMSetting = ({
     setSystemPrompt,
     queryRefusalResponse,
     setQueryRefusalResponse,
+    openaiApiKey,
+    setOpenaiApiKey,
+    anthropicApiKey,
+    setAnthropicApiKey,
+    geminiApiKey,
+    setGeminiApiKey,
 }: UserLLMSettingProps) => {
     const { tx } = useI18n();
     return (
@@ -47,6 +60,33 @@ const UserLLMSetting = ({
                 onChange={setProvider}
                 layout="column"
             />
+            {provider === 'openai' && (
+                <ApiKeyInput
+                    provider="openai"
+                    value={openaiApiKey}
+                    onChange={setOpenaiApiKey}
+                    label="OpenAI API Key"
+                    placeholder="sk-..."
+                />
+            )}
+            {provider === 'anthropic' && (
+                <ApiKeyInput
+                    provider="anthropic"
+                    value={anthropicApiKey}
+                    onChange={setAnthropicApiKey}
+                    label="Anthropic API Key"
+                    placeholder="sk-ant-..."
+                />
+            )}
+            {provider === 'gemini' && (
+                <ApiKeyInput
+                    provider="gemini"
+                    value={geminiApiKey}
+                    onChange={setGeminiApiKey}
+                    label="Gemini API Key"
+                    placeholder="Enter key..."
+                />
+            )}
             <CustomNumberStepper
                 name="chatHistory"
                 label={tx('채팅 기록', 'Chat history')}

@@ -11,6 +11,32 @@
  */
 
 /**
+ * ApiKeyCheckBody
+ * @example {"apiKey":"sk-...","provider":"openai"}
+ */
+export interface ApiKeyCheckBodyType {
+  /** Apikey */
+  apiKey: string;
+  /**
+   * Provider
+   * Provider name (openai, anthropic, gemini)
+   * @default "openai"
+   */
+  provider?: "openai" | "anthropic" | "gemini";
+}
+
+/**
+ * ApiKeyCheckResponse
+ * @example {"reason":"INVALID_KEY","valid":false}
+ */
+export interface ApiKeyCheckResponseType {
+  /** Valid */
+  valid: boolean;
+  /** Reason */
+  reason?: string | null;
+}
+
+/**
  * Attachment
  * 사용자가 임시파일을 업로드 할 경우
  */
@@ -254,6 +280,30 @@ export interface EnsureEvalBodyType {
   search_type?: string | null;
 }
 
+/** ErrorResponseDetail */
+export interface ErrorResponseDetailType {
+  /**
+   * Detail
+   * 에러 상세 메시지
+   */
+  detail: string;
+}
+
+/** ErrorResponseSuccessFalse */
+export interface ErrorResponseSuccessFalseType {
+  /**
+   * Success
+   * 성공 여부 (항상 False)
+   * @default false
+   */
+  success?: boolean;
+  /**
+   * Error
+   * 에러 메시지
+   */
+  error: string;
+}
+
 /**
  * ExecuteBody
  * @example {"question":"회사의 부정청탁 제도에 대해 알려주세요","rerank_topN":5,"searchMode":"hybrid","securityLevel":3,"sourceFilter":["회사규정.pdf","복리후생안내.pdf"],"taskType":"qna","topK":50}
@@ -383,7 +433,7 @@ export interface ModelLoadBodyType {
  * @example {"message":"Thread created successfully","thread":{"id":55,"name":"새로운 채팅방","threadSlug":"new-thread-xyz123","workspaceId":10}}
  */
 export interface NewThreadResponseType {
-  thread: ThreadInfoType;
+  thread: RoutersUsersWorkspaceThreadThreadInfoType;
   /** Message */
   message?: string | null;
 }
@@ -518,18 +568,6 @@ export interface TemplatePayloadType {
   userPrompt?: string | null;
   /** Variables */
   variables: VariableItemRequestType[];
-}
-
-/** ThreadInfo */
-export interface ThreadInfoType {
-  /** Id */
-  id: number;
-  /** Name */
-  name: string;
-  /** Threadslug */
-  threadSlug: string;
-  /** Workspaceid */
-  workspaceId: number;
 }
 
 /**
@@ -727,7 +765,7 @@ export interface WorkspaceType {
 
 /**
  * WorkspaceDetailResponse
- * @example {"category":"'qna' or 'doc_gen' or 'summary'","chatHistory":10,"chatMode":"chat","chatModel":"Gemma3-27B","createdAt":"2024-01-01 10:00:00","id":1,"name":"Project A","provider":"huggingface","queryRefusalResponse":"정보가 없습니다.","similarityThreshold":0.25,"slug":"project-a-slug","systemPrompt":"당신은 유용한 봇입니다.","temperature":0.7,"topN":4,"updatedAt":"2024-01-02 10:00:00","vectorCount":100,"vectorSearchMode":"hybrid"}
+ * @example {"anthropicApiKey":"*****...","category":"'qna' or 'doc_gen' or 'summary'","chatHistory":10,"chatMode":"chat","chatModel":"Gemma3-27B","createdAt":"2024-01-01 10:00:00","geminiApiKey":"********...","id":1,"name":"Project A","openaiApiKey":"****...","provider":"huggingface","queryRefusalResponse":"정보가 없습니다.","similarityThreshold":0.25,"slug":"project-a-slug","systemPrompt":"당신은 유용한 봇입니다.","temperature":0.7,"topN":4,"updatedAt":"2024-01-02 10:00:00","vectorCount":100,"vectorSearchMode":"hybrid"}
  */
 export interface WorkspaceDetailResponseType {
   /** Id */
@@ -748,6 +786,12 @@ export interface WorkspaceDetailResponseType {
   chatHistory: number;
   /** Provider */
   provider?: string | null;
+  /** Openaiapikey */
+  openaiApiKey?: string | null;
+  /** Anthropicapikey */
+  anthropicApiKey?: string | null;
+  /** Geminiapikey */
+  geminiApiKey?: string | null;
   /** Chatmodel */
   chatModel?: string | null;
   /** Chatmode */
@@ -779,6 +823,8 @@ export interface WorkspaceListItemType {
   name: string;
   /** Slug */
   slug: string;
+  /** Provider */
+  provider: string;
   /** Createdat */
   createdAt: string;
   /** Updatedat */
@@ -787,12 +833,12 @@ export interface WorkspaceListItemType {
    * Threads
    * @default []
    */
-  threads?: any[];
+  threads?: RoutersUsersWorkspaceThreadInfoType[];
 }
 
 /**
  * WorkspaceListResponse
- * @example {"workspaces":[{"category":"qna","createdAt":"2024-01-01 10:00:00","id":1,"name":"Project A","slug":"project-a-slug","threads":[],"updatedAt":"2024-01-02 10:00:00"}]}
+ * @example {"workspaces":[{"category":"qna","createdAt":"2024-01-01 10:00:00","id":1,"name":"Project A","provider":"huggingface","slug":"project-a-slug","threads":[{"createdAt":"2025-12-16T14:06:31.455440","id":9,"name":"thread-리눅스마스터","threadSlug":"3d14504e-9a6c-4f95-99c3-575534022bbd","updatedAt":"2025-12-16T14:06:31.455447"}],"updatedAt":"2024-01-02 10:00:00"}]}
  */
 export interface WorkspaceListResponseType {
   /** Workspaces */
@@ -810,7 +856,7 @@ export interface WorkspaceNameUpdateBodyType {
 
 /**
  * WorkspaceUpdateBody
- * @example {"chatHistory":20,"provider":"huggingface","queryRefusalResponse":"관련 정보를 찾을 수 없습니다.","similarityThreshold":0.3,"systemPrompt":"새로운 시스템 프롬프트","temperature":0.5,"topN":5,"vectorSearchMode":"hybrid"}
+ * @example {"anthropicApiKey":"*****...","chatHistory":20,"geminiApiKey":"********...","openaiApiKey":"****...","provider":"huggingface","queryRefusalResponse":"관련 정보를 찾을 수 없습니다.","similarityThreshold":0.3,"systemPrompt":"새로운 시스템 프롬프트","temperature":0.5,"topN":5,"vectorSearchMode":"hybrid"}
  */
 export interface WorkspaceUpdateBodyType {
   /** Temperature */
@@ -824,6 +870,12 @@ export interface WorkspaceUpdateBodyType {
   systemPrompt?: string | null;
   /** Provider */
   provider?: string | null;
+  /** Openaiapikey */
+  openaiApiKey?: string | null;
+  /** Anthropicapikey */
+  anthropicApiKey?: string | null;
+  /** Geminiapikey */
+  geminiApiKey?: string | null;
   /** Vectorsearchmode */
   vectorSearchMode?: string | null;
   /**
@@ -1077,12 +1129,44 @@ export interface RoutersPromptTemplateSummaryTemplatesTemplateListResponseType {
   templates: RoutersPromptTemplateSummaryTemplatesTemplateListItemType[];
 }
 
+/** ThreadInfo */
+export interface RoutersUsersWorkspaceThreadInfoType {
+  /** Id */
+  id: number;
+  /** Name */
+  name: string;
+  /** Threadslug */
+  threadSlug: string;
+  /**
+   * Createdat
+   * @format date-time
+   */
+  createdAt: string;
+  /**
+   * Updatedat
+   * @format date-time
+   */
+  updatedAt: string;
+}
+
 /** VariableItem */
 export interface RoutersUsersWorkspaceChatVariableItemType {
   /** Key */
   key: string;
   /** Value */
   value: string;
+}
+
+/** ThreadInfo */
+export interface RoutersUsersWorkspaceThreadThreadInfoType {
+  /** Id */
+  id: number;
+  /** Name */
+  name: string;
+  /** Threadslug */
+  threadSlug: string;
+  /** Workspaceid */
+  workspaceId: number;
 }
 
 import type {
@@ -1261,8 +1345,10 @@ export class HttpClient<SecurityDataType = unknown> {
 }
 
 /**
- * @title FastAPI
- * @version 0.1.0
+ * @title NIQ Backend API
+ * @version 1.0.0
+ *
+ * NIQ 프로젝트를 위한 백엔드 API 명세서입니다.
  */
 export class Api<
   SecurityDataType extends unknown,
@@ -2095,6 +2181,27 @@ export class Api<
       }),
 
     /**
+     * @description API Key 유효성 검사 POST /v1/workspace/check-api-key { "apiKey": "sk-...", "provider": "openai" }
+     *
+     * @tags Workspace
+     * @name CheckApiKeyV1WorkspaceCheckApiKeyPost
+     * @summary API Key 유효성 검사
+     * @request POST:/v1/workspace/check-api-key
+     */
+    checkApiKeyV1WorkspaceCheckApiKeyPost: (
+      data: ApiKeyCheckBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<ApiKeyCheckResponseType, HTTPValidationErrorType>({
+        path: `/v1/workspace/check-api-key`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * No description
      *
      * @tags Admin LLM - FineTuning
@@ -2106,7 +2213,12 @@ export class Api<
       data: BodyLaunchFineTuningV1AdminLlmFineTuningPostType,
       params: RequestParams = {},
     ) =>
-      this.request<FineTuneLaunchResponseType, void | HTTPValidationErrorType>({
+      this.request<
+        FineTuneLaunchResponseType,
+        | ErrorResponseDetailType
+        | HTTPValidationErrorType
+        | ErrorResponseSuccessFalseType
+      >({
         path: `/v1/admin/llm/fine-tuning`,
         method: "POST",
         body: data,
@@ -2133,7 +2245,10 @@ export class Api<
       },
       params: RequestParams = {},
     ) =>
-      this.request<FineTuneStatusResponseType, void | HTTPValidationErrorType>({
+      this.request<
+        FineTuneStatusResponseType,
+        ErrorResponseSuccessFalseType | HTTPValidationErrorType
+      >({
         path: `/v1/admin/llm/fine-tuning`,
         method: "GET",
         query: query,
@@ -2159,7 +2274,12 @@ export class Api<
       },
       params: RequestParams = {},
     ) =>
-      this.request<any, void | HTTPValidationErrorType>({
+      this.request<
+        any,
+        | ErrorResponseDetailType
+        | ErrorResponseSuccessFalseType
+        | HTTPValidationErrorType
+      >({
         path: `/v1/admin/llm/feedback-datasets`,
         method: "GET",
         query: query,
@@ -2187,6 +2307,11 @@ export class Api<
          * doc_gen 서브테스크(=template.name, 예: '출장계획서')
          */
         subcategory?: string | null;
+        /**
+         * Provider
+         * openai | anthropic | gemini | huggingface
+         */
+        provider?: string | null;
       },
       params: RequestParams = {},
     ) =>

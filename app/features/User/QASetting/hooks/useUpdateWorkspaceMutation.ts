@@ -16,6 +16,8 @@ const useUpdateWorkspaceMutation = ({ slug }: { slug: string }) => {
             queryClient.invalidateQueries({ queryKey: ['workspaces-qna'] });
             queryClient.invalidateQueries({ queryKey: ['workspace-detail', slug] });
             alert('설정이 성공적으로 업데이트되었습니다!');
+            // 👇 페이지 새로고침 추가
+            window.location.reload();
         },
         onError: error => {
             console.error('Error updating workspace', error);

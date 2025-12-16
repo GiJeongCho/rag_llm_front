@@ -2,7 +2,6 @@ import { useQueryClient, useMutation } from "@tanstack/react-query";
 import api from "~/api";
 import type { NewWorkspaceBodyType } from "~/api/api";
 import { useNavigate } from "react-router";
-
 const generateUUID = (): string => {
   if (
     typeof crypto !== "undefined" &&
@@ -55,8 +54,8 @@ const useNewWorkspaceMutation = (category: string) => {
           const threads = detail?.threads;
           if (Array.isArray(threads) && threads.length > 0) {
             const first = threads[0];
-            if (first && typeof first.thread_slug === "string") {
-              threadSlug = first.thread_slug;
+            if (first && typeof first.threadSlug === "string") {
+              threadSlug = first.threadSlug;
             }
           }
           if (threadSlug) {

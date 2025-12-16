@@ -25,6 +25,10 @@ const QASettingPage = () => {
     const [vectorSearchMode, setVectorSearchMode] = useState<string>('similarity');
     const [similarityThreshold, setSimilarityThreshold] = useState<number>(0.25);
     const [topN, setTopN] = useState<number>(4);
+    const [openaiApiKey, setOpenaiApiKey] = useState<string>('');
+    const [anthropicApiKey, setAnthropicApiKey] = useState<string>('');
+    const [geminiApiKey, setGeminiApiKey] = useState<string>('');
+
 
     // workspaceData 로드 시 상태 동기화
     useEffect(() => {
@@ -37,6 +41,9 @@ const QASettingPage = () => {
             setVectorSearchMode(workspaceData.vectorSearchMode || 'similarity');
             setSimilarityThreshold(workspaceData.similarityThreshold ?? 0.25);
             setTopN(workspaceData.topN ?? 4);
+            setOpenaiApiKey(workspaceData.openaiApiKey || '');
+            setAnthropicApiKey(workspaceData.anthropicApiKey || '');
+            setGeminiApiKey(workspaceData.geminiApiKey || '');
         }
     }, [workspaceData]);
 
@@ -47,6 +54,21 @@ const QASettingPage = () => {
     const handleUpdate = () => {
         if (!slug) return;
 
+        // 👇 유효성 검사 추가
+        if (provider === 'openai' && !openaiApiKey.trim()) {
+            alert(tx('OpenAI API 키를 입력해주세요.', 'Please enter OpenAI API Key.'));
+            return;
+        }
+        if (provider === 'anthropic' && !anthropicApiKey.trim()) {
+            alert(tx('Anthropic API 키를 입력해주세요.', 'Please enter Anthropic API Key.'));
+            return;
+        }
+        if ((provider === 'gemini' || provider === 'gmini') && !geminiApiKey.trim()) {
+             // gemini provider 값에 따라 조건문 조정 필요 (설정값 확인)
+            alert(tx('Gemini API 키를 입력해주세요.', 'Please enter Gemini API Key.'));
+            return;
+        }
+
         updateMutation.mutate({
             provider,
             temperature,
@@ -56,6 +78,9 @@ const QASettingPage = () => {
             vectorSearchMode,
             similarityThreshold,
             topN,
+            openaiApiKey,
+            anthropicApiKey,
+            geminiApiKey,
         });
     };
 
@@ -70,6 +95,9 @@ const QASettingPage = () => {
             setVectorSearchMode(workspaceData.vectorSearchMode || 'similarity');
             setSimilarityThreshold(workspaceData.similarityThreshold ?? 0.25);
             setTopN(workspaceData.topN ?? 4);
+            setOpenaiApiKey(workspaceData.openaiApiKey || '');
+            setAnthropicApiKey(workspaceData.anthropicApiKey || '');
+            setGeminiApiKey(workspaceData.geminiApiKey || '');
         }
     };
 
@@ -103,6 +131,12 @@ const QASettingPage = () => {
                             setSystemPrompt={setSystemPrompt}
                             queryRefusalResponse={queryRefusalResponse}
                             setQueryRefusalResponse={setQueryRefusalResponse}
+                            openaiApiKey={openaiApiKey}
+                            setOpenaiApiKey={setOpenaiApiKey}
+                            anthropicApiKey={anthropicApiKey}
+                            setAnthropicApiKey={setAnthropicApiKey}
+                            geminiApiKey={geminiApiKey}
+                            setGeminiApiKey={setGeminiApiKey}
                         />
                     </main>
                 </div>

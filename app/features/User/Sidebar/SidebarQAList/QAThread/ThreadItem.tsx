@@ -7,26 +7,27 @@ import useInlineRename from '../../hooks/useInlineRename';
 import ThreadDropdown from './ThreadDropdown';
 import styles from "./ThreadCommon.module.scss"
 import useI18n from '~/shared/hooks/useI18n';
+import type {RoutersUsersWorkspaceThreadInfoType} from "~/api/api";
 
 const cx = classNames.bind(styles);
 
 type ThreadItemProps = {
     workspaceSlug: string;
-    thread: any;
+    thread: RoutersUsersWorkspaceThreadInfoType;
 };
 
 const ThreadItem = ({ workspaceSlug, thread }: ThreadItemProps) => {
     const location = useLocation();
-    const isActive = location.pathname.includes(`/thread/${thread.thread_slug}/`);
+    const isActive = location.pathname.includes(`/thread/${thread.threadSlug}/`);
     const rename = useInlineRename();
     const deleteManager = useDeleteManager();
-    const isEditing = rename.isEditingThread(workspaceSlug, thread.thread_slug);
+    const isEditing = rename.isEditingThread(workspaceSlug, thread.threadSlug);
     const { tx } = useI18n();
     return (
         <>
             <div className={cx('threads_wrap')}>
                 {!isEditing && (
-                    <Link to={`/workspace/${workspaceSlug}/thread/${thread.thread_slug}/chats`} className={cx({ threads_item: true, selected: isActive })}>
+                    <Link to={`/workspace/${workspaceSlug}/thread/${thread.threadSlug}/chats`} className={cx({ threads_item: true, selected: isActive })}>
                         {thread.name}
                     </Link>
                 )}
@@ -49,8 +50,8 @@ const ThreadItem = ({ workspaceSlug, thread }: ThreadItemProps) => {
                             <img src="/workspace-setting.svg" alt={tx('설정', 'Settings')} />
                         </div>
                     }
-                    onRename={() => rename.startThreadRename(workspaceSlug, thread.thread_slug, thread.name)}
-                    onDelete={() => deleteManager.requestDelete('thread', workspaceSlug, thread.thread_slug)}
+                    onRename={() => rename.startThreadRename(workspaceSlug, thread.threadSlug, thread.name)}
+                    onDelete={() => deleteManager.requestDelete('thread', workspaceSlug, thread.threadSlug)}
                 />
             </div>
             <Modal

@@ -27,6 +27,12 @@ export const LLM_PROVIDER_OPTIONS: LLMProviderOption[] = [
         description: 'Claude 3.5 Sonnet',
         iconUrl: '/llm-claude.png',
     },
+    {
+        value: 'gemini',
+        label: 'Gemini',
+        description: 'gemini3 pro',
+        iconUrl: '/llm-gemini.png',
+    },
     // GEMINI, OLLAMA 등 추가 가능성
 ];
 export const useLLMProvider = (initialValue: string = 'huggingface') => {

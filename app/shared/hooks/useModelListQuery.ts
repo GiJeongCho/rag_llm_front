@@ -13,7 +13,8 @@ export type ModelListItem = {
 
 export const useModelListQuery = (
     category: 'all' | 'base' | 'qna' | 'doc_gen' | 'summary',
-    subcategory?: 'business_trip' | 'meeting' | 'report'
+    subcategory?: 'business_trip' | 'meeting' | 'report',
+    provider?: 'openai' | 'anthropic' | 'gemini' | 'huggingface' 
 ) => {
     return useQuery({
         queryKey: ['admin-llm', 'model-list', category, subcategory ?? null],
@@ -22,7 +23,7 @@ export const useModelListQuery = (
             const normalizedCategory =
                 subcategory === 'business_trip' || subcategory === 'meeting' || subcategory === 'report' ? 'doc_gen' : category;
 
-            const res = await api.v1.modelListV1AdminLlmSettingsModelListGet({ category: normalizedCategory, subcategory });
+            const res = await api.v1.modelListV1AdminLlmSettingsModelListGet({ category: normalizedCategory, subcategory, provider });
             const data = res.data as any;
 
             let items: any[] = [];
