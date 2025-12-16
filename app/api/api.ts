@@ -10,7 +10,10 @@
  * ---------------------------------------------------------------
  */
 
-/** Attachment */
+/**
+ * Attachment
+ * 사용자가 임시파일을 업로드 할 경우
+ */
 export interface AttachmentType {
   /** Name */
   name: string;
@@ -34,7 +37,7 @@ export interface BodyCompanyLoginMockCompanyLoginPostType {
 export interface BodyLaunchFineTuningV1AdminLlmFineTuningPostType {
   /**
    * Category
-   * qna | doc_gen | summary
+   * qa | doc_gen | summary
    */
   category?: string | null;
   /**
@@ -160,6 +163,7 @@ export interface BulkUpdateInType {
 /**
  * ChatFeedbackRequest
  * 채팅 피드백 요청
+ * @example {"chatId":12345,"like":true,"promptId":1}
  */
 export interface ChatFeedbackRequestType {
   /**
@@ -205,7 +209,10 @@ export interface DeleteRunsBodyType {
   modelName?: string | null;
 }
 
-/** DocGenRequest */
+/**
+ * DocGenRequest
+ * @example {"model":"Gemma3-27B","provider":"huggingface","systemPrompt":"You are a helpful assistant that writes documents.","templateId":1,"userPrompt":"공손하게 작성해줘","variables":[{"key":"name","value":"홍길동"},{"key":"subject","value":"초대장"}]}
+ */
 export interface DocGenRequestType {
   /** Provider */
   provider?: string | null;
@@ -277,7 +284,7 @@ export interface ExecuteBodyType {
   /** Sourcefilter */
   sourceFilter?: string[] | null;
   /** Tasktype */
-  taskType: "doc_gen" | "summary" | "qna";
+  taskType: "summary" | "doc_gen" | "qna";
   /** Searchmode */
   searchMode?: "hybrid" | "semantic" | "bm25" | null;
 }
@@ -371,27 +378,43 @@ export interface ModelLoadBodyType {
   modelName: string;
 }
 
-/** NewThreadResponse */
+/**
+ * NewThreadResponse
+ * @example {"message":"Thread created successfully","thread":{"id":55,"name":"새로운 채팅방","threadSlug":"new-thread-xyz123","workspaceId":10}}
+ */
 export interface NewThreadResponseType {
   thread: ThreadInfoType;
   /** Message */
   message?: string | null;
 }
 
-/** NewWorkspaceBody */
+/**
+ * NewWorkspaceBody
+ * @example {"name":"새 워크스페이스 이름"}
+ */
 export interface NewWorkspaceBodyType {
-  /** Name */
+  /**
+   * Name
+   * 새 워크스페이스 이름
+   * @minLength 1
+   */
   name: string;
 }
 
-/** NewWorkspaceResponse */
+/**
+ * NewWorkspaceResponse
+ * @example {"message":"Workspace created","workspace":{"category":"qna","createdAt":"2024-01-01 12:00:00","id":1,"name":"나만의 연구 워크스페이스","slug":"user-123-research-abc"}}
+ */
 export interface NewWorkspaceResponseType {
   workspace: WorkspaceType;
   /** Message */
   message: string;
 }
 
-/** NewWorkspaceThreadRequest */
+/**
+ * NewWorkspaceThreadRequest
+ * @example {"name":"새로운 채팅방"}
+ */
 export interface NewWorkspaceThreadRequestType {
   /**
    * Name
@@ -413,7 +436,10 @@ export interface SecurityLevelSingleBodyType {
   levels?: Record<string, string | string[]>;
 }
 
-/** StreamChatRequest */
+/**
+ * StreamChatRequest
+ * @example {"attachments":[{"contentString":"이미지일경우 base64 인코딩값","docId":"doc_12345","mime":"application/pdf","name":"example.pdf"}],"message":"안녕하세요.","mode":"chat","model":"Gemma3-27B","provider":"huggingface","rag_flag":true}
+ */
 export interface StreamChatRequestType {
   /** Provider */
   provider?: string | null;
@@ -423,10 +449,10 @@ export interface StreamChatRequestType {
   message: string;
   /** Mode */
   mode?: string | null;
-  /** Sessionid */
-  sessionId?: string | null;
   /** Attachments */
   attachments?: AttachmentType[];
+  /** Sessionid */
+  sessionId?: string | null;
   /**
    * Reset
    * @default false
@@ -439,7 +465,10 @@ export interface StreamChatRequestType {
   rag_flag?: boolean | null;
 }
 
-/** SummaryRequest */
+/**
+ * SummaryRequest
+ * @example {"model":"Gemma3-27B","originalText":"긴 텍스트 원문...","provider":"huggingface","systemPrompt":"You are a helpful assistant that summarizes text.","userPrompt":"3줄로 요약해줘"}
+ */
 export interface SummaryRequestType {
   /** Provider */
   provider?: string | null;
@@ -459,7 +488,10 @@ export interface SummaryRequestType {
   userPrompt?: string | null;
 }
 
-/** TempCleanupBody */
+/**
+ * TempCleanupBody
+ * @example {"docIds":["doc_12345","doc_67890"],"workspaceSlug":"my-workspace-slug"}
+ */
 export interface TempCleanupBodyType {
   /** Workspaceslug */
   workspaceSlug?: string;
@@ -500,7 +532,10 @@ export interface ThreadInfoType {
   workspaceId: number;
 }
 
-/** ThreadUpdateRequest */
+/**
+ * ThreadUpdateRequest
+ * @example {"name":"업데이트할 스레드 명"}
+ */
 export interface ThreadUpdateRequestType {
   /**
    * Name
@@ -510,7 +545,10 @@ export interface ThreadUpdateRequestType {
   name: string;
 }
 
-/** UpdateMetricsRequest */
+/**
+ * UpdateMetricsRequest
+ * @example {"reasoningDuration":1.25}
+ */
 export interface UpdateMetricsRequestType {
   /**
    * Reasoningduration
@@ -687,7 +725,10 @@ export interface WorkspaceType {
   createdAt: string;
 }
 
-/** WorkspaceDetailResponse */
+/**
+ * WorkspaceDetailResponse
+ * @example {"category":"'qna' or 'doc_gen' or 'summary'","chatHistory":10,"chatMode":"chat","chatModel":"Gemma3-27B","createdAt":"2024-01-01 10:00:00","id":1,"name":"Project A","provider":"huggingface","queryRefusalResponse":"정보가 없습니다.","similarityThreshold":0.25,"slug":"project-a-slug","systemPrompt":"당신은 유용한 봇입니다.","temperature":0.7,"topN":4,"updatedAt":"2024-01-02 10:00:00","vectorCount":100,"vectorSearchMode":"hybrid"}
+ */
 export interface WorkspaceDetailResponseType {
   /** Id */
   id: number;
@@ -749,19 +790,28 @@ export interface WorkspaceListItemType {
   threads?: any[];
 }
 
-/** WorkspaceListResponse */
+/**
+ * WorkspaceListResponse
+ * @example {"workspaces":[{"category":"qna","createdAt":"2024-01-01 10:00:00","id":1,"name":"Project A","slug":"project-a-slug","threads":[],"updatedAt":"2024-01-02 10:00:00"}]}
+ */
 export interface WorkspaceListResponseType {
   /** Workspaces */
   workspaces: WorkspaceListItemType[];
 }
 
-/** WorkspaceNameUpdateBody */
+/**
+ * WorkspaceNameUpdateBody
+ * @example {"name":"새로운 워크스페이스 이름"}
+ */
 export interface WorkspaceNameUpdateBodyType {
   /** Name */
   name: string;
 }
 
-/** WorkspaceUpdateBody */
+/**
+ * WorkspaceUpdateBody
+ * @example {"chatHistory":20,"provider":"huggingface","queryRefusalResponse":"관련 정보를 찾을 수 없습니다.","similarityThreshold":0.3,"systemPrompt":"새로운 시스템 프롬프트","temperature":0.5,"topN":5,"vectorSearchMode":"hybrid"}
+ */
 export interface WorkspaceUpdateBodyType {
   /** Temperature */
   temperature?: number | null;
