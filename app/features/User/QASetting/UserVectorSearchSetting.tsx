@@ -69,27 +69,29 @@ const UserVectorSearchSetting = ({
                 step={1}
                 layout="column"
             />
-            <CustomNumberStepper
-                name="similarityThreshold"
-                label={tx('문서 유사도 임계값', 'Document similarity threshold')}
-                description={tx(
-                    '채팅과 연관된 소스로 간주되기 위해 요구되는 최소 유사도 점수입니다. 숫자가 높을수록 해당 소스가 채팅 내용과 더 유사해야 합니다.',
-                    'The minimum similarity score required for a document to be considered relevant to the conversation. Higher values require stronger relevance.'
-                )}
-                value={similarityThreshold}
-                onChange={setSimilarityThreshold}
-                min={0.25}
-                max={1.0}
-                step={0.05}
-                layout="column"
-                decimalPlaces={2}
-                valueDescriptions={{
-                    0.25: tx('매우 낮음 (거의 모든 문서 포함)', 'Very low (includes almost all documents)'),
-                    0.5: tx('중간 (적당히 관련된 문서)', 'Medium (moderately relevant documents)'),
-                    0.75: tx('높음 (매우 관련된 문서만)', 'High (only highly relevant documents)'),
-                    1.0: tx('최대 (거의 동일한 문서만)', 'Maximum (nearly identical documents only)'),
-                }}
-            />
+            {vectorSearchMode !== 'hybrid' && (
+                <CustomNumberStepper
+                    name="similarityThreshold"
+                    label={tx('문서 유사도 임계값', 'Document similarity threshold')}
+                    description={tx(
+                        '채팅과 연관된 소스로 간주되기 위해 요구되는 최소 유사도 점수입니다. 숫자가 높을수록 해당 소스가 채팅 내용과 더 유사해야 합니다.',
+                        'The minimum similarity score required for a document to be considered relevant to the conversation. Higher values require stronger relevance.'
+                    )}
+                    value={similarityThreshold}
+                    onChange={setSimilarityThreshold}
+                    min={0.25}
+                    max={1.0}
+                    step={0.05}
+                    layout="column"
+                    decimalPlaces={2}
+                    valueDescriptions={{
+                        0.25: tx('매우 낮음 (거의 모든 문서 포함)', 'Very low (includes almost all documents)'),
+                        0.5: tx('중간 (적당히 관련된 문서)', 'Medium (moderately relevant documents)'),
+                        0.75: tx('높음 (매우 관련된 문서만)', 'High (only highly relevant documents)'),
+                        1.0: tx('최대 (거의 동일한 문서만)', 'Maximum (nearly identical documents only)'),
+                    }}
+                />
+            )}
         </Fieldset>
     );
 };
