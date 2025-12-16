@@ -6,7 +6,7 @@ import { MAX_TOTAL_SIZE, MAX_FILE_COUNT, formatFileSize} from '~/shared/lib/file
 type UploadedFile = {
     docId?: string;
     title: string; // 화면 표시용    : "20250925_회의록.pdf"
-    location: string; // 파일경로       : "documents-info/20250925_회의록.pdf-xxx.json"
+    location: string; //        : "documents-info/20250925_회의록.pdf-xxx.json"
     mime: string; // 파일 타입      : "application/pdf" or "image/jpeg"
     size?: number; // 파일 크기      : bytes (optional)
 };
@@ -75,9 +75,9 @@ const useFileUploadManager = () => {
         [uploadedFiles]
     );
 
-    const removeFile = useCallback((location: string) => {
-        console.log('🗑️ [FileManager] 파일 제거:', location);
-        setUploadedFiles(prev => prev.filter(f => f.location !== location));
+    const removeFile = useCallback((name: string, mime: string) => {
+        console.log('🗑️ [FileManager] 파일 제거:',  name, mime);
+        setUploadedFiles(prev => prev.filter(f => !(f.title === name && f.mime === mime)));
     }, []);
 
     const resetFiles = useCallback(() => {
@@ -91,7 +91,8 @@ const useFileUploadManager = () => {
         return uploadedFiles.map(f => ({
             name: f.title,
             mime: f.mime,
-            contentString: f.location,
+            // 이미지가 아닐 경우 contentString을 빈 값으로 설정
+            contentString: f.mime.startsWith('image/') ? f.location : '',
             docId: f.docId,
         }));
     }, [uploadedFiles]);

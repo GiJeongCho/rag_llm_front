@@ -29,7 +29,7 @@ const FileUpload = ({
     fileInputRef: any;
     upload: any;
     uploadedFiles: UploadedFile[];
-    onRemoveFile: (location: string) => void;
+    onRemoveFile: (title: string, mime: string) => void;
     validateFiles: (files: File[]) => { valid: boolean; message?: string };
 }) => {
     const nameRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -56,7 +56,7 @@ const FileUpload = ({
             {
                 onSuccess: () => {
                     console.log('✅ [FileUpload] 서버 삭제 성공');
-                    onRemoveFile(target.location); // ✅ 부모 상태 업데이트
+                    onRemoveFile(target.title, target.mime); // 부모 상태 업데이트
                 },
                 onError: error => {
                     console.error('❌ [FileUpload] 서버 삭제 실패:', error);
