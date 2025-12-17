@@ -83,6 +83,11 @@ const ApiKeyInput = ({ provider, value, onChange, onValidChange, label, placehol
                     onBlur={handleValidate}
                     onKeyDown={handleKeyDown}
                     placeholder={placeholder}
+                    // 👇 여기 추가: 자동 완성 및 저장 방지
+                    autoComplete="new-password"
+                    data-lpignore="true" // LastPass 등 비밀번호 관리자 무시
+                    name={`api-key-${provider}`} // 고유한 이름 부여 (password 아님)
+
                     className={cx('input', { valid: isValid === true, invalid: isValid === false })}
                 />
                 <button
