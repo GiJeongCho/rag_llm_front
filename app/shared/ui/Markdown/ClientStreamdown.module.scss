@@ -243,11 +243,10 @@
         border-radius: 8px;
     }
     :global(.flex.items-center.gap-2) {
-        position: absolute; /* 버튼이 포함된 요소를 절대 위치로 설정 */
         right: 1rem; /* 오른쪽에 위치 */
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: end;
     }
     /* 복사 버튼: 코드블록 래퍼의 상위 .group.relative 바로 아래에 위치함 */
     :global(.group.relative) {
