@@ -28,6 +28,7 @@ type UserLLMSettingProps = {
     setAnthropicApiKey: (value: string) => void;
     geminiApiKey: string;
     setGeminiApiKey: (value: string) => void;
+    onApiKeyValidChange?: (isValid: boolean) => void;
 };
 
 const UserLLMSetting = ({
@@ -47,6 +48,7 @@ const UserLLMSetting = ({
     setAnthropicApiKey,
     geminiApiKey,
     setGeminiApiKey,
+    onApiKeyValidChange
 }: UserLLMSettingProps) => {
     const { tx } = useI18n();
     return (
@@ -67,6 +69,7 @@ const UserLLMSetting = ({
                     onChange={setOpenaiApiKey}
                     label="OpenAI API Key"
                     placeholder="sk-..."
+                    onValidChange={onApiKeyValidChange}
                 />
             )}
             {provider === 'anthropic' && (
@@ -76,6 +79,7 @@ const UserLLMSetting = ({
                     onChange={setAnthropicApiKey}
                     label="Anthropic API Key"
                     placeholder="sk-ant-..."
+                    onValidChange={onApiKeyValidChange}
                 />
             )}
             {provider === 'gemini' && (
@@ -85,6 +89,7 @@ const UserLLMSetting = ({
                     onChange={setGeminiApiKey}
                     label="Gemini API Key"
                     placeholder="Enter key..."
+                    onValidChange={onApiKeyValidChange}
                 />
             )}
             <CustomNumberStepper

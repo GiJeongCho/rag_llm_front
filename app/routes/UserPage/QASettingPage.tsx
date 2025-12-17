@@ -47,6 +47,9 @@ const QASettingPage = () => {
         }
     }, [workspaceData]);
 
+    // API 키 유효성 상태 (기본값 true: 기존 저장된 키는 유효하다고 가정)
+    const [isApiKeyValid, setIsApiKeyValid] = useState<boolean>(true);
+
     // Mutation 훅
     const updateMutation = useUpdateWorkspaceMutation({ slug: slug || '' });
 
@@ -66,6 +69,10 @@ const QASettingPage = () => {
         if ((provider === 'gemini' || provider === 'gmini') && !geminiApiKey.trim()) {
              // gemini provider 값에 따라 조건문 조정 필요 (설정값 확인)
             alert(tx('Gemini API 키를 입력해주세요.', 'Please enter Gemini API Key.'));
+            return;
+        }
+        if (!isApiKeyValid) {
+            alert(tx('API 키 유효성 검사를 완료해주세요.', 'Please validate your API Key.'));
             return;
         }
 
@@ -113,6 +120,20 @@ const QASettingPage = () => {
     // workspaceData가 없으면 렌더링 안 함 (추가 보호)
     if (!workspaceData) return <Loading size="lg" variant="gradient_circle" className="fullpage" />;
 
+    // Provider 변경 시 유효성 상태 리셋 (기존 키 사용 가능하도록)
+    const handleProviderChange = (newProvider: string) => {
+        setProvider(newProvider);
+        setIsApiKeyValid(true);
+    };
+    const handleApiKeyValidityChange = (isValid: boolean) => {
+        // console.log('Validity Changed:', isValid); // 디버깅용
+        setIsApiKeyValid(isValid);
+    };
+    const handleApiKeyChange = (setter: (val: string) => void) => (value: string) => {
+        setter(value);
+        setIsApiKeyValid(false); // 키가 한 글자라도 바뀌면 무조건 저장 불가!
+    };
+
     return (
         <div className={cx('container')}>
             <header>{tx('설정', 'Settings')}</header>
@@ -121,22 +142,23 @@ const QASettingPage = () => {
                     <h3>{tx('Q&A LLM 설정', 'Q&A LLM Settings')}</h3>
                     <main>
                         <UserLLMSetting
-                            provider={provider}
-                            setProvider={setProvider}
-                            temperature={temperature}
-                            setTemperature={setTemperature}
-                            chatHistory={chatHistory}
-                            setChatHistory={setChatHistory}
-                            systemPrompt={systemPrompt}
-                            setSystemPrompt={setSystemPrompt}
-                            queryRefusalResponse={queryRefusalResponse}
-                            setQueryRefusalResponse={setQueryRefusalResponse}
-                            openaiApiKey={openaiApiKey}
-                            setOpenaiApiKey={setOpenaiApiKey}
-                            anthropicApiKey={anthropicApiKey}
-                            setAnthropicApiKey={setAnthropicApiKey}
-                            geminiApiKey={geminiApiKey}
-                            setGeminiApiKey={setGeminiApiKey}
+                            provider                = {provider}
+                            setProvider             = {handleProviderChange}
+                            temperature             = {temperature}
+                            setTemperature          = {setTemperature}
+                            chatHistory             = {chatHistory}
+                            setChatHistory          = {setChatHistory}
+                            systemPrompt            = {systemPrompt}
+                            setSystemPrompt         = {setSystemPrompt}
+                            queryRefusalResponse    = {queryRefusalResponse}
+                            setQueryRefusalResponse = {setQueryRefusalResponse}
+                            openaiApiKey            = {openaiApiKey}
+                            setOpenaiApiKey         = {handleApiKeyChange(setOpenaiApiKey)}
+                            anthropicApiKey         = {anthropicApiKey}
+                            setAnthropicApiKey      = {handleApiKeyChange(setAnthropicApiKey)}
+                            geminiApiKey            = {geminiApiKey}
+                            setGeminiApiKey         = {handleApiKeyChange(setGeminiApiKey)}
+                            onApiKeyValidChange     = {handleApiKeyValidityChange}
                         />
                     </main>
                 </div>
@@ -144,14 +166,14 @@ const QASettingPage = () => {
                     <h3>{tx('벡터 데이터베이스', 'Vector Database')}</h3>
                     <main>
                         <UserVectorSearchSetting
-                            workspaceSlug={slug}
-                            vectorSearchMode={vectorSearchMode}
-                            setVectorSearchMode={setVectorSearchMode}
-                            similarityThreshold={similarityThreshold}
-                            setSimilarityThreshold={setSimilarityThreshold}
-                            topN={topN}
-                            setTopN={setTopN}
-                            vectorCount={workspaceData.vectorCount || 0}
+                            workspaceSlug           = {slug}
+                            vectorSearchMode        = {vectorSearchMode}
+                            setVectorSearchMode     = {setVectorSearchMode}
+                            similarityThreshold     = {similarityThreshold}
+                            setSimilarityThreshold  = {setSimilarityThreshold}
+                            topN                    = {topN}
+                            setTopN                 = {setTopN}
+                            vectorCount             = {workspaceData.vectorCount || 0}
                         />
                     </main>
                 </div>

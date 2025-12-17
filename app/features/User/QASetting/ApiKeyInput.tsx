@@ -11,11 +11,12 @@ type ApiKeyInputProps = {
     provider: 'openai' | 'anthropic' | 'gemini';
     value: string;
     onChange: (value: string) => void;
+    onValidChange?: (isValid: boolean) => void; 
     label?: string;
     placeholder?: string;
 };
 
-const ApiKeyInput = ({ provider, value, onChange, label, placeholder }: ApiKeyInputProps) => {
+const ApiKeyInput = ({ provider, value, onChange, onValidChange, label, placeholder }: ApiKeyInputProps) => {
     const [isVisible, setIsVisible] = useState(false);
     const [isValid, setIsValid] = useState<boolean | null>(null);
     const [isValidating, setIsValidating] = useState(false);
@@ -39,18 +40,30 @@ const ApiKeyInput = ({ provider, value, onChange, label, placeholder }: ApiKeyIn
 
             if (res.data?.valid) {
                 setIsValid(true);
+                onValidChange?.(true);
             } else {
                 setIsValid(false);
                 setErrorMessage(res.data?.reason || 'Invalid API Key');
+                onValidChange?.(false);
             }
         } catch (error) {
             setIsValid(false);
             setErrorMessage('Validation failed');
+            onValidChange?.(false);
             console.error(error);
         } finally {
             setIsValidating(false);
         }
     };
+
+    // 입력값 변경 핸들러
+    const handleChange = (newValue: string) => {
+        onChange(newValue);
+        if (newValue !== value) {
+            setIsValid(null);       // 내부 상태 초기화
+            onValidChange?.(false); // 값이 변경되면 다시 검증해야 함 -> 저장 불가 처리
+        }
+    }
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter') {
@@ -66,7 +79,7 @@ const ApiKeyInput = ({ provider, value, onChange, label, placeholder }: ApiKeyIn
                 <Input
                     type={isVisible ? 'text' : 'password'}
                     value={value}
-                    onChange={(e) => onChange(e.target.value)}
+                    onChange={(e) => handleChange(e.target.value)}
                     onBlur={handleValidate}
                     onKeyDown={handleKeyDown}
                     placeholder={placeholder}
