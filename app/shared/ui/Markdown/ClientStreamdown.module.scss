@@ -462,9 +462,18 @@
         align-items: center;
         gap: 1rem;
         width: 100%;
+        transition: .2s;
+
+        :global([data-theme="dark"]) & {
+            color: rgba(255, 255, 255, 0.6);
+        }
         &:hover {
             cursor: pointer;
             color: rgba(0, 0, 0, 0.7);
+
+            :global([data-theme="dark"]) & {
+                color: rgba(255, 255, 255, 0.8);
+            }
         }
 
         &::-webkit-details-marker {
