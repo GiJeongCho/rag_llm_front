@@ -179,6 +179,12 @@ export interface ChatFeedbackRequestType {
   promptId?: number | null;
 }
 
+/** CleanupModelBody */
+export interface CleanupModelBodyType {
+  /** Modelname */
+  modelName: string;
+}
+
 /** CompanyUserInfo */
 export interface CompanyUserInfoType {
   /** Token */
@@ -382,38 +388,6 @@ export interface NewThreadResponseType {
 export interface NewWorkspaceBodyType {
   /** Name */
   name: string;
-  /**
-   * Similaritythreshold
-   * @default 0.25
-   */
-  similarityThreshold?: number | null;
-  /**
-   * Temperature
-   * @default 0.7
-   */
-  temperature?: number | null;
-  /**
-   * Chathistory
-   * @default 20
-   */
-  chatHistory?: number | null;
-  /**
-   * Systemprompt
-   * @default ""
-   */
-  systemPrompt?: string | null;
-  /**
-   * Queryrefusalresponse
-   * @default "There is no information about this topic."
-   */
-  queryRefusalResponse?: string | null;
-  /** Chatmode */
-  chatMode?: string | null;
-  /**
-   * Topn
-   * @default 4
-   */
-  topN?: number | null;
 }
 
 /** NewWorkspaceResponse */
@@ -497,6 +471,27 @@ export interface TempCleanupBodyType {
   workspaceSlug?: string;
   /** Docids */
   docIds: string[] | null;
+}
+
+/** TemplateContentResponse */
+export interface TemplateContentResponseInputType {
+  /**
+   * Name
+   * @default "'business_trip' | 'report' | 'meeting'"
+   */
+  name?: string;
+  /**
+   * Systemprompt
+   * @default "시스템 프롬프트"
+   */
+  systemPrompt?: string;
+  /**
+   * Userprompt
+   * @default "유저 프롬프트"
+   */
+  userPrompt?: string | null;
+  /** Variables */
+  variables: RoutersPromptTemplateDocGenTemplatesVariableItemType[];
 }
 
 /** TemplatePayload */
@@ -650,6 +645,37 @@ export interface ValidationErrorType {
   msg: string;
   /** Error Type */
   type: string;
+}
+
+/** VariableItem */
+export interface VariableItemOutputType {
+  /** Id */
+  id: number;
+  /**
+   * Type
+   * @default "'start_date'| 'end_date' | 'date' | 'text' | 'textarea' | 'number'"
+   */
+  type?: string;
+  /**
+   * Key
+   * @default "'시작일' | '종료일' | '날짜' | '작성자' | '요청사항' 등 사용자에게 표시될 부분 "
+   */
+  key?: string;
+  /**
+   * Value
+   * @default "관리자 테스트 시 쓰일 예시 답안"
+   */
+  value?: string | null;
+  /**
+   * Description
+   * @default "사용자에게 보여줄 설명"
+   */
+  description?: string;
+  /**
+   * Required
+   * @default false
+   */
+  required?: boolean | null;
 }
 
 /** VariableItemRequest */
@@ -855,27 +881,6 @@ export interface RoutersAdminManageVatorDBApiDeleteFilesBodyType {
 }
 
 /** TemplateContentResponse */
-export interface RoutersPromptTemplateDocGenTemplatesTemplateContentResponseType {
-  /**
-   * Name
-   * @default "'business_trip' | 'report' | 'meeting'"
-   */
-  name?: string;
-  /**
-   * Systemprompt
-   * @default "시스템 프롬프트"
-   */
-  systemPrompt?: string;
-  /**
-   * Userprompt
-   * @default "유저 프롬프트"
-   */
-  userPrompt?: string | null;
-  /** Variables */
-  variables: RoutersPromptTemplateDocGenTemplatesVariableItemType[];
-}
-
-/** TemplateContentResponse */
 export interface RoutersPromptTemplateDocGenTemplatesTemplateContentResponseOutputType {
   /**
    * Name
@@ -893,7 +898,7 @@ export interface RoutersPromptTemplateDocGenTemplatesTemplateContentResponseOutp
    */
   userPrompt?: string | null;
   /** Variables */
-  variables: RoutersPromptTemplateDocGenTemplatesVariableItemType[];
+  variables: VariableItemOutputType[];
 }
 
 /** TemplateListItem */
@@ -916,7 +921,7 @@ export interface RoutersPromptTemplateDocGenTemplatesTemplateListItemType {
    */
   userPrompt?: string | null;
   /** Variables */
-  variables: RoutersPromptTemplateDocGenTemplatesVariableItemType[];
+  variables: VariableItemOutputType[];
 }
 
 /** TemplateListResponse */
@@ -1324,6 +1329,37 @@ export class Api<
       }),
 
     /**
+     * @description docId를 통해 파일의 정확한 위치(User/Admin/Test)를 찾아 반환합니다. docId가 없으면 filename으로 모든 경로를 검색합니다.
+     *
+     * @tags Document
+     * @name DownloadEndpointV1DocumentDownloadGet
+     * @summary 파일 다운로드 (모든 경로 지원)
+     * @request GET:/v1/document/download
+     */
+    downloadEndpointV1DocumentDownloadGet: (
+      query?: {
+        /**
+         * Docid
+         * 문서 ID
+         */
+        docId?: string | null;
+        /**
+         * Filename
+         * 파일 이름
+         */
+        filename?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/document/download`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * No description
      *
      * @tags Workspace
@@ -1675,7 +1711,7 @@ export class Api<
       }),
 
     /**
-     * @description ./storage/embedding-models 폴더 내의 모델 폴더명들을 반환. - embedding_ 접두사가 있으면 제거 (예: embedding_bge_m3 → bge_m3)
+     * @description ./storage/models/embedding 폴더 내의 모델 폴더명들을 반환. - embedding_ 접두사가 있으면 제거 (예: embedding_bge_m3 → bge_m3)
      *
      * @tags Admin Document - RAG
      * @name ListEmbeddingModelsV1AdminVectorEmbeddingModelsGet
@@ -1942,7 +1978,7 @@ export class Api<
      *
      * @tags Admin Document - RAG
      * @name OverrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost
-     * @summary 파일 업로드 후 레벨 지정하여 바로 전처리 및 인제스트 (full-ingest 방식)
+     * @summary 파일 업로드 후 레벨 지정하여 바로 전처리 및 인제스트 (통합 업로드 방식)
      * @request POST:/v1/admin/vector/override-levels-upload
      */
     overrideLevelsUploadFormV1AdminVectorOverrideLevelsUploadPost: (
@@ -2344,6 +2380,79 @@ export class Api<
       }),
 
     /**
+     * @description 현재 로드된 모델 목록과 GPU 메모리 사용량을 반환합니다. CUDA Out of Memory 문제 해결을 위한 모니터링용입니다.
+     *
+     * @tags Test LLM
+     * @name GetModelStatusRouteV1TestLlmModelsStatusGet
+     * @summary 현재 로드된 모델 상태 및 GPU 메모리 사용량 조회
+     * @request GET:/v1/test/llm/models/status
+     */
+    getModelStatusRouteV1TestLlmModelsStatusGet: (params: RequestParams = {}) =>
+      this.request<any, any>({
+        path: `/v1/test/llm/models/status`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 특정 모델을 메모리에서 언로드하고 GPU 메모리를 정리합니다. 메모리 부족 문제 해결에 도움이 됩니다.
+     *
+     * @tags Test LLM
+     * @name CleanupModelRouteV1TestLlmModelsCleanupPost
+     * @summary 특정 모델 언로드 및 메모리 정리
+     * @request POST:/v1/test/llm/models/cleanup
+     */
+    cleanupModelRouteV1TestLlmModelsCleanupPost: (
+      data: CleanupModelBodyType,
+      params: RequestParams = {},
+    ) =>
+      this.request<any, HTTPValidationErrorType>({
+        path: `/v1/test/llm/models/cleanup`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 현재 메모리에 로드된 모든 모델을 정리하고 GPU 메모리를 해제합니다. 심각한 메모리 부족 상황에서 사용합니다.
+     *
+     * @tags Test LLM
+     * @name CleanupAllModelsRouteV1TestLlmModelsCleanupAllPost
+     * @summary 모든 로드된 모델 정리
+     * @request POST:/v1/test/llm/models/cleanup-all
+     */
+    cleanupAllModelsRouteV1TestLlmModelsCleanupAllPost: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, any>({
+        path: `/v1/test/llm/models/cleanup-all`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 모든 모델을 언로드하고 GPU 메모리를 강제로 정리합니다. CUDA Out of Memory 에러가 지속될 때 마지막 수단으로 사용합니다.
+     *
+     * @tags Test LLM
+     * @name ForceGpuCleanupRouteV1TestLlmModelsForceGpuCleanupPost
+     * @summary 강제 GPU 메모리 정리
+     * @request POST:/v1/test/llm/models/force-gpu-cleanup
+     */
+    forceGpuCleanupRouteV1TestLlmModelsForceGpuCleanupPost: (
+      params: RequestParams = {},
+    ) =>
+      this.request<any, any>({
+        path: `/v1/test/llm/models/force-gpu-cleanup`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * @description 회사에서 넘어온 ID/PW로 로그인 및 세션 생성
      *
      * @tags SSO
@@ -2614,7 +2723,7 @@ export class Api<
      */
     updateDocGenPromptV1DocGenTemplateTemplateIdPut: (
       templateId: number,
-      data: RoutersPromptTemplateDocGenTemplatesTemplateContentResponseType,
+      data: TemplateContentResponseInputType,
       params: RequestParams = {},
     ) =>
       this.request<
@@ -2684,10 +2793,7 @@ export class Api<
       data: VariableItemRequestType,
       params: RequestParams = {},
     ) =>
-      this.request<
-        RoutersPromptTemplateDocGenTemplatesVariableItemType,
-        HTTPValidationErrorType
-      >({
+      this.request<VariableItemOutputType, HTTPValidationErrorType>({
         path: `/v1/doc-gen/template/${templateId}/variable`,
         method: "POST",
         body: data,

@@ -6,6 +6,7 @@ import formatThinkingDuration from '~/shared/hooks/useReasoningHooks/useFormatTh
 import { useReasoningParser } from '~/shared/hooks/useReasoningHooks/useReasoningParser';
 import Loading from '../Loading/Loading';
 import styles from './ClientStreamdown.module.scss';
+import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
 
@@ -17,6 +18,8 @@ type ClientStreamdownProps = {
 };
 
 const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration, sources }: ClientStreamdownProps) => {
+    const { tx } = useI18n();
+
     const skipTimer = reasoningDuration !== undefined && reasoningDuration !== null;
     const { reasoning, answer, isReasoning, isComplete, elapsedTime } = useReasoningParser(children, skipTimer);
 
@@ -37,21 +40,21 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration, sou
                 {showAvatar && <img src="/logo.png" style={{ width: '19px' }} alt="AI" />}
                 {/* ✅ Sources 표시 (reasoning 위에) */}
                 <div className={cx('sources_wrapper')}>
-                {sources && sources.length > 0 && (
-                    <details className={cx('sources_section')}>
-                        <summary className={cx('sources_summary')}>
-                            찾은 문서 소스
-                            <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
-                            <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
-                        </summary>
-                        <ul className={cx('sources_list')}>
-                            {sources.map((source, idx) => (
-                                <li key={idx} className={cx('source_item')}>
-                                    {source.title || `문서 ${idx + 1}`} / {source.page} 페이지
-                                </li>
-                            ))}
-                        </ul>
-                    </details>
+                    {sources && sources.length > 0 && (
+                        <details className={cx('sources_section')}>
+                            <summary className={cx('sources_summary')}>
+                                {tx('찾은 문서 소스', 'Found document sources')} 
+                                <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
+                                <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
+                            </summary>
+                            <ul className={cx('sources_list')}>
+                                {sources.map((source, idx) => (
+                                    <li key={idx} className={cx('source_item')}>
+                                        {source.title || `문서 ${idx + 1}`} / {source.page} 페이지
+                                    </li>
+                                ))}
+                            </ul>
+                        </details>
                     )}
                     {isReasoning && (
                         <details className={cx('reasoning_section')} open>

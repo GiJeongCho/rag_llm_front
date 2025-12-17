@@ -175,7 +175,11 @@
     cursor: pointer;
     opacity: 0.5;
     transition: 0.3s;
-    filter: invert(40%) brightness(270%);
+    filter: var(--icon-filter);
+
+    :global([data-theme="dark"]) & {
+        filter: invert(40%) brightness(300%);
+    }
     &:hover {
         opacity: 1;
         filter: var(--icon-filter-hover);
