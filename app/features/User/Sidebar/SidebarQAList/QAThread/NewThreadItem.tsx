@@ -97,7 +97,7 @@ const NewThreadItem = ({ workspaceSlug }: NewThreadItemProps) => {
                 <div className={commonCx('threads_item', 'creating')}>
                     <input
                         ref={inputRef}
-                        className={cx('inline_input')}
+                        className={commonCx('inline_input')}
                         placeholder={tx('새 스레드 이름...', 'New thread name...')}
                         value={threadName}
                         onChange={handleChange}

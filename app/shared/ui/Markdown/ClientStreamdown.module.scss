@@ -63,6 +63,11 @@
     ol:global(.ml-4),
     ul:global(.ml-4) {
         margin-left: 1rem !important;
+        li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
     }
 
     //     // list-outside, list-decimal 등 Tailwind list 스타일 재정의
@@ -111,9 +116,13 @@
     }
     pre {
         margin: 0.2rem 0;
+        padding: 0.7rem;
         overflow: auto;
-        padding: 0.5rem;
         border-radius: 4px;
+        span{
+            color: var(--color-gray-900) !important; // 또는 transparent
+        }
+       
     }
 
     :global([data-code-block='true']) pre,
@@ -137,10 +146,12 @@
         border-collapse: collapse !important;
         margin: 0.85rem 0 !important;
         background: var(--color-white) !important;
-        border: 1px solid var(--color-border) !important;
         border-radius: 8px;
         overflow: hidden;
         table-layout: fixed !important; // 테이블 레이아웃 고정
+        :global([data-theme="dark"]) & {
+            background: var(--color-muted) !important; // 또는 transparent
+        }
     }
 
     tr {
@@ -165,6 +176,9 @@
         white-space: normal !important; // nowrap 무력화
         word-wrap: break-word !important;
         display: table-cell !important; // 테이블 셀로 유지
+        :global([data-theme="dark"]) & {
+            background: var(--color-btn-hover) !important; // 또는 transparent
+        }
     }
 
     tbody th {
