@@ -373,7 +373,7 @@ const [levelUploadState, setLevelUploadState] = useState<Record<string, LevelUpl
 
     return (
         <div className={cx('container')}>
-            <h1 className={cx('title')}>{tx('보안설정 및 벡터DB 저장', 'Security settings & Vector DB ingestion')}</h1>
+            <h1 className={cx('title')}>{tx('보안 설정 및 벡터DB 저장', 'Security settings & Vector DB ingestion')}</h1>
             <p className={cx('title_desc')}>
                 {tx('파일 저장시', 'When saving files, we recommend the pattern')}{' '}
                 <span>{tx('"파일명_날짜.확장자"', '"filename_date.extension"')}</span>{' '}
