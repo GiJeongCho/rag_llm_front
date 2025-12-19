@@ -1,6 +1,9 @@
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { Api } from './api';
 
+// 🎯 프록시를 사용하므로 상대 경로만 사용
+// 개발: vite proxy가 /v1 → http://localhost:3004/v1 로 전달
+// 프로덕션: Nginx 등에서 /v1 → 백엔드로 프록시
 // 환경변수에서 백엔드 URL 가져오기
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3004'; //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
 

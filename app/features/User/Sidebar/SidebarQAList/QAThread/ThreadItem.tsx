@@ -17,7 +17,9 @@ type ThreadItemProps = {
 
 const ThreadItem = ({ workspaceSlug, thread }: ThreadItemProps) => {
     const location = useLocation();
-    const isActive = location.pathname.includes(`/thread/${thread.thread_slug}/`);
+    const threadSlug = thread?.thread_slug ?? thread?.threadSlug ?? thread?.slug;
+
+    const isActive = !!threadSlug && location.pathname.includes(`/thread/${threadSlug}/`);
     const rename = useInlineRename();
     const deleteManager = useDeleteManager();
     const isEditing = rename.isEditingThread(workspaceSlug, thread.thread_slug);
@@ -26,7 +28,7 @@ const ThreadItem = ({ workspaceSlug, thread }: ThreadItemProps) => {
         <>
             <div className={cx('threads_wrap')}>
                 {!isEditing && (
-                    <Link to={`/workspace/${workspaceSlug}/thread/${thread.thread_slug}/chats`} className={cx({ threads_item: true, selected: isActive })}>
+                    <Link to={`/workspace/${workspaceSlug}/thread/${threadSlug}/chats`} className={cx({ threads_item: true, selected: isActive })}>
                         {thread.name}
                     </Link>
                 )}
@@ -73,10 +75,7 @@ const ThreadItem = ({ workspaceSlug, thread }: ThreadItemProps) => {
                 isOpen={deleteManager.isDeleteModalOpen}
                 onClose={deleteManager.cancelDelete}
                 title={tx('스레드 삭제', 'Delete thread')}
-                subtitle={tx(
-                    '정말 삭제하시겠습니까?',
-                    'Are you sure you want to delete this thread? This action cannot be undone.'
-                )}
+                subtitle={tx('정말 삭제하시겠습니까?', 'Are you sure you want to delete this thread? This action cannot be undone.')}
                 size="sm">
                 <ActionButtons
                     primaryLabel={tx('삭제', 'Delete')}

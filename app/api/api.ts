@@ -179,12 +179,6 @@ export interface ChatFeedbackRequestType {
   promptId?: number | null;
 }
 
-/** CleanupModelBody */
-export interface CleanupModelBodyType {
-  /** Modelname */
-  modelName: string;
-}
-
 /** CompanyUserInfo */
 export interface CompanyUserInfoType {
   /** Token */
@@ -2375,79 +2369,6 @@ export class Api<
         method: "DELETE",
         body: data,
         type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description 현재 로드된 모델 목록과 GPU 메모리 사용량을 반환합니다. CUDA Out of Memory 문제 해결을 위한 모니터링용입니다.
-     *
-     * @tags Test LLM
-     * @name GetModelStatusRouteV1TestLlmModelsStatusGet
-     * @summary 현재 로드된 모델 상태 및 GPU 메모리 사용량 조회
-     * @request GET:/v1/test/llm/models/status
-     */
-    getModelStatusRouteV1TestLlmModelsStatusGet: (params: RequestParams = {}) =>
-      this.request<any, any>({
-        path: `/v1/test/llm/models/status`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description 특정 모델을 메모리에서 언로드하고 GPU 메모리를 정리합니다. 메모리 부족 문제 해결에 도움이 됩니다.
-     *
-     * @tags Test LLM
-     * @name CleanupModelRouteV1TestLlmModelsCleanupPost
-     * @summary 특정 모델 언로드 및 메모리 정리
-     * @request POST:/v1/test/llm/models/cleanup
-     */
-    cleanupModelRouteV1TestLlmModelsCleanupPost: (
-      data: CleanupModelBodyType,
-      params: RequestParams = {},
-    ) =>
-      this.request<any, HTTPValidationErrorType>({
-        path: `/v1/test/llm/models/cleanup`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description 현재 메모리에 로드된 모든 모델을 정리하고 GPU 메모리를 해제합니다. 심각한 메모리 부족 상황에서 사용합니다.
-     *
-     * @tags Test LLM
-     * @name CleanupAllModelsRouteV1TestLlmModelsCleanupAllPost
-     * @summary 모든 로드된 모델 정리
-     * @request POST:/v1/test/llm/models/cleanup-all
-     */
-    cleanupAllModelsRouteV1TestLlmModelsCleanupAllPost: (
-      params: RequestParams = {},
-    ) =>
-      this.request<any, any>({
-        path: `/v1/test/llm/models/cleanup-all`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description 모든 모델을 언로드하고 GPU 메모리를 강제로 정리합니다. CUDA Out of Memory 에러가 지속될 때 마지막 수단으로 사용합니다.
-     *
-     * @tags Test LLM
-     * @name ForceGpuCleanupRouteV1TestLlmModelsForceGpuCleanupPost
-     * @summary 강제 GPU 메모리 정리
-     * @request POST:/v1/test/llm/models/force-gpu-cleanup
-     */
-    forceGpuCleanupRouteV1TestLlmModelsForceGpuCleanupPost: (
-      params: RequestParams = {},
-    ) =>
-      this.request<any, any>({
-        path: `/v1/test/llm/models/force-gpu-cleanup`,
-        method: "POST",
         format: "json",
         ...params,
       }),

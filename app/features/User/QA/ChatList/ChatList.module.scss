@@ -125,9 +125,9 @@
     width: 100%;
     height: 100%;
     text-align: center;
-    padding-bottom: 8rem;
+    padding-bottom: 4rem;
     position: relative;
-    z-index: 9999999;
+    z-index: 0;
     pointer-events: none; // 입력창과 겹칠 때 클릭 방지
 }
 

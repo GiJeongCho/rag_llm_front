@@ -11,7 +11,8 @@ const cx = classNamesBind.bind(styles);
 
 const QAPage = () => {
     const { slug, threadSlug } = useParams();
-    const { data: chatData, isLoading: isLoadingChat, isError: isErrorChat } = useWorkspaceChatHistoryQuery(slug, threadSlug);
+    const { data: chats = [], isLoading: isLoadingChat, isError: isErrorChat } =
+    useWorkspaceChatHistoryQuery(slug, threadSlug);
 
     // ✅ 모든 Hook을 조건문 이전에 호출
     const chatStream = useChatStreamManager({ slug, threadSlug });
@@ -31,7 +32,7 @@ const QAPage = () => {
     // if (isError)
     //     return <div style={{ padding: 16 }}>채팅을 불러오지 못했습니다.</div>;
 
-    const chats = chatData?.history || []; //TODO 이건 api만든사람이 응답 타입을 정의해줘야한다. 지금 any다. any쓰지마세요
+    // const chats = chatData?.history || []; //TODO 이건 api만든사람이 응답 타입을 정의해줘야한다. 지금 any다. any쓰지마세요
 
     // console.log("chats", chats);
     return (
