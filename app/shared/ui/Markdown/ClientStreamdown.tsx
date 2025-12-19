@@ -55,7 +55,7 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration, sou
                 {sources && sources.length > 0 && (
                 <details className={cx('sources_section')}>
                     <summary className={cx('sources_summary')}>
-                        문서 소스
+                    {tx('찾은 문서 소스', 'Found document sources')} 
                         <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
                         <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
                     </summary>

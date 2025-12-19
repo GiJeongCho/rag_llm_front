@@ -44,7 +44,7 @@ api.instance.interceptors.response.use(
             status: response.status,
             statusText: response.statusText,
             url: response.config.url,
-            setCookie: response.headers['set-cookie'], // ⭐ 쿠키 설정 확인
+            setCookie: response.headers['set-cookie'], // 쿠키 설정 확인
             data: response.data,
         });
         return response;
@@ -59,6 +59,15 @@ api.instance.interceptors.response.use(
             url: error.config?.url,
             baseURL: error.config?.baseURL,
         });
+
+        // 401 에러 처리
+        if (error.response?.status === 401){
+            // 무한 루프 방지를 위해 현재 페이지가 로그인 페이지가 아닐 때만 이동
+            if (!window.location.pathname.includes('/mock-login')) {
+                // React Hook을 사용할 수 없는 위치이므로 window.location 사용
+                window.location.href = '/mock-login';
+            }
+        }
         return Promise.reject(error);
     }
 );
