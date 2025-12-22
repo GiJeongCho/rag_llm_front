@@ -38,11 +38,12 @@ export default defineConfig({
                 changeOrigin: true,
                 secure: false,
             },
-            // '/mock-company': {
-            //     target: 'http://localhost:3004',
-            //     changeOrigin: true,
-            //     secure: false,
-            // },
+            '/api/mock-company': {
+                target: 'http://localhost:3004',
+                changeOrigin: true,
+                secure: false,
+                rewrite: (path) => path.replace(/^\/api\/mock-company/, ''),
+            },
            
         },
     },
