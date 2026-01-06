@@ -4,9 +4,12 @@ import useNewThreadMutation from '../../hooks/useNewThreadMutation';
 import styles from './NewThreadItem.module.scss';
 import commonStyles from './ThreadCommon.module.scss';
 import useI18n from '~/shared/hooks/useI18n';
+import { useNavigate } from 'react-router';
 
 const cx = classNames.bind(styles);
-const commonCx = classNames.bind(commonStyles);
+
+
+
 type NewThreadItemProps = {
     workspaceSlug: string;
 };
@@ -17,6 +20,7 @@ const NewThreadItem = ({ workspaceSlug }: NewThreadItemProps) => {
     const [threadName, setThreadName] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
     const createThreadMutation = useNewThreadMutation();
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (isCreating && inputRef.current) {

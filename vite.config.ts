@@ -34,16 +34,21 @@ export default defineConfig({
         allowedHosts: true,
         proxy: {
             '/v1': {
-                target: 'http://localhost:3005',
+                target: 'http://localhost:3004',
                 changeOrigin: true,
                 secure: false,
+            },
+            '/api/mock-company': {
+                target: 'http://localhost:3004',
+                changeOrigin: true,
+                secure: false,
+                rewrite: path => path.replace(/^\/api\/mock-company/, ''),
             },
             '/mock-company': {
-                target: 'http://localhost:3005',
+                target: 'http://localhost:3004',
                 changeOrigin: true,
                 secure: false,
             },
-           
         },
     },
 });

@@ -408,7 +408,7 @@ const PromptAndLLMSettings = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
                     <TaskSelector task={task} setTask={handleChangeTask} />
                     {showSubTask && <SubTaskSelector subTask={subTask} setSubTask={handleChangeSubTask} />}
-                    <Model model={model} setModel={setModel} />
+                    <Model category={String(category)} model={model} setModel={setModel} />
                 </div>
             </div>
 

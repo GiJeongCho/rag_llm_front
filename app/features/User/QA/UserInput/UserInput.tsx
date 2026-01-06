@@ -8,6 +8,7 @@ import Loading from '~/shared/ui/Loading/Loading';
 import SelectModel from '~/shared/ui/SelectModel/SelectModel';
 import useModelSelector from '../hooks/useModelSelector';
 import FileUpload from './UploadTempFiles/FileUpload';
+import ModeToggle from './ModeToggle/ModeToggle';
 import styles from './UserInput.module.scss';
 import { useParams } from 'react-router'; 
 import { useWorkspacesQAQuery } from '~/features/User/Sidebar/hooks/useWorkspacesQuery';
@@ -31,6 +32,7 @@ const UserInput = ({ isStreaming, onSendMessage, onStopStreaming, showIntroShado
     const provider = currentWorkspace?.provider as 'openai' | 'anthropic' | 'gemini' | 'huggingface' | undefined;
 
     const [message, setMessage] = useState(''); //1. 텍스트 입력만 로컬 상태로 관리
+    const [isRag, setIsRag] = useState(true);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const { data: modelsData, isLoading: isLoadingModels, isError: isErrorModels } = useModelListQuery('qna', undefined, provider);
     const loadedModels = modelsData?.filter(model => model.loaded) || []; // 로드된 모델만 필터링
@@ -59,6 +61,7 @@ const UserInput = ({ isStreaming, onSendMessage, onStopStreaming, showIntroShado
             provider: selectedModel!.provider,
             model: selectedModel!.name,
             attachments: fileManager.getAttachments(),
+            rag_flag: isRag,
         };
         onSendMessage(msg, payload);
         setMessage(''); // input 초기화
@@ -91,6 +94,7 @@ const UserInput = ({ isStreaming, onSendMessage, onStopStreaming, showIntroShado
                         ariaLabel="모델 선택"
                     />
                     {modelError && <span className={cx('error')}>{modelError}</span>}
+                    <ModeToggle isRag={isRag} onChange={setIsRag} disabled={isStreaming} />
                 </div>
                 <div className={cx('input_box')}>
                     <div className={cx('input_wrap')}>
