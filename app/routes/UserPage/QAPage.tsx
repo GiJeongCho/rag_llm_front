@@ -36,7 +36,7 @@ const QAPage = () => {
 
     // console.log("chats", chats);
     return (
-        <div className={cx('thread_chats')}>
+        <div className={cx('thread_chats')} data-scroll-container>
             <ChatList
                 chats={chats}
                 pendingUser={chatStream.pendingUser}

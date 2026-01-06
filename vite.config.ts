@@ -42,9 +42,8 @@ export default defineConfig({
                 target: 'http://localhost:3004',
                 changeOrigin: true,
                 secure: false,
-                rewrite: (path) => path.replace(/^\/api\/mock-company/, ''),
+                rewrite: path => path.replace(/^\/api\/mock-company/, ''),
             },
-           
         },
     },
 });
