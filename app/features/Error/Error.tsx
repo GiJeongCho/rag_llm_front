@@ -1,8 +1,7 @@
 import { useNavigate } from 'react-router';
 import classNames from 'classnames/bind';
 import styles from './Error.module.scss';
-// public 폴더에 있는 적절한 이미지 사용 (예: 로고나 경고 아이콘)
-import errorIcon from '/coreiq-logo-dark.svg'; 
+import { useTheme } from '~/shared/hooks/useTheme';
 
 const cx = classNames.bind(styles);
 
@@ -20,6 +19,11 @@ const Error = ({
     showHomeButton = true
 }: ErrorProps) => {
     const navigate = useNavigate();
+    const theme = useTheme();
+
+    // 라이트 모드(배경 밝음) -> 로고 어두움(dark)
+    // 다크 모드(배경 어두움) -> 로고 밝음(light)
+    const errorIcon = theme === 'dark' ?  '/coreiq-logo-dark.svg' : '/coreiq-logo-light.svg' ;
 
     return (
         <div className={cx('error_container')}>
