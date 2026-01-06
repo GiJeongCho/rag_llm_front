@@ -1,5 +1,5 @@
 import classNames from 'classnames/bind';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useLayoutEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import useChatFeedbackMutation from '~/shared/hooks/useChatFeedbackMutation';
 import ClientStreamdown from '~/shared/ui/Markdown/ClientStreamdown';
@@ -67,9 +67,15 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
     const { user } = useSessionCheck();
     const { tx, lang } = useI18n();
     const { avatarIndex, initialOnly } = useAvatar();
+    const pendingItemRef = useRef<HTMLLIElement | null>(null);
+    const anchoredRef = useRef(false);
+    const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+
 
     const allMessages = useMemo(() => {
         const messages = [...chats];
+    
         if (pendingUser) {
             messages.push({
                 id: 'pending-user',
@@ -77,7 +83,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                 role: 'user',
             });
         }
-        // 스트리밍 중인 assistant 메시지 추가
+    
         if ((isStreaming || !!streaming) && streaming) {
             messages.push({
                 id: 'streaming-assistant',
@@ -86,14 +92,58 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                 sources: streamingSources,
             });
         }
+    
         return messages;
     }, [chats, pendingUser, streaming, isStreaming, streamingSources]);
+    
+
+    useLayoutEffect(() => {
+        if (!pendingUser) return;
+        if (!pendingItemRef.current) return;
+        if (anchoredRef.current) return;
+    
+        const container = scrollContainerRef.current;
+        if (!container) return;
+    
+        const itemRect = pendingItemRef.current.getBoundingClientRect();
+        const containerRect = container.getBoundingClientRect();
+    
+        const TOP_OFFSET = 16;
+    
+        container.scrollTop += itemRect.top - containerRect.top - TOP_OFFSET;
+    
+        anchoredRef.current = true;
+    }, [pendingUser]);
+    
+    
+
+    // 2) 일반 하단 스크롤(답변 등)은 pendingUser 없을 때만
+    // useEffect(() => {
+    //     if (pendingUser) return;
+
+    //     const list = listRef.current;
+    //     const el = (list?.closest?.('[data-scroll-container]') as HTMLElement | null) ?? list;
+    //     if (!el) return;
+
+    //     el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    // }, [allMessages.length, pendingUser]);
+
+    // useLayoutEffect(() => {
+    //     console.log('⬆️ layout effect: pendingUser');
+    //   }, [pendingUser]);
+
+    //   useEffect(() => {
+    //     console.log('⬇️ effect: scroll bottom');
+    //   }, [allMessages.length, pendingUser]);
+
+    // 중복 하단 스크롤 제거: 위의 상단 포커싱을 덮어쓰는 것을 방지
 
     useEffect(() => {
-        const el = listRef.current;
-        if (el) el.scrollTop = el.scrollHeight;
-    }, [allMessages.length]);
-
+        if (!pendingUser) {
+            anchoredRef.current = false;
+        }
+    }, [pendingUser]);
+    
     const feedbackMutation = useChatFeedbackMutation({
         slug: slug!,
         category: 'qna',
@@ -110,7 +160,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
         candidates.push(tx('준비되면 메시지를 입력해주세요.', 'Type a message when you are ready.'));
         candidates.push(tx('무엇을 도와드릴까요?', 'How can I help?'));
         candidates.push(tx('무슨 작업을 하고 계신가요?', 'What are you working on?'));
-        candidates.push(tx('무엇을 함께 해결해볼까요?', "What shall we solve together?"));
+        candidates.push(tx('무엇을 함께 해결해볼까요?', 'What shall we solve together?'));
         candidates.push(tx('궁금한 점을 말씀해주세요.', 'Ask me anything.'));
         if (user && user.name) {
             candidates.push(tx(`${user.name}님, 좋은 하루예요!😄`, `Have a great day, ${user.name}!😄`));
@@ -191,7 +241,12 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                                     hour12: false,
                                 });
                             return (
-                                <li key={msg.id ?? idx} className={cx('item', isUser && 'user', !isUser && 'assistant')}>
+                                <li
+                                key={msg.id ?? idx}
+                                ref={msg.id === 'pending-user' ? pendingItemRef : null}
+                                className={cx('item', isUser && 'user', !isUser && 'assistant')}
+                            >
+                            
                                     {(() => {
                                         if (!isUser) {
                                             return (
@@ -214,15 +269,13 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                                         }
 
                                         // 사용자 아바타 표시 (UserProfileMenu와 동일 키 사용)
-                                        const firstInitial = (user?.name && user.name.length > 0) ? user.name[0] : 'U';
+                                        const firstInitial = user?.name && user.name.length > 0 ? user.name[0] : 'U';
 
                                         return (
                                             <div className={cx('user_row')}>
                                                 <div className={cx('bubble')}>
                                                     <div className={cx('content')}>{renderContent(msg)}</div>
-                                                    <div className={cx('bubble_footer')}>
-                                                        {timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}
-                                                    </div>
+                                                    <div className={cx('bubble_footer')}>{timeDisplay && <div className={cx('time')}>{timeDisplay}</div>}</div>
                                                 </div>
                                                 <div className={cx('user_avatar')}>
                                                     {initialOnly ? (

@@ -1,0 +1,72 @@
+@use "@styles/mixins" as *;
+
+.mode_toggle {
+	@include flex-center;
+	background: transparent;
+
+	&.disabled {
+		opacity: 0.6;
+		pointer-events: none;
+	}
+}
+
+.track {
+	position: relative;
+	width: 92px;
+	height: 36px;
+	border-radius: 999px;
+	background: var(--color-primary-20);
+	box-shadow: inset 0 1px 2px rgba(0,0,0,0.55);
+	@include transition(background 0.45s cubic-bezier(.22,.61,.36,1));
+
+	:global([data-theme="dark"]) & {
+		background: rgba(183, 131, 255, 0.25);
+		box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
+	}
+}
+
+.thumb {
+	position: absolute;
+	top: 3px;
+	left: 3px; /* LLM 기준 위치 */
+	width: calc(50% - 6px);
+	height: calc(100% - 6px);
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+	transform: translateX(0); /* 기준 */
+	transition: transform 0.3s cubic-bezier(.22,.61,.36,1);
+	will-change: transform;
+}
+
+/* RAG일 때만 +5px 더 이동해서 시각적으로 left: 8px과 동일하게 보이게 */
+.mode_toggle.rag .thumb {
+	transform: translateX(calc(100% + 6px));
+}
+
+
+.segment {
+	position: absolute;
+	top: 0;
+	width: 50%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	user-select: none;
+}
+
+.left { left: 0; }
+.right { right: 0; }
+
+.icon {
+	width: 20px;
+	height: 20px;
+	object-fit: contain;
+	display: inline-block;
+	position: relative;
+	z-index: 1;
+}
+
+

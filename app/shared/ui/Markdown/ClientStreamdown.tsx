@@ -94,33 +94,6 @@ const ClientStreamdown = ({ children, showAvatar = false, reasoningDuration, sou
                         {reasoning && <div className={cx('reasoning_content')}>{reasoning}</div>}
                     </details>
                 )}
-                    {sources && sources.length > 0 && (
-                        <details className={cx('sources_section')}>
-                            <summary className={cx('sources_summary')}>
-                                {tx('찾은 문서 소스', 'Found document sources')} 
-                                <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
-                                <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
-                            </summary>
-                            <ul className={cx('sources_list')}>
-                                {sources.map((source, idx) => (
-                                    <li key={idx} className={cx('source_item')}>
-                                        {source.title || `문서 ${idx + 1}`} / {source.page} 페이지
-                                    </li>
-                                ))}
-                            </ul>
-                        </details>
-                    )}
-                    {isReasoning && (
-                        <details className={cx('reasoning_section')} open>
-                            <summary className={cx('reasoning_summary')}>
-                                {!showAvatar && !isComplete && <Loading size="sm" centered={false} message="" variant="default" />}
-                                {durationText}
-                                <img src="/icon-up.svg" alt="collapse" className={cx('icon', 'icon_open')} />
-                                <img src="/icon-down.svg" alt="expand" className={cx('icon', 'icon_closed')} />
-                            </summary>
-                            {reasoning && <div className={cx('reasoning_content')}>{reasoning}</div>}
-                        </details>
-                    )}
                 </div>
             </div>
             <Streamdown

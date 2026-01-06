@@ -23,6 +23,13 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string | undefined; 
         }
     }, [isComplete, elapsedTime]);
 
+    useEffect(() => {
+        setStreaming('');
+        setPendingUser('');
+        setIsStreaming(false);
+        setSources([]);
+    }, [slug, threadSlug]);
+
     // 추론시간 업데이트
     const updateReasoningDuration = useUpdateReasoningDurationMutation({
         slug: slug ?? '',
@@ -51,10 +58,10 @@ const useChatStreamManager = ({ slug, threadSlug }: { slug: string | undefined; 
         onChunk: text => {
             setStreaming(prev => prev + text);
         },
-        onSources: (sources) => {
+        onSources: sources => {
             // 🔥 소스가 먼저 도착하면 상태 업데이트
             setSources(sources);
-          },
+        },
         onDone: () => {
             setStreaming('');
             setPendingUser('');
