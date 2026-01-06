@@ -155,7 +155,6 @@ const UserProfileMenu = ({ collapsed = false }: UserProfileMenuProps) => {
     const handleLogout = async () => {
         try {
             await api.v1.logoutV1SsoLogoutPost();
-            // 로그아웃 성공 시 로그인 페이지로 이동하거나 새로고침
             window.location.href = '/mock-login'; 
         } catch (error) {
             console.error('Logout failed:', error);
@@ -198,10 +197,12 @@ const UserProfileMenu = ({ collapsed = false }: UserProfileMenuProps) => {
                     <hr className={cx('divider')} />
 
                     <div className={cx('menu_list')}>
-                        <button type="button" className={cx('menu_item')} onClick={goAdminOrUser}>
-                            <span className={cx('icon_mask_md')} style={{ WebkitMaskImage: `url(${adminUserIcon})`, maskImage: `url(${adminUserIcon})` }} />
-                            <span className={cx('menu_label')}>{adminUserLabel}</span>
-                        </button>
+                        {(isAdmin || location.pathname.startsWith('/admin')) && (
+                            <button type="button" className={cx('menu_item')} onClick={goAdminOrUser}>
+                                <span className={cx('icon_mask_md')} style={{ WebkitMaskImage: `url(${adminUserIcon})`, maskImage: `url(${adminUserIcon})` }} />
+                                <span className={cx('menu_label')}>{adminUserLabel}</span>
+                            </button>
+                        )}
 
                         <button type="button" className={cx('menu_item')} onClick={toggleTheme} title={themeLabel} aria-label={themeLabel}>
                             <span className={cx('icon_mask_md')} style={{ WebkitMaskImage: `url(${themeIcon})`, maskImage: `url(${themeIcon})` }} />
