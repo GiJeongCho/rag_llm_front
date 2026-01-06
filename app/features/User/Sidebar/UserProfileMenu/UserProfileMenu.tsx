@@ -7,6 +7,8 @@ import { useSessionCheck } from '~/shared/hooks/useSessionCheck';
 import useI18n from '~/shared/hooks/useI18n';
 import LanguageMenu from '~/shared/ui/LanguageMenu/LanguageMenu';
 import { useAvatar } from '~/shared/hooks/useAvatar';
+import api from '~/api';
+import { ArrowRightStartOnRectangleIcon } from '@heroicons/react/20/solid';
 
 const cx = classNames.bind(styles);
 
@@ -150,6 +152,16 @@ const UserProfileMenu = ({ collapsed = false }: UserProfileMenuProps) => {
         const cls = cx('avatar_img', { spinning });
         return <img className={cls} src={src} alt="avatar" />;
     };
+    const handleLogout = async () => {
+        try {
+            await api.v1.logoutV1SsoLogoutPost();
+            // 로그아웃 성공 시 로그인 페이지로 이동하거나 새로고침
+            window.location.href = '/mock-login'; 
+        } catch (error) {
+            console.error('Logout failed:', error);
+            alert(tx('로그아웃에 실패했습니다.', 'Logout failed.'));
+        }
+    };
 
     const trigger = (
         <div className={cx('profile_trigger', { collapsed })}>
@@ -195,8 +207,12 @@ const UserProfileMenu = ({ collapsed = false }: UserProfileMenuProps) => {
                             <span className={cx('icon_mask_md')} style={{ WebkitMaskImage: `url(${themeIcon})`, maskImage: `url(${themeIcon})` }} />
                             <span className={cx('menu_label')}>{themeLabel}</span>
                         </button>
-
                         <LanguageMenu variant="user" collapsed={false} triggerClassName={cx('menu_item')} />
+                        <div className={cx('divider')} />
+                        <button type="button" className={cx('menu_item', 'logout')} onClick={handleLogout}>
+                            <ArrowRightStartOnRectangleIcon className={cx('icon_md')} style={{ width: '15px', height: '15px' }} />
+                            <span className={cx('menu_label')}>{tx('로그아웃', 'Log out')}</span>
+                        </button>
                     </div>
 
                     

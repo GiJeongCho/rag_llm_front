@@ -32,8 +32,8 @@ const LanguageMenu = ({ variant = 'user', collapsed = false, className, triggerC
         <ContextMenu
             trigger={trigger}
             position="right start"
-            className={className}
             triggerClassName={triggerClassName}
+            className={cx('hover')}
             panelClassName={cx('menu_panel')}
         >
             <div role="menu">

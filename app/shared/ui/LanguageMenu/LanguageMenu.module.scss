@@ -22,9 +22,9 @@
     width: 100%;
 }
 
-.label_wrap {
-    @include sidebar.sidebar_label_wrap;
-}
+// .label_wrap {
+//     @include sidebar.sidebar_label_wrap;
+// }
 
 .icon {
     @include icon-size(md);
@@ -33,6 +33,14 @@
 
 .menu_panel {
   padding: 10px !important;
+
+}
+
+.hover {
+  &:hover {
+    background: var(--color-btn-hover);
+    border-radius: var(--radius-md);
+  }
 }
 
 .menu_option_btn {
