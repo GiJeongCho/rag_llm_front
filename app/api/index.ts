@@ -5,11 +5,11 @@ import { Api } from './api';
 // 개발: vite proxy가 /v1 → http://localhost:3004/v1 로 전달
 // 프로덕션: Nginx 등에서 /v1 → 백엔드로 프록시
 // 환경변수에서 백엔드 URL 가져오기
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3004'; //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'; //TODO 환경별 백엔드 오리진 환경변수에 넣으삼
 
 // Axios 인스턴스 생성
 const api = new Api({
-    baseURL: '/',
+    baseURL: BASE_URL,
     withCredentials: true, // 쿠키, 인증 정보 포함
 });
 
