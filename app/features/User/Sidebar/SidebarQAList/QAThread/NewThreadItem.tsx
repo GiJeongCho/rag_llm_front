@@ -7,6 +7,7 @@ import useI18n from '~/shared/hooks/useI18n';
 import { useNavigate } from 'react-router';
 
 const cx = classNames.bind(styles);
+const commonCx = classNames.bind(commonStyles);
 
 
 
