@@ -1,6 +1,6 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import "./styles/index.scss";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useIsFetching, useIsMutating } from "@tanstack/react-query";
 import { useState } from "react";
 import { isRouteErrorResponse, useRouteError } from "react-router";
 import { I18nProvider } from "~/shared/lib/i18n/I18nProvider";
@@ -68,11 +68,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 import { useNavigation } from "react-router";
+import Loading from "~/shared/ui/Loading/Loading"; 
+import { useI18n } from "./shared/hooks/useI18n";
+
+function GlobalLoading() {
+  const { tx } = useI18n();
+  const navigation = useNavigation();
+  const isRouteLoading = navigation.state === "loading";
+  const isQueryLoading = useIsFetching() > 0;
+  const isMutationLoading = useIsMutating() > 0;
+  
+  // 라우트 이동 중이거나, 백그라운드에서 API 요청 중일 때 로딩 바 표시
+  const isLoading = isRouteLoading || isQueryLoading || isMutationLoading;
+
+  if (!isLoading) return null;
+
+  return <Loading overlay message={tx("로딩 중...", "Loading...")} />;
+}
 
 export default function App() {
-  const navigation = useNavigation();
-  const isLoading = navigation.state === "loading";
-
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -81,7 +95,20 @@ export default function App() {
             staleTime: 1000 * 60 * 5, // 5분
             retry: 1,
             refetchOnWindowFocus: false,
+            // 💡 수정: 무조건 true가 아니라, 500번대 에러(서버 터짐)만 전역 에러로 보냄
+            throwOnError: (error: any) => {
+              const status = error?.response?.status;
+              // 500 이상(서버 에러)일 때만 ErrorBoundary 표시
+              return status >= 500;
+            },
           },
+          mutations: {
+             // Mutation도 동일하게 적용
+             throwOnError: (error: any) => {
+              const status = error?.response?.status;
+              return status >= 500;
+            },
+          }
         },
       })
   );
@@ -90,7 +117,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         {/*TODO AppLayout은 routes.ts로 옮겼어요 */}
-        {isLoading && <div className="loading-bar" />}
+        <GlobalLoading />
         {/*<AppLayout>*/}
         <Outlet />
         {/*</AppLayout>*/}
