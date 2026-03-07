@@ -75,8 +75,15 @@ function GlobalLoading() {
   const { tx } = useI18n();
   const navigation = useNavigation();
   const isRouteLoading = navigation.state === "loading";
-  const isQueryLoading = useIsFetching() > 0;
-  const isMutationLoading = useIsMutating() > 0;
+  
+  // 1️⃣ meta.suppressGlobalLoading이 true인 쿼리는 제외
+  const isQueryLoading = useIsFetching({
+    predicate: (query) => !(query.meta as any)?.suppressGlobalLoading
+  }) > 0;
+  // 2️⃣ meta.suppressGlobalLoading이 true인 뮤테이션은 제외
+  const isMutationLoading = useIsMutating({
+    predicate: (mutation) => !(mutation.meta as any)?.suppressGlobalLoading
+  }) > 0;
   
   // 라우트 이동 중이거나, 백그라운드에서 API 요청 중일 때 로딩 바 표시
   const isLoading = isRouteLoading || isQueryLoading || isMutationLoading;

@@ -21,9 +21,9 @@
     &.size_sm {
         @include flex-row;
         align-items: center;
-        justify-content: center;
+        // justify-content: center;
         gap: var(--spacing-sm);
-        font-size: 0.7rem;
+        font-size: 0.8rem;
         .spinner {
             width: var(--icon-md);
             height: var(--icon-md);

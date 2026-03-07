@@ -8,6 +8,7 @@ import { useSessionCheck } from '~/shared/hooks/useSessionCheck';
 import useI18n from '~/shared/hooks/useI18n';
 import styles from './ChatList.module.scss';
 import { useAvatar } from '~/shared/hooks/useAvatar';
+import Loading from '~/shared/ui/Loading/Loading';
 
 const cx = classNames.bind(styles);
 
@@ -90,6 +91,14 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                 content: streaming,
                 role: 'assistant',
                 sources: streamingSources,
+            });
+        }
+
+        else if (isStreaming && !streaming) {
+            messages.push({
+                id: 'loading-indicator',
+                role: 'assistant',
+                content:'',
             });
         }
     
@@ -240,6 +249,17 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                                     minute: '2-digit',
                                     hour12: false,
                                 });
+                            if (msg.id === 'loading-indicator') {
+                                return (
+                                    <li key="loading" className={cx('item', 'assistant')}>
+                                        <div className={cx('bubble')}>
+                                            <div className={cx('content')}>
+                                                <Loading size="sm" variant="default" centered={false} message={tx("답변 생성 중...", "Thinking...")} />
+                                            </div>
+                                        </div>
+                                    </li>
+                                )
+                            }
                             return (
                                 <li
                                 key={msg.id ?? idx}
@@ -249,6 +269,7 @@ const ChatList = ({ chats, pendingUser, streaming, isStreaming, selectedModelNam
                             
                                     {(() => {
                                         if (!isUser) {
+                                            
                                             return (
                                                 <div className={cx('bubble')}>
                                                     <div className={cx('content')}>{renderContent(msg)}</div>

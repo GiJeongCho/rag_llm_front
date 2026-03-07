@@ -19,6 +19,9 @@ type Params = {
 const useStreamChatStream = ({ slug, threadSlug, category = 'qna', onController, onChunk, onMessage, onDone, onSources, onError }: Params) => {
     return useMutation({
         mutationKey: ['stream-chat', slug, threadSlug, category],
+        meta: {
+            suppressGlobalLoading: true,
+        },
         mutationFn: async (data: StreamChatRequestType) => {
             // 파라미터 체크
             if (!slug || !threadSlug) {
