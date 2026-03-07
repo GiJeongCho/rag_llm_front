@@ -39,6 +39,9 @@
     --color-link: #0b5cd6;
     --color-link-hover: #0a4ab1;
 
+    /* 오버레이 배경색 (라이트 모드: 반투명 흰색) */
+    --color-overlay-bg: rgba(255, 255, 255, 0.8);
+
     --gradient-main: linear-gradient(130deg, #e60a50 0%, #da4ee6 25%, #7816e0 54%, #105ada 75%, #03439a 100%);
     --gradient-brand: linear-gradient(90deg, #0056ca 0%, #e60a50 85%);
 
@@ -133,6 +136,9 @@
     --color-primary-dark: rgb(132, 82, 202);
     --color-secondary: #ff1c64;
     --color-secondary-hover: #ca0342;
+
+    /* 오버레이 배경색 (다크 모드: 반투명 검정색) */
+    --color-overlay-bg: rgba(0, 0, 0, 0.7); 
 
     --gradient-brand: linear-gradient(90deg, #2e9aff 0%, #ff447f 85%);
 

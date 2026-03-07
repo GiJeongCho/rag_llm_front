@@ -10,7 +10,6 @@ const cx = classNames.bind(styles);
 const commonCx = classNames.bind(commonStyles);
 
 
-
 type NewThreadItemProps = {
     workspaceSlug: string;
 };
