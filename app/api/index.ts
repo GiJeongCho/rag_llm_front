@@ -9,7 +9,7 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8686'; /
 
 // Axios 인스턴스 생성
 const api = new Api({
-    baseURL: '/',
+    baseURL: BASE_URL,
     withCredentials: true, // 쿠키, 인증 정보 포함
 });
 

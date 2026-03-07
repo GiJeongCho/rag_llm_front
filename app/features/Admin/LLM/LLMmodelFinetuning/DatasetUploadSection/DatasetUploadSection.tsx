@@ -2,7 +2,7 @@ import classNames from 'classnames/bind';
 import { useEffect, useMemo, useState } from 'react';
 import Dropzone from '~/shared/ui/Dropzone/Dropzone';
 import styles from './DatasetUploadSection.module.scss';
-import { loadFineTuneState, saveFineTuneState } from '~/shared/lib/persistUpload';
+import { saveFineTuneState } from '~/shared/lib/persistUpload';
 import useI18n from '~/shared/hooks/useI18n';
 
 const cx = classNames.bind(styles);
@@ -67,26 +67,23 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
     };
 
     const handleRemove = (id: string) => {
-        setItems(prev => prev.filter(x => x.id !== id));
+        setItems(prev => {
+            const next = prev.filter(x => x.id !== id);
+            // 모든 파일이 제거되면 localStorage도 클리어
+            if (next.length === 0) {
+                saveFineTuneState({ trainSetFileName: null });
+                setSelectedFile(null);
+                if (onSelectTrainFile) onSelectTrainFile(null);
+            }
+            return next;
+        });
     };
 
     const hasItems = useMemo(() => items.length > 0, [items]);
 
-    // 복원: 저장된 파일명 표시용으로 복구
+    // 마운트 시 이전 파일명 잔존 데이터 제거 (F5 새로고침 시 dataset 초기화)
     useEffect(() => {
-        const { trainSetFileName } = loadFineTuneState();
-        if (trainSetFileName && trainSetFileName.trim().length > 0) {
-            const fake = new File([''], trainSetFileName);
-            setItems([{
-                id: `${trainSetFileName}-display`,
-                file: fake,
-                name: trainSetFileName,
-                valid: validate(fake),
-            }]);
-            setSelectedFile(fake);
-            if (onSelectTrainFile) onSelectTrainFile(null);
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        saveFineTuneState({ trainSetFileName: null });
     }, []);
 
     return (
