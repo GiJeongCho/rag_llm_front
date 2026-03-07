@@ -62,8 +62,6 @@ const LLMmodelFinetuning = () => {
 
     const handleLaunch = async (isImmediate: boolean) => {
         try {
-            setLaunching(true);
-
             if (!baseModelName || !saveModelName) {
                 alert(tx('모델 이름을 입력하세요.', 'Please enter the model name.'));
                 return;
