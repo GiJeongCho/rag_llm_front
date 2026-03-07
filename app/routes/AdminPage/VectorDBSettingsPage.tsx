@@ -111,8 +111,11 @@ const {
       const startTime = Date.now();
       console.log("통합 인제스트 시작:", new Date().toISOString());
 
-      // 통합 API: 업로드+추출+인제스트
-      const res = await api.v1.ragFullIngestV1AdminVectorFullIngestPost({ files });
+      // 통합 API: 업로드+추출+인제스트 (파일 처리가 오래 걸리므로 타임아웃 10분)
+      const res = await api.v1.ragFullIngestV1AdminVectorFullIngestPost(
+        { files },
+        { timeout: 10 * 60 * 1000 },
+      );
 
       const endTime = Date.now();
       console.log("통합 인제스트 완료:", new Date().toISOString());

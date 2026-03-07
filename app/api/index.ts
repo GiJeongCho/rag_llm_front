@@ -65,10 +65,19 @@ api.instance.interceptors.response.use(
         });
 
         // 401 에러 처리
-        if (error.response?.status === 401){
-            // 무한 루프 방지를 위해 현재 페이지가 로그인 페이지가 아닐 때만 이동
-            if (!window.location.pathname.includes('/mock-login')) {
-                // React Hook을 사용할 수 없는 위치이므로 window.location 사용
+        if (error.response?.status === 401) {
+            const requestUrl = error.config?.url || '';
+            // session-info 요청의 401만 리다이렉트 (useSessionCheck에서 처리)
+            // 다른 API의 401은 리다이렉트하지 않음 (업로드 중 세션 만료 등)
+            const isSessionCheck = requestUrl.includes('/sso/session-info');
+
+            if (isSessionCheck) {
+                // 세션 체크 401은 useSessionCheck에서 처리하므로 여기서는 리다이렉트하지 않음
+                // (useSessionCheck의 isError → useEffect에서 처리)
+                console.warn('🔒 [Interceptor] 세션 체크 401 — useSessionCheck에서 처리');
+            } else if (!window.location.pathname.includes('/mock-login')) {
+                // 그 외 API 401 → 로그인 페이지 이동
+                console.warn('🔒 [Interceptor] API 401, 로그인 페이지로 이동:', requestUrl);
                 window.location.href = '/mock-login';
             }
         }
