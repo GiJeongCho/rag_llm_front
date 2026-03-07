@@ -1,5 +1,5 @@
 // app/features/Admin/VectorDB/VectorDBSetting/SecuritySettings/SecuritySettings.tsx
-import React, { useMemo, useState, useRef } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import Modal from '../../../../../shared/ui/Modal/Modal';
 import styles from './SecuritySettings.module.scss';
 import classNames from 'classnames/bind';
@@ -296,6 +296,30 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
     // 마지막 저장 스냅샷(초기 마운트 시점 값으로 초기화)
     const lastSavedRef = useRef<Record<string, string[]>>(normalizeTokensRecord(levelInputs));
 
+    // 서비스 변경 or 서버 데이터 로드 시 lastSavedRef 동기화
+    // → 외부에서 levelInputs가 바뀌면 "저장된 상태"로 간주
+    const prevServiceRef = useRef(service);
+    useEffect(() => {
+        // 서비스(탭)가 전환되었거나, 서버 데이터가 로드된 경우 스냅샷 갱신
+        if (prevServiceRef.current !== service) {
+            prevServiceRef.current = service;
+            lastSavedRef.current = normalizeTokensRecord(levelInputs);
+        }
+    }, [service, levelInputs]);
+
+    // 서버 데이터가 처음 로드될 때도 동기화 (마운트 시 빈값 → 서버값 변경)
+    const initializedRef = useRef(false);
+    useEffect(() => {
+        if (!initializedRef.current) {
+            const current = normalizeTokensRecord(levelInputs);
+            const hasData = Object.values(current).some(arr => arr.length > 0);
+            if (hasData) {
+                lastSavedRef.current = current;
+                initializedRef.current = true;
+            }
+        }
+    }, [levelInputs]);
+
     // 현재 변경 여부
     const hasUnsavedKeywords = useMemo(() => {
         const current = normalizeTokensRecord(levelInputs);
@@ -315,6 +339,8 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
     // 모달 액션
     const confirmDiscardAndChange = () => {
         if (pendingService) {
+            // 변경사항을 버리고 이동 → 현재 스냅샷을 현재 값으로 리셋
+            lastSavedRef.current = normalizeTokensRecord(levelInputs);
             onServiceChange(pendingService);
         }
         setUnsavedModalOpen(false);
