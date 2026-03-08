@@ -5,7 +5,7 @@ import LearningParamsSection from './LearningParamsSection/LearningParamsSection
 import DatasetUploadSection from './DatasetUploadSection/DatasetUploadSection';
 import FinetuningParamsSection from './FinetuningParamsSection/FinetuningParamsSection';
 import ScheduleSection from './ScheduleSection/ScheduleSection';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLaunchFineTuningMutation } from '../hooks/useLaunchFineTuningMutation';
 import { useFineTuningStatusQuery } from '../hooks/useFineTuningStatusQuery';
 import type { FineTuneRequestType } from '~/api';
@@ -21,7 +21,7 @@ const LLMmodelFinetuning = () => {
     const [startNow, setStartNow] = useState(false);
     const [startAt, setStartAt] = useState<string>('');
     const [jobId, setJobId] = useState<string>('');
-    const [category, setCategory] = useState<string>('qna');
+    const [category, setCategory] = useState<string>('doc_gen');
     const [subcategory, setSubcategory] = useState<string>('');
     const [baseModelName, setBaseModelName] = useState<string>('');
     const [saveModelName, setSaveModelName] = useState<string>('');
@@ -60,55 +60,6 @@ const LLMmodelFinetuning = () => {
         quantizationBits?: number | null;
     }>({ batchSize: 4, epochs: 3, learningRate: 0.0002, overfittingPrevention: true, tuningType: 'QLORA', quantizationBits: 8 });
 
-    const handleLaunch = async (isImmediate: boolean) => {
-        try {
-            if (!baseModelName || !saveModelName) {
-                alert(tx('모델 이름을 입력하세요.', 'Please enter the model name.'));
-                return;
-            }
-
-            setStartNow(isImmediate);
-            if (isImmediate) {
-                setStartAt('');
-            }
-
-            const request: FineTuneRequestType = {
-                category: normalizedCategory,
-                subcategory: subtaskCode || undefined,
-                baseModelName: baseModelName.trim(),
-                saveModelName: saveModelName.trim(),
-                systemPrompt: (systemPrompt || 'You are a helpful assistant.').trim(),
-                batchSize: finetune.batchSize,
-                epochs: finetune.epochs,
-                learningRate: finetune.learningRate,
-                overfittingPrevention: finetune.overfittingPrevention,
-                gradientAccumulationSteps: 8,
-                quantizationBits: finetune.tuningType === 'QLORA' ? Number(finetune.quantizationBits) : null,
-                tuningType: finetune.tuningType,
-                trainSetFile: trainSetFile.trim(),
-            } as unknown as FineTuneRequestType;
-
-            console.log('Fine-tune request:', JSON.stringify(request, null, 2));
-
-            const res = await launchMutation.mutateAsync({
-                data: request,
-                category: normalizedCategory,
-                trainSetFile: trainSetBinary,
-                startNow: isImmediate,
-                startAt: isImmediate ? '' : startAt,
-            });
-            const nextJobId = String((res as any)?.jobId || '');
-            if (nextJobId) {
-                setJobId(nextJobId);
-                saveFineTuneState({ jobId: nextJobId, category: normalizedCategory });
-            }
-            setLaunching(false);
-        } catch (e) {
-            console.error(e);
-            setLaunching(false);
-        }
-    };
-
     // 카테고리/서브카테고리 정규화
     const normalizedCategory = useMemo(() => {
         if (category === '문서생성' || category === 'doc_gen') return 'doc_gen';
@@ -127,6 +78,57 @@ const LLMmodelFinetuning = () => {
         };
         return map(subcategory);
     }, [normalizedCategory, subcategory]);
+
+    const launchStateRef = useRef({ baseModelName, saveModelName, systemPrompt, finetune, trainSetFile, trainSetBinary, startAt });
+    launchStateRef.current = { baseModelName, saveModelName, systemPrompt, finetune, trainSetFile, trainSetBinary, startAt };
+
+    const handleLaunch = useCallback(async (isImmediate: boolean) => {
+        const { baseModelName: bm, saveModelName: sm, systemPrompt: sp, finetune: ft, trainSetFile: tsf, trainSetBinary: tsb, startAt: sa } = launchStateRef.current;
+        try {
+            if (!bm || !sm) {
+                alert(tx('모델 이름을 입력하세요.', 'Please enter the model name.'));
+                return;
+            }
+
+            setStartNow(isImmediate);
+            if (isImmediate) {
+                setStartAt('');
+            }
+
+            const request: FineTuneRequestType = {
+                category: normalizedCategory,
+                subcategory: subtaskCode || undefined,
+                baseModelName: bm.trim(),
+                saveModelName: sm.trim(),
+                systemPrompt: (sp || 'You are a helpful assistant.').trim(),
+                batchSize: ft.batchSize,
+                epochs: ft.epochs,
+                learningRate: ft.learningRate,
+                overfittingPrevention: ft.overfittingPrevention,
+                gradientAccumulationSteps: 8,
+                quantizationBits: ft.tuningType === 'QLORA' ? Number(ft.quantizationBits) : null,
+                tuningType: ft.tuningType,
+                trainSetFile: tsf.trim(),
+            } as unknown as FineTuneRequestType;
+
+            const res = await launchMutation.mutateAsync({
+                data: request,
+                category: normalizedCategory,
+                trainSetFile: tsb,
+                startNow: isImmediate,
+                startAt: isImmediate ? '' : sa,
+            });
+            const nextJobId = String((res as any)?.jobId || '');
+            if (nextJobId) {
+                setJobId(nextJobId);
+                saveFineTuneState({ jobId: nextJobId, category: normalizedCategory });
+            }
+            setLaunching(false);
+        } catch (e) {
+            console.error(e);
+            setLaunching(false);
+        }
+    }, [normalizedCategory, subtaskCode, launchMutation, tx]);
 
     // 복원: 이전 jobId/category
     useEffect(() => {
@@ -187,72 +189,95 @@ const LLMmodelFinetuning = () => {
         return opts;
     }, [normalizedCategory, subtaskCode, subcategory, docGenTemplates, qaTemplates, summaryTemplates]);
 
+    const handleTaskChange = useCallback((v: { task: string; subTask: string }) => {
+        setCategory(v.task);
+        setSubcategory(v.subTask);
+    }, []);
+
+    const handleLearningParamsChange = useCallback((v: { baseModelName: string; saveModelName: string; systemPrompt: string }) => {
+        setBaseModelName(v.baseModelName);
+        setSaveModelName(v.saveModelName);
+        setSystemPrompt(v.systemPrompt);
+    }, []);
+
+    const handleFinetuneChange = useCallback((v: {
+        batchSize: number; epochs: number; learningRate: number;
+        overfittingPrevention: boolean; tuningType: string; quantizationBits?: number | null;
+    }) => {
+        setFinetune(v);
+    }, []);
+
+    const handleSelectTrainFile = useCallback((f: File | null) => {
+        setTrainSetBinary(f);
+    }, []);
+
+    // ScheduleSection 핸들러 안정화
+    const handleStartNowChange = useCallback((value: boolean) => {
+        setStartNow(value);
+        if (value) setStartAt('');
+    }, []);
+
+    const handleStartAtChange = useCallback((value: string) => {
+        setStartAt(value);
+    }, []);
+
+    const handleLaunchNow = useCallback(() => handleLaunch(true), [handleLaunch]);
+    const handleLaunchSchedule = useCallback(() => handleLaunch(false), [handleLaunch]);
+
+    // 폴링 데이터에서 프리미티브 값만 추출하여 불필요한 리렌더 방지
+    const statusText = statusQuery.data?.status as string | undefined;
+    const progressPercent = typeof statusQuery.data?.progress === 'number' ? statusQuery.data.progress : undefined;
+
+    const isActive = useMemo(() => {
+        if (launching) return true;
+        if (!jobId) return false;
+        if (statusQuery.isError) return false;
+
+        const s = String(statusText || '').toLowerCase();
+
+        const doneByStatus = ['done','finished','complete','completed','success','succeeded','error','failed','canceled','cancelled'].some(k => s.includes(k));
+        if (doneByStatus) return false;
+
+        const activeByStatus = ['queued','pending','waiting','preparing','initializing','starting','running','training','saving','uploading','processing'].some(k => s.includes(k));
+        if (activeByStatus) return true;
+
+        if (typeof progressPercent === 'number') {
+            if (progressPercent >= 100) return false;
+            if (progressPercent > 0) return true;
+        }
+
+        return false;
+    }, [launching, jobId, statusQuery.isError, statusText, progressPercent]);
+
     return (
         <div className={cx('container')}>
             <h1 className={cx('title')}>{tx('LLM 모델 파인튜닝', 'LLM model fine-tuning')}</h1>
 
             <div className={cx('flex')}>
                 <div className={cx('left')}>
-                    <TaskSection
-                        onChange={v => {
-                            setCategory(v.task);
-                            setSubcategory(v.subTask);
-                        }}
-                    />
+                    <TaskSection onChange={handleTaskChange} />
                     <LearningParamsSection
                         baseModelOptions={baseModelOptions}
                         systemPromptOptions={systemPromptOptions}
-                        onChange={v => {
-                            setBaseModelName(v.baseModelName);
-                            setSaveModelName(v.saveModelName);
-                            setSystemPrompt(v.systemPrompt);
-                        }}
+                        onChange={handleLearningParamsChange}
                     />
-                    <DatasetUploadSection onSelectTrainFile={f => setTrainSetBinary(f)} />
+                    <DatasetUploadSection onSelectTrainFile={handleSelectTrainFile} />
                 </div>
                 <div className={cx('right')}>
                     <div className={cx('finetuning_param')}>
-                        <FinetuningParamsSection onChange={v => setFinetune(v)} />
+                        <FinetuningParamsSection onChange={handleFinetuneChange} />
                     </div>
                     <div className={cx('finetuning_schedule')}>
                         <ScheduleSection
                             startNow={startNow}
                             startAt={startAt}
-                            onStartNowChange={value => {
-                                setStartNow(value);
-                                if (value) {
-                                    // 즉시 실행이면 예약 시작을 비움
-                                    setStartAt('');
-                                }
-                            }}
-                            onStartAtChange={value => {
-                                setStartAt(value);
-                            }}
-                            onLaunchNow={() => handleLaunch(true)}
-                            onLaunchSchedule={() => handleLaunch(false)}
-                            active={(() => {
-                                if (launching) return true;
-                                if (!jobId) return false;
-                                if (statusQuery.isError) return false;
-                            
-                                const s = String(statusQuery.data?.status || "").toLowerCase();
-                                const p = typeof statusQuery.data?.progress === "number" ? statusQuery.data.progress : undefined;
-                            
-                                const doneByStatus = ["done","finished","complete","completed","success","succeeded","error","failed","canceled","cancelled"].some(k => s.includes(k));
-                                if (doneByStatus) return false;
-                            
-                                const activeByStatus = ["queued","pending","waiting","preparing","initializing","starting","running","training","saving","uploading","processing"].some(k => s.includes(k));
-                                if (activeByStatus) return true;
-                            
-                                if (typeof p === "number") {
-                                    if (p >= 100) return false;
-                                    if (p > 0) return true;
-                                }
-                            
-                                return false;
-                            })()}
-                            progressPercent={typeof statusQuery.data?.progress === 'number' ? statusQuery.data?.progress : undefined}
-                            statusText={statusQuery.data?.status}
+                            onStartNowChange={handleStartNowChange}
+                            onStartAtChange={handleStartAtChange}
+                            onLaunchNow={handleLaunchNow}
+                            onLaunchSchedule={handleLaunchSchedule}
+                            active={isActive}
+                            progressPercent={progressPercent}
+                            statusText={statusText}
                         />
                     </div>
                 </div>

@@ -11,8 +11,8 @@ type Props = {
 
 const TaskSection = ({ onChange }: Props) => {
     const { tx } = useI18n();
-    const [task, setTask] = useState("문서생성");
-    const [subTask, setSubTask] = useState("출장계획서");
+    const [task, setTask] = useState("doc_gen");
+    const [subTask, setSubTask] = useState("");
 
     const handleTask = (value: string) => {
         setTask(value);

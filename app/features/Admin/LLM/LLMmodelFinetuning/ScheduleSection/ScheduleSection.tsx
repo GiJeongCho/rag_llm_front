@@ -1,5 +1,5 @@
 import classNames from 'classnames/bind';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './ScheduleSection.module.scss';
 import useI18n from '~/shared/hooks/useI18n';
 
@@ -195,4 +195,4 @@ const ScheduleSection = ({
     );
 };
 
-export default ScheduleSection;
+export default React.memo(ScheduleSection);

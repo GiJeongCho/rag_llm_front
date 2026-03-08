@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import api from "~/api";
 
 export type FineTuningStatus = {
@@ -17,7 +17,6 @@ export const useFineTuningStatusQuery = (jobId?: string, category?: string) => {
       const raw = res.data as any;
       const status = String(raw?.status || "").toLowerCase();
 
-      // 1) 서버 필드 우선 매핑
       let progress: number | undefined = undefined;
       const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
@@ -28,7 +27,6 @@ export const useFineTuningStatusQuery = (jobId?: string, category?: string) => {
         progress = clamp(raw.saveProgress);
       }
 
-      // 2) 보조 필드(progress/percent/percentage) 처리
       if (progress === undefined) {
         if (typeof raw?.progress === "number") progress = clamp(raw.progress);
         else if (typeof raw?.percentage === "number") progress = clamp(raw.percentage);
@@ -39,19 +37,18 @@ export const useFineTuningStatusQuery = (jobId?: string, category?: string) => {
         }
       }
 
-      // 3) 큐 대기 상태는 0%로 고정해 시머가 아닌 고정 바 표시
       if (status === "queued" && (progress === undefined || Number.isNaN(progress))) {
         progress = 0;
       }
 
-      // 4) 완료 상태 강제 100%
       if (["done","finished","complete","completed","success","succeeded"].some((k) => status.includes(k))) {
         progress = 100;
       }
 
-      return { ...raw, progress } as FineTuningStatus;
+      return { status: raw?.status, progress, jobId: raw?.jobId } as FineTuningStatus;
     },
     enabled: !!jobId,
+    placeholderData: keepPreviousData,
     refetchInterval: (query) => {
       const data = query.state.data as FineTuningStatus | null;
       if (!data) return 3000;

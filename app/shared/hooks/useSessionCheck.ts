@@ -57,7 +57,7 @@ export const useSessionCheck = () => {
       if (isAuthError(error)) {
         // 401 → 세션 만료/미인증 확실 → 로그인으로 이동
         console.warn("🔒 [Session Check] 인증 실패(401), 로그인 페이지로 이동합니다.");
-        window.location.href = "/mock-login";
+      window.location.href = "/mock-login";
       } else {
         // 네트워크 에러, 타임아웃, 500 등 → 리다이렉트하지 않고 경고만
         console.warn(

@@ -296,29 +296,21 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
     // 마지막 저장 스냅샷(초기 마운트 시점 값으로 초기화)
     const lastSavedRef = useRef<Record<string, string[]>>(normalizeTokensRecord(levelInputs));
 
-    // 서비스 변경 or 서버 데이터 로드 시 lastSavedRef 동기화
-    // → 외부에서 levelInputs가 바뀌면 "저장된 상태"로 간주
+    // 서비스(탭) 전환 또는 서버 데이터 로드 시 lastSavedRef를 현재 levelInputs로 동기화.
+    // levelInputs는 부모의 useEffect에서 서비스별 서버 데이터로 갱신되므로,
+    // 해당 값이 반영된 뒤 스냅샷을 잡아야 "변경 없음"으로 올바르게 판단된다.
     const prevServiceRef = useRef(service);
+    const prevLevelInputsRef = useRef(levelInputs);
     useEffect(() => {
-        // 서비스(탭)가 전환되었거나, 서버 데이터가 로드된 경우 스냅샷 갱신
-        if (prevServiceRef.current !== service) {
-            prevServiceRef.current = service;
+        const serviceChanged = prevServiceRef.current !== service;
+        const inputsChanged = prevLevelInputsRef.current !== levelInputs;
+        prevServiceRef.current = service;
+        prevLevelInputsRef.current = levelInputs;
+
+        if (serviceChanged || inputsChanged) {
             lastSavedRef.current = normalizeTokensRecord(levelInputs);
         }
     }, [service, levelInputs]);
-
-    // 서버 데이터가 처음 로드될 때도 동기화 (마운트 시 빈값 → 서버값 변경)
-    const initializedRef = useRef(false);
-    useEffect(() => {
-        if (!initializedRef.current) {
-            const current = normalizeTokensRecord(levelInputs);
-            const hasData = Object.values(current).some(arr => arr.length > 0);
-            if (hasData) {
-                lastSavedRef.current = current;
-                initializedRef.current = true;
-            }
-        }
-    }, [levelInputs]);
 
     // 현재 변경 여부
     const hasUnsavedKeywords = useMemo(() => {
@@ -326,9 +318,9 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
         return !deepEqual(current, lastSavedRef.current);
     }, [levelInputs]);
 
-    // 서비스 변경 시도 → 변경사항 있으면 모달, 없으면 바로 변경
+    // 서비스 변경 시도 → 편집 모드이고 변경사항 있으면 모달, 아니면 바로 변경
     const attemptChangeService = (next: 'doc_gen' | 'summary' | 'qna') => {
-        if (hasUnsavedKeywords) {
+        if (editing && hasUnsavedKeywords) {
             setPendingService(next);
             setUnsavedModalOpen(true);
             return;
