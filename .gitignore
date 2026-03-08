@@ -1,5 +1,7 @@
 .DS_Store
 /node_modules/
+frontend/
+logs/
 
 # React Router
 /.react-router/
@@ -12,3 +14,7 @@ worktrees.json
 .claude
 
 가스안전공사
+
+.env
+
+docker-compose.override.yaml
