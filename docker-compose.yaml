@@ -5,15 +5,21 @@ services:
       context: .
       dockerfile: Dockerfile
     # 호스트 포트를 .env 변수로 설정
-    # ports:
-    #   - "${FRONTEND_PORT}:80"
+    ports:
+      - "${FRONTEND_PORT}:80"
     environment:
       # - VITE_API_BASE_URL=http://localhost:${BACKEND_PORT}
       # API 주소를 상대 경로 '/api'로 설정 (Nginx가 받아서 처리함)
-      - VITE_API_BASE_URL=/api 
+      - VITE_API_BASE_URL=${VITE_API_BASE_URL} 
     env_file:
       - .env
     volumes:
       # 호스트의 ./logs/nginx 폴더를 컨테이너의 로그 폴더와 연결
       - ./logs/nginx:/var/log/nginx
     restart: always
+    networks:
+      - milvus-deploy
+
+networks:
+  milvus-deploy:
+    external: true
