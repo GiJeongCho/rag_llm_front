@@ -12,7 +12,7 @@ type ErrorProps = {
     showHomeButton?: boolean;
 };
 
-const Error = ({ 
+const ErrorComponent = ({ 
     code = 404, 
     title = '페이지를 찾을 수 없습니다', 
     message = '요청하신 페이지가 사라졌거나 잘못된 경로입니다.',
@@ -43,4 +43,4 @@ const Error = ({
     );
 };
 
-export default Error;
+export default ErrorComponent;

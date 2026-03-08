@@ -4,29 +4,38 @@ import { QueryClient, QueryClientProvider, useIsFetching, useIsMutating } from "
 import { useState } from "react";
 import { isRouteErrorResponse, useRouteError } from "react-router";
 import { I18nProvider } from "~/shared/lib/i18n/I18nProvider";
-import Error from "~/features/Error/Error";
-
+import ErrorComponent from "~/features/Error/Error";
 
 export function ErrorBoundary() {
 
   const error = useRouteError();
   
+  // 에러 로깅 (운영 환경에서도 에러 추적을 위해 필요할 수 있음)
+  console.error(error);
+
   if (isRouteErrorResponse(error)) {
+    const message = typeof error.data?.message === 'string' 
+      ? error.data.message 
+      : "요청을 처리하는 중 문제가 발생했습니다.";
+
     return (
-      <Error 
+      <ErrorComponent 
         code={error.status}
         title={error.statusText || "오류가 발생했습니다"}
-        message={error.data?.message || "요청을 처리하는 중 문제가 발생했습니다."}
+        message={message}
       />
     );
   }
   // 2. 알 수 없는 자바스크립트 에러 (버그 등)
   let errorMessage = "알 수 없는 오류";
   if (error instanceof Error) {
-    errorMessage = (error as Error).message;
+    errorMessage = error.message;
+  } else if (typeof error === 'string') {
+    errorMessage = error;
   }
+
   return (
-    <Error 
+    <ErrorComponent 
       code={500}
       title="시스템 오류가 발생했습니다"
       // message="잠시 후 다시 시도해주세요. 문제가 지속되면 관리자에게 문의하세요."
