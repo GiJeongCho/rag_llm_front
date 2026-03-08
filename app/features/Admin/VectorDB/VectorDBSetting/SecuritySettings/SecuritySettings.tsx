@@ -256,7 +256,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
     const handleClickSave = () => {
         onSaveSecurity();
 
-        lastSavedRef.current = normalizeTokensRecord(levelInputs);
+        setLastSavedSnapshot(normalizeTokensRecord(levelInputs));
         setEditing(false);
     };
 
@@ -293,30 +293,26 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
         return true;
     };
 
-    // 마지막 저장 스냅샷(초기 마운트 시점 값으로 초기화)
-    const lastSavedRef = useRef<Record<string, string[]>>(normalizeTokensRecord(levelInputs));
+    // 마지막 저장 스냅샷 (useState로 관리하여 변경 시 리렌더링 보장)
+    const [lastSavedSnapshot, setLastSavedSnapshot] = useState<Record<string, string[]>>(
+        () => normalizeTokensRecord(levelInputs)
+    );
 
-    // 서비스(탭) 전환 또는 서버 데이터 로드 시 lastSavedRef를 현재 levelInputs로 동기화.
-    // levelInputs는 부모의 useEffect에서 서비스별 서버 데이터로 갱신되므로,
-    // 해당 값이 반영된 뒤 스냅샷을 잡아야 "변경 없음"으로 올바르게 판단된다.
+    // 서비스(탭) 전환 시에만 스냅샷을 서버 데이터로 동기화.
+    // 사용자의 키워드 편집(levelInputs 변경)에는 반응하지 않는다.
     const prevServiceRef = useRef(service);
-    const prevLevelInputsRef = useRef(levelInputs);
     useEffect(() => {
-        const serviceChanged = prevServiceRef.current !== service;
-        const inputsChanged = prevLevelInputsRef.current !== levelInputs;
-        prevServiceRef.current = service;
-        prevLevelInputsRef.current = levelInputs;
-
-        if (serviceChanged || inputsChanged) {
-            lastSavedRef.current = normalizeTokensRecord(levelInputs);
+        if (prevServiceRef.current !== service) {
+            prevServiceRef.current = service;
+            setLastSavedSnapshot(normalizeTokensRecord(levelInputs));
         }
     }, [service, levelInputs]);
 
-    // 현재 변경 여부
+    // 현재 변경 여부 (lastSavedSnapshot이 state이므로 업데이트 시 자동 재계산)
     const hasUnsavedKeywords = useMemo(() => {
         const current = normalizeTokensRecord(levelInputs);
-        return !deepEqual(current, lastSavedRef.current);
-    }, [levelInputs]);
+        return !deepEqual(current, lastSavedSnapshot);
+    }, [levelInputs, lastSavedSnapshot]);
 
     // 서비스 변경 시도 → 편집 모드이고 변경사항 있으면 모달, 아니면 바로 변경
     const attemptChangeService = (next: 'doc_gen' | 'summary' | 'qna') => {
@@ -332,7 +328,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
     const confirmDiscardAndChange = () => {
         if (pendingService) {
             // 변경사항을 버리고 이동 → 현재 스냅샷을 현재 값으로 리셋
-            lastSavedRef.current = normalizeTokensRecord(levelInputs);
+            setLastSavedSnapshot(normalizeTokensRecord(levelInputs));
             onServiceChange(pendingService);
         }
         setUnsavedModalOpen(false);
