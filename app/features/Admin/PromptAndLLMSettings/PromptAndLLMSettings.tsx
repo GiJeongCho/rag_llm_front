@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import classNames from 'classnames/bind';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import styles from './PromptAndLLMSettings.module.scss';
 
 import api from '~/api';
@@ -71,6 +71,7 @@ const PromptAndLLMSettings = () => {
     const [isFreshPrompt, setIsFreshPrompt] = useState(false);
     const [systemPromptDraft, setSystemPromptDraft] = useState<string>('');
     const [saving, setSaving] = useState<boolean>(false);
+    const savingRef = useRef(false);
     const queryClient = useQueryClient();
     const [isSubTaskRequiredOpen, setIsSubTaskRequiredOpen] = useState(false);
     const [isSaveSuccessOpen, setIsSaveSuccessOpen] = useState(false);
@@ -533,7 +534,8 @@ const PromptAndLLMSettings = () => {
                             className={cx('saveBtn')}
                             disabled={saving}
                             onClick={async () => {
-                                // QnA/요약/문서생성 수정!
+                                if (savingRef.current) return;
+                                savingRef.current = true;
                                 try {
                                     setSaving(true);
                                     const systemPrompt = (systemPromptDraft || systemPromptPreview || '').trim();
@@ -553,6 +555,8 @@ const PromptAndLLMSettings = () => {
                                     const isCommonEmpty = systemPrompt.length === 0 && userPrompt.length === 0;
                                     if (!isDocGen && isCommonEmpty) {
                                         setIsEmptyInputOpen(true);
+                                        setSaving(false);
+                                        savingRef.current = false;
                                         return;
                                     }
 
@@ -592,12 +596,16 @@ const PromptAndLLMSettings = () => {
                                         const subtaskSelected = Boolean(mapSubtaskToCode(subTask));
                                         if (!hasSelected && !subtaskSelected) {
                                             setIsSubTaskRequiredOpen(true);
+                                            setSaving(false);
+                                            savingRef.current = false;
                                             return;
                                         }
                                         // 문서생성 입력 없음 체크: system/user 모두 비었고, 라벨 값도 모두 비었으면 경고
                                         const allLabelValuesEmpty = items.length === 0 || items.every(it => !String(it.value ?? '').trim());
                                         if (systemPrompt.length === 0 && userPrompt.length === 0 && allLabelValuesEmpty) {
                                             setIsEmptyInputOpen(true);
+                                            setSaving(false);
+                                            savingRef.current = false;
                                             return;
                                         }
                                         const uiTypeToApiType = (t?: LabelItem['type'] | string): string => {
@@ -735,6 +743,8 @@ const PromptAndLLMSettings = () => {
                                         } else {
                                             const codeName = mapSubtaskToCode(subTask);
                                             if (!codeName) {
+                                                setSaving(false);
+                                                savingRef.current = false;
                                                 return;
                                             }
                                             // 1) 템플릿을 variables 없이 먼저 생성하여 서버가 id를 부여하게 함
@@ -784,6 +794,7 @@ const PromptAndLLMSettings = () => {
                                     console.error(e);
                                 } finally {
                                     setSaving(false);
+                                    savingRef.current = false;
                                 }
                             }}>
                             {tx('저장', 'Save')}
