@@ -4,6 +4,7 @@ import styles from "./Layout.module.scss";
 import classNames from "classnames/bind";
 import { Outlet } from "react-router";
 import { useSessionCheck } from "~/shared/hooks/useSessionCheck";
+import Loading from "../Loading/Loading";
 
 const cx = classNames.bind(styles);
 
@@ -16,7 +17,7 @@ const Layout = () => {
   if (isChecking) {
     return (
       <div className={cx("layout-loading")}>
-        <div>인증 확인 중...</div>
+        <Loading message="인증 확인 중..." />
       </div>
     );
   }

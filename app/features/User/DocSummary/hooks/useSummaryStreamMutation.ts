@@ -21,6 +21,9 @@ const useSummaryStreamMutation = ({ slug, onController, onChunk, onMessage, onDo
 
     return useMutation({
         mutationKey: ['summary-stream', slug],
+        meta: {
+            suppressGlobalLoading: true,
+        },
         mutationFn: async (data: SummaryRequestType) => {
             const base = api.instance.defaults.baseURL || '';
             const url = `${base === '/' ? '' : base}/v1/workspace/${slug}/summary/stream`;

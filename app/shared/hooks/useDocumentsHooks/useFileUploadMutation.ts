@@ -38,6 +38,9 @@ const useFileUploadMutation = (
 
     return useMutation({
         mutationKey: ['document-upload', keyWorkspaces],
+        meta: {
+            suppressGlobalLoading: true,
+        },
         mutationFn: async (variables: FileUploadVariables & { _fileMime?: string }) => {
             const addToWorkspacesSource = Array.isArray(variables.workspaces) ? variables.workspaces : defaultWorkspaces;
 

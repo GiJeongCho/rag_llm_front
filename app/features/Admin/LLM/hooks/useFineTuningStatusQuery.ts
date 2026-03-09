@@ -11,6 +11,7 @@ export type FineTuningStatus = {
 export const useFineTuningStatusQuery = (jobId?: string, category?: string) => {
   return useQuery({
     queryKey: ["admin-llm", "fine-tuning", "status", category || "qna", jobId || "none"],
+    meta: { suppressGlobalLoading: true },
     queryFn: async () => {
       if (!jobId) return null as any;
       const res = await api.v1.readFineTuningStatusV1AdminLlmFineTuningGet({ jobId, category: category || "qna" });

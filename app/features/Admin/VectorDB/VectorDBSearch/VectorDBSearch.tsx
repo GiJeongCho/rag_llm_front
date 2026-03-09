@@ -19,6 +19,7 @@ const cx = classNames.bind(styles);
 interface VectorFileType {
     fileName: string;
     taskType: 'doc_gen' | 'summary' | 'qna';
+    securityLevel?: number;
     // RAG 검색 전용 메타
     page?: number;
     score?: number;
@@ -206,7 +207,8 @@ const VectorDBSearch = () => {
                     // 상태에 fileName + taskType 포함해서 저장
                     filesArray = items.map((item: any) => ({
                         fileName: item.fileName || item.name || item.filename || item.title || item.doc_id || item.file_name || 'Unknown',
-                        taskType: item.taskType || 'doc_gen', // 기본값 필요 시 설정
+                        taskType: item.taskType || 'doc_gen',
+                        securityLevel: item.securityLevel ?? 1,
                     }));
                     setAllVectorFiles(filesArray);
                     setVectorFiles(filesArray);
@@ -215,6 +217,7 @@ const VectorDBSearch = () => {
                     filesArray = items.map((file: any) => ({
                         fileName: file.name || file.filename || 'Unknown',
                         taskType: file.taskType || 'doc_gen',
+                        securityLevel: file.securityLevel ?? 1,
                     }));
                     setAllVectorFiles(items);
                     setVectorFiles(filesArray);
@@ -222,6 +225,7 @@ const VectorDBSearch = () => {
                     filesArray = data.map((item: any) => ({
                         fileName: item.name || item.filename || 'Unknown',
                         taskType: item.taskType || 'doc_gen',
+                        securityLevel: item.securityLevel ?? 1,
                     }));
                     setAllVectorFiles(data);
                     setVectorFiles(filesArray);

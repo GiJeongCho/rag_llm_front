@@ -31,6 +31,9 @@ export const useSessionCheck = () => {
   const loggedRef = useRef(false);
   const { data, isError, error } = useQuery<SessionUser>({
     queryKey: ["session-info"],
+    meta: {
+      suppressGlobalLoading: true,
+    },
     queryFn: async () => {
       try {
         const response = await api.v1.getSessionInfoV1SsoSessionInfoGet();

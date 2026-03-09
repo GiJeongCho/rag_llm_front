@@ -1,5 +1,5 @@
 import classNames from 'classnames/bind';
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Dropzone from '~/shared/ui/Dropzone/Dropzone';
 import styles from './DatasetUploadSection.module.scss';
 import { saveFineTuneState } from '~/shared/lib/persistUpload';
@@ -134,4 +134,4 @@ const DatasetUploadSection = ({ onFiles, onSelectTrainFile }: Props) => {
     );
 };
 
-export default DatasetUploadSection;
+export default React.memo(DatasetUploadSection);

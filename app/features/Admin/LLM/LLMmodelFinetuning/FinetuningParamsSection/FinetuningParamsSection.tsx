@@ -207,6 +207,6 @@ const FinetuningParamsSection = ({ onChange }: Props) => {
     );
 };
 
-export default FinetuningParamsSection;
+export default React.memo(FinetuningParamsSection);
 
 

@@ -1,6 +1,6 @@
 import classNames from "classnames/bind";
 import styles from "./TaskSection.module.scss";
-import { useState } from "react";
+import React, { useState } from "react";
 import useI18n from "~/shared/hooks/useI18n";
 
 const cx = classNames.bind(styles);
@@ -50,6 +50,6 @@ const TaskSection = ({ onChange }: Props) => {
     );
 };
 
-export default TaskSection;
+export default React.memo(TaskSection);
 
 

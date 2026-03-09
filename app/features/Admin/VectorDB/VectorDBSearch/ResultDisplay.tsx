@@ -6,6 +6,7 @@ const cx = classNames.bind(styles);
 interface VectorFileType {
     fileName: string;
     taskType: 'doc_gen' | 'summary' | 'qna';
+    securityLevel?: number;
     page?: number;
     score?: number;
     snippet?: string;
@@ -117,6 +118,11 @@ const ResultDisplay = ({
                                         <span className={cx('file_label')}>
                                             {doc.fileName} [{doc.taskType}]
                                         </span>
+                                        {doc.securityLevel != null && (
+                                            <span className={cx('security_badge', `level_${doc.securityLevel}`)}>
+                                                Lv.{doc.securityLevel}
+                                            </span>
+                                        )}
                                         {isDeleting && <span className={cx('deleting_indicator')}>{tx('삭제 중...', 'Deleting...')}</span>}
                                     </div>
                                     {!isDeleting && (

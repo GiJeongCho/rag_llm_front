@@ -18,6 +18,9 @@ export const useModelListQuery = (
 ) => {
     return useQuery({
         queryKey: ['admin-llm', 'model-list', category, subcategory ?? null],
+        meta: {
+            suppressGlobalLoading: true,
+        },
         queryFn: async () => {
             // 서버는 base | qna | doc_gen | summary | all 만 허용할 수 있어 세부 카테고리는 doc_gen으로 매핑
             const normalizedCategory =

@@ -86,6 +86,7 @@
     font-size: 13px;
     color: #a0a0a0;
     margin-bottom: 8px;
+    min-height: 20px;
 }
 
 .progressbar {
@@ -125,11 +126,12 @@
 
 .progress-text {
     position: absolute;
-    top: -22px; // 바 위에 표시
+    top: -22px;
     transform: translateX(-50%);
     font-size: 13px;
     font-weight: 600;
     color: #000;
+    transition: left 0.3s ease;
 }
 
 .progress-time {

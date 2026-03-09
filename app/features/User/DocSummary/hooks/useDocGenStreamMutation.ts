@@ -21,6 +21,9 @@ const useDocGenStreamMutation = ({ slug, onController, onChunk, onMessage, onDon
 
     return useMutation({
         mutationKey: ['doc-gen-stream', slug],
+        meta: {
+            suppressGlobalLoading: true,
+        },
         mutationFn: async (data: DocGenRequestType) => {
             const base = api.instance.defaults.baseURL || '';
             const url = `${base === '/' ? '' : base}/v1/workspace/${slug}/doc-gen/stream`;

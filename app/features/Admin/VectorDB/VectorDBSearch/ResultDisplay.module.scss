@@ -213,6 +213,47 @@
                 color: var(--color-foreground);
             }
         }
+
+        .security_badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            background-color: #e0e7ff;
+            color: #3730a3;
+
+            &.level_1 {
+                background-color: #d1fae5;
+                color: #065f46;
+            }
+            &.level_2 {
+                background-color: #fef3c7;
+                color: #92400e;
+            }
+            &.level_3 {
+                background-color: #fde2e2;
+                color: #991b1b;
+            }
+
+            :global([data-theme="dark"]) & {
+                &.level_1 {
+                    background-color: #064e3b;
+                    color: #6ee7b7;
+                }
+                &.level_2 {
+                    background-color: #78350f;
+                    color: #fcd34d;
+                }
+                &.level_3 {
+                    background-color: #7f1d1d;
+                    color: #fca5a5;
+                }
+            }
+        }
     }
 }
 

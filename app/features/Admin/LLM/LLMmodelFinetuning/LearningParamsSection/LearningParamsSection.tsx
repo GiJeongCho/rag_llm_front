@@ -1,6 +1,6 @@
 import classNames from "classnames/bind";
 import styles from "./LearningParamsSection.module.scss";
-import { useState } from "react";
+import React, { useState } from "react";
 import Modal from "~/shared/ui/Modal/Modal";
 import api from "~/api";
 import useI18n from "~/shared/hooks/useI18n";
@@ -255,6 +255,6 @@ const LearningParamsSection = ({ onChange, baseModelOptions, systemPromptOptions
     );
 };
 
-export default LearningParamsSection;
+export default React.memo(LearningParamsSection);
 
 
